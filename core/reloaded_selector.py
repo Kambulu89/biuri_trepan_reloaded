@@ -50,6 +50,9 @@ class SelectorConfig:
     n_bootstrap: int = 1000
     selection_fraction: float = 0.30
     min_selection_rows: int = 30       # abaixo disto não há evidência: espelha o Original
+    # Independência do oráculo: se ele coincidir com os rótulos reais em mais desta fração das linhas de seleção, é quase certo que as viu no treino
+    # (acurácia ≈ fidelidade por construção) e a seleção NÃO é independente; recusa-se selecionar (use ``oracle_factory``/oráculo OOF).
+    max_oracle_label_agreement: float = 0.97
     random_state: int = 42
 
     def validate(self) -> None:
@@ -63,6 +66,8 @@ class SelectorConfig:
             raise ValueError("selection_fraction deve estar em [0.05, 0.5].")
         if self.delta < 0:
             raise ValueError("delta deve ser >= 0.")
+        if not (0.5 < self.max_oracle_label_agreement <= 1.0):
+            raise ValueError("max_oracle_label_agreement deve estar em (0.5, 1].")
 
     def fingerprint(self) -> str:
         return hashlib.sha256(json.dumps(asdict(self), sort_keys=True, default=str).encode()).hexdigest()[:16]
@@ -98,6 +103,8 @@ class SelectionResult:
     config_fingerprint: str
     selector_version: str = SELECTOR_VERSION
     selection_oracle_queries: int = 0
+    oracle_label_agreement_selection: Optional[float] = None    # acordo oráculo×rótulos reais na seleção (diagnóstico de independência)
+    oracle_nested: bool = False                                   # oráculo treinado só na partição de ajuste (independente da seleção)
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -162,6 +169,7 @@ def select_from_predictions(
     original_nodes: int = 1,
     config: SelectorConfig = SelectorConfig(),
     selection_oracle_queries: int = 0,
+    oracle_nested: bool = False,
 ) -> SelectionResult:
     """Decide o candidato a partir de previsões na partição de seleção.
 
@@ -173,19 +181,26 @@ def select_from_predictions(
     n = len(y_true)
     orig_vec = per_instance_vectors(y_true, y_oracle, original_pred)
     ref_o = {"accuracy": float(orig_vec["correct"].mean()), "fidelity": float(orig_vec["agree"].mean())} if n else {"accuracy": 0.0, "fidelity": 0.0}
+    agreement = float(np.mean(y_oracle == y_true)) if n else 0.0
 
     rows: List[CandidateRow] = [CandidateRow(
         name="original", semantic_lambda=0.0, semantic_calibration=None, accuracy=ref_o["accuracy"], fidelity=ref_o["fidelity"],
         n_nodes=int(original_nodes), coherence=0.0, eligible=True)]
     reasons: List[str] = []
 
-    if n < config.min_selection_rows:
-        reasons.append(f"seleção com {n} linhas < {config.min_selection_rows}: sem evidência suficiente; devolve o Original equivalente")
+    contaminated = bool(n and agreement > config.max_oracle_label_agreement and not oracle_nested)
+    if n < config.min_selection_rows or contaminated:
+        if contaminated:
+            reasons.append(f"o oráculo coincide com os rótulos reais em {agreement:.1%} das linhas de seleção (> {config.max_oracle_label_agreement:.0%}): "
+                           "provável que as tenha visto no treino (acurácia ≈ fidelidade por construção); a seleção não é independente; "
+                           "use um oráculo aninhado/OOF (oracle_factory); devolve o Original equivalente")
+        else:
+            reasons.append(f"seleção com {n} linhas < {config.min_selection_rows}: sem evidência suficiente; devolve o Original equivalente")
         return SelectionResult(
             status=STATUS_INSUFFICIENT, chosen="original", chosen_params={"semantic_lambda": 0.0, "semantic_calibration": None},
             rows=rows, reference_original=ref_o, n_selection_rows=n,
             pareto_front=["original"], reasons=reasons, config_fingerprint=config.fingerprint(),
-            selection_oracle_queries=int(selection_oracle_queries))
+            selection_oracle_queries=int(selection_oracle_queries), oracle_label_agreement_selection=agreement, oracle_nested=bool(oracle_nested))
 
     for k, cand in enumerate(candidates, start=1):
         vec = per_instance_vectors(y_true, y_oracle, cand["pred"])
@@ -225,7 +240,7 @@ def select_from_predictions(
         chosen_params={"semantic_lambda": chosen_row.semantic_lambda, "semantic_calibration": chosen_row.semantic_calibration},
         rows=rows, reference_original=ref_o, n_selection_rows=n,
         pareto_front=front_names, reasons=reasons, config_fingerprint=config.fingerprint(),
-        selection_oracle_queries=int(selection_oracle_queries))
+        selection_oracle_queries=int(selection_oracle_queries), oracle_label_agreement_selection=agreement, oracle_nested=bool(oracle_nested))
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
@@ -267,12 +282,18 @@ def select_reloaded_config(
     feature_names: Optional[Sequence[str]] = None,
     base_params: Optional[Mapping[str, Any]] = None,
     reloaded_fit_kwargs: Optional[Mapping[str, Any]] = None,
+    reloaded_params: Optional[Mapping[str, Any]] = None,
+    oracle_factory: Optional[Callable[[np.ndarray, np.ndarray], Any]] = None,
     config: SelectorConfig = SelectorConfig(),
 ) -> SelectionResult:
     """Treina Original e os candidatos Reloaded na partição de ajuste e seleciona na de seleção (só dados de desenvolvimento).
     O C4.5 não é treinado nem consultado aqui: só entra em ``evaluate_external``.
 
-    ``X_dev``/``y_dev``: desenvolvimento (NUNCA o teste). ``oracle``: o mesmo oráculo congelado para todos. ``base_params``: parâmetros comuns
+    ``oracle_factory(X_fit, y_fit)``: devolve um oráculo treinado SÓ na partição de ajuste (mesmos hiperparâmetros do oráculo final); é usado para ajustar
+    Original/candidatos e para rotular a seleção, tornando-a independente do treino do oráculo. Sem ele, ``oracle`` tem de não ter visto as linhas de seleção
+    (a salvaguarda ``max_oracle_label_agreement`` recusa selecionar quando isso é provável).
+    ``reloaded_params``: parâmetros semânticos adicionais do construtor do Reloaded (α, β, EFSR, ...), comuns a todos os candidatos; ``semantic_lambda`` e
+    ``semantic_calibration`` são sempre os do candidato. ``X_dev``/``y_dev``: desenvolvimento (NUNCA o teste). ``oracle``: o mesmo oráculo congelado para todos. ``base_params``: parâmetros comuns
     (orçamento, profundidade, ...). ``reloaded_fit_kwargs``: entradas semânticas do ``fit`` do Reloaded (profundidades, pesos, projetor, ...).
     """
     from core.trepan_original import TrepanOriginalClassifier
@@ -284,8 +305,11 @@ def select_reloaded_config(
     base = dict(base_params or {})
     base.setdefault("random_state", config.random_state)
     sem_kw = dict(reloaded_fit_kwargs or {})
+    rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration")}
     fit_idx, sel_idx = _stratified_split(y, config.selection_fraction, config.random_state)
     Xf, Xs, yf, ys = X[fit_idx], X[sel_idx], y[fit_idx], y[sel_idx]
+    if oracle_factory is not None:
+        oracle = oracle_factory(Xf, yf)
     y_oracle_sel = np.asarray(oracle.predict(Xs))
 
     queries = 0
@@ -298,14 +322,15 @@ def select_reloaded_config(
     for lam in config.lambdas:
         for cal in config.calibrations:
             name = f"reloaded_l{lam:g}" + (f"_{cal}" if cal else "")
-            m = TrepanReloadedClassifier(**base, semantic_lambda=float(lam), semantic_calibration=cal)
+            m = TrepanReloadedClassifier(**base, **rparams, semantic_lambda=float(lam), semantic_calibration=cal)
             m.fit(Xf, oracle=oracle, feature_names=feature_names, **sem_kw)
             queries += int(getattr(m, "oracle_query_count_", 0) or 0)
             cands.append({"name": name, "semantic_lambda": float(lam), "semantic_calibration": cal, "pred": m.predict(Xs),
                           "n_nodes": _nodes_of(m), "coherence": _coherence_of(m)})
     return select_from_predictions(
         y_true=ys, y_oracle=y_oracle_sel, original_pred=orig_pred, candidates=cands,
-        original_nodes=_nodes_of(original), config=config, selection_oracle_queries=queries)
+        original_nodes=_nodes_of(original), config=config, selection_oracle_queries=queries,
+        oracle_nested=oracle_factory is not None)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------

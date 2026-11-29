@@ -19,7 +19,8 @@
     "n_bootstrap": 1000,
     "selection_fraction": 0.3,
     "min_selection_rows": 30,
-    "random_state": 42
+    "random_state": 42,
+    "max_oracle_label_agreement": 0.97
   },
   "candidates": "Original (≡ Reloaded com λ=0, ponto seguro e fallback) + Reloaded com λ em defaults.lambdas × defaults.calibrations; mesmo oráculo congelado, mesmos dados de ajuste, mesma semente e mesmo orçamento por árvore.",
   "guard": "Candidato semântico elegível sse o limite inferior unilateral (bootstrap emparelhado, nível alpha) da diferença de cada métrica interna face ao ORIGINAL EQUIVALENTE (λ=0) for >= -delta. O C4.5 NÃO participa na seleção/rejeição: um concorrente na regra de decisão faria do Reloaded um meta-seletor dependente do concorrente e rejeitaria melhorias legítimas da ontologia sempre que o oráculo fosse inferior ao C4.5. Candidatos com previsões idênticas às do Original não contam como seleção semântica.",
@@ -44,7 +45,8 @@
     "Controla não-inferioridade na validação interna com taxa de erro declarada; NÃO garante '>=' no teste (maldição do vencedor).",
     "Se o oráculo (MLP) for pior que o C4.5, as condições externas face ao C4.5 podem falhar mesmo com o Reloaded a melhorar o Original: é reportado, nunca usado para rejeitar candidatos.",
     "A coerência semântica é um proxy (taxa de uso da ontologia nos splits) até haver métrica validada contra o controlo permutado.",
-    "A seleção consome consultas adicionais ao oráculo (contabilizadas em selection_oracle_queries)."
+    "A seleção consome consultas adicionais ao oráculo (contabilizadas em selection_oracle_queries).",
+    "A seleção com oráculo aninhado treina um MLP adicional por seleção (mesmos hiperparâmetros); o oráculo aninhado difere do final, logo a escolha é uma estimativa do comportamento do Reloaded com o oráculo final."
   ],
   "internal_gate_conditions": [
     "accuracy_vs_original",
@@ -59,5 +61,14 @@
     ],
     "decides_selection": false,
     "description": "Conjunto de teste independente. Relata Acc/Fid de Original, Reloaded e C4.5 e as 4 condições «>=» com limites bootstrap emparelhados (diff, lower, upper, satisfied, strict) e o estado espelhado. Uma condição não satisfeita (p.ex. HIERARCHY_INFEASIBLE quando o próprio Original não supera o C4.5) é o resultado: não é corrigida, escondida nem retroalimentada à seleção."
+  },
+  "oracle_independence": {
+    "problem": "Se o oráculo (MLP/professor) foi treinado nas linhas usadas para selecionar, coincide com os rótulos reais nelas: acurácia == fidelidade por construção e os limites bootstrap não valem.",
+    "requirement": "A seleção usa um oráculo ANINHADO treinado só na partição de ajuste, com os mesmos hiperparâmetros do oráculo final (oracle_factory), ou um oráculo OOF. O oráculo final continua a ser o treinado no desenvolvimento completo.",
+    "guard": "Se o acordo oráculo×rótulos reais na seleção > max_oracle_label_agreement e o oráculo não for aninhado, o estado é INSUFFICIENT_EVIDENCE e devolve-se o Original equivalente.",
+    "reported": [
+      "oracle_label_agreement_selection",
+      "oracle_nested"
+    ]
   }
 }

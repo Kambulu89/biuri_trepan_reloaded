@@ -58,6 +58,24 @@ margens): é a **maldição do vencedor** — com 60 linhas de seleção o limit
 mas **não elimina**, a degradação. Estes números não mostram ganho do Reloaded (o gerador não tem sinal ontológico) e **não** substituem o estudo com sinal real/sintético e controlos.
 (Uma versão anterior desta tabela, calculada com o C4.5 dentro da porta, foi descartada: dava 0–1 selecionados porque o concorrente bloqueava candidatos legítimos.)
 
+### Independência do oráculo (achado ao integrar no pipeline real)
+Ao correr o seletor sobre o pipeline real (MLP treinado em todo o desenvolvimento), acurácia e fidelidade foram **idênticas em todos os candidatos**: o MLP viu as linhas de
+seleção, logo coincide com os rótulos reais nelas e a seleção não é independente (limites inflacionados). Correções: (i) `oracle_factory(X_fit, y_fit)` treina um oráculo
+**aninhado só na partição de ajuste** (mesmos hiperparâmetros) que ajusta os candidatos e rotula a seleção; (ii) salvaguarda `max_oracle_label_agreement = 0,97`: sem oráculo aninhado
+e com acordo oráculo×rótulos acima disso, o estado é `INSUFFICIENT_EVIDENCE` (devolve o Original equivalente). O resultado reporta `oracle_label_agreement_selection` e `oracle_nested`.
+
+## Diagnósticos pedidos antes de qualquer merge
+**1. Variância ±5,0 nas 5 sementes.** Decomposição num mundo sintético de forma fechada (30 problemas × 5 sementes de árvore, teste de 4000 linhas; mesmo orçamento pequeno de testes):
+SD de Δ(Reloaded−Original) = **1,97 pp** (1,2 entre conjuntos de dados + 1,6 só pela aleatoriedade das consultas; o Original sozinho varia 1,0 pp), discordância média
+Original×Reloaded q = 0,151. Com um teste de **90 linhas** (as 5 sementes UTI) o ruído binomial do teste soma √(q/90) = **4,1 pp**: SD esperado ≈ 4,55 pp ≈ o ±5,0 observado.
+Ou seja, ~80 % da variância é amostragem do teste (n = 90), ~20 % é variação estrutural (dados + consultas). Limites: mundo sintético e orçamento pequeno, sem o MLP real.
+**2. Professor híbrido.** `WeightedHybridOracle` = combinação convexa de probabilidades (soft) de 3 modelos treinados nos rótulos reais do desenvolvimento (MLP original, MLP
+ontológico em features enriquecidas, MLP residual sobre [prob. base + features ontológicas]); pesos por grelha (passo 0,1) na validação interna, aceite só se o ganho de utilidade
+≥ 0,002 e massa ontológica > 0. Em produção o Reloaded destila este professor, o Original destila o MLP original: **o oráculo difere**, logo o «Original equivalente»
+do Nível 1 (mesmo oráculo) não se verifica; a fidelidade é medida face ao MLP original.
+**3. Independência da seleção:** ver secção acima; com oráculo aninhado, nas 5 sementes UTI a ontologia correta teve 2/5 sementes com seleção semântica (3/40 candidatos elegíveis) e a
+permutada 0/5 (0/40). Amostra mínima; não é evidência de ganho.
+
 ## Limitações e próximos passos
 * Seleção por partição única de 30 %: potência baixa. Próximo passo natural: **seleção por validação cruzada (cross-fit)**, que triplica as linhas de seleção
   ao custo de K× mais ajustes (e consultas, contabilizadas).

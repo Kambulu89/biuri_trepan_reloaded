@@ -128,6 +128,40 @@ def test_candidate_identical_to_original_is_a_mirror_not_a_semantic_selection():
     assert r.status == STATUS_MIRRORED and r.chosen == "original"
 
 
+def test_contaminated_oracle_is_refused_unless_nested():
+    """Se o oráculo coincide com os rótulos reais na seleção (viu essas linhas), acurácia ≈ fidelidade e a seleção não é independente."""
+    rng, yt, _ = _world(300)
+    orig = _noisy(yt, rng, 0.2)
+    cand = _noisy(yt, rng, 0.05)
+    kw = dict(y_true=yt, y_oracle=yt.copy(), original_pred=orig, candidates=[_cand("c", 1.0, cand)])
+    r = select_from_predictions(config=SelectorConfig(n_bootstrap=300, random_state=7), **kw)
+    assert r.status == STATUS_INSUFFICIENT and r.chosen == "original" and r.oracle_label_agreement_selection == 1.0
+    assert any("não é independente" in x for x in r.reasons)
+    ok = select_from_predictions(config=SelectorConfig(n_bootstrap=300, random_state=7), oracle_nested=True, **kw)
+    assert ok.status == STATUS_SELECTED and ok.oracle_nested is True          # com oráculo aninhado a salvaguarda não se aplica
+
+
+def test_oracle_factory_is_trained_only_on_the_fit_partition_and_labels_the_selection():
+    from eq_support import BUDGET, make_problem, scenario_fit_kwargs
+    X, names, oracle = make_problem(3, p=6, k=2)
+    Xdev = X[:200]
+    rng = np.random.default_rng(1)
+    yo = np.asarray(oracle.predict(Xdev))
+    y = np.where(rng.random(len(yo)) < 0.85, yo, 1 - yo)
+    seen = {}
+
+    def factory(Xf, yf):
+        seen["n"], seen["rows"] = len(Xf), {tuple(np.round(r, 9)) for r in Xf}
+        return oracle                                                      # (aqui um oráculo fechado; em produção, um MLP refeito só em Xf)
+
+    res = select_reloaded_config(Xdev, y, oracle, feature_names=names, base_params=dict(BUDGET), reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6),
+                                 oracle_factory=factory, config=SelectorConfig(lambdas=(1.0,), calibrations=(None,), n_bootstrap=200, random_state=3))
+    assert res.oracle_nested is True
+    assert seen["n"] == 200 - res.n_selection_rows                        # só as linhas de ajuste
+    sel_rows = {tuple(np.round(r, 9)) for r in Xdev} - seen["rows"]
+    assert len(sel_rows) == res.n_selection_rows                           # a seleção é disjunta do que o oráculo viu
+
+
 def test_insufficient_selection_rows_returns_original():
     rng, yt, yo = _world(20)
     r = select_from_predictions(y_true=yt, y_oracle=yo, original_pred=yo, candidates=[_cand("x", 1.0, yo)], config=CFG)
@@ -170,7 +204,7 @@ def test_result_is_deterministic_and_json_serializable():
     assert json.dumps(a.to_dict(), default=str, sort_keys=True) == json.dumps(b.to_dict(), default=str, sort_keys=True)
 
 
-@pytest.mark.parametrize("bad", [dict(lambdas=()), dict(lambdas=(0.0,)), dict(alpha=0.9), dict(n_bootstrap=10), dict(selection_fraction=0.9), dict(delta=-1)])
+@pytest.mark.parametrize("bad", [dict(max_oracle_label_agreement=0.4), dict(lambdas=()), dict(lambdas=(0.0,)), dict(alpha=0.9), dict(n_bootstrap=10), dict(selection_fraction=0.9), dict(delta=-1)])
 def test_config_validation(bad):
     with pytest.raises(ValueError):
         SelectorConfig(**bad).validate()
@@ -196,6 +230,7 @@ def test_integration_with_real_trepan_models_closed_form_oracle():
     y = np.where(rng.random(len(yo)) < 0.85, yo, 1 - yo)                 # rótulos reais ruidosos face ao oráculo
     res = select_reloaded_config(
         Xdev, y, oracle, feature_names=names, base_params=dict(BUDGET), reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6),
+        reloaded_params=dict(alpha=0.25, beta=0.1, semantic_lambda=0.99),       # λ do candidato prevalece sobre qualquer valor em reloaded_params
         config=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3))
     assert res.status in (STATUS_SELECTED, STATUS_MIRRORED, STATUS_INSUFFICIENT)
     assert res.chosen_params["semantic_lambda"] in (0.0, 0.5, 1.0)
