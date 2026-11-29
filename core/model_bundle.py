@@ -175,6 +175,9 @@ def is_residual_oracle(oracle) -> bool:
 def infer_oracle_feature_space(oracle, default: str = "original") -> str:
     if is_residual_oracle(oracle):
         return "residual"
+    declared = getattr(oracle, "ORACLE_FEATURE_SPACE", None)
+    if declared in ("original", "enriched", "residual"):
+        return declared
     meta = getattr(oracle, "arff_meta", None)
     if isinstance(meta, dict):
         space = meta.get("oracle_space")
