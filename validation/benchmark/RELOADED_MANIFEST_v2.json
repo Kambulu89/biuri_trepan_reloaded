@@ -1,0 +1,157 @@
+{
+  "manifest": "RELOADED_MANIFEST_v2",
+  "status": "closed_approved",
+  "document": "docs/RELOADED_MANIFEST_v2.md",
+  "supersedes": "RELOADED_SELECTOR_MANIFEST_v1 (PR #29, não fundido)",
+  "frozen": {
+    "baselines": [
+      "TREPAN Original canónico",
+      "C4.5 canónico",
+      "MLP",
+      "FrozenOracle"
+    ],
+    "benchmark_manifest": "BENCHMARK_MANIFEST_v1.json"
+  },
+  "invariants": {
+    "eq_lambda_zero_equals_original": true,
+    "test_set_used_for_selection": false,
+    "c45_in_internal_decision": false,
+    "mechanisms_only_ontological": true,
+    "datasets_hardcoded": false
+  },
+  "levels": {
+    "level1": "O_T (λ=0) e R destilam o MESMO professor T, mesmo orçamento total de linhas (incl. tuning/seleção)",
+    "level2": "T_H vs T_MLP, T_E (ensemble sem ontologia), T_H,perm, T_H,rand"
+  },
+  "budget": {
+    "reference_target": "28 * q_O (q_O = linhas do ajuste final do Original da unidade)",
+    "absolute_limit_rows": 2000000,
+    "k_reduction": [
+      3,
+      2,
+      1
+    ],
+    "o_t_tuned_equalised_in": "total_queried_rows",
+    "o_t_tuned_variation": "semente do fluxo de consultas (sem alterar configuração científica)",
+    "common_structural_stage_outside_differential_budget": true,
+    "must_measure": [
+      "razão consumo Reloaded/Original por ajuste (~4.2x)",
+      "taxa de acertos da cache (B2-C + cache por fold)"
+    ],
+    "measured_rows": {
+      "seed42": {
+        "structural": 2248797,
+        "semantic": 1550272,
+        "final_original": 38082,
+        "final_reloaded": 158952
+      },
+      "seed7": {
+        "structural": 1752021,
+        "semantic": 387549,
+        "final_original": 9418,
+        "final_reloaded": 42346
+      }
+    }
+  },
+  "gate": {
+    "delta_primary": 0.0,
+    "delta_secondary": 0.01,
+    "delta_forbidden": [
+      0.05
+    ],
+    "alpha": 0.1,
+    "cross_fit_K": 3,
+    "report_separately": true,
+    "regimes": {
+      "FULL_GATE": {
+        "dev_rows_min": 400
+      },
+      "LOW_POWER": {
+        "dev_rows_max_exclusive": 400,
+        "selector_runs": true,
+        "per_dataset_certification": false
+      }
+    },
+    "scientific_conclusions_require": "≥ 6 datasets reais com ontologia verificada (senão exploratório)"
+  },
+  "seeds": {
+    "dev_already_observed_exploratory": [
+      42,
+      7,
+      123,
+      2024,
+      11
+    ],
+    "metric_validation_SC": "3001-3030",
+    "confirmatory_study": "4001-4030",
+    "blocks_disjoint": true
+  },
+  "coherence_metric": {
+    "validity_criterion": "IC90 inferior de ΔSC(correta−permutada) > 0; z_correta>=3 em >=90%; |z|<2 permutada/aleatória em >=80% (>=20 unidades novas)",
+    "limitation": "SC discrimina ontologias; não prova que o Reloaded melhora a coerência (reportar ΔSC(R−O_T))"
+  },
+  "external_evaluation_procedure": "docs/RELOADED_MANIFEST_v2.md §9",
+  "phases": [
+    "3a",
+    "3b",
+    "3c",
+    "3d",
+    "3e",
+    "3f"
+  ],
+  "phase3a_selector_engine": {
+    "lambdas": [
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "calibrations": [
+      null,
+      "bounded"
+    ],
+    "delta": 0.0,
+    "alpha": 0.1,
+    "n_bootstrap": 1000,
+    "selection_fraction": 0.3,
+    "min_selection_rows": 30,
+    "random_state": 42,
+    "max_oracle_label_agreement": 0.97,
+    "selector_version": "1.0",
+    "internal_gate_conditions": [
+      "accuracy_vs_original",
+      "fidelity_vs_original"
+    ],
+    "external_evaluation": {
+      "conditions": [
+        "accuracy_vs_original",
+        "accuracy_vs_c45",
+        "fidelity_vs_original",
+        "fidelity_vs_c45"
+      ],
+      "decides_selection": false,
+      "description": "Conjunto de teste independente. Relata Acc/Fid de Original, Reloaded e C4.5 e as 4 condições «>=» com limites bootstrap emparelhados (diff, lower, upper, satisfied, strict) e o estado espelhado. Uma condição não satisfeita (p.ex. HIERARCHY_INFEASIBLE quando o próprio Original não supera o C4.5) é o resultado: não é corrigida, escondida nem retroalimentada à seleção."
+    },
+    "oracle_independence": {
+      "problem": "Se o oráculo (MLP/professor) foi treinado nas linhas usadas para selecionar, coincide com os rótulos reais nelas: acurácia == fidelidade por construção e os limites bootstrap não valem.",
+      "requirement": "A seleção usa um oráculo ANINHADO treinado só na partição de ajuste, com os mesmos hiperparâmetros do oráculo final (oracle_factory), ou um oráculo OOF. O oráculo final continua a ser o treinado no desenvolvimento completo.",
+      "guard": "Se o acordo oráculo×rótulos reais na seleção > max_oracle_label_agreement e o oráculo não for aninhado, o estado é INSUFFICIENT_EVIDENCE e devolve-se o Original equivalente.",
+      "reported": [
+        "oracle_label_agreement_selection",
+        "oracle_nested"
+      ]
+    },
+    "note": "motor v1 (partição única) transferido do PR #29 apenas como base da 3a; substituído por cross-fit K=3 na 3b"
+  },
+  "rules": {
+    "test_set_used_for_selection": false,
+    "frozen_baselines": true,
+    "frozen_baselines_detail": "TREPAN Original, C4.5 canónico, MLP e FrozenOracle não são alterados por este manifest.",
+    "mechanisms_only_ontological": true,
+    "datasets_hardcoded": false,
+    "oracle_queries_of_selection_accounted": true,
+    "claims_require": "controlos (ontologia permutada, grupos aleatórios, engenharia convencional) e réplicas; unidade de inferência = dataset; DEV já observado nunca é confirmatório",
+    "c45_in_internal_decision": false,
+    "c45_role": "baseline comparativo independente, apenas na avaliação externa final"
+  }
+}

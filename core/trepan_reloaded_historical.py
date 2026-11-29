@@ -240,6 +240,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         statistical_fallback: bool = False,
         b2c_semantic_node_priority: bool = False,
         coherent_sampling: bool = False,
+        semantic_lambda: float = 1.0,
     ):
         super().__init__(
             max_nodes=max_nodes,
@@ -256,6 +257,12 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             local_model_alpha=local_model_alpha,
             random_state=random_state,
         )
+        # λ MESTRE (Fase 1 do Reloaded evoluído): intensidade global dos efeitos semânticos, λ∈[0,1].
+        #   λ=1 (omissão) = comportamento atual, bit a bit; λ=0 ≡ TREPAN Original (nenhum mecanismo semântico executa: estado S2 se houver ontologia,
+        #   S0 se não); 0<λ<1 escala os termos semânticos do score (α, β, expoente do peso, coesão de grupo, oportunidade semântica do EFSR).
+        if not (0.0 <= float(semantic_lambda) <= 1.0):
+            raise ValueError("semantic_lambda deve estar em [0, 1].")
+        self.semantic_lambda = float(semantic_lambda)
         self.semantic_gain_strength = semantic_gain_strength
         self.semantic_group_strength = float(semantic_group_strength)
         self.semantic_candidate_budget = int(semantic_candidate_budget)
@@ -337,6 +344,19 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         coherent_original_indices: Optional[Sequence[int]] = None,
     ):
         X_arr = np.asarray(X, dtype=float)
+        # λ=0 ⇒ nenhum mecanismo semântico executa (≡ Original, contrato EQ): descarta todas as entradas semânticas MAS regista que foram dadas,
+        # para o estado ser S2 («ontologia válida sem mecanismo semântico executado») e não S0/S1.
+        lam_zero = float(self.semantic_lambda) <= 0.0
+        lam_zero_inputs_given = any(v is not None for v in (
+            semantic_feature_weights, semantic_feature_groups, semantic_relatedness_matrix, semantic_feature_depths, query_projector,
+            semantic_feature_entities,
+        ))
+        ontology_graph_given = ontology_graph is not None
+        if lam_zero:
+            semantic_feature_weights = semantic_feature_groups = semantic_relatedness_matrix = None
+            semantic_feature_depths = query_projector = semantic_feature_entities = None
+            ontology_graph = None
+            coherent_original_indices = None
         if semantic_feature_entities is not None and len(semantic_feature_entities) != X_arr.shape[1]:
             raise ValueError(
                 "semantic_feature_entities incompatível com o número de features: "
@@ -428,7 +448,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             related_off_diagonal = bool(np.any(off > float(self.semantic_relation_threshold)))
         self.reload_extension_active_ = bool(
             query_projector is not None
-            or (self.alpha > 0 and np.any(self.semantic_feature_depths_ > 0))
+            or (self._alpha_eff() > 0 and np.any(self.semantic_feature_depths_ > 0))
             or not np.allclose(self.semantic_feature_weights_, 1.0, atol=1e-12)
             or repeated_groups
             or related_off_diagonal
@@ -454,7 +474,9 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             semantic_feature_weights, semantic_feature_groups, semantic_relatedness_matrix, semantic_feature_depths, query_projector,
             semantic_feature_entities,
         ))
-        if self.ontology_effective_:
+        if lam_zero and (lam_zero_inputs_given or ontology_graph_given):
+            self.ontology_state_ = "S2"        # λ=0: entradas semânticas dadas, nenhum mecanismo executado ≡ Original
+        elif self.ontology_effective_:
             self.ontology_state_ = "S3"        # válida com tentativa semântica executada
         elif ontology_graph is not None and not graph_active:
             self.ontology_state_ = "S1"        # rejeitada / inativa
@@ -675,6 +697,19 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         self._mirror_rerun_accounting = None
         return out
 
+    # ---- intensidades efetivas (λ·parâmetro). Multiplicar por λ=1.0 é exato em IEEE-754: com λ=1 todos os valores são idênticos aos de antes.
+    def _lam(self) -> float:
+        return float(getattr(self, "semantic_lambda", 1.0))
+
+    def _alpha_eff(self) -> float:
+        return float(self.alpha) * self._lam()
+
+    def _beta_eff(self) -> float:
+        return float(self.beta) * self._lam()
+
+    def _gain_k_eff(self) -> float:
+        return float(self.semantic_gain_strength) * self._lam()
+
     def _ontology_effective(self) -> bool:
         """``False`` ⇒ o Reloaded delega no TREPAN Original (equivalência EQ: mesma árvore e mesmo fluxo de consultas ao oráculo).
 
@@ -752,7 +787,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         semantic_scores = combine_error_and_semantics(
             feature_error,
             sem_support,
-            semantic_weight=float(self.error_focus_semantic_weight),
+            semantic_weight=float(self.error_focus_semantic_weight) * self._lam(),
         ) if X.shape[1] else np.zeros(0, dtype=float)
         nonzero = np.sort(semantic_scores[semantic_scores > 0.0])
         semantic_opportunity = float(np.mean(nonzero[-min(3, len(nonzero)):])) if len(nonzero) else 0.0
@@ -780,7 +815,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             reach
             * disagreement_rate
             * (1.0 + float(self.error_focus_uncertainty_weight) * disagreement_uncertainty)
-            * (1.0 + float(self.error_focus_semantic_weight) * semantic_opportunity)
+            * (1.0 + float(self.error_focus_semantic_weight) * self._lam() * semantic_opportunity)
         )
         profile = {
             "node_id": int(getattr(node, "node_id", -1)),
@@ -860,7 +895,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             return base
         # A prioridade histórica reach*(1-fidelity) permanece a base. A semântica
         # apenas redistribui a ordem entre regiões que já apresentam erro local.
-        multiplier = 1.0 + max(0.0, float(self.error_focus_strength)) * float(profile["semantic_opportunity"])
+        multiplier = 1.0 + max(0.0, float(self.error_focus_strength)) * self._lam() * float(profile["semantic_opportunity"])
         return float(base * multiplier)
 
     def _decision_sample(self, node: _Node):
@@ -1126,7 +1161,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         if weights is None or np.allclose(weights, 1.0, atol=1e-12):
             return base
         # O expoente permite desligar/reduzir o viés sem mudar o algoritmo.
-        factor = np.power(weights, float(self.semantic_gain_strength))
+        factor = np.power(weights, self._gain_k_eff())
         return base * factor
 
     def _annotate_semantic_split_row(self, row: dict) -> None:
@@ -1198,7 +1233,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
                     relation_values.append(float(rel[left, right]))
         relation_coherence = float(np.mean(relation_values)) if relation_values else 0.0
         coherence = max(group_coherence, relation_coherence)
-        return float(1.0 + max(0.0, self.semantic_group_strength) * coherence)
+        return float(1.0 + max(0.0, self.semantic_group_strength) * self._lam() * coherence)
 
     def _semantic_weight_for_test(self, test: Optional[MofNTest]) -> float:
         if test is None or not test.literals:
@@ -1220,7 +1255,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         """
         if getattr(self, "_semantic_search_disabled", False):
             return False
-        if float(self.alpha) <= 0.0 and float(self.beta) <= 0.0:
+        if self._alpha_eff() <= 0.0 and self._beta_eff() <= 0.0:
             return False
         return self._semantic_structure_active()
 
@@ -1282,7 +1317,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         if not self._ontology_gain_active():
             if np.isclose(weight, 1.0, atol=1e-12):
                 return raw
-            score = float(raw * (weight ** float(self.semantic_gain_strength)))
+            score = float(raw * (weight ** self._gain_k_eff()))
             if self.log_split_candidates:
                 self._log_candidate(test, raw, raw, weight, 0.0, 0.0, score, "legacy_weight_only")
             return score
@@ -1297,10 +1332,10 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             base_gain = raw
         stat_gain = base_gain
         if not np.isclose(weight, 1.0, atol=1e-12):
-            base_gain *= weight ** float(self.semantic_gain_strength)
+            base_gain *= weight ** self._gain_k_eff()
         onto_depth = self._onto_depth_for_test(test)
         error_cov = self._error_coverage_for_test(test)
-        gain_reloaded = base_gain + (self.alpha * onto_depth) + (self.beta * error_cov)
+        gain_reloaded = base_gain + (self._alpha_eff() * onto_depth) + (self._beta_eff() * error_cov)
         if self.log_split_candidates:
             self._log_candidate(test, raw, stat_gain, weight, onto_depth, error_cov, float(gain_reloaded), "legacy")
         return float(gain_reloaded)
@@ -1323,11 +1358,11 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             s = self._normalized_information_gain(raw, y)
         else:
             s = raw
-        k = float(self.semantic_gain_strength)
+        k = self._gain_k_eff()
         w_term = (weight ** k) - 1.0 if not np.isclose(weight, 1.0, atol=1e-12) else 0.0
         onto_depth = self._onto_depth_for_test(test)
         error_cov = self._error_coverage_for_test(test)
-        sem_add = float(self.alpha) * onto_depth + float(self.beta) * error_cov
+        sem_add = self._alpha_eff() * onto_depth + self._beta_eff() * error_cov
         lam = float(self.semantic_lambda_cap)
         if calibration == "bounded":
             m = s * w_term + sem_add
@@ -1416,7 +1451,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         weights = np.asarray(getattr(self, "semantic_feature_weights_", []), dtype=float)
         weighted = bool(weights.size and not np.allclose(weights, 1.0, atol=1e-12))
         depths = np.asarray(getattr(self, "semantic_feature_depths_", []), dtype=float)
-        deep = bool(float(self.alpha) > 0.0 and depths.size and np.any(depths > 0.0))
+        deep = bool(self._alpha_eff() > 0.0 and depths.size and np.any(depths > 0.0))
         return bool(repeated or related or weighted or deep)
 
     def _ontology_guided_candidates(self, X: np.ndarray, y: np.ndarray) -> list[tuple[float, MofNTest]]:
@@ -1520,7 +1555,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
                             score = float(self._split_selection_score(y, mask, test))
                             if bool(self.error_focused_refinement) and len(focus_scores):
                                 local_focus = float(np.mean([focus_scores[f] for f in combo]))
-                                score *= 1.0 + max(0.0, float(self.error_focus_strength)) * local_focus * float(profile.get("disagreement_rate", 0.0))
+                                score *= 1.0 + max(0.0, float(self.error_focus_strength)) * self._lam() * local_focus * float(profile.get("disagreement_rate", 0.0))
                             generated.append((score, test))
         generated.sort(key=lambda item: (-item[0], len(item[1].literals), item[1].m, self._test_signature(item[1])))
         selected = generated[:budget]
