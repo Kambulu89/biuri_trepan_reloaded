@@ -4,8 +4,10 @@ Manifest: `validation/benchmark/RELOADED_SELECTOR_MANIFEST_v1.json` (novo, versi
 Código: `core/trepan_reloaded_historical.py` (λ), `core/reloaded_selector.py` (seletor). Testes: `tests/test_semantic_lambda.py`, `tests/test_reloaded_selector.py`.
 
 ## Objetivo (e o que NÃO é)
-`Acc(R) ≥ Acc(Original)`, `Acc(R) ≥ Acc(C4.5)`, `Fid(R) ≥ Fid(Original)`, `Fid(R) ≥ Fid(C4.5)` é um **objetivo de seleção em dados de desenvolvimento**,
-nunca um resultado imposto nem uma garantia no teste (maldição do vencedor). «≥» (não-inferioridade) ≠ «>» (superioridade estrita): o seletor reporta
+**Decisão interna** (dados de desenvolvimento): `Acc(R) ≥ Acc(Original)` e `Fid(R) ≥ Fid(Original)`, **só contra o Original equivalente (λ=0)**.
+**Reporte externo** (teste independente, nunca decide): `Acc(R) ≥ Acc(C4.5)` e `Fid(R) ≥ Fid(C4.5)`. O C4.5 **não participa** na seleção/rejeição: um concorrente
+dentro da regra de decisão faria do Reloaded um meta-seletor dependente do concorrente e rejeitaria melhorias legítimas da ontologia sempre que o MLP fosse
+inferior ao C4.5. Nada disto é um resultado imposto nem uma garantia no teste (maldição do vencedor). «≥» (não-inferioridade) ≠ «>» (superioridade estrita): o seletor reporta
 sempre em que condições o limite inferior é estritamente positivo. Um «espelho» do Original cumpre «≥» trivialmente, por isso é reportado como
 `MIRRORED_ORIGINAL`, nunca como sucesso.
 
@@ -22,37 +24,39 @@ sempre em que condições o limite inferior é estritamente positivo. Um «espel
    dados de ajuste, semente e orçamento por árvore.
 2. **Partição de seleção** interna (30 %, estratificada, disjunta do ajuste; o teste nunca é aberto). Métricas: acurácia real, fidelidade ao oráculo,
    nós, coerência semântica (**proxy**: taxa de uso da ontologia nos splits).
-3. **Porta**: candidato semântico elegível ⇔ limite inferior (bootstrap emparelhado unilateral, `alpha = 0.10`) da diferença de cada métrica face ao Original
-   **e ao C4.5** ≥ `−δ` (`δ = 0` por omissão).
+3. **Porta**: candidato semântico elegível ⇔ limite inferior (bootstrap emparelhado unilateral, `alpha = 0.10`) da diferença de acurácia e de fidelidade face ao
+   **Original equivalente (λ=0)** ≥ `−δ` (`δ = 0` por omissão). Sem C4.5.
 4. **Escolha**: frente de Pareto (acurácia↑ fidelidade↑ nós↓ coerência↑) entre elegíveis → maximin da margem → menos nós → λ menor.
 5. **Estados**: `SELECTED_SEMANTIC`, `MIRRORED_ORIGINAL` (nenhum candidato com efeito próprio passou), `INSUFFICIENT_EVIDENCE` (< 30 linhas de seleção).
-   Candidatos com previsões idênticas às do Original não contam como seleção semântica. Se o próprio Original falha face ao C4.5, é relatado
-   (`original_vs_c45`): a cadeia completa é inviável nesse dado, tal como em `HIERARCHY_INFEASIBLE`.
+   Candidatos com previsões idênticas às do Original não contam como seleção semântica. A avaliação **externa** (`evaluate_external`) relata no teste as
+   4 condições «≥» (diferença, limites bootstrap, `satisfied`, `strict`) e o estado espelhado; se o Original não supera o C4.5, a cadeia é inviável nesse dado
+   (`HIERARCHY_INFEASIBLE`) e isso é o resultado, não um critério de rejeição.
 6. **Contabilidade**: todas as consultas ao oráculo da seleção ficam em `selection_oracle_queries` (nunca ocultas).
 
 ```python
 from core.reloaded_selector import SelectorConfig, select_reloaded_config
-res = select_reloaded_config(X_dev, y_dev, oracle, feature_names=names, base_params={...}, reloaded_fit_kwargs={...},
-                             config=SelectorConfig(), c45_factory=lambda: C45Classifier())
+res = select_reloaded_config(X_dev, y_dev, oracle, feature_names=names, base_params={...}, reloaded_fit_kwargs={...}, config=SelectorConfig())
 res.status, res.chosen_params      # {'semantic_lambda': ..., 'semantic_calibration': ...}; refazer o fit na totalidade do desenvolvimento
+# depois, no teste independente (só reporte): evaluate_external(y_true=..., y_oracle=..., original_pred=..., reloaded_pred=..., c45_pred=..., selection=res)
 ```
 
 ## Evidência (o que foi executado)
 * Testes: λ=0 ≡ Original (6 cenários efetivos × 3 sementes × 2 tipos de problema, fluxo ao oráculo incluído); λ=1 ≡ omissão; validação; 18 testes do seletor
   (inclui propriedade «o escolhido nunca viola a porta» e determinismo).
 * **Simulação de proteção** (30 problemas sintéticos de forma fechada, 200 linhas de desenvolvimento, **teste de 400 linhas nunca visto pelo seletor**;
-  conhecimento semântico artificial, **sem sinal ontológico real**, logo o comportamento correto é espelhar):
+  porta **só contra o Original**, sem C4.5; conhecimento semântico artificial, **sem sinal ontológico real**, logo o comportamento correto seria espelhar):
 
 | Política | Selecionados semânticos | Δ acurácia vs Original (média; pior) | Δ fidelidade (média; pior) | Degrada > 2 pp (acc / fid) |
 |---|---|---|---|---|
 | Sempre λ = 1 (sem seletor) | — | +0,46 pp; −4,7 | +0,34 pp; −7,3 | 4 / 6 de 30 |
-| Seletor δ = 0 | 0 de 30 | 0,00; 0,0 | 0,00; 0,0 | 0 / 0 |
-| Seletor δ = 0,02 | 1 de 30 | 0,00; 0,0 | 0,00; 0,0 | 0 / 0 |
-| Seletor δ = 0,05 | 10 de 30 | −0,28 pp; −7,0 | −0,36 pp; −7,0 | 2 / 3 |
+| Seletor δ = 0 | 2 de 30 | −0,20 pp; −7,0 | −0,13 pp; −7,0 | 1 / 1 |
+| Seletor δ = 0,02 | 5 de 30 | −0,16 pp; −7,0 | −0,14 pp; −7,0 | 1 / 1 |
+| Seletor δ = 0,05 | 14 de 30 | −0,00 pp; −7,0 | −0,10 pp; −7,0 | 1 / 2 |
 
-Leitura: a porta **protege** contra degradação (0 casos com δ ≤ 0,02) mas, com apenas 60 linhas de seleção, tem **pouca potência**: quase nunca aceita um
-candidato. Aumentar δ para 0,05 aceita mais candidatos **e deixa passar degradações** (é exatamente a margem declarada). Não há almoço grátis.
-Estes números não mostram ganho do Reloaded (o gerador não tem sinal ontológico) e **não** substituem o estudo com sinal real/sintético e controlos.
+Leitura: com o C4.5 fora da porta o seletor aceita mais candidatos (2, 5 e 14 de 30), mas continua a escolher alguns que **degradam no teste** (um caso de −7 pp em todas as
+margens): é a **maldição do vencedor** — com 60 linhas de seleção o limite inferior é ruidoso. A política «sempre λ = 1» degrada mais vezes (4/6 de 30), por isso a porta reduz,
+mas **não elimina**, a degradação. Estes números não mostram ganho do Reloaded (o gerador não tem sinal ontológico) e **não** substituem o estudo com sinal real/sintético e controlos.
+(Uma versão anterior desta tabela, calculada com o C4.5 dentro da porta, foi descartada: dava 0–1 selecionados porque o concorrente bloqueava candidatos legítimos.)
 
 ## Limitações e próximos passos
 * Seleção por partição única de 30 %: potência baixa. Próximo passo natural: **seleção por validação cruzada (cross-fit)**, que triplica as linhas de seleção

@@ -2,7 +2,8 @@
 
 Objetivo (OBJETIVO de seleção, nunca um resultado imposto; só dados de desenvolvimento, o teste nunca é aberto):
 
-    Acc(R) ≥ Acc(Original),  Acc(R) ≥ Acc(C4.5),  Fid(R) ≥ Fid(Original),  Fid(R) ≥ Fid(C4.5)
+    Acc(R) ≥ Acc(Original),  Fid(R) ≥ Fid(Original)          (decisão INTERNA: só contra o Original equivalente, λ=0)
+    Acc(R) ≥ Acc(C4.5),      Fid(R) ≥ Fid(C4.5)              (só REPORTE na avaliação EXTERNA final; nunca entra na decisão)
 
 Mecanismo:
   1. Candidatos = Original (≡ Reloaded com λ=0, ponto seguro) + Reloaded com λ>0 (e calibrações opcionais), todos com o MESMO oráculo,
@@ -10,7 +11,9 @@ Mecanismo:
   2. Avaliação numa partição de SELEÇÃO interna (disjunta do ajuste): acurácia face aos rótulos reais, fidelidade face ao oráculo,
      complexidade (nós) e coerência semântica (proxy: taxa de uso da ontologia nos splits).
   3. Porta de proteção: um candidato semântico só é elegível se o limite inferior (bootstrap emparelhado, unilateral, nível ``alpha``) da
-     diferença de cada métrica face ao Original e ao C4.5 for ≥ −δ.
+     diferença de cada métrica face ao ORIGINAL EQUIVALENTE (λ=0) for ≥ −δ. O C4.5 NÃO participa na seleção/rejeição: usar um concorrente
+     na regra de decisão faria do Reloaded um meta-seletor dependente do concorrente e rejeitaria melhorias legítimas da ontologia sempre que
+     o oráculo fosse inferior ao C4.5. O C4.5 e o Original entram apenas em ``evaluate_external`` (teste independente, só para reporte).
   4. Frente de Pareto entre elegíveis; escolha por maximin da margem (pior condição), depois menos nós, depois λ menor.
   5. Se nenhum candidato semântico for elegível, devolve o Original equivalente (λ=0) com estado ``MIRRORED_ORIGINAL`` — NUNCA declarado como
      sucesso; se a seleção for pequena demais, ``INSUFFICIENT_EVIDENCE``.
@@ -30,7 +33,8 @@ import numpy as np
 
 SELECTOR_VERSION = "1.0"
 
-CONDITIONS = ("accuracy_vs_original", "accuracy_vs_c45", "fidelity_vs_original", "fidelity_vs_c45")
+CONDITIONS = ("accuracy_vs_original", "fidelity_vs_original")                      # decisão interna: SÓ contra o Original equivalente (λ=0)
+EXTERNAL_CONDITIONS = ("accuracy_vs_original", "accuracy_vs_c45", "fidelity_vs_original", "fidelity_vs_c45")   # reporte externo (nunca decide)
 
 STATUS_SELECTED = "SELECTED_SEMANTIC"
 STATUS_MIRRORED = "MIRRORED_ORIGINAL"
@@ -46,7 +50,6 @@ class SelectorConfig:
     n_bootstrap: int = 1000
     selection_fraction: float = 0.30
     min_selection_rows: int = 30       # abaixo disto não há evidência: espelha o Original
-    require_c45: bool = True           # exigir não-inferioridade também face ao C4.5 (se fornecido)
     random_state: int = 42
 
     def validate(self) -> None:
@@ -89,8 +92,6 @@ class SelectionResult:
     chosen_params: Dict[str, Any]
     rows: List[CandidateRow]
     reference_original: Dict[str, float]
-    reference_c45: Optional[Dict[str, float]]
-    original_vs_c45: Dict[str, Optional[float]]
     n_selection_rows: int
     pareto_front: List[str]
     reasons: List[str]
@@ -158,30 +159,20 @@ def select_from_predictions(
     y_oracle: Sequence,
     original_pred: Sequence,
     candidates: Sequence[Mapping[str, Any]],
-    c45_pred: Optional[Sequence] = None,
     original_nodes: int = 1,
-    c45_nodes: Optional[int] = None,
     config: SelectorConfig = SelectorConfig(),
     selection_oracle_queries: int = 0,
 ) -> SelectionResult:
     """Decide o candidato a partir de previsões na partição de seleção.
 
     ``candidates``: mapeamentos com ``name``, ``semantic_lambda``, ``semantic_calibration``, ``pred``, ``n_nodes``, ``coherence``.
+    A decisão depende só de ``y_true``, ``y_oracle``, ``original_pred`` e dos candidatos: NÃO há parâmetro do C4.5 (por desenho).
     """
     config.validate()
     y_true, y_oracle, original_pred = np.asarray(y_true), np.asarray(y_oracle), np.asarray(original_pred)
     n = len(y_true)
     orig_vec = per_instance_vectors(y_true, y_oracle, original_pred)
-    c45_vec = per_instance_vectors(y_true, y_oracle, c45_pred) if c45_pred is not None else None
     ref_o = {"accuracy": float(orig_vec["correct"].mean()), "fidelity": float(orig_vec["agree"].mean())} if n else {"accuracy": 0.0, "fidelity": 0.0}
-    ref_c = None if c45_vec is None else {"accuracy": float(c45_vec["correct"].mean()), "fidelity": float(c45_vec["agree"].mean())}
-
-    # Diagnóstico: o próprio Original cumpre não-inferioridade face ao C4.5? (se não, a cadeia completa é inviável neste dado)
-    original_vs_c45: Dict[str, Optional[float]] = {}
-    if c45_vec is not None and n:
-        for ci, cond in enumerate(("accuracy_vs_c45", "fidelity_vs_c45")):
-            original_vs_c45[cond] = bootstrap_lower_bound(
-                _condition_diff(orig_vec, c45_vec, cond), alpha=config.alpha, n_bootstrap=config.n_bootstrap, seed=_seed_for(config, 0, ci))
 
     rows: List[CandidateRow] = [CandidateRow(
         name="original", semantic_lambda=0.0, semantic_calibration=None, accuracy=ref_o["accuracy"], fidelity=ref_o["fidelity"],
@@ -192,21 +183,18 @@ def select_from_predictions(
         reasons.append(f"seleção com {n} linhas < {config.min_selection_rows}: sem evidência suficiente; devolve o Original equivalente")
         return SelectionResult(
             status=STATUS_INSUFFICIENT, chosen="original", chosen_params={"semantic_lambda": 0.0, "semantic_calibration": None},
-            rows=rows, reference_original=ref_o, reference_c45=ref_c, original_vs_c45=original_vs_c45, n_selection_rows=n,
+            rows=rows, reference_original=ref_o, n_selection_rows=n,
             pareto_front=["original"], reasons=reasons, config_fingerprint=config.fingerprint(),
             selection_oracle_queries=int(selection_oracle_queries))
 
-    use_c45 = bool(config.require_c45 and c45_vec is not None)
     for k, cand in enumerate(candidates, start=1):
         vec = per_instance_vectors(y_true, y_oracle, cand["pred"])
         row = CandidateRow(
             name=str(cand["name"]), semantic_lambda=float(cand["semantic_lambda"]), semantic_calibration=cand.get("semantic_calibration"),
             accuracy=float(vec["correct"].mean()), fidelity=float(vec["agree"].mean()), n_nodes=int(cand.get("n_nodes", 1)),
             coherence=float(cand.get("coherence", 0.0)))
-        conds = [c for c in CONDITIONS if use_c45 or not c.endswith("_c45")]
-        for ci, cond in enumerate(conds):
-            ref = c45_vec if cond.endswith("_c45") else orig_vec
-            lb = bootstrap_lower_bound(_condition_diff(vec, ref, cond), alpha=config.alpha, n_bootstrap=config.n_bootstrap, seed=_seed_for(config, k, ci))
+        for ci, cond in enumerate(CONDITIONS):
+            lb = bootstrap_lower_bound(_condition_diff(vec, orig_vec, cond), alpha=config.alpha, n_bootstrap=config.n_bootstrap, seed=_seed_for(config, k, ci))
             row.lower_bounds[cond] = lb
             if lb < -float(config.delta) - 1e-12:
                 row.failed_conditions.append(cond)
@@ -235,7 +223,7 @@ def select_from_predictions(
     return SelectionResult(
         status=status, chosen=chosen_row.name,
         chosen_params={"semantic_lambda": chosen_row.semantic_lambda, "semantic_calibration": chosen_row.semantic_calibration},
-        rows=rows, reference_original=ref_o, reference_c45=ref_c, original_vs_c45=original_vs_c45, n_selection_rows=n,
+        rows=rows, reference_original=ref_o, n_selection_rows=n,
         pareto_front=front_names, reasons=reasons, config_fingerprint=config.fingerprint(),
         selection_oracle_queries=int(selection_oracle_queries))
 
@@ -280,9 +268,9 @@ def select_reloaded_config(
     base_params: Optional[Mapping[str, Any]] = None,
     reloaded_fit_kwargs: Optional[Mapping[str, Any]] = None,
     config: SelectorConfig = SelectorConfig(),
-    c45_factory: Optional[Callable[[], Any]] = None,
 ) -> SelectionResult:
-    """Treina Original, C4.5 e os candidatos Reloaded na partição de ajuste e seleciona na de seleção (só dados de desenvolvimento).
+    """Treina Original e os candidatos Reloaded na partição de ajuste e seleciona na de seleção (só dados de desenvolvimento).
+    O C4.5 não é treinado nem consultado aqui: só entra em ``evaluate_external``.
 
     ``X_dev``/``y_dev``: desenvolvimento (NUNCA o teste). ``oracle``: o mesmo oráculo congelado para todos. ``base_params``: parâmetros comuns
     (orçamento, profundidade, ...). ``reloaded_fit_kwargs``: entradas semânticas do ``fit`` do Reloaded (profundidades, pesos, projetor, ...).
@@ -306,13 +294,6 @@ def select_reloaded_config(
     queries += int(getattr(original, "oracle_query_count_", 0) or 0)
     orig_pred = original.predict(Xs)
 
-    c45_pred = None
-    c45_nodes = None
-    if c45_factory is not None:
-        c45 = c45_factory()
-        c45.fit(Xf, yf)
-        c45_pred = c45.predict(Xs)
-
     cands: List[Dict[str, Any]] = []
     for lam in config.lambdas:
         for cal in config.calibrations:
@@ -323,12 +304,57 @@ def select_reloaded_config(
             cands.append({"name": name, "semantic_lambda": float(lam), "semantic_calibration": cal, "pred": m.predict(Xs),
                           "n_nodes": _nodes_of(m), "coherence": _coherence_of(m)})
     return select_from_predictions(
-        y_true=ys, y_oracle=y_oracle_sel, original_pred=orig_pred, candidates=cands, c45_pred=c45_pred,
-        original_nodes=_nodes_of(original), c45_nodes=c45_nodes, config=config, selection_oracle_queries=queries)
+        y_true=ys, y_oracle=y_oracle_sel, original_pred=orig_pred, candidates=cands,
+        original_nodes=_nodes_of(original), config=config, selection_oracle_queries=queries)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Avaliação EXTERNA independente (conjunto de teste; SÓ reporte — nunca decide nem retroalimenta a seleção).
+# ---------------------------------------------------------------------------------------------------------------------------
+def evaluate_external(
+    *,
+    y_true: Sequence,
+    y_oracle: Sequence,
+    original_pred: Sequence,
+    reloaded_pred: Sequence,
+    c45_pred: Optional[Sequence] = None,
+    selection: Optional[SelectionResult] = None,
+    alpha: float = 0.10,
+    n_bootstrap: int = 1000,
+    random_state: int = 42,
+) -> Dict[str, Any]:
+    """Relata Acc/Fid de Original, Reloaded e C4.5 no teste e as 4 condições «≥» com limites bootstrap emparelhados.
+
+    Cada condição devolve ``diff`` (estimativa pontual), ``lower``/``upper`` (limites unilaterais ``alpha`` e ``1-alpha``), ``satisfied`` (diff ≥ 0) e
+    ``strict`` (lower > 0). ``mirrored`` indica que o Reloaded escolhido foi o Original equivalente. Uma condição não satisfeita NÃO é corrigida nem
+    escondida: é o resultado (p.ex. ``HIERARCHY_INFEASIBLE`` quando o próprio Original não supera o C4.5).
+    """
+    y_true, y_oracle = np.asarray(y_true), np.asarray(y_oracle)
+    vecs = {"original": per_instance_vectors(y_true, y_oracle, original_pred), "reloaded": per_instance_vectors(y_true, y_oracle, reloaded_pred)}
+    if c45_pred is not None:
+        vecs["c45"] = per_instance_vectors(y_true, y_oracle, c45_pred)
+    out: Dict[str, Any] = {"models": {k: {"accuracy": float(v["correct"].mean()), "fidelity": float(v["agree"].mean())} for k, v in vecs.items()},
+                           "conditions": {}, "n_test": int(len(y_true)), "used_for_selection": False}
+    for ci, cond in enumerate(EXTERNAL_CONDITIONS):
+        ref = "c45" if cond.endswith("_c45") else "original"
+        if ref not in vecs:
+            out["conditions"][cond] = None
+            continue
+        key = "correct" if cond.startswith("accuracy") else "agree"
+        d = vecs["reloaded"][key] - vecs[ref][key]
+        lo = bootstrap_lower_bound(d, alpha=alpha, n_bootstrap=n_bootstrap, seed=random_state * 7919 + ci)
+        hi = -bootstrap_lower_bound(-d, alpha=alpha, n_bootstrap=n_bootstrap, seed=random_state * 7919 + 50 + ci)
+        diff = float(d.mean())
+        out["conditions"][cond] = {"diff": diff, "lower": lo, "upper": hi, "satisfied": bool(diff >= 0.0), "strict": bool(lo > 1e-12)}
+    if selection is not None:
+        out["selection_status"] = selection.status
+        out["mirrored"] = bool(selection.status != STATUS_SELECTED)
+    return out
 
 
 __all__ = [
-    "SelectorConfig", "SelectionResult", "CandidateRow", "select_from_predictions", "select_reloaded_config", "bootstrap_lower_bound",
+    "SelectorConfig", "SelectionResult", "CandidateRow", "select_from_predictions", "select_reloaded_config", "evaluate_external", "bootstrap_lower_bound",
+    "EXTERNAL_CONDITIONS",
     "per_instance_vectors", "pareto_front_indices", "SELECTOR_VERSION", "CONDITIONS",
     "STATUS_SELECTED", "STATUS_MIRRORED", "STATUS_INSUFFICIENT",
 ]
