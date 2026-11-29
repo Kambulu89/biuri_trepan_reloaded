@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF xmlns="http://onto-finallife-uti.org/ontology#" xml:base="http://onto-finallife-uti.org/ontology" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:skos="http://www.w3.org/2004/02/skos/core#" xmlns:time="http://www.w3.org/2006/time#">
+  <owl:Ontology rdf:about="http://onto-finallife-uti.org/ontology"><rdfs:comment>OntoFinalLife-UTI convertida de RDF para OWL (TBox) para o BIURI: classes, propriedades de objeto e de dados do original; removidos regras SWRL, individuos (NamedIndividual), owl:imports (time, prov-o) e listas anonimas; rdfs:label sem xml:lang; propriedades de dados 1-para-1 com as colunas do ARFF.</rdfs:comment></owl:Ontology>
+  <owl:AnnotationProperty rdf:about="http://onto-finallife-uti.org/ontology#biuriColumnName"/><owl:AnnotationProperty rdf:about="http://onto-finallife-uti.org/ontology#biuriDataType"/><owl:AnnotationProperty rdf:about="http://onto-finallife-uti.org/ontology#biuriIsTarget"/><owl:AnnotationProperty rdf:about="http://onto-finallife-uti.org/ontology#biuriClassOrder"/>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ValueConflict">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicalEntity"/>
+    <rdfs:label>Conflicto de valores</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#FamilyMember">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:label>Familiar</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Bioethicist">
+    <rdfs:label>Bioeticista</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#HealthcareProfessional"/>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicsCommitteeMember"/>
+    <rdfs:comment xml:lang="es">Miembro del comité de ética clínica.</rdfs:comment>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasPrognosis">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#Prognosis"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#MultipleOrganFailureSyndrome">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:label>Síndrome de fallo multiorgánico</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#LegalEntity">
+    <rdfs:label>Entidad del marco legal</rdfs:label>
+    <rdfs:comment xml:lang="es">Superclase de las entidades relativas a validez legal e institucional de las decisiones.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RespiratoryFailure">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#OrganFailure"/>
+    <rdfs:label>Fallo respiratorio</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#SerumCreatinine">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#RenalBiomarker"/>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LaboratoryTest"/>
+    <rdfs:label>Creatinina sérica</rdfs:label>
+    <skos:exactMatch rdf:resource="http://loinc.org/2160-0"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#VasoactiveSupport">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Soporte vasoactivo</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#PEEP">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#RespiratoryParameter"/>
+    <rdfs:label>Presión positiva al final de la espiración (PEEP)</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#TemporalEntity">
+    <rdfs:label>Entidad temporal</rdfs:label>
+    <rdfs:comment xml:lang="es">Alineada con time:TemporalEntity de la TIME Ontology (W3C).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#CardiovascularFailure">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#OrganFailure"/>
+    <rdfs:label>Fallo cardiovascular</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasDecision">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#Decision"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasPrinciple">
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#EthicalPrinciple"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ClinicalState">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/>
+    <rdfs:label>Estado clínico</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RenalBiomarker">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Biomarker"/>
+    <rdfs:label>Biomarcador renal</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#MultipleOrganFailureSituation">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:label>Situación de fallo multiorgánico</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasAdvanceDirective">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#AdvanceDirective"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#TotalBilirubin">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#HepaticBiomarker"/>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LaboratoryTest"/>
+    <rdfs:label>Bilirrubina total</rdfs:label>
+    <skos:exactMatch rdf:resource="http://loinc.org/1975-2"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#appliesJurisdiction">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#LegalValidity"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#Jurisdiction"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasOrganFailure">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#OrganFailure"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#InstitutionalPolicy">
+    <rdfs:label>Política institucional</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Nurse">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#HealthcareProfessional"/>
+    <rdfs:label>Enfermero/a</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasDecisionTime">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasReversalPotential">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#HepaticFailure">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#OrganFailure"/>
+    <rdfs:label>Fallo hepático</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#VasoactiveDose">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:label>Dosis de fármaco vasoactivo</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#QualityOfLife">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#PatientValue"/>
+    <rdfs:label>Calidad de vida</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#HepaticBiomarker">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Biomarker"/>
+    <rdfs:label>Biomarcador hepático</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Prognosis">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/>
+    <rdfs:label>Pronóstico</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#TreatmentWindow">
+    <rdfs:label>Ventana terapéutica</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TemporalEntity"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#Interval"/>
+    <rdfs:comment xml:lang="es">Intervalo temporal durante el cual una opción de tratamiento es clínicamente viable (usado en Regla 8).</rdfs:comment>
+    <rdfs:comment xml:lang="es">Se relaciona con time:hasBeginning y time:hasDuration para expresar el inicio y la duración disponible antes de que una opción terapéutica deje de ser viable.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#EvidenceBasedRecommendation">
+    <rdfs:label>Recomendación basada en evidencia</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasSeverityScoreValue">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasTemporalValidity">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RespiratoryParameter">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:label>Parámetro respiratorio</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Decision">
+    <rdfs:label>Decisión</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#basedOnPrinciple">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#EthicalPrinciple"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#OrganFailure">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/>
+    <rdfs:label>Fallo de órgano</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#InformedConsent">
+    <rdfs:label>Consentimiento informado</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#produces">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#Decision"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ComfortMeasures">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Medidas de confort</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#QualityDecision">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Decision"/>
+    <rdfs:label>Decisión de calidad</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasUrgency">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasTimestamp">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#DirectiveValidityPeriod">
+    <rdfs:label>Periodo de validez de la directiva anticipada</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TemporalEntity"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#Interval"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#APACHEIIScore">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/>
+    <rdfs:label>Puntuación APACHE II</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#generatesAuditTrail">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#LegalFramework">
+    <rdfs:label>Marco legal aplicable</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasEthicalConsistency">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#PatientAdvocate">
+    <rdfs:label>Defensor del paciente</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicsCommitteeMember"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Chaplain">
+    <rdfs:label>Capellán / asistente espiritual</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicsCommitteeMember"/>
+    <rdfs:comment xml:lang="es">Participa en el comité de ética; atiende la dimensión espiritual.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#DecisionTimestamp">
+    <rdfs:label>Marca temporal de la decisión</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TemporalEntity"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#Instant"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#LimitTreatment">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Limitación del esfuerzo terapéutico (LET)</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#expressesPreference">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#AdvanceDirective"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#PatientValue"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#DecisionProcess">
+    <rdfs:label>Proceso de decisión</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasTimeWindow">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:comment>Ventana temporal en horas.</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasBiomarkerValue">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Biomarker"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double"/>
+    <rdfs:label>tiene valor de biomarcador</rdfs:label>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#PerfusionBiomarker">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Biomarker"/>
+    <rdfs:label>Biomarcador de perfusión tisular</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasSymptomBurden">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:comment>Escala 0-10.</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ValuesAlignedOption">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Opción alineada con los valores</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#EthicalEntity">
+    <rdfs:comment>Superclase de las entidades del dominio ético-deliberativo.</rdfs:comment>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasConsensusAttempts">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ReevaluationPeriod">
+    <rdfs:label>Periodo de reevaluación</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TemporalEntity"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#Interval"/>
+    <rdfs:comment xml:lang="es">Ventana de 7 días (168h) tras la cual una decisión reversible debe reevaluarse (Regla 14).</rdfs:comment>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasTemporalExtent">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#TemporalEntity"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#FiO2">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#RespiratoryParameter"/>
+    <rdfs:label>Fracción inspirada de oxígeno (FiO2)</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RefractorySufferingSituation">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:label>Situación de sufrimiento refractario</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#requiresConsultation">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#EthicsCommittee"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#SOFAScore">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/>
+    <rdfs:label>Puntuación SOFA (Sequential Organ Failure Assessment)</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#recordsRefractorySuffering">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Agent">
+    <rdfs:label>Agente</rdfs:label>
+    <rdfs:comment>Superclase de médico, enfermero, familiar, comité de ética.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#GlasgowComaScale">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/>
+    <rdfs:label>Escala de coma de Glasgow</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#PatientValue">
+    <rdfs:label>Valor del paciente</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasDisagreementWith">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:label>tiene desacuerdo con</rdfs:label>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Situation_Futility">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+    <rdfs:label>Situación de futilidad terapéutica</rdfs:label>
+    <rdfs:comment>Inferida por la Regla 1 cuando la probabilidad de supervivencia &lt; 0.01.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#NorepinephrineDose">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#VasoactiveDose"/>
+    <rdfs:label>Dosis de norepinefrina</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#SeverityScore">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:label>Escala de gravedad</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#basedOn">
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#SerumLactate">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#PerfusionBiomarker"/>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LaboratoryTest"/>
+    <rdfs:label>Lactato sérico</rdfs:label>
+    <skos:exactMatch rdf:resource="http://loinc.org/2524-7"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasClinicalAlignment">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#DocumentedValueAlignment">
+    <rdfs:label>Alineación de valores documentada</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RenalFailure">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#OrganFailure"/>
+    <rdfs:label>Fallo renal</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#LaboratoryTest">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:label>Prueba de laboratorio</rdfs:label>
+    <skos:exactMatch rdf:resource="http://loinc.org"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Intensivist">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#HealthcareProfessional"/>
+    <rdfs:label>Intensivista</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasDirectiveValidity">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#AdvanceDirective"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#DirectiveValidityPeriod"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#PrincipleViolation">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicalEntity"/>
+    <rdfs:label>Violación de principio</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#IndicatedPalliativeCare">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#PalliativeCare"/>
+    <rdfs:label>Cuidados paliativos indicados</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasSeverity">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#SocialWorker">
+    <rdfs:label>Trabajador/a social</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#HealthcareProfessional"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#EthicsCommittee">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicalEntity"/>
+    <rdfs:label>Comité de ética clínica</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Decision_Withdrawal">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LimitTreatment"/>
+    <rdfs:label>Retirada progresiva del soporte vital</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#expressesValue">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#PatientValue"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#AttendingPhysician">
+    <rdfs:label>Médico responsable / intensivista tratante</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Intensivist"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasGuidelineRecommendation">
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasReevaluationThreshold">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:comment>Umbral en horas (168h = 7 días).</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#EthicalPrinciple">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicalEntity"/>
+    <rdfs:label>Principio ético</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#AccountabilityProtocol">
+    <rdfs:label>Protocolo de responsabilidad</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+    <rdfs:comment xml:lang="es">Define quién decide en última instancia ante desacuerdo entre la ontología y el equipo clínico (limitación discutida en la Sección 8.3).</rdfs:comment>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasDecisionProcess">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Option_Against_Values">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicalEntity"/>
+    <rdfs:label>Opción terapéutica contraria a los valores del paciente</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ClinicalAnalysis">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/>
+    <rdfs:label>Análisis clínico</rdfs:label>
+    <rdfs:comment>Categoría que agrupa mediciones de laboratorio, escalas y parámetros fisiológicos de UCI.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#LegalValidity">
+    <rdfs:label>Validez legal de la decisión</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+    <rdfs:comment xml:lang="es">Representa si una decisión es legalmente válida en un contexto institucional y jurisdiccional específico (CQ4).</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ClinicalEntity">
+    <rdfs:comment>Superclase de todas las entidades del dominio clínico.</rdfs:comment>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RequiresReevaluation">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Decision"/>
+    <rdfs:label>Decisión que requiere reevaluación</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Biomarker">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:label>Biomarcador</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#TreatmentOption">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/>
+    <rdfs:label>Opción terapéutica</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Patient_ICU">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/>
+    <rdfs:label>Paciente UCI</rdfs:label>
+    <rdfs:comment>Paciente ingresado en la Unidad de Cuidados Intensivos.</rdfs:comment>
+    <skos:exactMatch rdf:resource="http://snomed.info/id/116154003"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasSurvivalProbability">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Prognosis"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double"/>
+    <rdfs:comment>Probabilidad de supervivencia a 30 días, valor entre 0 y 1.</rdfs:comment>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasLegalValidity">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#LegalValidity"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasTreatmentWindow">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentWindow"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#PalliativeCare">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Cuidados paliativos</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#AdvanceDirective">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#EthicalEntity"/>
+    <rdfs:label>Directiva anticipada / voluntad anticipada</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasConsensus">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RequiresMediation">
+    <rdfs:label>Requiere mediación</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasStrengthOfRecommendation">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Jurisdiction">
+    <rdfs:label>Jurisdicción</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RenalReplacementTherapy">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Terapia de reemplazo renal</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasClinicalState">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#governedByPolicy">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#InstitutionalPolicy"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasBenefit">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#EthicsCommitteeMember">
+    <rdfs:label>Miembro del comité de ética</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+    <rdfs:comment xml:lang="es">Superclase de Bioethicist, Chaplain y PatientAdvocate cuando actúan en el comité.</rdfs:comment>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasPatientPreference">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#PatientValue"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasAnalysis">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:label>tiene análisis clínico</rdfs:label>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#measuredAt">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalAnalysis"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#HealthcareProfessional">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasTreatmentOption">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#Guardianship">
+    <rdfs:label>Tutela / representación legal</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#LegalEntity"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasProbabilitySurvival">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#double"/>
+  </owl:DatatypeProperty>
+  <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#exactMatch">
+  </owl:AnnotationProperty>
+  <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/date">
+  </owl:AnnotationProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#CompleteDocumentation">
+    <rdfs:label>Documentación completa</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#InvasiveMechanicalVentilation">
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/>
+    <rdfs:label>Ventilación mecánica invasiva</rdfs:label>
+    <skos:exactMatch rdf:resource="http://snomed.info/id/40617009"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#RespiratoryTherapist">
+    <rdfs:label>Terapeuta respiratorio</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#HealthcareProfessional"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#hasPriority">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#compatibleWith">
+    <rdfs:comment>Relaciona una opción terapéutica con un valor del paciente.</rdfs:comment>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasRiskOfHarm">
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#incompatibleWith">
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#documentedBy">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Decision"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://onto-finallife-uti.org/ontology#hasAgent">
+    <rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#DecisionProcess"/>
+    <rdfs:range rdf:resource="http://onto-finallife-uti.org/ontology#Agent"/>
+  </owl:ObjectProperty>
+  <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/creator">
+  </owl:AnnotationProperty>
+  <owl:Class rdf:about="http://onto-finallife-uti.org/ontology#ClinicalHistory"><rdfs:subClassOf rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalEntity"/><rdfs:label>Antecedentes e historial clinico</rdfs:label></owl:Class>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Edad"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#Patient_ICU"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/><rdfs:label>Edad</rdfs:label><biuriColumnName>Edad</biuriColumnName><biuriDataType>numeric</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Antecedentes"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalHistory"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/><rdfs:label>Antecedentes</rdfs:label><biuriColumnName>Antecedentes</biuriColumnName><biuriDataType>categorical</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Causas_de_ingreso_en_UTI"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/><rdfs:label>Causas_de_ingreso_en_UTI</rdfs:label><biuriColumnName>Causas_de_ingreso_en_UTI</biuriColumnName><biuriDataType>categorical</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Tratamiento"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#TreatmentOption"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/><rdfs:label>Tratamiento</rdfs:label><biuriColumnName>Tratamiento</biuriColumnName><biuriDataType>categorical</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Sepsis"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/><rdfs:label>Sepsis</rdfs:label><biuriColumnName>Sepsis</biuriColumnName><biuriDataType>categorical</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Enfermedad_Oncologica"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalHistory"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/><rdfs:label>Enfermedad_Oncologica</rdfs:label><biuriColumnName>Enfermedad_Oncologica</biuriColumnName><biuriDataType>categorical</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Apache_II_Mortalidad_Pct"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/><rdfs:label>Apache_II_Mortalidad_Pct</rdfs:label><biuriColumnName>Apache_II_Mortalidad_Pct</biuriColumnName><biuriDataType>numeric</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Escala_SOFA"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/><rdfs:label>Escala_SOFA</rdfs:label><biuriColumnName>Escala_SOFA</biuriColumnName><biuriDataType>numeric</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Puntuacion_IMC_de_Charlson"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/><rdfs:label>Puntuacion_IMC_de_Charlson</rdfs:label><biuriColumnName>Puntuacion_IMC_de_Charlson</biuriColumnName><biuriDataType>numeric</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Escala_Karnofsky"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#SeverityScore"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/><rdfs:label>Escala_Karnofsky</rdfs:label><biuriColumnName>Escala_Karnofsky</biuriColumnName><biuriDataType>numeric</biuriDataType></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="http://onto-finallife-uti.org/ontology#Refractariedad_al_Tratamiento"><rdfs:domain rdf:resource="http://onto-finallife-uti.org/ontology#ClinicalState"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/><rdfs:label>Refractariedad_al_Tratamiento</rdfs:label><biuriColumnName>Refractariedad_al_Tratamiento</biuriColumnName><biuriDataType>categorical</biuriDataType><biuriIsTarget rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</biuriIsTarget><biuriClassOrder>Si,No</biuriClassOrder></owl:DatatypeProperty>
+</rdf:RDF>

@@ -1,0 +1,240 @@
+{
+ "seed": 7,
+ "data": "UTI sintético (ARFF gerado, 300 linhas; dev=210, teste=90)",
+ "ontology": "correta",
+ "unit": {
+  "protocol_version": "3a.1",
+  "test_used_for_selection": false,
+  "test_hash": "88694d02ee66658b4e4f6629907ce2a94700aadac94d752e81e04c6e220e9372",
+  "n_dev": 210,
+  "n_test": 90,
+  "disjointness_checked_by_ids": true,
+  "selection": {
+   "status": "MIRRORED_ORIGINAL",
+   "chosen": "original",
+   "chosen_params": {
+    "semantic_lambda": 0.0,
+    "semantic_calibration": null
+   },
+   "oracle_nested": true,
+   "n_selection_rows": 63,
+   "oracle_label_agreement_selection": 0.6507936507936508
+  },
+  "mirrored": true,
+  "rows": {
+   "selector": 86666,
+   "final_O_T": 9357,
+   "final_R": 9357,
+   "R_total": 96023,
+   "O_T_tuned_total": 93801,
+   "O_T_tuned_overshoot": 0,
+   "O_T_tuned_variants": 9,
+   "ratio_final_R_over_final_O": 1.0,
+   "R_breakdown": {
+    "total": 9357,
+    "original_portion": 9357,
+    "semantic_portion": 0,
+    "reused": 0
+   }
+  },
+  "O_T_tuned": {
+   "chosen_seed": 48,
+   "n_variants": 9,
+   "rows_selection_stage": 84325,
+   "rows_final_fit": 9476,
+   "budget_rows": 96023,
+   "rows_total": 93801,
+   "overshoot": 0
+  },
+  "level1_R_vs_O_T": {
+   "models": {
+    "original": {
+     "accuracy": 0.7,
+     "fidelity": 0.7555555555555555
+    },
+    "reloaded": {
+     "accuracy": 0.7,
+     "fidelity": 0.7555555555555555
+    },
+    "c45": {
+     "accuracy": 0.6555555555555556,
+     "fidelity": 0.7333333333333333
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "satisfied": true,
+     "strict": false
+    },
+    "accuracy_vs_c45": {
+     "diff": 0.044444444444444446,
+     "lower": -0.011111111111111112,
+     "upper": 0.1,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_original": {
+     "diff": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_c45": {
+     "diff": 0.022222222222222223,
+     "lower": -0.03333333333333333,
+     "upper": 0.07777777777777778,
+     "satisfied": true,
+     "strict": false
+    }
+   },
+   "n_test": 90,
+   "used_for_selection": false,
+   "selection_status": "MIRRORED_ORIGINAL",
+   "mirrored": true
+  },
+  "level1_R_vs_O_T_tuned": {
+   "models": {
+    "original": {
+     "accuracy": 0.6777777777777778,
+     "fidelity": 0.8
+    },
+    "reloaded": {
+     "accuracy": 0.7,
+     "fidelity": 0.7555555555555555
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": 0.022222222222222223,
+     "lower": -0.03333333333333333,
+     "upper": 0.07777777777777778,
+     "satisfied": true,
+     "strict": false
+    },
+    "accuracy_vs_c45": null,
+    "fidelity_vs_original": {
+     "diff": -0.044444444444444446,
+     "lower": -0.1111111111111111,
+     "upper": 0.022222222222222223,
+     "satisfied": false,
+     "strict": false
+    },
+    "fidelity_vs_c45": null
+   },
+   "n_test": 90,
+   "used_for_selection": false,
+   "selection_status": "MIRRORED_ORIGINAL",
+   "mirrored": true
+  },
+  "O_T_tuned_vs_O_T": {
+   "models": {
+    "original": {
+     "accuracy": 0.7,
+     "fidelity": 0.7555555555555555
+    },
+    "reloaded": {
+     "accuracy": 0.6777777777777778,
+     "fidelity": 0.8
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": -0.022222222222222223,
+     "lower": -0.07777777777777778,
+     "upper": 0.03333333333333333,
+     "satisfied": false,
+     "strict": false
+    },
+    "accuracy_vs_c45": null,
+    "fidelity_vs_original": {
+     "diff": 0.044444444444444446,
+     "lower": -0.012222222222222159,
+     "upper": 0.1111111111111111,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_c45": null
+   },
+   "n_test": 90,
+   "used_for_selection": false
+  },
+  "fidelity_to_frozen_mlp": {
+   "O_T": 0.7555555555555555,
+   "O_T_tuned": 0.8,
+   "R": 0.7555555555555555,
+   "C45": 0.7333333333333333
+  },
+  "historical_original": {
+   "accuracy": 0.6888888888888889,
+   "fidelity_teacher": 0.7666666666666667,
+   "fidelity_frozen_mlp": 0.7666666666666667
+  },
+  "oracle_type": "_AlignedOracleView",
+  "seconds": 111.1,
+  "dev_rows": 210,
+  "final_oracle_label_agreement_on_dev": 0.9666666666666667
+ },
+ "mlp_trained": true,
+ "gui_models_test": {
+  "MLP Original": {
+   "fidelity_kind": null,
+   "precision": 68.9028910303929,
+   "fidelity": 0.0,
+   "accuracy": 71.9888888888889,
+   "sample_size": 90,
+   "balanced_accuracy": 64.16666666666666,
+   "macro_f1": 64.94781118554292,
+   "oracle": "rótulo real",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": null,
+   "fidelity_to_mlp_original": null
+  },
+  "Trepan-Original": {
+   "fidelity_kind": "oracle",
+   "precision": 63.92857142857142,
+   "fidelity": 76.66666666666667,
+   "accuracy": 68.8211111111111,
+   "sample_size": 90,
+   "balanced_accuracy": 60.83333333333333,
+   "macro_f1": 61.23076923076923,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 76.66666666666667,
+   "fidelity_to_mlp_original": 76.66666666666667
+  },
+  "C4.5-Nativo": {
+   "fidelity_kind": "agreement",
+   "precision": 57.38461538461539,
+   "fidelity": 68.88888888888889,
+   "accuracy": 63.23666666666665,
+   "sample_size": 90,
+   "balanced_accuracy": 56.666666666666664,
+   "macro_f1": 56.800000000000004,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 68.88888888888889,
+   "fidelity_to_mlp_original": 68.88888888888889
+  },
+  "Trepan-Reloaded": {
+   "fidelity_kind": "oracle",
+   "precision": 59.73393900064893,
+   "fidelity": 82.22222222222221,
+   "accuracy": 65.30888888888887,
+   "sample_size": 90,
+   "balanced_accuracy": 58.333333333333336,
+   "macro_f1": 58.54999257168325,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 82.22222222222221,
+   "fidelity_to_mlp_original": 82.22222222222221
+  }
+ }
+}

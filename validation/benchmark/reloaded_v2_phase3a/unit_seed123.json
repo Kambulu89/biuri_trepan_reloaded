@@ -1,0 +1,240 @@
+{
+ "seed": 123,
+ "data": "UTI sintético (ARFF gerado, 300 linhas; dev=210, teste=90)",
+ "ontology": "correta",
+ "unit": {
+  "protocol_version": "3a.1",
+  "test_used_for_selection": false,
+  "test_hash": "9dd8cd956a0794186ad0b555ec70636257edd24224d3d821ca639f80cfbc4902",
+  "n_dev": 210,
+  "n_test": 90,
+  "disjointness_checked_by_ids": true,
+  "selection": {
+   "status": "MIRRORED_ORIGINAL",
+   "chosen": "original",
+   "chosen_params": {
+    "semantic_lambda": 0.0,
+    "semantic_calibration": null
+   },
+   "oracle_nested": true,
+   "n_selection_rows": 63,
+   "oracle_label_agreement_selection": 0.6507936507936508
+  },
+  "mirrored": true,
+  "rows": {
+   "selector": 80448,
+   "final_O_T": 8808,
+   "final_R": 8808,
+   "R_total": 89256,
+   "O_T_tuned_total": 80451,
+   "O_T_tuned_overshoot": 0,
+   "O_T_tuned_variants": 8,
+   "ratio_final_R_over_final_O": 1.0,
+   "R_breakdown": {
+    "total": 8808,
+    "original_portion": 8808,
+    "semantic_portion": 0,
+    "reused": 0
+   }
+  },
+  "O_T_tuned": {
+   "chosen_seed": 47,
+   "n_variants": 8,
+   "rows_selection_stage": 71551,
+   "rows_final_fit": 8900,
+   "budget_rows": 89256,
+   "rows_total": 80451,
+   "overshoot": 0
+  },
+  "level1_R_vs_O_T": {
+   "models": {
+    "original": {
+     "accuracy": 0.7,
+     "fidelity": 0.7666666666666667
+    },
+    "reloaded": {
+     "accuracy": 0.7,
+     "fidelity": 0.7666666666666667
+    },
+    "c45": {
+     "accuracy": 0.7333333333333333,
+     "fidelity": 0.7555555555555555
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "satisfied": true,
+     "strict": false
+    },
+    "accuracy_vs_c45": {
+     "diff": -0.03333333333333333,
+     "lower": -0.1,
+     "upper": 0.03333333333333333,
+     "satisfied": false,
+     "strict": false
+    },
+    "fidelity_vs_original": {
+     "diff": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_c45": {
+     "diff": 0.011111111111111112,
+     "lower": -0.05555555555555555,
+     "upper": 0.07777777777777778,
+     "satisfied": true,
+     "strict": false
+    }
+   },
+   "n_test": 90,
+   "used_for_selection": false,
+   "selection_status": "MIRRORED_ORIGINAL",
+   "mirrored": true
+  },
+  "level1_R_vs_O_T_tuned": {
+   "models": {
+    "original": {
+     "accuracy": 0.7444444444444445,
+     "fidelity": 0.7444444444444445
+    },
+    "reloaded": {
+     "accuracy": 0.7,
+     "fidelity": 0.7666666666666667
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": -0.044444444444444446,
+     "lower": -0.1,
+     "upper": 0.011111111111111112,
+     "satisfied": false,
+     "strict": false
+    },
+    "accuracy_vs_c45": null,
+    "fidelity_vs_original": {
+     "diff": 0.022222222222222223,
+     "lower": -0.03333333333333333,
+     "upper": 0.07777777777777778,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_c45": null
+   },
+   "n_test": 90,
+   "used_for_selection": false,
+   "selection_status": "MIRRORED_ORIGINAL",
+   "mirrored": true
+  },
+  "O_T_tuned_vs_O_T": {
+   "models": {
+    "original": {
+     "accuracy": 0.7,
+     "fidelity": 0.7666666666666667
+    },
+    "reloaded": {
+     "accuracy": 0.7444444444444445,
+     "fidelity": 0.7444444444444445
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": 0.044444444444444446,
+     "lower": -0.011111111111111112,
+     "upper": 0.1,
+     "satisfied": true,
+     "strict": false
+    },
+    "accuracy_vs_c45": null,
+    "fidelity_vs_original": {
+     "diff": -0.022222222222222223,
+     "lower": -0.07777777777777778,
+     "upper": 0.03333333333333333,
+     "satisfied": false,
+     "strict": false
+    },
+    "fidelity_vs_c45": null
+   },
+   "n_test": 90,
+   "used_for_selection": false
+  },
+  "fidelity_to_frozen_mlp": {
+   "O_T": 0.7666666666666667,
+   "O_T_tuned": 0.7444444444444445,
+   "R": 0.7666666666666667,
+   "C45": 0.7555555555555555
+  },
+  "historical_original": {
+   "accuracy": 0.7,
+   "fidelity_teacher": 0.7666666666666667,
+   "fidelity_frozen_mlp": 0.7666666666666667
+  },
+  "oracle_type": "_AlignedOracleView",
+  "seconds": 54.4,
+  "dev_rows": 210,
+  "final_oracle_label_agreement_on_dev": 1.0
+ },
+ "mlp_trained": true,
+ "gui_models_test": {
+  "MLP Original": {
+   "fidelity_kind": null,
+   "precision": 56.7552289429056,
+   "fidelity": 0.0,
+   "accuracy": 61.88888888888887,
+   "sample_size": 90,
+   "balanced_accuracy": 56.7552289429056,
+   "macro_f1": 56.7552289429056,
+   "oracle": "rótulo real",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": null,
+   "fidelity_to_mlp_original": null
+  },
+  "Trepan-Original": {
+   "fidelity_kind": "oracle",
+   "precision": 64.58333333333334,
+   "fidelity": 76.66666666666667,
+   "accuracy": 69.84666666666666,
+   "sample_size": 90,
+   "balanced_accuracy": 60.68400226116451,
+   "macro_f1": 61.12621980483123,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 76.66666666666667,
+   "fidelity_to_mlp_original": 76.66666666666667
+  },
+  "C4.5-Nativo": {
+   "fidelity_kind": "agreement",
+   "precision": 61.76470588235294,
+   "fidelity": 70.0,
+   "accuracy": 67.45222222222222,
+   "sample_size": 90,
+   "balanced_accuracy": 59.94912379875637,
+   "macro_f1": 60.32831737346102,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 70.0,
+   "fidelity_to_mlp_original": 70.0
+  },
+  "Trepan-Reloaded": {
+   "fidelity_kind": "oracle",
+   "precision": 62.5,
+   "fidelity": 81.11111111111111,
+   "accuracy": 67.3911111111111,
+   "sample_size": 90,
+   "balanced_accuracy": 61.758055398530246,
+   "macro_f1": 62.03636363636363,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 81.11111111111111,
+   "fidelity_to_mlp_original": 81.11111111111111
+  }
+ }
+}

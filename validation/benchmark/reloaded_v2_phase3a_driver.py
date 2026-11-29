@@ -1,0 +1,105 @@
+import faulthandler,signal; faulthandler.register(signal.SIGUSR1,all_threads=True)
+"""Executa o fluxo INTERATIVO da GUI do BIURI em modo offscreen (sem alterar o código do BIURI): carrega ARFF (+OWL), treina, compara métricas e imprime o que a aplicação mostra."""
+import os, sys, time, json, re
+os.environ["QT_QPA_PLATFORM"]="offscreen"
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from PyQt6.QtWidgets import QApplication, QMessageBox
+msgs=[]
+for n in ("warning","information","critical","question"):
+    setattr(QMessageBox,n,staticmethod(lambda *a,_n=n,**k:(msgs.append((_n,str(a[1:3]))),QMessageBox.StandardButton.Ok)[1]))
+QMessageBox.exec=lambda self,*a:(print("ERRBOX",self.text(),"|",self.informativeText(),"|",self.detailedText()[-1500:],flush=True),0)[1]
+
+import numpy as _np
+import core.trepan_reloaded_extractor as _E, core.trepan_reloaded_historical as _H
+CAP={"fits":[],"X_dev":None,"y_dev":None}
+_ot=_E.tune_scientific_trepan
+def _tw(X,y,*a,**k):
+    CAP["X_dev"]=_np.array(X,dtype=float); CAP["y_dev"]=_np.array(y); return _ot(X,y,*a,**k)
+_E.tune_scientific_trepan=_tw
+_of=_H.TrepanReloadedClassifier.fit
+def _fw(self,X,y=None,**kw):
+    CAP["fits"].append({"n":len(X),"params":self.get_params(deep=False),"kw":dict(kw),"X":_np.array(X,dtype=float)})
+    return _of(self,X,y,**kw)
+_H.TrepanReloadedClassifier.fit=_fw
+app=QApplication([])
+from gui.biuri_app_complete import BiuriApp
+arff, owl, out = sys.argv[1], (sys.argv[2] if sys.argv[2]!="-" else None), sys.argv[3]
+w=BiuriApp(); w.show()
+texts=[]; _o=w.show_results
+w.show_results=lambda t,*a,**k:(texts.append(str(t)),_o(t,*a,**k))[1]
+_f=w._on_training_finished; w._on_training_finished=lambda r,d:(print('FINISHED',{k:(str(v)[:600]) for k,v in r.items()},flush=True),_f(r,d))[1]
+_g=w._on_training_failed; w._on_training_failed=lambda e,d:(print('FAILED',str(e)[:1500],flush=True),_g(e,d))[1]
+w.load_data_from_file(arff)
+if owl: print("ontologia carregada:", w.load_ontology_from_file(owl))
+print("ESQUEMA",w.arff_meta.get("target"),w.arff_meta.get("classes"),flush=True); w.train_model(); print("MSGS",msgs,flush=True)
+t0=time.time()
+import threading
+while time.time()-t0<(600 if w.mlp_model is None and getattr(w,"_training_worker",None) is None else 3000):
+    app.processEvents(); time.sleep(0.05)
+    wk=getattr(w,"_training_worker",None)
+    if int(time.time()-t0)%20==0 and not globals().get('_l')==int(time.time()): globals()['_l']=int(time.time()); print('TXT',texts[-3:],flush=True); print('ST',time.time()-t0,wk,wk and wk.isRunning(),w.mlp_model is not None,[t.name for t in threading.enumerate()],flush=True)
+    if wk is not None and not wk.isRunning() and getattr(w,"mlp_model",None) is not None: break
+for _ in range(60): app.processEvents(); time.sleep(0.05)
+dur=time.time()-t0
+try:
+    w.compare_metrics()
+except Exception as e: print("compare ERR",repr(e)[:300],flush=True)
+t1=time.time()
+def _md():
+    mw=getattr(w,"metrics_widget",None); v=getattr(mw,"metrics_visualizer",None); return getattr(v,"models_data",{}) if v else {}
+while time.time()-t1<1500:
+    app.processEvents(); time.sleep(0.1)
+    if len(_md())>=4: 
+        for _ in range(30): app.processEvents(); time.sleep(0.1)
+        break
+
+SEL=None
+try:
+    from core.reloaded_selector import SelectorConfig
+    from core.reloaded_v2_protocol import evaluate_unit
+    from core.trepan_original import TrepanOriginalClassifier
+    from core.c45_j48_tree import C45Classifier
+    nd=len(CAP["X_dev"]) if CAP["X_dev"] is not None else -1
+    cand=[f for f in CAP["fits"] if f["n"]==nd]
+    if not cand: raise RuntimeError("fit final do Reloaded não capturado")
+    cap=cand[-1]; kw=dict(cap["kw"]); oracle=kw.pop("oracle"); names=kw.pop("feature_names")
+    base_keys=set(TrepanOriginalClassifier().get_params())
+    base={k:v for k,v in cap["params"].items() if k in base_keys}; rparams={k:v for k,v in cap["params"].items() if k not in base_keys}
+    from sklearn.base import clone
+    from core.hybrid_oracle import FeatureProjectedOracle
+    from core.trepan_reloaded_extractor import _AlignedOracleView
+    factory=None
+    if isinstance(oracle,_AlignedOracleView):
+        def factory(Xf,yf):
+            Zf=oracle._matrix(Xf); m=clone(oracle.oracle); m.fit(Zf,yf)
+            return _AlignedOracleView(oracle.extractor,m,oracle.feature_names)
+    elif isinstance(oracle,FeatureProjectedOracle):
+        idx=list(oracle.original_indices); mdl=oracle.model; nfe=oracle.n_features_in_
+        def factory(Xf,yf):
+            m=clone(mdl); m.fit(Xf[:,idx],yf); return FeatureProjectedOracle(m,idx,nfe)
+    ctx=getattr(w,"_trepan_reloaded_context",None); so=w._eval_split_original
+    Xte_enr=_np.asarray(ctx["X_test"],dtype=float); yte=_np.asarray(so["y_test"])
+    Xtr_o=_np.asarray(so["X_train"],dtype=float); ytr_o=_np.asarray(so["y_train"]); Xte_o=_np.asarray(so["X_test"],dtype=float)
+    assert len(Xte_enr)==len(yte)==len(Xte_o), (len(Xte_enr),len(yte),len(Xte_o))
+    y_teacher=_np.asarray(oracle.predict(Xte_enr)); y_mlp=_np.asarray(w.mlp_model.predict(Xte_o))
+    c45=C45Classifier().fit(Xtr_o,ytr_o)
+    hist=w.trepan_original_tree
+    t1=time.time()
+    SEL=evaluate_unit(X_dev=cap["X"],y_dev=CAP["y_dev"],X_test=Xte_enr,y_test=yte,oracle_final=oracle,y_oracle_test_teacher=y_teacher,y_oracle_test_frozen_mlp=y_mlp,
+        oracle_factory=factory,feature_names=names,base_params=base,reloaded_params=rparams,reloaded_fit_kwargs=kw,config=SelectorConfig(),
+        c45_test_predict=lambda: c45.predict(Xte_o),
+        historical_original_test_predict=lambda: _np.asarray(hist.predict(Xte_o)),
+        dev_ids=so.get('train_indices'),test_ids=so.get('test_indices'),
+        n_bootstrap=1000,random_state=42)
+    SEL["oracle_type"]=type(oracle).__name__; SEL["seconds"]=round(time.time()-t1,1); SEL["dev_rows"]=nd; SEL["final_oracle_label_agreement_on_dev"]=float(_np.mean(_np.asarray(oracle.predict(cap["X"]))==CAP["y_dev"]))
+    print("UNIT",SEL["selection"]["status"],SEL["selection"]["chosen"],SEL["rows"],flush=True)
+except Exception as e:
+    import traceback; SEL={"error":repr(e),"trace":traceback.format_exc()[-2500:]}; print("UNIT_ERRO",repr(e),SEL["trace"],flush=True)
+md=getattr(getattr(w,"metrics_widget",None),"metrics_visualizer",None)
+models=getattr(md,"models_data",{}) if md else {}
+full="\n".join(texts)
+res={"arff":arff,"owl":owl,"train_seconds":round(dur,1),"mlp_trained":w.mlp_model is not None,"models":{k:{kk:vv for kk,vv in v.items() if isinstance(vv,(int,float,str,type(None)))} for k,v in models.items()},"messages":msgs[:8],"text":full}
+res["selector"]=SEL
+json.dump(res,open(out,"w"),ensure_ascii=False,indent=1,default=str)
+print("fim", round(dur,1), "modelos:", list(models))
+w.close()
