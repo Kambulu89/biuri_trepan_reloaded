@@ -1,0 +1,37 @@
+{
+  "manifest": "RELOADED_SELECTOR_MANIFEST_v1",
+  "selector_version": "1.0",
+  "purpose": "Reloaded evoluído: parâmetro mestre λ (Fase 1) + seletor multiobjetivo com porta de proteção estatística (Fase 2). Manifest NOVO e versionado; não altera BENCHMARK_MANIFEST_v1 nem os baselines congelados.",
+  "objective_not_guarantee": "Acc(R)>=Acc(Original), Acc(R)>=Acc(C4.5), Fid(R)>=Fid(Original), Fid(R)>=Fid(C4.5) — OBJETIVO de seleção em dados de desenvolvimento; não é um resultado imposto nem uma garantia no teste.",
+  "conditions": ["accuracy_vs_original", "accuracy_vs_c45", "fidelity_vs_original", "fidelity_vs_c45"],
+  "defaults": {
+    "lambdas": [0.25, 0.5, 0.75, 1.0],
+    "calibrations": [null, "bounded"],
+    "delta": 0.0,
+    "alpha": 0.10,
+    "n_bootstrap": 1000,
+    "selection_fraction": 0.30,
+    "min_selection_rows": 30,
+    "require_c45": true,
+    "random_state": 42
+  },
+  "candidates": "Original (≡ Reloaded com λ=0, ponto seguro e fallback) + Reloaded com λ em defaults.lambdas × defaults.calibrations; mesmo oráculo congelado, mesmos dados de ajuste, mesma semente e mesmo orçamento por árvore.",
+  "guard": "Candidato semântico elegível sse o limite inferior unilateral (bootstrap emparelhado, nível alpha) da diferença de cada métrica face ao Original e ao C4.5 for >= -delta. Candidatos com previsões idênticas às do Original não contam como seleção semântica.",
+  "selection_rule": "Frente de Pareto (acurácia↑, fidelidade↑, nós↓, coerência↑) entre elegíveis; maximin da margem; depois menos nós; depois λ menor. Sem elegíveis: MIRRORED_ORIGINAL (λ=0), nunca declarado como sucesso. Seleção pequena: INSUFFICIENT_EVIDENCE.",
+  "statuses": ["SELECTED_SEMANTIC", "MIRRORED_ORIGINAL", "INSUFFICIENT_EVIDENCE"],
+  "rules": {
+    "test_set_used_for_selection": false,
+    "frozen_baselines": true,
+    "frozen_baselines_detail": "TREPAN Original, C4.5 canónico, MLP e FrozenOracle não são alterados por este manifest.",
+    "mechanisms_only_ontological": true,
+    "datasets_hardcoded": false,
+    "oracle_queries_of_selection_accounted": true,
+    "claims_require": "controlos (ontologia permutada, grupos aleatórios, engenharia convencional) e réplicas; unidade de inferência = dataset; DEV já observado nunca é confirmatório"
+  },
+  "limitations": [
+    "Controla não-inferioridade na validação interna com taxa de erro declarada; NÃO garante '>=' no teste (maldição do vencedor).",
+    "Se o MLP for pior que o C4.5 em acurácia, fidelidade alta ao MLP e acurácia >= C4.5 podem ser incompatíveis (conjunto elegível vazio).",
+    "A coerência semântica é um proxy (taxa de uso da ontologia nos splits) até haver métrica validada contra o controlo permutado.",
+    "A seleção consome consultas adicionais ao oráculo (contabilizadas em selection_oracle_queries)."
+  ]
+}

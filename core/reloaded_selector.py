@@ -1,0 +1,334 @@
+"""Seletor multiobjetivo do TREPAN Reloaded com porta de proteção estatística (Fase 2 do Reloaded evoluído).
+
+Objetivo (OBJETIVO de seleção, nunca um resultado imposto; só dados de desenvolvimento, o teste nunca é aberto):
+
+    Acc(R) ≥ Acc(Original),  Acc(R) ≥ Acc(C4.5),  Fid(R) ≥ Fid(Original),  Fid(R) ≥ Fid(C4.5)
+
+Mecanismo:
+  1. Candidatos = Original (≡ Reloaded com λ=0, ponto seguro) + Reloaded com λ>0 (e calibrações opcionais), todos com o MESMO oráculo,
+     dados de ajuste, semente e orçamento por árvore.
+  2. Avaliação numa partição de SELEÇÃO interna (disjunta do ajuste): acurácia face aos rótulos reais, fidelidade face ao oráculo,
+     complexidade (nós) e coerência semântica (proxy: taxa de uso da ontologia nos splits).
+  3. Porta de proteção: um candidato semântico só é elegível se o limite inferior (bootstrap emparelhado, unilateral, nível ``alpha``) da
+     diferença de cada métrica face ao Original e ao C4.5 for ≥ −δ.
+  4. Frente de Pareto entre elegíveis; escolha por maximin da margem (pior condição), depois menos nós, depois λ menor.
+  5. Se nenhum candidato semântico for elegível, devolve o Original equivalente (λ=0) com estado ``MIRRORED_ORIGINAL`` — NUNCA declarado como
+     sucesso; se a seleção for pequena demais, ``INSUFFICIENT_EVIDENCE``.
+
+Honestidade metodológica: isto controla a não-inferioridade na validação interna com uma taxa de erro declarada; NÃO garante «≥» no teste
+(maldição do vencedor). Todas as consultas ao oráculo da seleção são contabilizadas (``selection_oracle_queries``).
+Dataset-agnóstico: não conhece nomes de datasets nem formas fixas.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+SELECTOR_VERSION = "1.0"
+
+CONDITIONS = ("accuracy_vs_original", "accuracy_vs_c45", "fidelity_vs_original", "fidelity_vs_c45")
+
+STATUS_SELECTED = "SELECTED_SEMANTIC"
+STATUS_MIRRORED = "MIRRORED_ORIGINAL"
+STATUS_INSUFFICIENT = "INSUFFICIENT_EVIDENCE"
+
+
+@dataclass(frozen=True)
+class SelectorConfig:
+    lambdas: Tuple[float, ...] = (0.25, 0.5, 0.75, 1.0)
+    calibrations: Tuple[Optional[str], ...] = (None, "bounded")
+    delta: float = 0.0                 # margem de não-inferioridade (fração; 0.01 = 1 ponto percentual)
+    alpha: float = 0.10                # nível unilateral do limite inferior bootstrap
+    n_bootstrap: int = 1000
+    selection_fraction: float = 0.30
+    min_selection_rows: int = 30       # abaixo disto não há evidência: espelha o Original
+    require_c45: bool = True           # exigir não-inferioridade também face ao C4.5 (se fornecido)
+    random_state: int = 42
+
+    def validate(self) -> None:
+        if not self.lambdas or any(not (0.0 < float(l) <= 1.0) for l in self.lambdas):
+            raise ValueError("lambdas deve conter valores em (0, 1] (λ=0 é o Original, sempre presente).")
+        if not (0.0 < self.alpha < 0.5):
+            raise ValueError("alpha deve estar em (0, 0.5).")
+        if self.n_bootstrap < 100:
+            raise ValueError("n_bootstrap deve ser >= 100.")
+        if not (0.05 <= self.selection_fraction <= 0.5):
+            raise ValueError("selection_fraction deve estar em [0.05, 0.5].")
+        if self.delta < 0:
+            raise ValueError("delta deve ser >= 0.")
+
+    def fingerprint(self) -> str:
+        return hashlib.sha256(json.dumps(asdict(self), sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+@dataclass
+class CandidateRow:
+    name: str
+    semantic_lambda: float
+    semantic_calibration: Optional[str]
+    accuracy: float
+    fidelity: float
+    n_nodes: int
+    coherence: float
+    lower_bounds: Dict[str, Optional[float]] = field(default_factory=dict)   # condição → limite inferior da diferença
+    failed_conditions: List[str] = field(default_factory=list)
+    eligible: bool = False
+    margin: Optional[float] = None                                           # min dos limites inferiores (maximin)
+    identical_to_original: bool = False                                      # previsões idênticas às do Original na seleção (sem efeito real)
+    strict_conditions: List[str] = field(default_factory=list)               # condições com limite inferior > 0 (ganho estrito, não só não-inferioridade)
+
+
+@dataclass
+class SelectionResult:
+    status: str
+    chosen: str
+    chosen_params: Dict[str, Any]
+    rows: List[CandidateRow]
+    reference_original: Dict[str, float]
+    reference_c45: Optional[Dict[str, float]]
+    original_vs_c45: Dict[str, Optional[float]]
+    n_selection_rows: int
+    pareto_front: List[str]
+    reasons: List[str]
+    config_fingerprint: str
+    selector_version: str = SELECTOR_VERSION
+    selection_oracle_queries: int = 0
+
+    def to_dict(self) -> Dict[str, Any]:
+        d = asdict(self)
+        return d
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Camada estatística pura (sem treino): testável com previsões sintéticas.
+# ---------------------------------------------------------------------------------------------------------------------------
+def per_instance_vectors(y_true: Sequence, y_oracle: Sequence, pred: Sequence) -> Dict[str, np.ndarray]:
+    """Vetores 0/1 por instância: acerto face ao rótulo real e acordo com o oráculo."""
+    y_true, y_oracle, pred = np.asarray(y_true), np.asarray(y_oracle), np.asarray(pred)
+    return {"correct": (pred == y_true).astype(float), "agree": (pred == y_oracle).astype(float)}
+
+
+def bootstrap_lower_bound(diff: np.ndarray, *, alpha: float, n_bootstrap: int, seed: int) -> float:
+    """Limite inferior unilateral (percentil ``alpha``) da média da diferença emparelhada. Determinístico dada a semente."""
+    diff = np.asarray(diff, dtype=float)
+    n = len(diff)
+    if n == 0:
+        return float("-inf")
+    if np.all(diff == diff[0]):
+        return float(diff[0])                  # diferença constante: sem incerteza
+    rng = np.random.default_rng(int(seed))
+    idx = rng.integers(0, n, size=(int(n_bootstrap), n))
+    means = diff[idx].mean(axis=1)
+    return float(np.percentile(means, 100.0 * float(alpha)))
+
+
+def _condition_diff(cand: Mapping[str, np.ndarray], ref: Mapping[str, np.ndarray], condition: str) -> np.ndarray:
+    key = "correct" if condition.startswith("accuracy") else "agree"
+    return cand[key] - ref[key]
+
+
+def _seed_for(config: SelectorConfig, cand_index: int, cond_index: int) -> int:
+    return int(config.random_state) * 100003 + cand_index * 101 + cond_index
+
+
+def pareto_front_indices(rows: Sequence[CandidateRow]) -> List[int]:
+    """Índices não dominados em (acurácia↑, fidelidade↑, nós↓, coerência↑)."""
+    def key(r: CandidateRow):
+        return (r.accuracy, r.fidelity, -float(r.n_nodes), r.coherence)
+
+    out = []
+    for i, r in enumerate(rows):
+        ki = key(r)
+        dominated = any(
+            j != i and all(a >= b - 1e-12 for a, b in zip(key(o), ki)) and any(a > b + 1e-12 for a, b in zip(key(o), ki))
+            for j, o in enumerate(rows)
+        )
+        if not dominated:
+            out.append(i)
+    return out
+
+
+def select_from_predictions(
+    *,
+    y_true: Sequence,
+    y_oracle: Sequence,
+    original_pred: Sequence,
+    candidates: Sequence[Mapping[str, Any]],
+    c45_pred: Optional[Sequence] = None,
+    original_nodes: int = 1,
+    c45_nodes: Optional[int] = None,
+    config: SelectorConfig = SelectorConfig(),
+    selection_oracle_queries: int = 0,
+) -> SelectionResult:
+    """Decide o candidato a partir de previsões na partição de seleção.
+
+    ``candidates``: mapeamentos com ``name``, ``semantic_lambda``, ``semantic_calibration``, ``pred``, ``n_nodes``, ``coherence``.
+    """
+    config.validate()
+    y_true, y_oracle, original_pred = np.asarray(y_true), np.asarray(y_oracle), np.asarray(original_pred)
+    n = len(y_true)
+    orig_vec = per_instance_vectors(y_true, y_oracle, original_pred)
+    c45_vec = per_instance_vectors(y_true, y_oracle, c45_pred) if c45_pred is not None else None
+    ref_o = {"accuracy": float(orig_vec["correct"].mean()), "fidelity": float(orig_vec["agree"].mean())} if n else {"accuracy": 0.0, "fidelity": 0.0}
+    ref_c = None if c45_vec is None else {"accuracy": float(c45_vec["correct"].mean()), "fidelity": float(c45_vec["agree"].mean())}
+
+    # Diagnóstico: o próprio Original cumpre não-inferioridade face ao C4.5? (se não, a cadeia completa é inviável neste dado)
+    original_vs_c45: Dict[str, Optional[float]] = {}
+    if c45_vec is not None and n:
+        for ci, cond in enumerate(("accuracy_vs_c45", "fidelity_vs_c45")):
+            original_vs_c45[cond] = bootstrap_lower_bound(
+                _condition_diff(orig_vec, c45_vec, cond), alpha=config.alpha, n_bootstrap=config.n_bootstrap, seed=_seed_for(config, 0, ci))
+
+    rows: List[CandidateRow] = [CandidateRow(
+        name="original", semantic_lambda=0.0, semantic_calibration=None, accuracy=ref_o["accuracy"], fidelity=ref_o["fidelity"],
+        n_nodes=int(original_nodes), coherence=0.0, eligible=True)]
+    reasons: List[str] = []
+
+    if n < config.min_selection_rows:
+        reasons.append(f"seleção com {n} linhas < {config.min_selection_rows}: sem evidência suficiente; devolve o Original equivalente")
+        return SelectionResult(
+            status=STATUS_INSUFFICIENT, chosen="original", chosen_params={"semantic_lambda": 0.0, "semantic_calibration": None},
+            rows=rows, reference_original=ref_o, reference_c45=ref_c, original_vs_c45=original_vs_c45, n_selection_rows=n,
+            pareto_front=["original"], reasons=reasons, config_fingerprint=config.fingerprint(),
+            selection_oracle_queries=int(selection_oracle_queries))
+
+    use_c45 = bool(config.require_c45 and c45_vec is not None)
+    for k, cand in enumerate(candidates, start=1):
+        vec = per_instance_vectors(y_true, y_oracle, cand["pred"])
+        row = CandidateRow(
+            name=str(cand["name"]), semantic_lambda=float(cand["semantic_lambda"]), semantic_calibration=cand.get("semantic_calibration"),
+            accuracy=float(vec["correct"].mean()), fidelity=float(vec["agree"].mean()), n_nodes=int(cand.get("n_nodes", 1)),
+            coherence=float(cand.get("coherence", 0.0)))
+        conds = [c for c in CONDITIONS if use_c45 or not c.endswith("_c45")]
+        for ci, cond in enumerate(conds):
+            ref = c45_vec if cond.endswith("_c45") else orig_vec
+            lb = bootstrap_lower_bound(_condition_diff(vec, ref, cond), alpha=config.alpha, n_bootstrap=config.n_bootstrap, seed=_seed_for(config, k, ci))
+            row.lower_bounds[cond] = lb
+            if lb < -float(config.delta) - 1e-12:
+                row.failed_conditions.append(cond)
+        row.margin = min(row.lower_bounds.values()) if row.lower_bounds else None
+        row.eligible = not row.failed_conditions
+        row.strict_conditions = [c for c, v in row.lower_bounds.items() if v is not None and v > 1e-12]
+        row.identical_to_original = bool(np.array_equal(np.asarray(cand["pred"]), original_pred))
+        rows.append(row)
+
+    # Um candidato com previsões idênticas às do Original é «espelho»: elegível, mas não conta como seleção semântica.
+    eligible_sem = [r for r in rows[1:] if r.eligible and not r.identical_to_original]
+    front = pareto_front_indices([rows[0]] + eligible_sem)
+    front_names = [([rows[0]] + eligible_sem)[i].name for i in front]
+
+    if not eligible_sem:
+        reasons.append("nenhum candidato semântico com efeito próprio passou a porta de proteção; devolve o Original equivalente (λ=0), sem declarar ganho")
+        failures = {r.name: r.failed_conditions for r in rows[1:]}
+        reasons.append(f"condições falhadas por candidato: {failures}")
+        chosen_row, status = rows[0], STATUS_MIRRORED
+    else:
+        pool = [r for r in eligible_sem if r.name in front_names] or eligible_sem
+        pool.sort(key=lambda r: (-(r.margin if r.margin is not None else float("-inf")), r.n_nodes, r.semantic_lambda, r.name))
+        chosen_row, status = pool[0], STATUS_SELECTED
+        reasons.append(f"candidato {chosen_row.name} elegível; maximin da margem = {chosen_row.margin:+.4f}; nós = {chosen_row.n_nodes}; "
+                       f"ganho estrito (limite inferior > 0) em: {chosen_row.strict_conditions or 'nenhuma condição (só não-inferioridade)'}")
+    return SelectionResult(
+        status=status, chosen=chosen_row.name,
+        chosen_params={"semantic_lambda": chosen_row.semantic_lambda, "semantic_calibration": chosen_row.semantic_calibration},
+        rows=rows, reference_original=ref_o, reference_c45=ref_c, original_vs_c45=original_vs_c45, n_selection_rows=n,
+        pareto_front=front_names, reasons=reasons, config_fingerprint=config.fingerprint(),
+        selection_oracle_queries=int(selection_oracle_queries))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Envoltório: treina os candidatos na partição de ajuste e seleciona na partição de seleção.
+# ---------------------------------------------------------------------------------------------------------------------------
+def _stratified_split(y: np.ndarray, fraction: float, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(int(seed))
+    idx = np.arange(len(y))
+    sel: List[int] = []
+    for c in np.unique(y):
+        members = idx[y == c]
+        rng.shuffle(members)
+        k = int(round(len(members) * fraction))
+        if len(members) >= 2:
+            k = min(max(k, 1), len(members) - 1)
+        sel.extend(members[:k].tolist())
+    sel_arr = np.array(sorted(sel), dtype=int)
+    fit_arr = np.setdiff1d(idx, sel_arr)
+    return fit_arr, sel_arr
+
+
+def _coherence_of(model) -> float:
+    try:
+        return float(model.semantic_audit_summary().get("ontology_usage_rate", 0.0))
+    except Exception:       # modelos sem auditoria semântica
+        return 0.0
+
+
+def _nodes_of(model) -> int:
+    n = getattr(model, "node_count_", None)
+    return int(n) if n else 1
+
+
+def select_reloaded_config(
+    X_dev,
+    y_dev,
+    oracle,
+    *,
+    feature_names: Optional[Sequence[str]] = None,
+    base_params: Optional[Mapping[str, Any]] = None,
+    reloaded_fit_kwargs: Optional[Mapping[str, Any]] = None,
+    config: SelectorConfig = SelectorConfig(),
+    c45_factory: Optional[Callable[[], Any]] = None,
+) -> SelectionResult:
+    """Treina Original, C4.5 e os candidatos Reloaded na partição de ajuste e seleciona na de seleção (só dados de desenvolvimento).
+
+    ``X_dev``/``y_dev``: desenvolvimento (NUNCA o teste). ``oracle``: o mesmo oráculo congelado para todos. ``base_params``: parâmetros comuns
+    (orçamento, profundidade, ...). ``reloaded_fit_kwargs``: entradas semânticas do ``fit`` do Reloaded (profundidades, pesos, projetor, ...).
+    """
+    from core.trepan_original import TrepanOriginalClassifier
+    from core.trepan_reloaded_historical import TrepanReloadedClassifier
+
+    config.validate()
+    X = np.asarray(X_dev, dtype=float)
+    y = np.asarray(y_dev)
+    base = dict(base_params or {})
+    base.setdefault("random_state", config.random_state)
+    sem_kw = dict(reloaded_fit_kwargs or {})
+    fit_idx, sel_idx = _stratified_split(y, config.selection_fraction, config.random_state)
+    Xf, Xs, yf, ys = X[fit_idx], X[sel_idx], y[fit_idx], y[sel_idx]
+    y_oracle_sel = np.asarray(oracle.predict(Xs))
+
+    queries = 0
+    original = TrepanOriginalClassifier(**base)
+    original.fit(Xf, oracle=oracle, feature_names=feature_names)
+    queries += int(getattr(original, "oracle_query_count_", 0) or 0)
+    orig_pred = original.predict(Xs)
+
+    c45_pred = None
+    c45_nodes = None
+    if c45_factory is not None:
+        c45 = c45_factory()
+        c45.fit(Xf, yf)
+        c45_pred = c45.predict(Xs)
+
+    cands: List[Dict[str, Any]] = []
+    for lam in config.lambdas:
+        for cal in config.calibrations:
+            name = f"reloaded_l{lam:g}" + (f"_{cal}" if cal else "")
+            m = TrepanReloadedClassifier(**base, semantic_lambda=float(lam), semantic_calibration=cal)
+            m.fit(Xf, oracle=oracle, feature_names=feature_names, **sem_kw)
+            queries += int(getattr(m, "oracle_query_count_", 0) or 0)
+            cands.append({"name": name, "semantic_lambda": float(lam), "semantic_calibration": cal, "pred": m.predict(Xs),
+                          "n_nodes": _nodes_of(m), "coherence": _coherence_of(m)})
+    return select_from_predictions(
+        y_true=ys, y_oracle=y_oracle_sel, original_pred=orig_pred, candidates=cands, c45_pred=c45_pred,
+        original_nodes=_nodes_of(original), c45_nodes=c45_nodes, config=config, selection_oracle_queries=queries)
+
+
+__all__ = [
+    "SelectorConfig", "SelectionResult", "CandidateRow", "select_from_predictions", "select_reloaded_config", "bootstrap_lower_bound",
+    "per_instance_vectors", "pareto_front_indices", "SELECTOR_VERSION", "CONDITIONS",
+    "STATUS_SELECTED", "STATUS_MIRRORED", "STATUS_INSUFFICIENT",
+]
