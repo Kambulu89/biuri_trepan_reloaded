@@ -81,3 +81,24 @@ def test_diagnose_oracle_uses_correct_split():
     }
     diag = diagnose_oracle(pipe, splits=splits, oracle_label="MLP Original", bundle=bundle)
     assert diag["unique_pred_test"] >= 1
+
+
+def test_hybrid_oracle_declares_enriched_space_for_any_feature_count():
+    """Regressão: o oráculo híbrido aceite não pode depender do nº de colunas (limiar fixo)
+    para escolher o split de diagnóstico; sem isto, com <=12 features era tratado como
+    'original' (split ainda inexistente) e o treino abortava com 'no compatible eval split'."""
+    from sklearn.linear_model import LogisticRegression
+    from core.hybrid_oracle import WeightedHybridOracle
+    from core.model_bundle import infer_oracle_feature_space
+
+    for n_features in (3, 11, 40):
+        X = np.random.RandomState(0).randn(60, n_features)
+        y = (X[:, 0] > 0).astype(int)
+        model = LogisticRegression(max_iter=200).fit(X, y)
+        oracle = WeightedHybridOracle({"o": model}, {"o": 1.0}, model.classes_, n_features)
+        assert infer_oracle_feature_space(oracle) == "enriched"
+        splits = {"original": None, "enriched": {"X_train": X, "X_test": X, "y_train": y, "y_test": y},
+                  "augmented": None, "residual": None}
+        assert select_split_for_oracle(oracle, splits) is splits["enriched"]
+        diag = diagnose_oracle(oracle, splits=splits, oracle_label="hibrido")
+        assert "degenerate" in diag

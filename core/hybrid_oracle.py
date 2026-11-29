@@ -58,6 +58,9 @@ class WeightedHybridOracle:
 
     ORACLE_TYPE = "validated_hybrid_ontological"
     ORACLE_LABEL = "Oráculo Híbrido Ontológico OOF"
+    # Espaço de features declarado pelo próprio oráculo (matriz enriquecida);
+    # evita inferi-lo pelo número de colunas.
+    ORACLE_FEATURE_SPACE = "enriched"
 
     def __init__(
         self,
