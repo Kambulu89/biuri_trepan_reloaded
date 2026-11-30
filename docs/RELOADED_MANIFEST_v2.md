@@ -140,3 +140,11 @@ Medição de consultas em 2 sementes de um dataset sintético (variação ×4 no
 2. Sementes `3001–3030` aprovadas **exclusivamente** para validar `SC` (Fase 3e). Bloco **distinto e reservado** para o estudo confirmatório (Fase 3f): **`4001–4030`**, pré-registado; nunca partilhado com 3001–3030, nem com sementes DEV já observadas.
 3. Estágio estrutural comum **fora** do orçamento diferencial `O_T` vs `R` (idêntico e cego à ontologia); as suas consultas ficam sempre registadas em `oracle_accounting_`.
 4. PR #29 **substituído** pelo fluxo do Manifest v2 (o seletor v1 não se funde na `main`).
+
+
+## 14. Registo de implementação da Fase 3b (ver `docs/RELOADED_V2_FASE3B_RESULTADOS.md`)
+* Cache exata por dobra com otimização `predict` ← `predict_proba` condicionada ao contrato `predict == classes_[argmax(predict_proba)]` (sonda contada; fallback separado).
+* Estágio Λ único (K=3 cross-fit, oráculo aninhado, 6 candidatos + Original), substitui o estágio semântico antigo por omissão.
+* Regra de K **medida** (substitui a razão assumida do rascunho): `K' = max k ≤ K : k · custo_físico(1.ª dobra) ≤ B_max`.
+* `O_T,tuned` com cross-fit nas mesmas dobras e orçamento igual em **linhas físicas** totais.
+* **Por decidir:** B2-C (`statistical_fallback`) não foi ativado (partilha por cache exata); fábrica de oráculo aninhado não cobre o professor híbrido ponderado.

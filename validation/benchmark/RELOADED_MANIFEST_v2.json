@@ -51,7 +51,9 @@
         "final_original": 9418,
         "final_reloaded": 42346
       }
-    }
+    },
+    "k_planning": "K' = max k<=K : k * physical_cost_first_fold <= absolute_limit_rows (measured; no assumed cost ratio)",
+    "rows_unit": "physical rows sent to the oracle (cache hits excluded; contract-probe rows included)"
   },
   "gate": {
     "delta_primary": 0.0,
@@ -153,5 +155,14 @@
     "claims_require": "controlos (ontologia permutada, grupos aleatórios, engenharia convencional) e réplicas; unidade de inferência = dataset; DEV já observado nunca é confirmatório",
     "c45_in_internal_decision": false,
     "c45_role": "baseline comparativo independente, apenas na avaliação externa final"
+  },
+  "cache": {
+    "key": "row bytes (float64)",
+    "predict_from_predict_proba": "only if predict(X)==classes_[argmax(predict_proba(X))] on a probe sample; else separate caches",
+    "probe_rows_counted": true
+  },
+  "phases_status": {
+    "3a": "implemented+executed (5 seeds)",
+    "3b": "implemented+executed (5 seeds)"
   }
 }

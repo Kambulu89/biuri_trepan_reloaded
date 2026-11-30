@@ -3,8 +3,357 @@
  "data": "UTI sintético (300 linhas; dev=210, teste=90)",
  "ontology": "correta",
  "unit": {
-  "error": "AttributeError(\"'SelectorConfig' object has no attribute 'selector'\")",
-  "trace": "Traceback (most recent call last):\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/run3b/drv.py\", line 93, in <module>\n    SEL=evaluate_unit(X_dev=cap[\"X\"],y_dev=CAP[\"y_dev\"],X_test=Xte_enr,y_test=yte,oracle_final=oracle,y_oracle_test_teacher=y_teacher,y_oracle_test_frozen_mlp=y_mlp,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/snap3b2/core/reloaded_v2_protocol.py\", line 268, in evaluate_unit\n    stage = run_lambda_stage(\n            ^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/run3b/drv.py\", line 22, in _lsw\n    CAP[\"X_dev\"]=_np.array(X,dtype=float); CAP[\"y_dev\"]=_np.array(y); return _ols(X,y,*a,**k)   # Fase 3b: o desenvolvimento do Reloaded entra no estágio Λ\n                                                                             ^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/snap3b2/core/reloaded_lambda_stage.py\", line 122, in run_lambda_stage\n    sc = config.selector\n         ^^^^^^^^^^^^^^^\nAttributeError: 'SelectorConfig' object has no attribute 'selector'\n"
+  "protocol_version": "3b.1",
+  "test_used_for_selection": false,
+  "test_hash": "b6659fdac20c0d40c54acfd6774e7bc4a73cebe497c90a9775d54bb28ca46b7a",
+  "n_dev": 210,
+  "n_test": 90,
+  "disjointness_checked_by_ids": true,
+  "selection": {
+   "status": "MIRRORED_ORIGINAL",
+   "chosen": "original",
+   "chosen_params": {
+    "semantic_lambda": 0.0,
+    "semantic_calibration": null
+   },
+   "oracle_nested": true,
+   "n_selection_rows": 210,
+   "oracle_label_agreement_selection": 0.7
+  },
+  "mirrored": true,
+  "lambda_stage": {
+   "k_requested": 3,
+   "k_used": 3,
+   "k_reason": "k_requested",
+   "budget_exhausted": false,
+   "n_candidates": 6,
+   "n_fits": 21,
+   "pooled_selection_rows": 210,
+   "physical_rows": 285606,
+   "logical_rows": 783548,
+   "probe_rows": 840,
+   "cache_hit_rate": 0.6354964852185188,
+   "rows_saved_by_cache": 497942,
+   "b_max_rows": 2000000,
+   "within_b_max": true,
+   "q_O_reference": 18579,
+   "q_O_reference_estimated": false,
+   "target_28_qO": 520212,
+   "physical_over_target": 0.5490184770824202,
+   "cache_enabled": true,
+   "oracle_nested": true
+  },
+  "lambda_stage_folds": [
+   {
+    "fold": 0,
+    "held_out_rows": 70,
+    "fit_rows": 140,
+    "original_logical_rows": 19621,
+    "candidate_logical_rows": [
+     40000,
+     39832,
+     39906,
+     39835,
+     39950,
+     39817
+    ],
+    "physical_rows": 94440,
+    "logical_rows": 259031,
+    "cache": {
+     "logical_rows": 259031,
+     "physical_rows": 94440,
+     "hits": 164871,
+     "probe_rows": 280,
+     "logical_predict_rows": 133571,
+     "logical_proba_rows": 125460,
+     "physical_predict_rows": 0,
+     "physical_proba_rows": 94160,
+     "hit_rate": 0.6364913852009991,
+     "argmax_contract": true,
+     "unique_rows_cached": 94300
+    }
+   },
+   {
+    "fold": 1,
+    "held_out_rows": 70,
+    "fit_rows": 140,
+    "original_logical_rows": 18987,
+    "candidate_logical_rows": [
+     39957,
+     39902,
+     39973,
+     39902,
+     39961,
+     41169
+    ],
+    "physical_rows": 96404,
+    "logical_rows": 259921,
+    "cache": {
+     "logical_rows": 259921,
+     "physical_rows": 96404,
+     "hits": 163797,
+     "probe_rows": 280,
+     "logical_predict_rows": 133303,
+     "logical_proba_rows": 126618,
+     "physical_predict_rows": 0,
+     "physical_proba_rows": 96124,
+     "hit_rate": 0.6301799392892455,
+     "argmax_contract": true,
+     "unique_rows_cached": 96264
+    }
+   },
+   {
+    "fold": 2,
+    "held_out_rows": 70,
+    "fit_rows": 140,
+    "original_logical_rows": 18960,
+    "candidate_logical_rows": [
+     39874,
+     41160,
+     39866,
+     42377,
+     39912,
+     42377
+    ],
+    "physical_rows": 94762,
+    "logical_rows": 264596,
+    "cache": {
+     "logical_rows": 264596,
+     "physical_rows": 94762,
+     "hits": 170114,
+     "probe_rows": 280,
+     "logical_predict_rows": 136022,
+     "logical_proba_rows": 128574,
+     "physical_predict_rows": 0,
+     "physical_proba_rows": 94482,
+     "hit_rate": 0.6429197720298114,
+     "argmax_contract": true,
+     "unique_rows_cached": 94622
+    }
+   }
+  ],
+  "R_final_cache": null,
+  "rows": {
+   "selector": 285606,
+   "final_O_T": 18579,
+   "final_R": 18579,
+   "R_total": 304185,
+   "O_T_tuned_total": 247249,
+   "O_T_tuned_overshoot": 0,
+   "O_T_tuned_variants": 4,
+   "ratio_final_R_over_final_O": 1.0,
+   "R_breakdown": {
+    "total": 18579,
+    "original_portion": 18579,
+    "semantic_portion": 0,
+    "reused": 0
+   },
+   "R_total_over_target_28_qO": 0.5847327627967059
+  },
+  "O_T_tuned": {
+   "chosen_seed": 44,
+   "n_variants": 4,
+   "rows_selection_stage": 227917,
+   "rows_final_fit": 19332,
+   "budget_rows": 304185,
+   "rows_total": 247249,
+   "overshoot": 0,
+   "cache_summaries": [
+    {
+     "logical_rows": 77166,
+     "physical_rows": 76217,
+     "hits": 949,
+     "probe_rows": 0,
+     "logical_predict_rows": 77166,
+     "logical_proba_rows": 0,
+     "physical_predict_rows": 76217,
+     "physical_proba_rows": 0,
+     "hit_rate": 0.012298162403130912,
+     "argmax_contract": false,
+     "unique_rows_cached": 76217
+    },
+    {
+     "logical_rows": 75857,
+     "physical_rows": 75437,
+     "hits": 420,
+     "probe_rows": 0,
+     "logical_predict_rows": 75857,
+     "logical_proba_rows": 0,
+     "physical_predict_rows": 75437,
+     "physical_proba_rows": 0,
+     "hit_rate": 0.005536733590835388,
+     "argmax_contract": false,
+     "unique_rows_cached": 75437
+    },
+    {
+     "logical_rows": 76683,
+     "physical_rows": 76263,
+     "hits": 420,
+     "probe_rows": 0,
+     "logical_predict_rows": 76683,
+     "logical_proba_rows": 0,
+     "physical_predict_rows": 76263,
+     "physical_proba_rows": 0,
+     "hit_rate": 0.005477094010406479,
+     "argmax_contract": false,
+     "unique_rows_cached": 76263
+    }
+   ]
+  },
+  "complexity": {
+   "O_T": {
+    "leaves": 24,
+    "internal_nodes": 23,
+    "depth": 9,
+    "rule_literals": 134,
+    "rules": 24
+   },
+   "O_T_tuned": {
+    "leaves": 26,
+    "internal_nodes": 25,
+    "depth": 8,
+    "rule_literals": 140,
+    "rules": 26
+   },
+   "R": {
+    "leaves": 24,
+    "internal_nodes": 23,
+    "depth": 9,
+    "rule_literals": 134,
+    "rules": 24
+   }
+  },
+  "level1_R_vs_O_T": {
+   "models": {
+    "original": {
+     "accuracy": 0.7111111111111111,
+     "fidelity": 0.8444444444444444
+    },
+    "reloaded": {
+     "accuracy": 0.7111111111111111,
+     "fidelity": 0.8444444444444444
+    },
+    "c45": {
+     "accuracy": 0.6444444444444445,
+     "fidelity": 0.8222222222222222
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "satisfied": true,
+     "strict": false
+    },
+    "accuracy_vs_c45": {
+     "diff": 0.06666666666666667,
+     "lower": 0.011111111111111112,
+     "upper": 0.12222222222222222,
+     "satisfied": true,
+     "strict": true
+    },
+    "fidelity_vs_original": {
+     "diff": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_c45": {
+     "diff": 0.022222222222222223,
+     "lower": -0.03333333333333333,
+     "upper": 0.07777777777777778,
+     "satisfied": true,
+     "strict": false
+    }
+   },
+   "n_test": 90,
+   "used_for_selection": false,
+   "selection_status": "MIRRORED_ORIGINAL",
+   "mirrored": true
+  },
+  "level1_R_vs_O_T_tuned": {
+   "models": {
+    "original": {
+     "accuracy": 0.7,
+     "fidelity": 0.8555555555555555
+    },
+    "reloaded": {
+     "accuracy": 0.7111111111111111,
+     "fidelity": 0.8444444444444444
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": 0.011111111111111112,
+     "lower": -0.03333333333333333,
+     "upper": 0.05555555555555555,
+     "satisfied": true,
+     "strict": false
+    },
+    "accuracy_vs_c45": null,
+    "fidelity_vs_original": {
+     "diff": -0.011111111111111112,
+     "lower": -0.05555555555555555,
+     "upper": 0.03333333333333333,
+     "satisfied": false,
+     "strict": false
+    },
+    "fidelity_vs_c45": null
+   },
+   "n_test": 90,
+   "used_for_selection": false,
+   "selection_status": "MIRRORED_ORIGINAL",
+   "mirrored": true
+  },
+  "O_T_tuned_vs_O_T": {
+   "models": {
+    "original": {
+     "accuracy": 0.7111111111111111,
+     "fidelity": 0.8444444444444444
+    },
+    "reloaded": {
+     "accuracy": 0.7,
+     "fidelity": 0.8555555555555555
+    }
+   },
+   "conditions": {
+    "accuracy_vs_original": {
+     "diff": -0.011111111111111112,
+     "lower": -0.05555555555555555,
+     "upper": 0.03333333333333333,
+     "satisfied": false,
+     "strict": false
+    },
+    "accuracy_vs_c45": null,
+    "fidelity_vs_original": {
+     "diff": 0.011111111111111112,
+     "lower": -0.03333333333333333,
+     "upper": 0.05555555555555555,
+     "satisfied": true,
+     "strict": false
+    },
+    "fidelity_vs_c45": null
+   },
+   "n_test": 90,
+   "used_for_selection": false
+  },
+  "fidelity_to_frozen_mlp": {
+   "O_T": 0.8444444444444444,
+   "O_T_tuned": 0.8555555555555555,
+   "R": 0.8444444444444444,
+   "C45": 0.8222222222222222
+  },
+  "historical_original": {
+   "accuracy": 0.6888888888888889,
+   "fidelity_teacher": 0.8,
+   "fidelity_frozen_mlp": 0.8
+  },
+  "oracle_type": "_AlignedOracleView",
+  "seconds": 574.0,
+  "dev_rows": 210,
+  "final_oracle_label_agreement_on_dev": 1.0
  },
  "extractor_lambda_stage": {
   "stage": "lambda_stage_v3b",
