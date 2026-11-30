@@ -1,77 +1,100 @@
 {
  "preregistration": "RELOADED_PREREGISTRATION_3F",
  "status": "DRAFT_NOT_FROZEN",
- "code_commit_at_drafting": "10afa52cf0d8d7c6cf964f5efc27c186da710506",
+ "code_commit_at_writing": "da44c924d5a6b34c6a34f7bffcc67a495f9abbfc",
  "seeds": "4001-4030",
+ "pilot_seed": 9001,
  "datasets": [
   "iris",
   "wine",
   "breast_cancer",
   "digits",
   "german_credit",
-  "adult"
+  "adult",
+  "synthetic_latent"
  ],
- "levels": {
-  "level1": [
-   "O_MLP",
-   "O_T",
-   "O_T_tuned",
-   "R",
-   "C45(external)"
+ "dev_fraction": 0.7,
+ "arms": {
+  "level1_teacher_MLP": [
+   "correct",
+   "permuted",
+   "random",
+   "conventional"
   ],
   "level2": [
-   "T_MLP",
-   "T_H",
-   "T_E",
-   "T_H_perm",
-   "T_H_rand"
+   "T_H correct/permuted/random/conventional",
+   "T_E"
+  ],
+  "exploratory": [
+   "correct+polarity"
   ]
  },
  "stage": {
   "K": 3,
   "m_seeds": 5,
+  "m_large": 3,
+  "large_dev_rows": 1000,
+  "b_max_rows_floor": 2000000,
+  "b_max_c": 80,
   "coherence_metric": "sc",
   "delta_primary": 0.0,
   "delta_secondary": 0.01,
   "sampler": "marginal",
   "beam_width": 2,
   "b2c": false,
-  "polarity_gate": false,
-  "b_max_rows": 2000000,
-  "b_max_decision_pending": true
+  "polarity_gate_primary": false
  },
- "blocks": {
-  "A": "4001-4010",
-  "B": "4011-4020",
-  "C": "4021-4030",
-  "order_fixed": true
+ "waves": {
+  "1": "4001-4010 x synthetic_latent,breast_cancer,german_credit (300 pipeline runs)",
+  "2": "4001-4010 x digits,adult,iris,wine",
+  "3": "4011-4030 x all"
  },
- "pending_decisions": [
-  "A",
-  "B",
-  "C",
-  "D",
-  "E",
-  "F"
- ],
  "file_sha256": {
-  "core/reloaded_lambda_stage.py": "9cc1c4b8f6bca2524e885f4d6b17b7d928fc68971f0778a6bada67f79a08b939",
+  "core/reloaded_lambda_stage.py": "ef52db023e11f80eb258c17516f29c8f9ddb26fe8c1d3d47342821176c9b8378",
   "core/reloaded_v2_protocol.py": "1769484ba045765b98e0e3faffc9b688fb792d088f47c3eca12c451b0d2a1acc",
   "core/reloaded_selector.py": "3b1e8d02f143c91fb12ba03e5556e6bd7a157c68b8843e08af1230f81bb3796f",
   "core/semantic_coherence.py": "ef4bee4fe312a7d586cc76d6368cd6a8d559c23d045f49b71bec94d402718180",
   "core/semantic_polarity.py": "d42cf659970d7879a0daa00621a003de5004e6d001b6dce893b902fd734eadc5",
   "core/oracle_cache.py": "33da65562a48b585bad85ae9eade3f1c20569dbada67c3f61b164370e9539c24",
-  "core/nested_hybrid_teacher.py": "62bde61e368543f81d19de5bcae89f8d7374e6c0629765609529c2173579c4de",
+  "core/nested_hybrid_teacher.py": "916f48a5a970b675c29f71f748e48140f7ed9c5d7567cbf69e493e864a3566c7",
   "core/trepan_original.py": "723bcf8b3400ed84926f7e93fde9a8cd4347562d235cbcc7acddb49cd22d44b0",
   "core/trepan_reloaded_historical.py": "acd313e145ad4724c0291689f4f28db7350325d79b867874979df16bcc5b5b84",
   "core/trepan_reloaded_extractor.py": "29c888927aeed011fbe04d48186b9e29c4a7cacde6516758a6052e7e787710da",
+  "core/trepan.py": "9c9e8ab724781cbe1bf9c333bfc72c089cc1126ebb2ec0b81963bbfe719e4ece",
+  "core/ontology_processor.py": "53813a3718a4dec4b4afc48f23cbffd5708c5b90b3cfec693311a326c6d2f58f",
   "core/hierarchy_contract.py": "9b39199317e29808777bd9363ddf6043a8e77e5ee57b8316cf05a7a0ec82667a",
+  "core/hybrid_oracle.py": "c4db979e8bc6483b599aff05071cb1e6003ef692ea3ed51596233025c1595561",
   "validation/benchmark/RELOADED_MANIFEST_v2.json": "3011c6a20a88be8a909917ecd4da13ddad081aebb033d24be9b8cccbae9d3899",
-  "validation/benchmark/ontologies/controls/VERIFICATION.json": "f0e67a26ac23845ccea56ea3189d9747ba18a462dda6ce60f67d2fc17a76fc16",
-  "validation/benchmark/ontologies/controls/CONTROLS_MANIFEST.json": "c70b5f2718b25e9e4aace573247f2740b1766699c4219112e364f8b6bc08dd31",
-  "validation/benchmark/ontology_controls.py": "df72d21f85c21c63145b854946b49eef0c2f3cf105e03e86b29a4dffe0d63dbc",
+  "validation/benchmark/ontology_controls.py": "6c5591627350418071de3ffbfdc0587909dca2b782bb7bfa78e0ecf56b64cefc",
+  "validation/benchmark/ontology_verification.py": "0c983d4cf901f992b0821c9a9573c053091c6e14bb2c00c511138ddf2f645bae",
+  "validation/benchmark/ontologies/controls/VERIFICATION.json": "89e8fa18e0fb4ea230dfec1ec28bafbf4a23fbf0a50ebff9525e5b3d7b3f7c09",
+  "validation/benchmark/ontologies/controls/CONTROLS_MANIFEST.json": "03e44aceac6ba9b093be33299c117958628e2c4d14e6f7c63a447495d1494322",
+  "validation/benchmark/reloaded_v2_confirmatory_runner.py": "d361b04a0d545c11ffd501d79ada56816602f25cdca4e281085971a597b9d8d7",
+  "validation/benchmark/reloaded_v2_wave_queue.py": "0ccdbbd4c8f03c924db56864f1c03c4531aacd2644763572dda5ae533bb0726a",
+  "validation/benchmark/reloaded_v2_phase3a_driver.py": "aa30579eb93198b700979937e22c35147bcb86a885df375c590dbf9167bacbe3",
+  "validation/benchmark/datasets_synthetic_latent.py": "13b8c06a52be581bc13498112c2f4d6f0cf366e437f65e4020ccbabf12ff88f3",
   "validation/benchmark/reloaded_v2_sc_validation.py": "9b9b8c59e4f51a0de8f12eb713c0cc198696e2cbf200b2105372b47f77fd3d2d",
-  "validation/benchmark/reloaded_v2_phase3a_driver.py": "bc68f35e2e4940dd4c26ec27f6d6dc9386f66d6940c4b7349626c45afcf83c13",
-  "data/ontology_catalog_v8.json": "a06d9e41f40aa2d28570f017a74773eafcb3faf2ddcec78142d35f2d6c383b06"
+  "data/ontology_catalog_v8.json": "a06d9e41f40aa2d28570f017a74773eafcb3faf2ddcec78142d35f2d6c383b06",
+  "validation/benchmark/ontologies/v2/iris.owl": "3c470d9d91d1586fdad4de8e768bb1abea64cf28ec62c0e857cb6ac1e05895f0",
+  "validation/benchmark/ontologies/v2/wine.owl": "e6486bae442d2539c0da2626d040cc59211fc47f8d446761fe74c5095542a0d6",
+  "validation/benchmark/ontologies/v2/breast_cancer.owl": "a6a8bd6c2bbfe5fc2496c5a8927b788b0e71bb5985b57413b1cccf925c902afb",
+  "validation/benchmark/ontologies/v2/digits.owl": "6142046aff2e52ead9bc746d4868420af8f271da5ecb3a395e19411a4f28ef74",
+  "validation/benchmark/ontologies/v2/german_credit.owl": "0cdee13b8d26bce9fdc2d82edad2903cbcd2826c88c459a04ad73b69ef30394e",
+  "validation/benchmark/ontologies/v2/adult.owl": "a317c8026064d33adb2fcd62a015ca53fabcae03a0c8e8486f98b58963c7ce26",
+  "validation/benchmark/ontologies/v2/synthetic_latent.owl": "a7b3c0d1948b51d8382a2c15546782e847a0f55b90f4a4d404a4ef62ab862ad8",
+  "validation/benchmark/ontologies/controls/iris_permuted.owl": "e912a01fe8cf43ea9fd1c4f382c052da96447f43e19418755a6a9b334fb41334",
+  "validation/benchmark/ontologies/controls/iris_random.owl": "556ea001f0646e27eb87352d2102a3c2e6e0675d6f2bf650809a6a7315b9da18",
+  "validation/benchmark/ontologies/controls/wine_permuted.owl": "b04c3a462fabcdde250efcf812ebe5210bfe9cad419ff50118879ec80cd8a9c2",
+  "validation/benchmark/ontologies/controls/wine_random.owl": "4b00f600955d2ff147353a4a5f9a67e827428de4e6febfb9fd9dc97d0744e4a5",
+  "validation/benchmark/ontologies/controls/breast_cancer_permuted.owl": "e3bf0af727b35178eeea73a8a37d19a1bf0f2202f9c356e0d894a5a29ea9e966",
+  "validation/benchmark/ontologies/controls/breast_cancer_random.owl": "8e05387ad2b82aaad22a3f7dc3408c313bd897c7a6a82a8c59b6fbdd84606848",
+  "validation/benchmark/ontologies/controls/digits_permuted.owl": "cf9b0f547017650bec81d83c12e3faab35dbbad620f1fb86f9a47a947c380d6d",
+  "validation/benchmark/ontologies/controls/digits_random.owl": "08590a0d82a1bea2a562b1f644b272df03a6593625c89189588824b921537851",
+  "validation/benchmark/ontologies/controls/german_credit_permuted.owl": "c394ad4f169992f0c29c2ecf4a45f781d64c281bcfa11271c6dd5d4455c46dac",
+  "validation/benchmark/ontologies/controls/german_credit_random.owl": "2882434883eeab81d43cb23c1110fcca49476995511e6cb2dbcb87042ddff297",
+  "validation/benchmark/ontologies/controls/adult_permuted.owl": "e55c2cb2d067b3ff7f966f84cfdd30bea2381bb80d46e018025c683d8dad0ba8",
+  "validation/benchmark/ontologies/controls/adult_random.owl": "bbdd5077b9d81293fa53977adc640ad2a21842a2b236e72fb4934ff30c6cf1b8",
+  "validation/benchmark/ontologies/controls/synthetic_latent_permuted.owl": "fe011c3ff4a9aa74ca5885be648f700cc04b7ca1f6e59e05a2a1aa80bf2d6c01",
+  "validation/benchmark/ontologies/controls/synthetic_latent_random.owl": "779d5e6f1766c2b926c956d847e4f064f5a2e9f644485f26b340f326018f286d"
  }
 }
