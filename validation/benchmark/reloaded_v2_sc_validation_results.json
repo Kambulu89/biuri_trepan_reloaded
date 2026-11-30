@@ -1,0 +1,807 @@
+{
+ "rows": [
+  {
+   "seed": 3001,
+   "correct": {
+    "SC": 0.4037593984962406,
+    "A": 0.42894461487626867,
+    "z": 3.6747801831075035,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.1943534694844248,
+    "A": 0.22044102069045943,
+    "z": 0.07685530023135179,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.18042593198492426,
+    "A": 0.18944300507517037,
+    "z": 0.3571012182180781,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "original_vs_correct": 0.40863760003196276
+  },
+  {
+   "seed": 3002,
+   "correct": {
+    "SC": 0.3454449890344128,
+    "A": 0.39715193484213185,
+    "z": 3.876276697499171,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.16013428659973933,
+    "A": 0.19403103478932865,
+    "z": -0.5655894153888237,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.0,
+    "A": 0.12409123022652363,
+    "z": -0.7452504127202179,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "original_vs_correct": 0.44669342464303796
+  },
+  {
+   "seed": 3003,
+   "correct": {
+    "SC": 0.19853457426418264,
+    "A": 0.3901747043178821,
+    "z": 4.606329630917678,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.04518583187827388,
+    "A": 0.21052523596798978,
+    "z": 0.15771922449320688,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.19783970913928509,
+    "A": 0.22148045865837127,
+    "z": 1.4243550430103984,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.19853457426418264
+  },
+  {
+   "seed": 3004,
+   "correct": {
+    "SC": 0.2710774674730773,
+    "A": 0.3706929970337304,
+    "z": 4.2119529415499715,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.2434388426905264,
+    "A": 0.14661564150214687,
+    "z": -0.8209499524771937,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.13894970083545788,
+    "A": 0.1767585471128944,
+    "z": -0.06810765662812293,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.24186359910979516
+  },
+  {
+   "seed": 3005,
+   "correct": {
+    "SC": 0.17213693432201788,
+    "A": 0.36130891640993906,
+    "z": 3.688323396212204,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.07782915928338727,
+    "A": 0.16835403171147745,
+    "z": -0.2090449174986459,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.1468447076329341,
+    "A": 0.2024380149414964,
+    "z": 0.995223837898063,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.10800928790452363
+  },
+  {
+   "seed": 3006,
+   "correct": {
+    "SC": 0.23926223716695158,
+    "A": 0.37892440421749474,
+    "z": 4.0246606332149035,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.035169515775651965,
+    "A": 0.1578048956946438,
+    "z": -0.5931439587247358,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.007329774241722358,
+    "A": 0.18485257041747472,
+    "z": 1.178080942507654,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.2765908200056367
+  },
+  {
+   "seed": 3007,
+   "correct": {
+    "SC": 0.4239710651035171,
+    "A": 0.4186127389419981,
+    "z": 3.3221419092805173,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.2859295301300789,
+    "A": 0.2802341916834309,
+    "z": 1.2503679268447854,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.14051522602283392,
+    "A": 0.14409957922766065,
+    "z": 0.2744736240862555,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "original_vs_correct": 0.432611472671338
+  },
+  {
+   "seed": 3008,
+   "correct": {
+    "SC": 0.32928735021526245,
+    "A": 0.36947207887592026,
+    "z": 4.142181447998018,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.22238842474562104,
+    "A": 0.25006541918490033,
+    "z": 0.9348782092663751,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.14646784993504874,
+    "A": 0.18142302057831022,
+    "z": 1.102144520026944,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.25879098867375244
+  },
+  {
+   "seed": 3009,
+   "correct": {
+    "SC": 0.41570351989409116,
+    "A": 0.3911613732017823,
+    "z": 3.981199499631505,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.2343557623053757,
+    "A": 0.14617032312218145,
+    "z": -1.0384592924132465,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.1905288832132247,
+    "A": 0.1253349448221153,
+    "z": -0.7624740137812348,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.4132545927507265
+  },
+  {
+   "seed": 3010,
+   "correct": {
+    "SC": 0.2919221074371985,
+    "A": 0.3945655464238652,
+    "z": 4.2134167283918424,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.19904882124887113,
+    "A": 0.15804130461152163,
+    "z": -0.7275229017126253,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.0,
+    "A": 0.09743820468873533,
+    "z": -0.8910607854944634,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.1125007153817331
+  },
+  {
+   "seed": 3011,
+   "correct": {
+    "SC": 0.3946896539064162,
+    "A": 0.4060679488466967,
+    "z": 3.912729641913013,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.306650134599748,
+    "A": 0.286873510071315,
+    "z": 1.550512146688159,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.1652617109339484,
+    "A": 0.10925551744511129,
+    "z": -0.8404722477203189,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.43129938158623615
+  },
+  {
+   "seed": 3012,
+   "correct": {
+    "SC": 0.2609274694707471,
+    "A": 0.3723575058571317,
+    "z": 5.17754159933457,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.05096159902844862,
+    "A": 0.17952140152190038,
+    "z": -0.36514015783788056,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.0,
+    "A": 0.10457228622229783,
+    "z": -1.0488239194320554,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.275631506599329
+  },
+  {
+   "seed": 3013,
+   "correct": {
+    "SC": 0.3070910077146046,
+    "A": 0.3811738883327808,
+    "z": 3.468196412405378,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.23031825578595347,
+    "A": 0.26672735263406255,
+    "z": 1.414609812836319,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.23031825578595347,
+    "A": 0.23138068497200315,
+    "z": 1.0805679550785625,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.2991299878304119
+  },
+  {
+   "seed": 3014,
+   "correct": {
+    "SC": 0.26326018982541805,
+    "A": 0.3996196868733661,
+    "z": 4.058796461367776,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.20849614341757022,
+    "A": 0.1612860961825791,
+    "z": -0.6837559251553886,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.19824194264204242,
+    "A": 0.09745673820487032,
+    "z": -1.0466432194225055,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.30198487386065337
+  },
+  {
+   "seed": 3015,
+   "correct": {
+    "SC": 0.3165418393031264,
+    "A": 0.40094541970321473,
+    "z": 3.892597747463339,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.21133952934900802,
+    "A": 0.27060319188031834,
+    "z": 1.530878287812479,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.1250305319524576,
+    "A": 0.15067290836861624,
+    "z": -0.3248481706332853,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.33087339201083277
+  },
+  {
+   "seed": 3016,
+   "correct": {
+    "SC": 0.336801288011066,
+    "A": 0.3477660833111071,
+    "z": 3.1471648752064008,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 2
+   },
+   "permuted": {
+    "SC": 0.19761726591359915,
+    "A": 0.18676844344093035,
+    "z": 0.0940666578326024,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.15003223267129479,
+    "A": 0.12247883772310475,
+    "z": -0.14058791260987444,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 2
+   },
+   "original_vs_correct": 0.3210828305864475
+  },
+  {
+   "seed": 3017,
+   "correct": {
+    "SC": 0.34176515538451185,
+    "A": 0.3415998707093743,
+    "z": 3.521157252749071,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.2573383588225195,
+    "A": 0.24877236895196486,
+    "z": 1.5500379211080582,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.2573383588225195,
+    "A": 0.18294379634982452,
+    "z": 1.5154864801107641,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.24521520302263627
+  },
+  {
+   "seed": 3018,
+   "correct": {
+    "SC": 0.3751381901544037,
+    "A": 0.38353193050124956,
+    "z": 2.927928088727158,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.1123145541579066,
+    "A": 0.21233055351289323,
+    "z": 0.2517876903946901,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.1738798741792007,
+    "A": 0.1578267566112097,
+    "z": -0.5011410835850311,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.20825080797642534
+  },
+  {
+   "seed": 3019,
+   "correct": {
+    "SC": 0.38330819148978296,
+    "A": 0.4095894626700314,
+    "z": 3.90568966187915,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.2899604137443998,
+    "A": 0.27743860584968094,
+    "z": 1.5578934643618152,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.0,
+    "A": 0.15574341489723156,
+    "z": 0.1188025406745286,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 2
+   },
+   "original_vs_correct": 0.3904369929563245
+  },
+  {
+   "seed": 3020,
+   "correct": {
+    "SC": 0.3259773014325272,
+    "A": 0.3316240479123991,
+    "z": 3.904702210281551,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.1470835641451755,
+    "A": 0.16085675916057557,
+    "z": -0.4054481892886117,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.08154959728623601,
+    "A": 0.13992511004142616,
+    "z": -0.07843196396233608,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.3372618318739546
+  },
+  {
+   "seed": 3021,
+   "correct": {
+    "SC": 0.32241455642553174,
+    "A": 0.42929418908466055,
+    "z": 3.9036930335116087,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.08442551877323642,
+    "A": 0.17756663668362346,
+    "z": -0.633107833338181,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.2979341215310285,
+    "A": 0.19338277044972385,
+    "z": 0.43900287565407686,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "original_vs_correct": 0.32325622328116715
+  },
+  {
+   "seed": 3022,
+   "correct": {
+    "SC": 0.37704580278788313,
+    "A": 0.37217422415726237,
+    "z": 3.261191247328493,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.12232426535245194,
+    "A": 0.19796374463373714,
+    "z": 0.13269667628472187,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.03106317063663035,
+    "A": 0.11972817764913832,
+    "z": -0.7525768730756703,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.2708686299980887
+  },
+  {
+   "seed": 3023,
+   "correct": {
+    "SC": 0.5017564016316823,
+    "A": 0.45680588085177765,
+    "z": 3.9605556692593664,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.5017564016316823,
+    "A": 0.23077332855332358,
+    "z": -0.003480283581090617,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.0,
+    "A": 0.13584893721904245,
+    "z": 0.4412572949691824,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.33111257246951936
+  },
+  {
+   "seed": 3024,
+   "correct": {
+    "SC": 0.3688958861321047,
+    "A": 0.3873323262198294,
+    "z": 3.1781578313425554,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.12088939856462931,
+    "A": 0.2755081729888415,
+    "z": 1.4407835977181738,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.14864776682029884,
+    "A": 0.1543929320283863,
+    "z": 0.4450054083508542,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.3621563063194393
+  },
+  {
+   "seed": 3025,
+   "correct": {
+    "SC": 0.10641332974832601,
+    "A": 0.4292923173940884,
+    "z": 4.0102820403895,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.21343341118846232,
+    "A": 0.17764380792567372,
+    "z": -0.8655978916911038,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.02013084196920565,
+    "A": 0.1942077955663536,
+    "z": 1.2710028272244391,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.3148480313234616
+  },
+  {
+   "seed": 3026,
+   "correct": {
+    "SC": 0.3730906326566092,
+    "A": 0.3761600612186793,
+    "z": 4.104798249992002,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.2642644238054565,
+    "A": 0.21771367957449275,
+    "z": 0.07498952558427889,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.13988756178828515,
+    "A": 0.1197116315074323,
+    "z": -0.5695942946642416,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "original_vs_correct": 0.36403649148722733
+  },
+  {
+   "seed": 3027,
+   "correct": {
+    "SC": 0.16883095286687205,
+    "A": 0.38378216113312147,
+    "z": 3.308633017923244,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.08690662459682165,
+    "A": 0.16467529588008512,
+    "z": -0.6777072228017271,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.1774360953131882,
+    "A": 0.12822357611070764,
+    "z": -0.4321394609811409,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 2
+   },
+   "original_vs_correct": 0.22617501674623153
+  },
+  {
+   "seed": 3028,
+   "correct": {
+    "SC": 0.1910006597709267,
+    "A": 0.3753712156306319,
+    "z": 3.861027707068499,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 4
+   },
+   "permuted": {
+    "SC": 0.20297766173296228,
+    "A": 0.1941532705813075,
+    "z": -0.18147177619102323,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.21381464216335755,
+    "A": 0.12018591195802594,
+    "z": -1.1782764999187223,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.27905275899788246
+  },
+  {
+   "seed": 3029,
+   "correct": {
+    "SC": 0.32222348201395346,
+    "A": 0.4235600490526907,
+    "z": 3.965379458202746,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.2953468692555747,
+    "A": 0.27727288924594984,
+    "z": 1.4862878379649378,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "random": {
+    "SC": 0.0,
+    "A": 0.21291744877908142,
+    "z": -0.09409195366164166,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 3
+   },
+   "original_vs_correct": 0.15353571347584818
+  },
+  {
+   "seed": 3030,
+   "correct": {
+    "SC": 0.3162853277096231,
+    "A": 0.43768310622887824,
+    "z": 4.141295275841249,
+    "status": "ONTOLOGY_ALIGNED",
+    "internal_nodes": 3
+   },
+   "permuted": {
+    "SC": 0.18626882803734887,
+    "A": 0.18161193591475458,
+    "z": -0.7644225769349714,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "random": {
+    "SC": 0.011321766285597666,
+    "A": 0.12146610307887024,
+    "z": -0.569555403210764,
+    "status": "ONTOLOGY_NOT_ALIGNED",
+    "internal_nodes": 4
+   },
+   "original_vs_correct": 0.48451703364399795
+  }
+ ],
+ "evaluation": {
+  "units": 30,
+  "mean_SC": {
+   "correct": 0.31481856539476893,
+   "permuted": 0.19295022886816351,
+   "random": 0.1190263417928892
+  },
+  "mean_z": {
+   "correct": 3.8450926849996656,
+   "permuted": 0.16565073281289017,
+   "random": 0.01994762321027246
+  },
+  "delta_SC_correct_minus_permuted": {
+   "mean": 0.12186833652660542,
+   "ic90": [
+    0.09646327677108421,
+    0.14691307545036653
+   ],
+   "units_positive": 27,
+   "units_zero": 1
+  },
+  "delta_SC_correct_minus_random": {
+   "mean": 0.19579222360187973,
+   "ic90": [
+    0.15828653436837448,
+    0.23405886047803476
+   ],
+   "units_positive": 28
+  },
+  "delta_SC_R_minus_O_T_under_correct_ontology": {
+   "mean": 0.009878143345342157,
+   "ic90": [
+    -0.017062808356522487,
+    0.03733920690231493
+   ],
+   "mean_original_SC": 0.3049404220494268
+  },
+  "fraction_z_correct_ge_3": 0.9666666666666667,
+  "fraction_abs_z_permuted_lt_2": 1.0,
+  "fraction_abs_z_random_lt_2": 1.0,
+  "criteria": {
+   "a_lower_ic90_delta_sc_correct_minus_permuted_gt": 0.0,
+   "b_z_correct_ge": 3.0,
+   "b_z_correct_fraction_ge": 0.9,
+   "b_abs_z_wrong_lt": 2.0,
+   "b_wrong_fraction_ge": 0.8,
+   "bootstrap_alpha": 0.1,
+   "n_bootstrap": 4000
+  },
+  "criterion_a": true,
+  "criterion_b": true,
+  "VALID_FOR_PARETO": true
+ }
+}

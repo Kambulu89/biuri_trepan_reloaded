@@ -144,3 +144,38 @@ def test_3c_schedule_candidates_validation():
     for bad in ((("linear", 1.0, 0.7),), (("depth_decay", 0.0, 0.7),), (("depth_decay", 1.0, 0.0),)):
         with pytest.raises(ValueError):
             SelectorConfig(schedule_candidates=bad).validate()
+
+
+def _unit9(seed=11, N=240, noise=1.2):
+    r = np.random.RandomState(seed)
+    z, w = r.randn(N), r.randn(N)
+    m = lambda lat: lat + noise * r.randn(N)
+    X = np.column_stack([r.randn(N), 10 + 4 * m(z), 6 + 2.5 * m(z), 3 + 1.5 * m(z), 70 - 12 * m(z), r.randn(N), 1.0 + 0.4 * m(w), 40 + 15 * m(w), 1500 - 300 * m(w)])
+    y = (r.rand(N) < 1 / (1 + np.exp(-2.2 * (z - 0.55)))).astype(int)
+    return X, y
+
+
+def test_3e_sc_coherence_option_wires_alignment_and_disables_when_not_aligned():
+    X, y = _unit9()
+    names = [f"x{i}" for i in range(9)]
+    aligned = [None, "G1", "G1", "G1", "G1", None, "G2", "G2", "G2"]
+    misaligned = ["G1", "G2", "G1", "G2", "G1", None, "G2", "G1", None]
+    for groups, expect in ((aligned, True), (misaligned, False)):
+        res = run_lambda_stage(X, y, _factory(X, y), feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
+                               reloaded_fit_kwargs=dict(scenario_fit_kwargs("combined", 9), semantic_feature_groups=groups), oracle_factory=_factory,
+                               config=LambdaStageConfig(selector=SC, coherence_metric="sc"))
+        rep = res.accounting["coherence_report"]
+        assert res.accounting["coherence_metric"] == "sc" and rep is not None and {"z", "status", "enabled"} <= set(rep)
+        if expect:
+            assert rep["enabled"] is True and res.accounting["ontology_alignment_status"] == "ONTOLOGY_ALIGNED" and rep["z"] >= 2
+        else:
+            assert rep["enabled"] is False and res.accounting["ontology_alignment_status"] == "ONTOLOGY_NOT_ALIGNED"
+            assert all(r.coherence == 0.0 for r in res.selection.rows)               # objetivo de coerência desligado
+
+
+def test_3e_sc_requires_groups_and_default_metric_is_unchanged():
+    assert LambdaStageConfig().coherence_metric == "usage_rate"
+    with pytest.raises(ValueError):
+        LambdaStageConfig(coherence_metric="nope").validate()
+    with pytest.raises(ValueError):
+        _run(reloaded_fit_kwargs=scenario_fit_kwargs("weights", 6), config=LambdaStageConfig(selector=SC, coherence_metric="sc"))

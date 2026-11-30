@@ -35,6 +35,9 @@ class LambdaStageConfig:
     b_max_rows: int = 2_000_000          # limite absoluto de segurança, em linhas FÍSICAS enviadas ao oráculo (Manifest v2 §2)
     reference_multiplier: int = 28       # referência-alvo 28·q_O (relato; não é teto rígido)
     use_cache: bool = True
+    # Coerência do Pareto: 'usage_rate' (proxy histórico: taxa de uso da ontologia nos splits; omissão) ou 'sc' (Fase 3e: SC validada, exige
+    # ``semantic_feature_groups`` em ``reloaded_fit_kwargs``; se z(O,D) < 2 o objetivo desliga-se e a unidade fica ONTOLOGY_NOT_ALIGNED)
+    coherence_metric: str = "usage_rate"
 
     def validate(self) -> None:
         self.selector.validate()
@@ -42,6 +45,8 @@ class LambdaStageConfig:
             raise ValueError("k_folds >= 1")
         if self.b_max_rows < 1:
             raise ValueError("b_max_rows deve ser positivo")
+        if self.coherence_metric not in ("usage_rate", "sc"):
+            raise ValueError("coherence_metric deve ser 'usage_rate' ou 'sc'.")
 
 
 @dataclass
@@ -152,6 +157,7 @@ def run_lambda_stage(
     probe_total = 0
     k_used, k_reason = int(config.k_folds), "k_requested"
     exhausted = False
+    coherence_info: Optional[Dict[str, Any]] = None
     q_fold_logical_original: Optional[int] = None
     f = 0
     while f < k_used:
@@ -163,6 +169,7 @@ def run_lambda_stage(
         before_phys = cached.stats["physical_rows"] if isinstance(cached, CachedOracle) else 0
         before_log = cached.stats["logical_rows"] if isinstance(cached, CachedOracle) else 0
 
+        fold_models: list = []
         orig = TrepanOriginalClassifier(**base)
         orig.fit(Xf, oracle=cached, feature_names=feature_names)
         q_orig_logical = rows_of(orig)
@@ -177,7 +184,19 @@ def run_lambda_stage(
             cand_logical.append(rows_of(m))
             pooled_cand[i].append(m.predict(Xs))
             nodes_cand[i].append(_nodes_of(m))
-            coh_cand[i].append(_coherence_of(m))
+            if config.coherence_metric == "sc":
+                fold_models.append((i, m))
+            else:
+                coh_cand[i].append(_coherence_of(m))
+        if config.coherence_metric == "sc":
+            sc_groups = sem_kw.get("semantic_feature_groups")
+            if sc_groups is None:
+                raise ValueError("coherence_metric='sc' exige semantic_feature_groups em reloaded_fit_kwargs.")
+            from core.semantic_coherence import coherence_vector
+            vec, coh_report = coherence_vector([m for _, m in fold_models], list(sc_groups), X, seed=int(sc.random_state))
+            for (i, _), v in zip(fold_models, vec):
+                coh_cand[i].append(float(v))
+            coherence_info = coh_report
         pooled["y"].append(ys); pooled["yo"].append(yo_s); pooled["orig"].append(orig_pred); nodes_orig.append(_nodes_of(orig))
         if isinstance(cached, CachedOracle):
             d_phys = cached.stats["physical_rows"] - before_phys
@@ -233,6 +252,8 @@ def run_lambda_stage(
         "q_O_reference": q_o_ref, "q_O_reference_estimated": q_o_estimated, "target_28_qO": target,
         "physical_over_target": (physical_total / target) if target else None,
         "cache_enabled": bool(config.use_cache), "oracle_nested": oracle_factory is not None,
+        "coherence_metric": config.coherence_metric,
+        "coherence_report": coherence_info, "ontology_alignment_status": (coherence_info or {}).get("status"),
     }
     return LambdaStageResult(selection=selection, accounting=accounting, folds=fold_records)
 
