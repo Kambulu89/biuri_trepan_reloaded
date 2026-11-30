@@ -90,7 +90,18 @@
   },
   "coherence_metric": {
     "validity_criterion": "IC90 inferior de ΔSC(correta−permutada) > 0; z_correta>=3 em >=90%; |z|<2 permutada/aleatória em >=80% (>=20 unidades novas)",
-    "limitation": "SC discrimina ontologias; não prova que o Reloaded melhora a coerência (reportar ΔSC(R−O_T))"
+    "limitation": "SC discrimina ontologias; não prova que o Reloaded melhora a coerência (reportar ΔSC(R−O_T))",
+    "preregistered_validation": {
+      "seeds": "3001-3030",
+      "script": "validation/benchmark/reloaded_v2_sc_validation.py",
+      "run_once": true,
+      "criteria_frozen_before_run": true,
+      "criteria": {
+        "a": "IC90 lower of ΔSC(correct−permuted) > 0",
+        "b": "z_correct>=3 in >=90% units and |z|<2 for permuted and random in >=80% each"
+      },
+      "if_fails": "SC leaves the Pareto and stays report-only"
+    }
   },
   "external_evaluation_procedure": "docs/RELOADED_MANIFEST_v2.md §9",
   "phases": [
@@ -163,6 +174,8 @@
   },
   "phases_status": {
     "3a": "implemented+executed (5 seeds)",
-    "3b": "implemented+executed (5 seeds)"
+    "3b": "implemented+executed (5 seeds)",
+    "3c": "implemented+executed (5 seeds)",
+    "3d": "implemented+executed (variance study + 5 seeds)"
   }
 }
