@@ -1,0 +1,236 @@
+{
+ "iris": {
+  "n_rows": 150,
+  "n_features": 4,
+  "correct": {
+   "sha256": "3c470d9d91d1586fdad4de8e768bb1abea64cf28ec62c0e857cb6ac1e05895f0",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 4,
+   "n_features": 4,
+   "match_coverage": 1.0,
+   "seconds": 0.9
+  },
+  "permuted": {
+   "sha256": "e912a01fe8cf43ea9fd1c4f382c052da96447f43e19418755a6a9b334fb41334",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 4,
+   "n_features": 4,
+   "match_coverage": 1.0,
+   "seconds": 0.8
+  },
+  "random": {
+   "sha256": "556ea001f0646e27eb87352d2102a3c2e6e0675d6f2bf650809a6a7315b9da18",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 4,
+   "n_features": 4,
+   "match_coverage": 1.0,
+   "seconds": 1.0
+  }
+ },
+ "wine": {
+  "n_rows": 178,
+  "n_features": 13,
+  "correct": {
+   "sha256": "e6486bae442d2539c0da2626d040cc59211fc47f8d446761fe74c5095542a0d6",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 13,
+   "n_features": 13,
+   "match_coverage": 1.0,
+   "seconds": 0.8
+  },
+  "permuted": {
+   "sha256": "b04c3a462fabcdde250efcf812ebe5210bfe9cad419ff50118879ec80cd8a9c2",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 13,
+   "n_features": 13,
+   "match_coverage": 1.0,
+   "seconds": 1.0
+  },
+  "random": {
+   "sha256": "4b00f600955d2ff147353a4a5f9a67e827428de4e6febfb9fd9dc97d0744e4a5",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 13,
+   "n_features": 13,
+   "match_coverage": 1.0,
+   "seconds": 1.0
+  }
+ },
+ "breast_cancer": {
+  "n_rows": 569,
+  "n_features": 30,
+  "correct": {
+   "sha256": "a6a8bd6c2bbfe5fc2496c5a8927b788b0e71bb5985b57413b1cccf925c902afb",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 30,
+   "n_features": 30,
+   "match_coverage": 1.0,
+   "seconds": 1.0
+  },
+  "permuted": {
+   "sha256": "e3bf0af727b35178eeea73a8a37d19a1bf0f2202f9c356e0d894a5a29ea9e966",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 30,
+   "n_features": 30,
+   "match_coverage": 1.0,
+   "seconds": 1.2
+  },
+  "random": {
+   "sha256": "8e05387ad2b82aaad22a3f7dc3408c313bd897c7a6a82a8c59b6fbdd84606848",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 30,
+   "n_features": 30,
+   "match_coverage": 1.0,
+   "seconds": 1.1
+  }
+ },
+ "digits": {
+  "n_rows": 1797,
+  "n_features": 64,
+  "correct": {
+   "sha256": "6142046aff2e52ead9bc746d4868420af8f271da5ecb3a395e19411a4f28ef74",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 64,
+   "n_features": 64,
+   "match_coverage": 1.0,
+   "seconds": 1.3
+  },
+  "permuted": {
+   "sha256": "cf9b0f547017650bec81d83c12e3faab35dbbad620f1fb86f9a47a947c380d6d",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 64,
+   "n_features": 64,
+   "match_coverage": 1.0,
+   "seconds": 1.2
+  },
+  "random": {
+   "sha256": "08590a0d82a1bea2a562b1f644b272df03a6593625c89189588824b921537851",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 64,
+   "n_features": 64,
+   "match_coverage": 1.0,
+   "seconds": 1.4
+  }
+ },
+ "german_credit": {
+  "n_rows": 1000,
+  "n_features": 61,
+  "correct": {
+   "sha256": "0cdee13b8d26bce9fdc2d82edad2903cbcd2826c88c459a04ad73b69ef30394e",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 61,
+   "n_features": 61,
+   "match_coverage": 1.0,
+   "seconds": 1.4
+  },
+  "permuted": {
+   "sha256": "c394ad4f169992f0c29c2ecf4a45f781d64c281bcfa11271c6dd5d4455c46dac",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 61,
+   "n_features": 61,
+   "match_coverage": 1.0,
+   "seconds": 1.4
+  },
+  "random": {
+   "sha256": "2882434883eeab81d43cb23c1110fcca49476995511e6cb2dbcb87042ddff297",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 61,
+   "n_features": 61,
+   "match_coverage": 1.0,
+   "seconds": 1.4
+  }
+ },
+ "adult": {
+  "n_rows": 2000,
+  "n_features": 103,
+  "correct": {
+   "sha256": "a317c8026064d33adb2fcd62a015ca53fabcae03a0c8e8486f98b58963c7ce26",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 103,
+   "n_features": 103,
+   "match_coverage": 1.0,
+   "seconds": 2.4
+  },
+  "permuted": {
+   "sha256": "e55c2cb2d067b3ff7f966f84cfdd30bea2381bb80d46e018025c683d8dad0ba8",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 103,
+   "n_features": 103,
+   "match_coverage": 1.0,
+   "seconds": 2.3
+  },
+  "random": {
+   "sha256": "bbdd5077b9d81293fa53977adc640ad2a21842a2b236e72fb4934ff30c6cf1b8",
+   "hermit_executed": true,
+   "hermit_consistent": true,
+   "hermit_error": null,
+   "unsatisfiable_classes": [],
+   "matched_features": 103,
+   "n_features": 103,
+   "match_coverage": 1.0,
+   "seconds": 2.0
+  }
+ },
+ "catalog_limitation": {
+  "file": "data/ontology_catalog_v8.json",
+  "confirmatory_ready": false,
+  "reason": "nenhuma ontologia com governação externa, versionada e licenciada passou o quality gate; todas as ontologias usadas são curadas pelo projeto (independent=False)"
+ },
+ "forbidden": {
+  "adult_legacy_ontology": "data/adult_census_full_ontology.owl",
+  "status": "CONTAMINATED_ONTOLOGY",
+  "sha256": [
+   "8b204e73c6b0a616434b1cf6a933e9e2a042ee48e97627a74e7c673965392049"
+  ]
+ }
+}
