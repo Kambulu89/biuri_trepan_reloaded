@@ -58,5 +58,15 @@
   "seed": 4502,
   "sha256": "bbdd5077b9d81293fa53977adc640ad2a21842a2b236e72fb4934ff30c6cf1b8",
   "source_sha256": "a317c8026064d33adb2fcd62a015ca53fabcae03a0c8e8486f98b58963c7ce26"
+ },
+ "synthetic_latent_permuted": {
+  "seed": 4601,
+  "sha256": "fe011c3ff4a9aa74ca5885be648f700cc04b7ca1f6e59e05a2a1aa80bf2d6c01",
+  "source_sha256": "a7b3c0d1948b51d8382a2c15546782e847a0f55b90f4a4d404a4ef62ab862ad8"
+ },
+ "synthetic_latent_random": {
+  "seed": 4602,
+  "sha256": "779d5e6f1766c2b926c956d847e4f064f5a2e9f644485f26b340f326018f286d",
+  "source_sha256": "a7b3c0d1948b51d8382a2c15546782e847a0f55b90f4a4d404a4ef62ab862ad8"
  }
 }

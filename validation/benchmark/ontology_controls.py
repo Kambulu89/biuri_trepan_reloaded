@@ -189,7 +189,7 @@ def conventional_ontology(text: str, X_dev, column_names: List[str]) -> str:
     return _apply(text, out, "CONVENCIONAL (engenharia guiada por correlação)")
 
 
-DATASETS = {"iris": 0, "wine": 1, "breast_cancer": 2, "digits": 3, "german_credit": 4, "adult": 5}
+DATASETS = {"iris": 0, "wine": 1, "breast_cancer": 2, "digits": 3, "german_credit": 4, "adult": 5, "synthetic_latent": 6}
 V2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ontologies", "v2")
 
 

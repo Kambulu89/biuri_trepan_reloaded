@@ -13,6 +13,10 @@ CONTROLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ontologies"
 
 
 def feature_names(ds):
+    if ds == "synthetic_latent":
+        import validation.benchmark.datasets_synthetic_latent as syn
+        X, _, names, _, _ = syn.generate(4001)
+        return list(names), len(X)
     import validation.benchmark.datasets as dsm
     for mod in ("datasets_categorical", "datasets_adult"):
         try:

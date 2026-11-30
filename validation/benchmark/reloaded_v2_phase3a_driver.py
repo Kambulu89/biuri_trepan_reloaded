@@ -26,6 +26,12 @@ def _fw(self,X,y=None,**kw):
     CAP["fits"].append({"n":len(X),"params":self.get_params(deep=False),"kw":dict(kw),"X":_np.array(X,dtype=float)})
     return _of(self,X,y,**kw)
 _H.TrepanReloadedClassifier.fit=_fw
+if os.environ.get("BIURI_V2_POLARITY")=="1":      # braço exploratório: porta de polaridade ligada na agregação de irmãos
+    import core.ontology_processor as _OP
+    _ofit=_OP.OntologyProcessor.fit
+    def _pfit(self,*a,**k):
+        self.polarity_gate=True; return _ofit(self,*a,**k)
+    _OP.OntologyProcessor.fit=_pfit
 app=QApplication([])
 from gui.biuri_app_complete import BiuriApp
 arff, owl, out = sys.argv[1], (sys.argv[2] if sys.argv[2]!="-" else None), sys.argv[3]
@@ -75,9 +81,31 @@ try:
     rparams={k:v for k,v in cap["params"].items() if k not in base_keys}
     from sklearn.base import clone
     from core.hybrid_oracle import FeatureProjectedOracle
+    # Fase 3f: braço de professor (T_MLP / T_H / T_E); '' mantém o professor capturado (comportamento anterior)
+    TEACHER=os.environ.get("BIURI_V2_TEACHER",""); TEACHER_INFO={"arm":TEACHER or "captured"}
+    if TEACHER:
+        from core.trepan_reloaded_extractor import _AlignedOracleView as _AV
+        _ext=w.trepan.extractor
+        if TEACHER=="MLP":
+            oracle=_AV(_ext,w.mlp_model,names); TEACHER_INFO["oracle_type"]="MLP"
+        elif TEACHER=="E":
+            _b=getattr(_ext,"nested_teacher_builder",None)
+            if _b is None: raise RuntimeError("T_E: construtor aninhado ausente (o treino híbrido não correu).")
+            oracle=_AV(_ext,_b.ensemble(cap["X"],CAP["y_dev"]),names); TEACHER_INFO["oracle_type"]="T_E"; TEACHER_INFO["audit"]=_b.last_audit_
+        elif TEACHER=="H":
+            if type(getattr(oracle,"oracle",oracle)).__name__=="WeightedHybridOracle": TEACHER_INFO["oracle_type"]="T_H"
+            else:
+                TEACHER_INFO["oracle_type"]="T_H_REJECTED_USES_MLP"; oracle=_AV(_ext,w.mlp_model,names)
+
     from core.trepan_reloaded_extractor import _AlignedOracleView
     factory=None
-    if isinstance(oracle,_AlignedOracleView):
+    if TEACHER=='E':
+        from core.trepan_reloaded_extractor import nested_oracle_factory as _nof
+        factory=_nof(oracle,teacher_arm='T_E')
+    elif isinstance(oracle,_AlignedOracleView) and type(getattr(oracle,'oracle',None)).__name__=='WeightedHybridOracle':
+        from core.trepan_reloaded_extractor import nested_oracle_factory as _nof
+        factory=_nof(oracle)
+    elif isinstance(oracle,_AlignedOracleView):
         def factory(Xf,yf):
             Zf=oracle._matrix(Xf); m=clone(oracle.oracle); m.fit(Zf,yf)
             return _AlignedOracleView(oracle.extractor,m,oracle.feature_names)
@@ -99,7 +127,7 @@ try:
         historical_original_test_predict=lambda: _np.asarray(hist.predict(Xte_o)),
         dev_ids=so.get('train_indices'),test_ids=so.get('test_indices'),
         n_bootstrap=1000,random_state=42)
-    SEL["oracle_type"]=type(oracle).__name__; SEL["seconds"]=round(time.time()-t1,1); SEL["dev_rows"]=nd; SEL["final_oracle_label_agreement_on_dev"]=float(_np.mean(_np.asarray(oracle.predict(cap["X"]))==CAP["y_dev"]))
+    SEL["teacher"]=TEACHER_INFO; SEL["oracle_type"]=type(oracle).__name__; SEL["seconds"]=round(time.time()-t1,1); SEL["dev_rows"]=nd; SEL["final_oracle_label_agreement_on_dev"]=float(_np.mean(_np.asarray(oracle.predict(cap["X"]))==CAP["y_dev"]))
     print("UNIT",SEL["selection"]["status"],SEL["selection"]["chosen"],SEL["rows"],flush=True)
 except Exception as e:
     import traceback; SEL={"error":repr(e),"trace":traceback.format_exc()[-2500:]}; print("UNIT_ERRO",repr(e),SEL["trace"],flush=True)
