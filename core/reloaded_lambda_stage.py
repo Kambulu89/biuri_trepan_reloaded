@@ -29,7 +29,8 @@ STAGE_VERSION = "3b.1"
 
 @dataclass(frozen=True)
 class LambdaStageConfig:
-    selector: SelectorConfig = SelectorConfig(lambdas=(0.25, 0.5, 1.0), calibrations=(None, "bounded"))
+    selector: SelectorConfig = SelectorConfig(lambdas=(0.25, 0.5, 1.0), calibrations=(None, "bounded"),
+                                              schedule_candidates=(("depth_decay", 1.0, 0.7), ("coverage", 1.0, 0.7)))
     k_folds: int = 3
     b_max_rows: int = 2_000_000          # limite absoluto de segurança, em linhas FÍSICAS enviadas ao oráculo (Manifest v2 §2)
     reference_multiplier: int = 28       # referência-alvo 28·q_O (relato; não é teto rígido)
@@ -125,8 +126,14 @@ def run_lambda_stage(
     base = dict(base_params or {})
     base.setdefault("random_state", sc.random_state)
     sem_kw = dict(reloaded_fit_kwargs or {})
-    rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration")}
-    grid = [(float(l), c) for l in sc.lambdas for c in sc.calibrations]
+    rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration", "semantic_lambda_schedule", "semantic_lambda_gamma")}
+    grid = [{"name": f"reloaded_l{float(l):g}" + (f"_{c}" if c else ""), "semantic_lambda": float(l), "semantic_calibration": c,
+             "params": {"semantic_lambda": float(l), "semantic_calibration": c}} for l in sc.lambdas for c in sc.calibrations]
+    for sched, lam0, gamma in sc.schedule_candidates:          # Fase 3c: λ por nó (calibração histórica)
+        nm = f"reloaded_{'decay' if sched == 'depth_decay' else 'coverage'}_l{float(lam0):g}" + (f"_g{float(gamma):g}" if sched == "depth_decay" else "")
+        grid.append({"name": nm, "semantic_lambda": float(lam0), "semantic_calibration": None, "semantic_lambda_schedule": sched,
+                     "semantic_lambda_gamma": float(gamma),
+                     "params": {"semantic_lambda": float(lam0), "semantic_calibration": None, "semantic_lambda_schedule": sched, "semantic_lambda_gamma": float(gamma)}})
     n_cand = len(grid)
 
     all_folds = stratified_folds(y, int(config.k_folds), sc.random_state)
@@ -164,8 +171,8 @@ def run_lambda_stage(
         yo_s = np.asarray(cached.predict(Xs))
         orig_pred = orig.predict(Xs)
         cand_logical = []
-        for i, (lam, cal) in enumerate(grid):
-            m = TrepanReloadedClassifier(**base, **rparams, semantic_lambda=lam, semantic_calibration=cal)
+        for i, g in enumerate(grid):
+            m = TrepanReloadedClassifier(**base, **rparams, **g["params"])
             m.fit(Xf, oracle=cached, feature_names=feature_names, **sem_kw)
             cand_logical.append(rows_of(m))
             pooled_cand[i].append(m.predict(Xs))
@@ -203,8 +210,9 @@ def run_lambda_stage(
 
     y_pool = np.concatenate(pooled["y"]); yo_pool = np.concatenate(pooled["yo"]); orig_pool = np.concatenate(pooled["orig"])
     cands = []
-    for i, (lam, cal) in enumerate(grid):
-        cands.append({"name": f"reloaded_l{lam:g}" + (f"_{cal}" if cal else ""), "semantic_lambda": lam, "semantic_calibration": cal,
+    for i, g in enumerate(grid):
+        cands.append({"name": g["name"], "semantic_lambda": g["semantic_lambda"], "semantic_calibration": g["semantic_calibration"],
+                      "semantic_lambda_schedule": g.get("semantic_lambda_schedule"), "semantic_lambda_gamma": g.get("semantic_lambda_gamma"),
                       "pred": np.concatenate(pooled_cand[i]), "n_nodes": int(round(float(np.mean(nodes_cand[i])))), "coherence": float(np.mean(coh_cand[i]))})
     selection = select_from_predictions(
         y_true=y_pool, y_oracle=yo_pool, original_pred=orig_pool, candidates=cands, original_nodes=int(round(float(np.mean(nodes_orig)))),

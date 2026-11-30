@@ -123,3 +123,24 @@ def test_nested_oracle_factory_trains_only_on_the_fit_partition_and_refuses_non_
     assert not np.array_equal(nested.predict_proba(X), final.predict_proba(X))                                       # ≠ oráculo final (viu mais linhas)
     assert nested_oracle_factory(_AlignedOracleView(None, object(), names)) is None                                 # não clonável ⇒ sem fábrica
     assert nested_oracle_factory(final) is None                                                                      # só adaptadores conhecidos
+
+
+def test_3c_default_grid_has_eight_candidates_plus_original_and_schedule_params_flow():
+    cfg = LambdaStageConfig()
+    sc = cfg.selector
+    assert len(sc.lambdas) * len(sc.calibrations) + len(sc.schedule_candidates) == 8
+    sc2 = SelectorConfig(lambdas=(1.0,), calibrations=(None,), schedule_candidates=(("depth_decay", 1.0, 0.7), ("coverage", 1.0, 0.7)), n_bootstrap=200, random_state=3)
+    res, _ = _run(config=LambdaStageConfig(selector=sc2))
+    names = [r.name for r in res.selection.rows]
+    assert names == ["original", "reloaded_l1", "reloaded_decay_l1_g0.7", "reloaded_coverage_l1"] and res.accounting["n_candidates"] == 3
+    assert res.accounting["n_fits"] == 12 and res.accounting["k_used"] == 3
+    by = {r.name: r for r in res.selection.rows}
+    assert by["reloaded_decay_l1_g0.7"].semantic_lambda_schedule == "depth_decay" and by["reloaded_coverage_l1"].semantic_lambda_schedule == "coverage"
+    cp = res.chosen_params
+    assert ("semantic_lambda_schedule" in cp) == (res.selection.chosen in ("reloaded_decay_l1_g0.7", "reloaded_coverage_l1"))
+
+
+def test_3c_schedule_candidates_validation():
+    for bad in ((("linear", 1.0, 0.7),), (("depth_decay", 0.0, 0.7),), (("depth_decay", 1.0, 0.0),)):
+        with pytest.raises(ValueError):
+            SelectorConfig(schedule_candidates=bad).validate()

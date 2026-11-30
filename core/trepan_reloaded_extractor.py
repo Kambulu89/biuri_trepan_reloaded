@@ -1145,6 +1145,7 @@ class TrepanReloadedExtractor:
                         selector=SelectorConfig(
                             lambdas=tuple(limits.get('lambda_stage_lambdas', (0.25, 0.5, 1.0))),
                             calibrations=tuple(limits.get('lambda_stage_calibrations', (None, 'bounded'))),
+                            schedule_candidates=tuple(tuple(c) for c in limits.get('lambda_stage_schedules', (('depth_decay', 1.0, 0.7), ('coverage', 1.0, 0.7)))),
                             delta=float(limits.get('lambda_stage_delta', 0.0)),
                             random_state=int(limits.get('random_state', 42))),
                         k_folds=int(limits.get('lambda_stage_k_folds', 3)),

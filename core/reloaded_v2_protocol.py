@@ -227,7 +227,7 @@ def fit_original_tuned_crossfit_equal_rows(
 def _fit_reloaded(X, oracle, *, base_params, reloaded_params, reloaded_fit_kwargs, feature_names, chosen_params):
     from core.trepan_reloaded_historical import TrepanReloadedClassifier
 
-    rp = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration")}
+    rp = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration", "semantic_lambda_schedule", "semantic_lambda_gamma")}
     m = TrepanReloadedClassifier(**dict(base_params), **rp, **dict(chosen_params))
     m.fit(np.asarray(X, dtype=float), oracle=oracle, feature_names=feature_names, **dict(reloaded_fit_kwargs or {}))
     return m

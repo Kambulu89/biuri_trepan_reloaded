@@ -45,6 +45,8 @@ STATUS_INSUFFICIENT = "INSUFFICIENT_EVIDENCE"
 class SelectorConfig:
     lambdas: Tuple[float, ...] = (0.25, 0.5, 0.75, 1.0)
     calibrations: Tuple[Optional[str], ...] = (None, "bounded")
+    # Fase 3c: candidatos λ por nó (schedule, λ₀, γ); por omissão nenhum (comportamento da Fase 2/3a/3b inalterado)
+    schedule_candidates: Tuple[Tuple[str, float, float], ...] = ()
     delta: float = 0.0                 # margem de não-inferioridade (fração; 0.01 = 1 ponto percentual)
     alpha: float = 0.10                # nível unilateral do limite inferior bootstrap
     n_bootstrap: int = 1000
@@ -58,6 +60,9 @@ class SelectorConfig:
     def validate(self) -> None:
         if not self.lambdas or any(not (0.0 < float(l) <= 1.0) for l in self.lambdas):
             raise ValueError("lambdas deve conter valores em (0, 1] (λ=0 é o Original, sempre presente).")
+        for sched, lam0, gamma in self.schedule_candidates:
+            if sched not in ("depth_decay", "coverage") or not (0.0 < float(lam0) <= 1.0) or not (0.0 < float(gamma) <= 1.0):
+                raise ValueError("schedule_candidates: (schedule em {'depth_decay','coverage'}, λ₀ em (0,1], γ em (0,1]).")
         if not (0.0 < self.alpha < 0.5):
             raise ValueError("alpha deve estar em (0, 0.5).")
         if self.n_bootstrap < 100:
@@ -88,6 +93,8 @@ class CandidateRow:
     margin: Optional[float] = None                                           # min dos limites inferiores (maximin)
     identical_to_original: bool = False                                      # previsões idênticas às do Original na seleção (sem efeito real)
     strict_conditions: List[str] = field(default_factory=list)               # condições com limite inferior > 0 (ganho estrito, não só não-inferioridade)
+    semantic_lambda_schedule: Optional[str] = None                           # Fase 3c
+    semantic_lambda_gamma: Optional[float] = None
 
 
 @dataclass
@@ -160,6 +167,14 @@ def pareto_front_indices(rows: Sequence[CandidateRow]) -> List[int]:
     return out
 
 
+def _chosen_params(row: "CandidateRow") -> Dict[str, Any]:
+    out: Dict[str, Any] = {"semantic_lambda": row.semantic_lambda, "semantic_calibration": row.semantic_calibration}
+    if row.semantic_lambda_schedule is not None:           # só presente nas famílias da Fase 3c (as outras mantêm o contrato anterior)
+        out["semantic_lambda_schedule"] = row.semantic_lambda_schedule
+        out["semantic_lambda_gamma"] = float(row.semantic_lambda_gamma if row.semantic_lambda_gamma is not None else 0.7)
+    return out
+
+
 def select_from_predictions(
     *,
     y_true: Sequence,
@@ -207,7 +222,8 @@ def select_from_predictions(
         row = CandidateRow(
             name=str(cand["name"]), semantic_lambda=float(cand["semantic_lambda"]), semantic_calibration=cand.get("semantic_calibration"),
             accuracy=float(vec["correct"].mean()), fidelity=float(vec["agree"].mean()), n_nodes=int(cand.get("n_nodes", 1)),
-            coherence=float(cand.get("coherence", 0.0)))
+            coherence=float(cand.get("coherence", 0.0)), semantic_lambda_schedule=cand.get("semantic_lambda_schedule"),
+            semantic_lambda_gamma=cand.get("semantic_lambda_gamma"))
         for ci, cond in enumerate(CONDITIONS):
             lb = bootstrap_lower_bound(_condition_diff(vec, orig_vec, cond), alpha=config.alpha, n_bootstrap=config.n_bootstrap, seed=_seed_for(config, k, ci))
             row.lower_bounds[cond] = lb
@@ -237,7 +253,7 @@ def select_from_predictions(
                        f"ganho estrito (limite inferior > 0) em: {chosen_row.strict_conditions or 'nenhuma condição (só não-inferioridade)'}")
     return SelectionResult(
         status=status, chosen=chosen_row.name,
-        chosen_params={"semantic_lambda": chosen_row.semantic_lambda, "semantic_calibration": chosen_row.semantic_calibration},
+        chosen_params=_chosen_params(chosen_row),
         rows=rows, reference_original=ref_o, n_selection_rows=n,
         pareto_front=front_names, reasons=reasons, config_fingerprint=config.fingerprint(),
         selection_oracle_queries=int(selection_oracle_queries), oracle_label_agreement_selection=agreement, oracle_nested=bool(oracle_nested))
@@ -305,7 +321,7 @@ def select_reloaded_config(
     base = dict(base_params or {})
     base.setdefault("random_state", config.random_state)
     sem_kw = dict(reloaded_fit_kwargs or {})
-    rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration")}
+    rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration", "semantic_lambda_schedule", "semantic_lambda_gamma")}
     fit_idx, sel_idx = _stratified_split(y, config.selection_fraction, config.random_state)
     Xf, Xs, yf, ys = X[fit_idx], X[sel_idx], y[fit_idx], y[sel_idx]
     if oracle_factory is not None:
