@@ -76,7 +76,7 @@ class NestedHybridBuilder:
     referência fraca ao sistema; ao serializar/copiar para disco perde-a e passa a recusar construir)."""
 
     def __init__(self, system, *, mlp_original, original_feature_names, selected_feature_names, preset=None, acceptance_tolerance=0.01,
-                 top_k_onto_features=None, ontology_quality_report=None, search: bool = False):
+                 top_k_onto_features=None, ontology_quality_report=None, search: bool = False, dataset_name: str = "unknown"):
         self._ref = weakref.ref(system)
         self.mlp_original = mlp_original
         self.original_feature_names = list(original_feature_names)
@@ -85,6 +85,7 @@ class NestedHybridBuilder:
         self.acceptance_tolerance = acceptance_tolerance
         self.top_k_onto_features = top_k_onto_features
         self.ontology_quality_report = ontology_quality_report
+        self.dataset_name = dataset_name                       # tem de coincidir com o da produção (o nome entra em caches/sementes do treino)
         self.search = bool(search)          # True = mesmos defaults de produção (otimização/grelha/Optuna) em cada dobra: muito mais lento
         self.last_audit_: Optional[Dict[str, Any]] = None
 
@@ -110,7 +111,7 @@ class NestedHybridBuilder:
         sys_c = copy.deepcopy(system)                      # estado do sistema isolado: nada do produto é alterado
         kw = {} if self.search else dict(optimize=False, run_grid=False, run_optuna=False)
         msg, _residual, acceptance, selected = sys_c.train_mlp_residual_onto(
-            X, y, m0, self.original_feature_names, self.selected_feature_names, dataset_name="nested_fold", preset=self.preset,
+            X, y, m0, self.original_feature_names, self.selected_feature_names, dataset_name=self.dataset_name, preset=self.preset,
             acceptance_tolerance=self.acceptance_tolerance, top_k_onto_features=self.top_k_onto_features,
             X_train_aug=X, X_test_aug=X[:2], y_train=y, y_test=y[:2],                      # o «teste bloqueado» é um placeholder de 2 linhas de AJUSTE
             ontology_quality_report=self.ontology_quality_report, preselected_feature_space=True, **kw)

@@ -216,13 +216,14 @@ class TrepanReloaded:
             return f"Erro no treinamento MLP_Onto: {str(e)}", None
 
     def _register_nested_teacher_builder(self, *, mlp_original, original_feature_names, selected_feature_names, preset,
-                                         acceptance_tolerance, top_k_onto_features, ontology_quality_report):
+                                         acceptance_tolerance, top_k_onto_features, ontology_quality_report, dataset_name='unknown'):
         """Regista no extrator o construtor aninhado do professor (reconstrói-o só com as linhas de ajuste de cada dobra; Manifest v2 Nível 2)."""
         try:
             from core.nested_hybrid_teacher import NestedHybridBuilder
             self.extractor.nested_teacher_builder = NestedHybridBuilder(
                 self, mlp_original=mlp_original, original_feature_names=list(original_feature_names), selected_feature_names=list(selected_feature_names),
-                preset=preset, acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
+                preset=preset, acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report,
+                dataset_name=dataset_name)
         except Exception:                      # nunca falha o treino por causa do registo
             pass
 
@@ -414,7 +415,8 @@ class TrepanReloaded:
                 }
                 self._register_nested_teacher_builder(
                     mlp_original=mlp_original, original_feature_names=original_feature_names, selected_feature_names=augmented_feature_names, preset=preset,
-                    acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
+                    acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report,
+                    dataset_name=dataset_name)
                 return (
                     'OWL válida, mas sem ganho preditivo OOF; professor original mantido.',
                     mlp_original, acceptance, mlp_original,
@@ -460,7 +462,8 @@ class TrepanReloaded:
                 }
                 self._register_nested_teacher_builder(
                     mlp_original=mlp_original, original_feature_names=original_feature_names, selected_feature_names=augmented_feature_names, preset=preset,
-                    acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
+                    acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report,
+                    dataset_name=dataset_name)
                 return (
                     "Sem features onto_* informativas — MLP Residual Ontológico não aplicável.",
                     mlp_original,
@@ -792,7 +795,8 @@ class TrepanReloaded:
             )
             self._register_nested_teacher_builder(
                 mlp_original=mlp_original, original_feature_names=original_feature_names, selected_feature_names=augmented_feature_names, preset=preset,
-                acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
+                acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report,
+                    dataset_name=dataset_name)
             return (
                 (
                     f"Oráculo ontológico validado por não-inferioridade. Professor seleccionado: {label}."

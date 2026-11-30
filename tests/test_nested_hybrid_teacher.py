@@ -104,3 +104,46 @@ def test_builder_is_not_picklable_into_a_working_state_and_requires_its_system()
     b2 = pickle.loads(pickle.dumps(b))
     with pytest.raises(RuntimeError):
         b2(np.zeros((10, 5)), np.zeros(10, dtype=int))
+
+
+# ---------------------------------------------------------------- 3f-E: equivalência EXATA com a produção num caso sem empate (BA < 1)
+def test_nested_builder_is_exactly_equivalent_to_production_when_gate_does_not_tie(monkeypatch):
+    """Dados com ruído (BA < 1, pesos híbridos não degenerados): ``NestedHybridBuilder`` ≡ ``train_mlp_residual_onto`` de produção (mesmo MLP original, mesmas linhas).
+    Preset reduzido (só CV mais curta) aplicado IGUALMENTE aos dois lados para o teste ser rápido."""
+    import copy
+    from dataclasses import replace
+
+    import core.trepan as T
+    from core.nested_hybrid_teacher import _original_indices
+    from core.training_config import PRODUCTION_TRAINING_PRESET, TRAINING_PRESETS
+    from sklearn.base import clone
+
+    light = replace(TRAINING_PRESETS[PRODUCTION_TRAINING_PRESET], mlp_cv_folds=2, calibration_cv_folds=2, optuna_trials=10, run_grid=False)
+    monkeypatch.setattr(T, "enforce_scientific_preset", lambda preset=None, **k: light)
+    trepan = T.TrepanReloaded(use_default_ontology=False)
+    rng = np.random.default_rng(11)
+    n = 160
+    X_raw = [[str(v) for v in row] for row in rng.integers(0, 4, size=(n, 3))]
+    y_lab = ["A" if rng.random() < 0.5 else "B" for _ in range(n)]
+    trepan.train_mlp(X_raw, y_lab, optimize=False)
+    ye = trepan.label_encoder.transform(y_lab)
+    Xb = trepan.mlp_trainer._encode_features(X_raw)
+    onto = np.column_stack([1.0 * ye + 1.2 * rng.standard_normal(n), (1 - ye) * 0.8 + 1.2 * rng.standard_normal(n)])       # ruído alto
+    X = np.hstack([Xb, onto])
+    names = BASE + ["onto_a", "onto_b"]
+    orig_idx = _original_indices(names, BASE)
+    m0 = clone(trepan.mlp_model).fit(X[:, orig_idx], ye)                  # exatamente a receita do construtor (fatiar por índices ⇒ cópia contígua)
+    prod_sys = copy.deepcopy(trepan)
+    _, _, acc, prod_oracle = prod_sys.train_mlp_residual_onto(
+        X, ye, m0, BASE, names, optimize=False, run_grid=False, run_optuna=False, X_train_aug=X, X_test_aug=X[:2], y_train=ye, y_test=ye[:2])
+    assert acc["selected_feature_indices"] == list(range(X.shape[1]))          # o gate semântico manteve todas as colunas (espaço igual ao herdado)
+    assert isinstance(prod_oracle, WeightedHybridOracle)
+    w = prod_oracle.weights
+    assert max(w.values()) < 1.0 - 1e-9                                        # pesos não degenerados (sem empate trivial)
+    assert prod_oracle.hybrid_audit_["selected"]["balanced_accuracy"] < 1.0    # BA de validação < 1 (caso sem empate)
+    builder = NestedHybridBuilder(trepan, mlp_original=trepan.mlp_model, original_feature_names=BASE, selected_feature_names=names)
+    nested = builder(X, ye)
+    assert isinstance(nested, WeightedHybridOracle) and nested.weights == w
+    assert np.array_equal(prod_oracle.predict_proba(X), nested.predict_proba(X))      # igualdade EXATA das probabilidades
+    assert np.array_equal(prod_oracle.predict(X), nested.predict(X))
+    assert builder.last_audit_["training_rows"] == n
