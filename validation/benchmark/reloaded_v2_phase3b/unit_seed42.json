@@ -1,0 +1,352 @@
+{
+ "seed": 42,
+ "data": "UTI sintético (300 linhas; dev=210, teste=90)",
+ "ontology": "correta",
+ "unit": {
+  "error": "RuntimeError('fit final do Reloaded não capturado')",
+  "trace": "Traceback (most recent call last):\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/run3b/drv.py\", line 64, in <module>\n    if not cand: raise RuntimeError(\"fit final do Reloaded não capturado\")\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: fit final do Reloaded não capturado\n"
+ },
+ "extractor_lambda_stage": {
+  "stage": "lambda_stage_v3b",
+  "selection": {
+   "status": "MIRRORED_ORIGINAL",
+   "chosen": "original",
+   "chosen_params": {
+    "semantic_lambda": 0.0,
+    "semantic_calibration": null
+   },
+   "rows": [
+    {
+     "name": "original",
+     "semantic_lambda": 0.0,
+     "semantic_calibration": null,
+     "accuracy": 0.6904761904761905,
+     "fidelity": 0.7571428571428571,
+     "n_nodes": 54,
+     "coherence": 0.0,
+     "lower_bounds": {},
+     "failed_conditions": [],
+     "eligible": true,
+     "margin": null,
+     "identical_to_original": false,
+     "strict_conditions": []
+    },
+    {
+     "name": "reloaded_l0.25",
+     "semantic_lambda": 0.25,
+     "semantic_calibration": null,
+     "accuracy": 0.6857142857142857,
+     "fidelity": 0.819047619047619,
+     "n_nodes": 52,
+     "coherence": 0.967741935483871,
+     "lower_bounds": {
+      "accuracy_vs_original": -0.047619047619047616,
+      "fidelity_vs_original": 0.023809523809523808
+     },
+     "failed_conditions": [
+      "accuracy_vs_original"
+     ],
+     "eligible": false,
+     "margin": -0.047619047619047616,
+     "identical_to_original": false,
+     "strict_conditions": [
+      "fidelity_vs_original"
+     ]
+    },
+    {
+     "name": "reloaded_l0.25_bounded",
+     "semantic_lambda": 0.25,
+     "semantic_calibration": "bounded",
+     "accuracy": 0.7095238095238096,
+     "fidelity": 0.7857142857142857,
+     "n_nodes": 56,
+     "coherence": 1.0,
+     "lower_bounds": {
+      "accuracy_vs_original": -0.023809523809523808,
+      "fidelity_vs_original": -0.009523809523809525
+     },
+     "failed_conditions": [
+      "accuracy_vs_original",
+      "fidelity_vs_original"
+     ],
+     "eligible": false,
+     "margin": -0.023809523809523808,
+     "identical_to_original": false,
+     "strict_conditions": []
+    },
+    {
+     "name": "reloaded_l0.5",
+     "semantic_lambda": 0.5,
+     "semantic_calibration": null,
+     "accuracy": 0.7095238095238096,
+     "fidelity": 0.8238095238095238,
+     "n_nodes": 57,
+     "coherence": 1.0,
+     "lower_bounds": {
+      "accuracy_vs_original": -0.02857142857142857,
+      "fidelity_vs_original": 0.023809523809523808
+     },
+     "failed_conditions": [
+      "accuracy_vs_original"
+     ],
+     "eligible": false,
+     "margin": -0.02857142857142857,
+     "identical_to_original": false,
+     "strict_conditions": [
+      "fidelity_vs_original"
+     ]
+    },
+    {
+     "name": "reloaded_l0.5_bounded",
+     "semantic_lambda": 0.5,
+     "semantic_calibration": "bounded",
+     "accuracy": 0.7095238095238096,
+     "fidelity": 0.7857142857142857,
+     "n_nodes": 56,
+     "coherence": 1.0,
+     "lower_bounds": {
+      "accuracy_vs_original": -0.01904761904761905,
+      "fidelity_vs_original": -0.009523809523809525
+     },
+     "failed_conditions": [
+      "accuracy_vs_original",
+      "fidelity_vs_original"
+     ],
+     "eligible": false,
+     "margin": -0.01904761904761905,
+     "identical_to_original": false,
+     "strict_conditions": []
+    },
+    {
+     "name": "reloaded_l1",
+     "semantic_lambda": 1.0,
+     "semantic_calibration": null,
+     "accuracy": 0.7285714285714285,
+     "fidelity": 0.7952380952380952,
+     "n_nodes": 55,
+     "coherence": 0.978494623655914,
+     "lower_bounds": {
+      "accuracy_vs_original": -0.004761904761904762,
+      "fidelity_vs_original": -0.004761904761904762
+     },
+     "failed_conditions": [
+      "accuracy_vs_original",
+      "fidelity_vs_original"
+     ],
+     "eligible": false,
+     "margin": -0.004761904761904762,
+     "identical_to_original": false,
+     "strict_conditions": []
+    },
+    {
+     "name": "reloaded_l1_bounded",
+     "semantic_lambda": 1.0,
+     "semantic_calibration": "bounded",
+     "accuracy": 0.7047619047619048,
+     "fidelity": 0.7904761904761904,
+     "n_nodes": 54,
+     "coherence": 1.0,
+     "lower_bounds": {
+      "accuracy_vs_original": -0.023809523809523808,
+      "fidelity_vs_original": -0.004761904761904762
+     },
+     "failed_conditions": [
+      "accuracy_vs_original",
+      "fidelity_vs_original"
+     ],
+     "eligible": false,
+     "margin": -0.023809523809523808,
+     "identical_to_original": false,
+     "strict_conditions": []
+    }
+   ],
+   "reference_original": {
+    "accuracy": 0.6904761904761905,
+    "fidelity": 0.7571428571428571
+   },
+   "n_selection_rows": 210,
+   "pareto_front": [
+    "original"
+   ],
+   "reasons": [
+    "nenhum candidato semântico com efeito próprio passou a porta de proteção; devolve o Original equivalente (λ=0), sem declarar ganho",
+    "condições falhadas por candidato: {'reloaded_l0.25': ['accuracy_vs_original'], 'reloaded_l0.25_bounded': ['accuracy_vs_original', 'fidelity_vs_original'], 'reloaded_l0.5': ['accuracy_vs_original'], 'reloaded_l0.5_bounded': ['accuracy_vs_original', 'fidelity_vs_original'], 'reloaded_l1': ['accuracy_vs_original', 'fidelity_vs_original'], 'reloaded_l1_bounded': ['accuracy_vs_original', 'fidelity_vs_original']}"
+   ],
+   "config_fingerprint": "09081f3bcd8b99b0",
+   "selector_version": "1.0",
+   "selection_oracle_queries": 568039,
+   "oracle_label_agreement_selection": 0.7047619047619048,
+   "oracle_nested": true
+  },
+  "accounting": {
+   "k_requested": 3,
+   "k_used": 3,
+   "k_reason": "k_requested",
+   "budget_exhausted": false,
+   "n_candidates": 6,
+   "n_fits": 21,
+   "pooled_selection_rows": 210,
+   "physical_rows": 568039,
+   "logical_rows": 1557434,
+   "probe_rows": 840,
+   "cache_hit_rate": 0.6352725059296253,
+   "rows_saved_by_cache": 989395,
+   "b_max_rows": 2000000,
+   "within_b_max": true,
+   "q_O_reference": 59613,
+   "q_O_reference_estimated": true,
+   "target_28_qO": 1669164,
+   "physical_over_target": 0.34031347429012365,
+   "cache_enabled": true,
+   "oracle_nested": true
+  },
+  "folds": [
+   {
+    "fold": 0,
+    "held_out_rows": 70,
+    "fit_rows": 140,
+    "original_logical_rows": 39742,
+    "candidate_logical_rows": [
+     81874,
+     81514,
+     78975,
+     81517,
+     78921,
+     81515
+    ],
+    "physical_rows": 192737,
+    "logical_rows": 524128,
+    "cache": {
+     "logical_rows": 524128,
+     "physical_rows": 192737,
+     "hits": 331671,
+     "probe_rows": 280,
+     "logical_predict_rows": 275376,
+     "logical_proba_rows": 248752,
+     "physical_predict_rows": 0,
+     "physical_proba_rows": 192457,
+     "hit_rate": 0.6328053452591733,
+     "argmax_contract": true,
+     "unique_rows_cached": 192597
+    }
+   },
+   {
+    "fold": 1,
+    "held_out_rows": 70,
+    "fit_rows": 140,
+    "original_logical_rows": 40965,
+    "candidate_logical_rows": [
+     81453,
+     78952,
+     82245,
+     78952,
+     79070,
+     79239
+    ],
+    "physical_rows": 180133,
+    "logical_rows": 520946,
+    "cache": {
+     "logical_rows": 520946,
+     "physical_rows": 180133,
+     "hits": 341093,
+     "probe_rows": 280,
+     "logical_predict_rows": 273446,
+     "logical_proba_rows": 247500,
+     "physical_predict_rows": 0,
+     "physical_proba_rows": 179853,
+     "hit_rate": 0.6547569229824205,
+     "argmax_contract": true,
+     "unique_rows_cached": 179993
+    }
+   },
+   {
+    "fold": 2,
+    "held_out_rows": 70,
+    "fit_rows": 140,
+    "original_logical_rows": 38509,
+    "candidate_logical_rows": [
+     78983,
+     78944,
+     78975,
+     78943,
+     78990,
+     78946
+    ],
+    "physical_rows": 195169,
+    "logical_rows": 512360,
+    "cache": {
+     "logical_rows": 512360,
+     "physical_rows": 195169,
+     "hits": 317471,
+     "probe_rows": 280,
+     "logical_predict_rows": 269558,
+     "logical_proba_rows": 242802,
+     "physical_predict_rows": 0,
+     "physical_proba_rows": 194889,
+     "hit_rate": 0.6196248731360762,
+     "argmax_contract": true,
+     "unique_rows_cached": 195029
+    }
+   }
+  ],
+  "stage_version": "3b.1"
+ },
+ "gui_models_test": {
+  "MLP Original": {
+   "fidelity_kind": null,
+   "precision": 65.23076923076923,
+   "fidelity": 0.0,
+   "accuracy": 70.73444444444443,
+   "sample_size": 90,
+   "balanced_accuracy": 64.55026455026454,
+   "macro_f1": 64.84375,
+   "oracle": "rótulo real",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": null,
+   "fidelity_to_mlp_original": null
+  },
+  "Trepan-Original": {
+   "fidelity_kind": "oracle",
+   "precision": 78.125,
+   "fidelity": 83.33333333333334,
+   "accuracy": 76.3688888888889,
+   "sample_size": 90,
+   "balanced_accuracy": 63.227513227513235,
+   "macro_f1": 64.27896427896428,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 83.33333333333334,
+   "fidelity_to_mlp_original": 83.33333333333334
+  },
+  "C4.5-Nativo": {
+   "fidelity_kind": "agreement",
+   "precision": 66.34615384615385,
+   "fidelity": 76.66666666666667,
+   "accuracy": 71.85222222222222,
+   "sample_size": 90,
+   "balanced_accuracy": 58.994708994708986,
+   "macro_f1": 59.08346972176759,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 76.66666666666667,
+   "fidelity_to_mlp_original": 76.66666666666667
+  },
+  "Trepan-Reloaded": {
+   "fidelity_kind": "oracle",
+   "precision": 81.91808191808192,
+   "fidelity": 80.0,
+   "accuracy": 79.77666666666666,
+   "sample_size": 90,
+   "balanced_accuracy": 68.78306878306879,
+   "macro_f1": 71.07142857142857,
+   "oracle": "mlp_original",
+   "feature_space": "original",
+   "canonical": true,
+   "fidelity_to_active_oracle": 80.0,
+   "fidelity_to_mlp_original": 80.0
+  }
+ }
+}

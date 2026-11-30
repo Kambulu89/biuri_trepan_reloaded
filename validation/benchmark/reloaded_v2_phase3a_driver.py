@@ -16,6 +16,11 @@ _ot=_E.tune_scientific_trepan
 def _tw(X,y,*a,**k):
     CAP["X_dev"]=_np.array(X,dtype=float); CAP["y_dev"]=_np.array(y); return _ot(X,y,*a,**k)
 _E.tune_scientific_trepan=_tw
+import core.reloaded_lambda_stage as _LS
+_ols=_LS.run_lambda_stage
+def _lsw(X,y,*a,**k):
+    CAP["X_dev"]=_np.array(X,dtype=float); CAP["y_dev"]=_np.array(y); return _ols(X,y,*a,**k)   # Fase 3b: o desenvolvimento do Reloaded entra no estágio Λ
+_LS.run_lambda_stage=_lsw
 _of=_H.TrepanReloadedClassifier.fit
 def _fw(self,X,y=None,**kw):
     CAP["fits"].append({"n":len(X),"params":self.get_params(deep=False),"kw":dict(kw),"X":_np.array(X,dtype=float)})
