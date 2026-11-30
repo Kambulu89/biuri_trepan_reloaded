@@ -3,8 +3,8 @@
  "data": "UTI sintético (300 linhas; dev=210, teste=90)",
  "ontology": "correta",
  "unit": {
-  "error": "RuntimeError('fit final do Reloaded não capturado')",
-  "trace": "Traceback (most recent call last):\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/run3b/drv.py\", line 64, in <module>\n    if not cand: raise RuntimeError(\"fit final do Reloaded não capturado\")\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: fit final do Reloaded não capturado\n"
+  "error": "AttributeError(\"'SelectorConfig' object has no attribute 'selector'\")",
+  "trace": "Traceback (most recent call last):\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/run3b/drv.py\", line 93, in <module>\n    SEL=evaluate_unit(X_dev=cap[\"X\"],y_dev=CAP[\"y_dev\"],X_test=Xte_enr,y_test=yte,oracle_final=oracle,y_oracle_test_teacher=y_teacher,y_oracle_test_frozen_mlp=y_mlp,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/snap3b2/core/reloaded_v2_protocol.py\", line 268, in evaluate_unit\n    stage = run_lambda_stage(\n            ^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/run3b/drv.py\", line 22, in _lsw\n    CAP[\"X_dev\"]=_np.array(X,dtype=float); CAP[\"y_dev\"]=_np.array(y); return _ols(X,y,*a,**k)   # Fase 3b: o desenvolvimento do Reloaded entra no estágio Λ\n                                                                             ^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-biuri-trepan-reloaded/6ecf925f-9f6c-59a0-a049-2bc9f4128a64/scratchpad/snap3b2/core/reloaded_lambda_stage.py\", line 122, in run_lambda_stage\n    sc = config.selector\n         ^^^^^^^^^^^^^^^\nAttributeError: 'SelectorConfig' object has no attribute 'selector'\n"
  },
  "extractor_lambda_stage": {
   "stage": "lambda_stage_v3b",

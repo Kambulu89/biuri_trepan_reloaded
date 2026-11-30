@@ -60,7 +60,7 @@ while time.time()-t1<1500:
 
 SEL=None
 try:
-    from core.reloaded_selector import SelectorConfig
+    from core.reloaded_lambda_stage import LambdaStageConfig
     from core.reloaded_v2_protocol import evaluate_unit
     from core.trepan_original import TrepanOriginalClassifier
     from core.c45_j48_tree import C45Classifier
@@ -91,7 +91,7 @@ try:
     hist=w.trepan_original_tree
     t1=time.time()
     SEL=evaluate_unit(X_dev=cap["X"],y_dev=CAP["y_dev"],X_test=Xte_enr,y_test=yte,oracle_final=oracle,y_oracle_test_teacher=y_teacher,y_oracle_test_frozen_mlp=y_mlp,
-        oracle_factory=factory,feature_names=names,base_params=base,reloaded_params=rparams,reloaded_fit_kwargs=kw,config=SelectorConfig(),
+        oracle_factory=factory,feature_names=names,base_params=base,reloaded_params=rparams,reloaded_fit_kwargs=kw,config=LambdaStageConfig(),
         c45_test_predict=lambda: c45.predict(Xte_o),
         historical_original_test_predict=lambda: _np.asarray(hist.predict(Xte_o)),
         dev_ids=so.get('train_indices'),test_ids=so.get('test_indices'),
