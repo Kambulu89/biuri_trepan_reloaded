@@ -68,6 +68,8 @@ try:
     cand=[f for f in CAP["fits"] if f["n"]==nd]
     if not cand: raise RuntimeError("fit final do Reloaded não capturado")
     cap=cand[-1]; kw=dict(cap["kw"]); oracle=kw.pop("oracle"); names=kw.pop("feature_names")
+    from core.oracle_cache import CachedOracle
+    if isinstance(oracle,CachedOracle): oracle=oracle._inner      # Fase 3b/3c: o ajuste final do Reloaded (λ>0) usa o oráculo envolvido na cache; o protocolo usa o oráculo de base
     base_keys=set(TrepanOriginalClassifier().get_params())
     base={k:v for k,v in cap["params"].items() if k in base_keys}; rparams={k:v for k,v in cap["params"].items() if k not in base_keys}
     from sklearn.base import clone
