@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from eq_support import BUDGET, SpyOracle, make_problem, scenario_fit_kwargs      # noqa: E402
 from core.reloaded_selector import SelectorConfig                                  # noqa: E402
+from core.reloaded_lambda_stage import LambdaStageConfig                           # noqa: E402
 from core.reloaded_v2_protocol import (                                            # noqa: E402
     SEED_BLOCKS, array_digest, evaluate_unit, fit_original_T, fit_original_tuned_equal_rows, rows_of,
 )
@@ -121,7 +122,7 @@ def _run_unit(**over):
     kw = dict(X_dev=Xd, y_dev=yd, X_test=Xt, y_test=yt, oracle_final=oracle, y_oracle_test_teacher=yo_t, y_oracle_test_frozen_mlp=yo_t,
               feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
               reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6),
-              config=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3), n_bootstrap=200,
+              config=LambdaStageConfig(selector=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3)), n_bootstrap=200,
               dev_ids=np.arange(len(Xd)), test_ids=np.arange(len(Xd), len(Xd) + len(Xt)))
     kw.update(over)
     return evaluate_unit(**kw), kw
@@ -137,6 +138,9 @@ def test_procedure_end_to_end_contracts():
     assert set(out["level1_R_vs_O_T"]["conditions"]) == {"accuracy_vs_original", "accuracy_vs_c45", "fidelity_vs_original", "fidelity_vs_c45"}
     assert out["level1_R_vs_O_T"]["conditions"]["accuracy_vs_c45"] is None            # sem C4.5 fornecido
     assert out["fidelity_to_frozen_mlp"].keys() >= {"O_T", "O_T_tuned", "R"}
+    for arm in ("O_T", "O_T_tuned", "R"):
+        c = out["complexity"][arm]
+        assert c["internal_nodes"] >= 0 and c["depth"] >= 0 and c["leaves"] == c["internal_nodes"] + 1
     if out["mirrored"]:                                                                # espelhado: R ≡ O_T (EQ), diferenças exatamente 0
         for c in ("accuracy_vs_original", "fidelity_vs_original"):
             assert out["level1_R_vs_O_T"]["conditions"][c]["diff"] == 0.0
@@ -185,3 +189,53 @@ def test_c45_and_historical_callables_are_only_report():
     with_c45, _ = _run_unit(c45_test_predict=c45)
     assert base["selection"] == with_c45["selection"] and base["rows"]["selector"] == with_c45["rows"]["selector"] and calls["c45"] == 1
     assert with_c45["level1_R_vs_O_T"]["conditions"]["accuracy_vs_c45"] is not None
+
+
+# ---------------------------------------------------------------- Fase 3b: orçamento FÍSICO igual, cross-fit, sem C4.5, recusa de contaminação
+from sklearn.linear_model import LogisticRegression              # noqa: E402
+
+
+def _nested_factory(Xf, yf):
+    return LogisticRegression(max_iter=500).fit(Xf, yf)
+
+
+def _unit_nested(**over):
+    Xd, yd, Xt, yt, names, _ = _problem()
+    orc = _nested_factory(Xd, yd)
+    kw = dict(X_dev=Xd, y_dev=yd, X_test=Xt, y_test=yt, oracle_final=orc, y_oracle_test_teacher=np.asarray(orc.predict(Xt)),
+              feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
+              reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6), oracle_factory=_nested_factory,
+              config=LambdaStageConfig(selector=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3)), n_bootstrap=200)
+    kw.update(over)
+    return evaluate_unit(**kw)
+
+
+def test_3b_equal_physical_budget_between_O_T_tuned_and_R():
+    out = _unit_nested()
+    r = out["rows"]
+    assert out["lambda_stage"]["k_used"] == 3 and out["lambda_stage"]["oracle_nested"] is True and out["selection"]["oracle_nested"] is True
+    assert r["R_total"] == r["selector"] + r["final_R"] == out["lambda_stage"]["physical_rows"] + r["final_R"]
+    assert r["O_T_tuned_total"] <= r["R_total"] and r["O_T_tuned_overshoot"] == 0           # nunca excede o orçamento FÍSICO do Reloaded
+    assert out["O_T_tuned"]["n_variants"] >= 1 and out["lambda_stage"]["cache_hit_rate"] > 0
+    assert out["lambda_stage"]["within_b_max"] is True and r["R_total_over_target_28_qO"] > 0
+    assert out["test_used_for_selection"] is False
+
+
+def test_3b_tuned_arm_not_cheaper_than_budget_allows():
+    """Igualdade estrita: o braço ajustado usa a quase totalidade do orçamento (não fica muito aquém por construção) quando cabem variantes."""
+    out = _unit_nested()
+    used, budget = out["rows"]["O_T_tuned_total"], out["rows"]["R_total"]
+    worst_variant = max(v for v in [out["O_T_tuned"]["rows_selection_stage"] // max(1, out["O_T_tuned"]["n_variants"])]) or 1
+    assert budget - used <= out["O_T_tuned"]["rows_final_fit"] + 2 * worst_variant + 1       # a folga é < 1 variante (+ reserva do ajuste final)
+
+
+def test_3b_contamination_is_refused_in_the_unit_without_nested_oracle():
+    Xd, yd, Xt, yt, names, oracle = _problem()
+    y_self = np.asarray(oracle.predict(Xd))
+    out = _run_unit(y_dev=y_self, oracle_factory=None)[0]
+    assert out["selection"]["status"] == "INSUFFICIENT_EVIDENCE" and out["mirrored"] is True and out["selection"]["oracle_nested"] is False
+
+
+def test_3b_unit_deterministic_with_nested_oracle():
+    a, b = _unit_nested(), _unit_nested()
+    assert json.dumps(a, sort_keys=True, default=str) == json.dumps(b, sort_keys=True, default=str)

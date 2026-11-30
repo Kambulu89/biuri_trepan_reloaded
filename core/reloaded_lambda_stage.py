@@ -1,0 +1,236 @@
+"""Manifest v2 — Fase 3b: estágio Λ ÚNICO (cross-fit K=3, cache exata por fold, orçamento em linhas físicas).
+
+Substitui o estágio semântico de ``tune_scientific_trepan`` (que consumia 0,39–1,55 M linhas) por uma seleção única de ``semantic_lambda`` e
+``semantic_calibration`` com:
+  * **cross-fit K** (por omissão 3): cada dobra treina o oráculo ANINHADO só na sua partição de ajuste (``oracle_factory``), ajusta o Original e todos os
+    candidatos nela e prevê a partição retida; as previsões retidas (cada linha de desenvolvimento prevista uma vez por candidato) são agrupadas e
+    decididas por ``select_from_predictions`` (porta só contra o Original; **sem C4.5**; recusa de contaminação herdada);
+  * **cache exata por dobra** (``CachedOracle``): partilhada por Original e candidatos dessa dobra; ``predict`` servido de ``predict_proba`` quando o
+    contrato argmax se verifica; contabilidade lógica vs física e taxa de acertos;
+  * **orçamento**: referência-alvo ``28·q_O`` (relato) e limite absoluto ``b_max_rows`` (linhas FÍSICAS). K planeado de forma determinística: após o
+    Original da 1.ª dobra, ``K·q_fold·(1 + n_cand·r_assumed) ≤ b_max`` senão K → K−1 … → 1 (as primeiras K dobras da mesma partição); guarda dura entre dobras.
+
+Dataset-agnóstico; o teste nunca entra (só recebe desenvolvimento).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+from core.oracle_cache import CachedOracle
+from core.reloaded_selector import (
+    STATUS_INSUFFICIENT, SelectionResult, SelectorConfig, select_from_predictions,
+)
+
+STAGE_VERSION = "3b.1"
+
+
+@dataclass(frozen=True)
+class LambdaStageConfig:
+    selector: SelectorConfig = SelectorConfig(lambdas=(0.25, 0.5, 1.0), calibrations=(None, "bounded"))
+    k_folds: int = 3
+    b_max_rows: int = 2_000_000          # limite absoluto de segurança, em linhas FÍSICAS enviadas ao oráculo (Manifest v2 §2)
+    r_assumed: float = 4.5               # razão de custo Reloaded/Original assumida só para planear K (máx. observado: 4,2–4,5×); pré-registada
+    reference_multiplier: int = 28       # referência-alvo 28·q_O (relato; não é teto rígido)
+    use_cache: bool = True
+
+    def validate(self) -> None:
+        self.selector.validate()
+        if self.k_folds < 1:
+            raise ValueError("k_folds >= 1")
+        if self.b_max_rows < 1 or self.r_assumed <= 0:
+            raise ValueError("b_max_rows e r_assumed devem ser positivos")
+
+
+@dataclass
+class LambdaStageResult:
+    selection: SelectionResult
+    accounting: Dict[str, Any]
+    folds: List[Dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def chosen_params(self) -> Dict[str, Any]:
+        return self.selection.chosen_params
+
+    @property
+    def status(self) -> str:
+        return self.selection.status
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"selection": self.selection.to_dict(), "accounting": self.accounting, "folds": self.folds, "stage_version": STAGE_VERSION}
+
+
+def stratified_folds(y: np.ndarray, k: int, seed: int) -> List[np.ndarray]:
+    """K dobras estratificadas determinísticas (índices das linhas RETIDAS por dobra)."""
+    rng = np.random.default_rng(int(seed))
+    y = np.asarray(y)
+    folds: List[List[int]] = [[] for _ in range(k)]
+    offset = 0
+    for c in np.unique(y):
+        members = np.flatnonzero(y == c)
+        rng.shuffle(members)
+        for j, i in enumerate(members):
+            folds[(offset + j) % k].append(int(i))
+        offset += len(members)
+    return [np.array(sorted(f), dtype=int) for f in folds]
+
+
+def _nodes_of(model) -> int:
+    n = getattr(model, "node_count_", None)
+    return int(n) if n else 1
+
+
+def _coherence_of(model) -> float:
+    try:
+        return float(model.semantic_audit_summary().get("ontology_usage_rate", 0.0))
+    except Exception:
+        return 0.0
+
+
+def plan_k(requested: int, *, q_fold_physical: int, n_candidates: int, r_assumed: float, b_max_rows: int, already_spent: int = 0) -> Tuple[int, str]:
+    """Regra DETERMINÍSTICA de redução de K (Manifest v2 §2): maior K' ≤ K com K'·q_fold·(1 + n_cand·r) ≤ b_max (menos o já gasto); mínimo 1."""
+    per_fold = float(q_fold_physical) * (1.0 + float(n_candidates) * float(r_assumed))
+    for k in range(int(requested), 0, -1):
+        if k * per_fold + already_spent <= b_max_rows or k == 1:
+            return k, ("k_requested" if k == requested else f"k_reduced_{requested}_to_{k}")
+    return 1, "k_reduced_to_1"
+
+
+def _make_oracle(oracle, oracle_factory, X_fit, y_fit, use_cache):
+    o = oracle_factory(X_fit, y_fit) if oracle_factory is not None else oracle
+    return CachedOracle(o) if use_cache else o
+
+
+def run_lambda_stage(
+    X_dev, y_dev, oracle, *,
+    feature_names: Optional[Sequence[str]] = None,
+    base_params: Optional[Mapping[str, Any]] = None,
+    reloaded_params: Optional[Mapping[str, Any]] = None,
+    reloaded_fit_kwargs: Optional[Mapping[str, Any]] = None,
+    oracle_factory: Optional[Callable[[np.ndarray, np.ndarray], Any]] = None,
+    original_final_rows: Optional[int] = None,
+    config: LambdaStageConfig = LambdaStageConfig(),
+) -> LambdaStageResult:
+    """Seleção cross-fit de (λ, calibração) só com dados de desenvolvimento. Devolve a decisão e a contabilidade completa."""
+    from core.reloaded_v2_protocol import rows_of          # contabilidade lógica do modelo (import tardio: evita ciclo)
+    from core.trepan_original import TrepanOriginalClassifier
+    from core.trepan_reloaded_historical import TrepanReloadedClassifier
+
+    config.validate()
+    sc = config.selector
+    X = np.asarray(X_dev, dtype=float)
+    y = np.asarray(y_dev)
+    base = dict(base_params or {})
+    base.setdefault("random_state", sc.random_state)
+    sem_kw = dict(reloaded_fit_kwargs or {})
+    rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration")}
+    grid = [(float(l), c) for l in sc.lambdas for c in sc.calibrations]
+    n_cand = len(grid)
+
+    all_folds = stratified_folds(y, int(config.k_folds), sc.random_state)
+    shared_cache = None
+    if oracle_factory is None and config.use_cache:
+        shared_cache = CachedOracle(oracle)               # mesmo oráculo em todas as dobras: uma só cache
+
+    fold_records: List[Dict[str, Any]] = []
+    pooled: Dict[str, List[Any]] = {"y": [], "yo": [], "orig": []}
+    pooled_cand = {i: [] for i in range(n_cand)}
+    nodes_orig: List[int] = []
+    nodes_cand: Dict[int, List[int]] = {i: [] for i in range(n_cand)}
+    coh_cand: Dict[int, List[float]] = {i: [] for i in range(n_cand)}
+    physical_total = 0
+    logical_total = 0
+    probe_total = 0
+    k_used, k_reason = int(config.k_folds), "k_requested"
+    exhausted = False
+    q_fold_logical_original: Optional[int] = None
+    f = 0
+    while f < k_used:
+        held = all_folds[f]
+        fit_mask = np.ones(len(y), dtype=bool)
+        fit_mask[held] = False
+        Xf, yf, Xs, ys = X[fit_mask], y[fit_mask], X[held], y[held]
+        cached = shared_cache if shared_cache is not None else _make_oracle(oracle, oracle_factory, Xf, yf, config.use_cache)
+        before_phys = cached.stats["physical_rows"] if isinstance(cached, CachedOracle) else 0
+        before_log = cached.stats["logical_rows"] if isinstance(cached, CachedOracle) else 0
+
+        orig = TrepanOriginalClassifier(**base)
+        orig.fit(Xf, oracle=cached, feature_names=feature_names)
+        q_orig_logical = rows_of(orig)
+        if f == 0:
+            q_fold_logical_original = q_orig_logical
+            if isinstance(cached, CachedOracle):
+                q_fold_phys = cached.stats["physical_rows"] - before_phys
+            else:
+                q_fold_phys = q_orig_logical
+            k_used, k_reason = plan_k(int(config.k_folds), q_fold_physical=q_fold_phys, n_candidates=n_cand, r_assumed=config.r_assumed,
+                                      b_max_rows=config.b_max_rows)
+            k_used = min(k_used, len(all_folds))
+        yo_s = np.asarray(cached.predict(Xs))
+        orig_pred = orig.predict(Xs)
+        cand_logical = []
+        for i, (lam, cal) in enumerate(grid):
+            m = TrepanReloadedClassifier(**base, **rparams, semantic_lambda=lam, semantic_calibration=cal)
+            m.fit(Xf, oracle=cached, feature_names=feature_names, **sem_kw)
+            cand_logical.append(rows_of(m))
+            pooled_cand[i].append(m.predict(Xs))
+            nodes_cand[i].append(_nodes_of(m))
+            coh_cand[i].append(_coherence_of(m))
+        pooled["y"].append(ys); pooled["yo"].append(yo_s); pooled["orig"].append(orig_pred); nodes_orig.append(_nodes_of(orig))
+        if isinstance(cached, CachedOracle):
+            d_phys = cached.stats["physical_rows"] - before_phys
+            d_log = cached.stats["logical_rows"] - before_log
+            hits = cached.stats["hits"]
+            cs = cached.summary()
+        else:
+            d_phys = d_log = q_orig_logical + sum(cand_logical)
+            hits, cs = 0, {}
+        physical_total += d_phys
+        logical_total += d_log
+        fold_records.append({"fold": f, "held_out_rows": int(len(held)), "fit_rows": int(len(yf)), "original_logical_rows": int(q_orig_logical),
+                             "candidate_logical_rows": [int(c) for c in cand_logical], "physical_rows": int(d_phys), "logical_rows": int(d_log),
+                             "cache": cs if shared_cache is None else None})
+        f += 1
+        if physical_total > config.b_max_rows and f < k_used:        # guarda dura entre dobras: só dobras COMPLETAS entram na decisão
+            exhausted = True
+            k_reason = f"budget_exhausted_after_{f}_folds"
+            k_used = f
+            break
+
+    if shared_cache is not None:
+        cs = shared_cache.summary()
+        physical_total, logical_total, probe_total = cs["physical_rows"], cs["logical_rows"], cs["probe_rows"]
+    else:
+        probe_total = sum((r["cache"] or {}).get("probe_rows", 0) for r in fold_records)
+
+    y_pool = np.concatenate(pooled["y"]); yo_pool = np.concatenate(pooled["yo"]); orig_pool = np.concatenate(pooled["orig"])
+    cands = []
+    for i, (lam, cal) in enumerate(grid):
+        cands.append({"name": f"reloaded_l{lam:g}" + (f"_{cal}" if cal else ""), "semantic_lambda": lam, "semantic_calibration": cal,
+                      "pred": np.concatenate(pooled_cand[i]), "n_nodes": int(round(float(np.mean(nodes_cand[i])))), "coherence": float(np.mean(coh_cand[i]))})
+    selection = select_from_predictions(
+        y_true=y_pool, y_oracle=yo_pool, original_pred=orig_pool, candidates=cands, original_nodes=int(round(float(np.mean(nodes_orig)))),
+        config=sc, selection_oracle_queries=int(physical_total), oracle_nested=oracle_factory is not None)
+
+    q_o_ref = int(original_final_rows) if original_final_rows else None
+    q_o_estimated = False
+    if q_o_ref is None and q_fold_logical_original:
+        q_o_ref, q_o_estimated = int(round(q_fold_logical_original * len(y) / max(1, len(y) - len(all_folds[0])))), True
+    target = int(config.reference_multiplier * q_o_ref) if q_o_ref else None
+    accounting = {
+        "k_requested": int(config.k_folds), "k_used": int(k_used), "k_reason": k_reason, "budget_exhausted": bool(exhausted),
+        "n_candidates": n_cand, "n_fits": int(k_used * (n_cand + 1)), "pooled_selection_rows": int(len(y_pool)),
+        "physical_rows": int(physical_total), "logical_rows": int(logical_total), "probe_rows": int(probe_total),
+        "cache_hit_rate": (1.0 - physical_total / logical_total) if (config.use_cache and logical_total) else None,
+        "rows_saved_by_cache": int(logical_total - physical_total) if config.use_cache else 0,
+        "b_max_rows": int(config.b_max_rows), "within_b_max": bool(physical_total <= config.b_max_rows),
+        "q_O_reference": q_o_ref, "q_O_reference_estimated": q_o_estimated, "target_28_qO": target,
+        "physical_over_target": (physical_total / target) if target else None,
+        "r_assumed": config.r_assumed, "cache_enabled": bool(config.use_cache), "oracle_nested": oracle_factory is not None,
+    }
+    return LambdaStageResult(selection=selection, accounting=accounting, folds=fold_records)
+
+
+__all__ = ["LambdaStageConfig", "LambdaStageResult", "run_lambda_stage", "plan_k", "stratified_folds", "STAGE_VERSION", "STATUS_INSUFFICIENT"]

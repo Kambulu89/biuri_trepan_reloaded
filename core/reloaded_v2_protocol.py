@@ -19,11 +19,13 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
+from core.oracle_cache import CachedOracle
+from core.reloaded_lambda_stage import LambdaStageConfig, run_lambda_stage, stratified_folds
 from core.reloaded_selector import (
     STATUS_SELECTED, SelectorConfig, SelectionResult, _stratified_split, evaluate_external, select_reloaded_config,
 )
 
-PROTOCOL_VERSION = "3a.1"
+PROTOCOL_VERSION = "3b.1"
 SEED_BLOCKS = {"dev_already_observed": (42, 7, 123, 2024, 11), "metric_validation_SC": (3001, 3030), "confirmatory": (4001, 4030)}
 
 
@@ -47,6 +49,20 @@ def rows_breakdown(model) -> Dict[str, Any]:
             "semantic_portion": int(acc.get("semantic_oracle_samples", 0)), "reused": int(acc.get("reused_oracle_samples", 0)),
             "state": acc.get("ontology_state"), "mirror_applied": bool(acc.get("mirror_applied", False)),
             "semantic_by_method": acc.get("semantic_attempt")}
+
+
+def complexity_of(model) -> Dict[str, Any]:
+    """Complexidade do modelo final (só relato): nós internos, folhas, profundidade e literais por regra (soma dos literais das condições)."""
+    out: Dict[str, Any] = {}
+    try:
+        leaves = int(model.get_n_leaves())
+        out.update(leaves=leaves, internal_nodes=leaves - 1, depth=int(model.get_depth()))
+        rules = model.export_rules()
+        out["rule_literals"] = int(sum(len(r["conditions"]) for r in rules))
+        out["rules"] = len(rules)
+    except Exception as exc:                     # modelo sem a API de árvore: relata a ausência, não inventa
+        out["unavailable"] = repr(exc)[:120]
+    return out
 
 
 def array_digest(a) -> str:
@@ -141,6 +157,73 @@ def fit_original_tuned_equal_rows(
                                budget_rows=int(budget_rows), rows_total=total, overshoot=max(0, total - int(budget_rows)), variants=variants)
 
 
+def fit_original_tuned_crossfit_equal_rows(
+    X_dev, y_dev, oracle, *, budget_rows: int, k_used: int, base_params: Mapping[str, Any], feature_names: Optional[Sequence[str]] = None,
+    oracle_factory: Optional[Callable[[np.ndarray, np.ndarray], Any]] = None, k_folds: int = 3, fold_seed: int = 42,
+    final_rows_reserved: Optional[int] = None, max_variants: int = 64, use_cache: bool = True,
+) -> TunedOriginalResult:
+    """``O_T,tuned`` da Fase 3b: variantes (sementes do fluxo de consultas, λ=0) avaliadas por **cross-fit nas MESMAS dobras do estágio Λ**
+    (``k_used`` primeiras de ``k_folds``), com o oráculo aninhado por dobra e uma cache exata por dobra partilhada pelas variantes; orçamento igualado em
+    **linhas FÍSICAS** totais ao do Reloaded (``budget_rows``). Só relata Original (λ=0); a cache NÃO usa o contrato argmax (o Original só chama ``predict``)."""
+    from core.trepan_original import TrepanOriginalClassifier
+
+    X = np.asarray(X_dev, dtype=float)
+    y = np.asarray(y_dev)
+    base = dict(base_params)
+    base_seed = int(base.get("random_state", 42))
+    folds = stratified_folds(y, int(k_folds), fold_seed)[: int(k_used)]
+    fold_data = []
+    for held in folds:
+        mask = np.ones(len(y), dtype=bool)
+        mask[held] = False
+        Xf, yf = X[mask], y[mask]
+        nested = oracle_factory(Xf, yf) if oracle_factory is not None else oracle
+        cached = CachedOracle(nested, use_argmax_contract=False) if use_cache else nested
+        fold_data.append({"Xf": Xf, "Xs": X[held], "ys": y[held], "oracle": cached, "yo": None})
+    if final_rows_reserved is None:
+        _, final_rows_reserved = fit_original_T(X, oracle, base_params=base, feature_names=feature_names, random_state=base_seed)
+
+    def phys() -> int:
+        return int(sum(f["oracle"].stats["physical_rows"] for f in fold_data)) if use_cache else int(sum(f.get("rows", 0) for f in fold_data))
+
+    remaining = int(budget_rows) - int(final_rows_reserved)
+    variants: List[Dict[str, Any]] = []
+    worst, k = 0, 0
+    while k < max_variants:
+        if (k > 0 and phys() + worst > remaining) or (k == 0 and remaining <= 0):
+            break
+        seed = base_seed + k
+        before = phys()
+        ys_all, yo_all, p_all, nodes = [], [], [], []
+        for fd in fold_data:
+            m = TrepanOriginalClassifier(**dict(base, random_state=seed))
+            m.fit(fd["Xf"], oracle=fd["oracle"], feature_names=feature_names)
+            if not use_cache:
+                fd["rows"] = fd.get("rows", 0) + rows_of(m)
+            if fd["yo"] is None:                       # rótulos do oráculo aninhado na partição retida: uma vez por dobra (contam na cache)
+                fd["yo"] = np.asarray(fd["oracle"].predict(fd["Xs"]))
+                if not use_cache:
+                    fd["rows"] += len(fd["Xs"])
+            ys_all.append(fd["ys"]); yo_all.append(fd["yo"]); p_all.append(m.predict(fd["Xs"])); nodes.append(int(getattr(m, "node_count_", 0) or 0))
+        yt, yo, pr = np.concatenate(ys_all), np.concatenate(yo_all), np.concatenate(p_all)
+        cost = phys() - before
+        worst = max(worst, cost)
+        variants.append({"seed": seed, "rows": int(cost), "acc_sel": float(np.mean(pr == yt)), "fid_sel": float(np.mean(pr == yo)), "n_nodes": int(np.mean(nodes))})
+        k += 1
+    spent = phys()
+    if not variants:
+        best_seed = base_seed
+    else:
+        best = min(variants, key=lambda v: (-(v["acc_sel"] + v["fid_sel"]), v["n_nodes"], v["seed"]))
+        best_seed = best["seed"]
+    model, final_rows = fit_original_T(X, oracle, base_params=base, feature_names=feature_names, random_state=best_seed)
+    total = spent + final_rows
+    res = TunedOriginalResult(model=model, chosen_seed=best_seed, n_variants=len(variants), rows_selection_stage=spent, rows_final_fit=final_rows,
+                              budget_rows=int(budget_rows), rows_total=total, overshoot=max(0, total - int(budget_rows)), variants=variants)
+    res.cache_summaries = [f["oracle"].summary() for f in fold_data] if use_cache else []
+    return res
+
+
 def _fit_reloaded(X, oracle, *, base_params, reloaded_params, reloaded_fit_kwargs, feature_names, chosen_params):
     from core.trepan_reloaded_historical import TrepanReloadedClassifier
 
@@ -161,7 +244,7 @@ def evaluate_unit(
     base_params: Mapping[str, Any],
     reloaded_params: Optional[Mapping[str, Any]] = None,
     reloaded_fit_kwargs: Optional[Mapping[str, Any]] = None,
-    config: SelectorConfig = SelectorConfig(),
+    config: LambdaStageConfig = LambdaStageConfig(),
     c45_test_predict: Optional[Callable[[], Sequence]] = None,
     historical_original_test_predict: Optional[Callable[[], Sequence]] = None,
     dev_ids: Optional[Sequence] = None, test_ids: Optional[Sequence] = None,
@@ -179,23 +262,33 @@ def evaluate_unit(
     Xd, yd = np.asarray(X_dev, dtype=float), np.asarray(y_dev)
     test_hash = array_digest(X_test)                       # fixado ANTES de qualquer ajuste (prova de que o teste não foi alterado/usado)
 
-    sel: SelectionResult = select_reloaded_config(
-        Xd, yd, oracle_final, feature_names=feature_names, base_params=dict(base_params), reloaded_fit_kwargs=reloaded_fit_kwargs,
-        reloaded_params=reloaded_params, oracle_factory=oracle_factory, config=config)
-
+    # O_T final primeiro (a sua contabilidade é o q_O da unidade); sem cache: o Original só chama ``predict`` (a cache nada lhe pouparia)
     o_t, rows_o_t = fit_original_T(Xd, oracle_final, base_params=base_params, feature_names=feature_names)
+
+    stage = run_lambda_stage(
+        Xd, yd, oracle_final, feature_names=feature_names, base_params=dict(base_params), reloaded_fit_kwargs=reloaded_fit_kwargs,
+        reloaded_params=reloaded_params, oracle_factory=oracle_factory, original_final_rows=rows_o_t, config=config)
+    sel: SelectionResult = stage.selection
+
     mirrored = sel.status != STATUS_SELECTED
+    r_cache_summary = None
     if mirrored:
         r_model, rows_r_final = o_t, rows_o_t              # R = Original equivalente (λ=0); EQ: previsões, regras e consultas idênticas
     else:
-        r_model = _fit_reloaded(Xd, oracle_final, base_params=base_params, reloaded_params=reloaded_params, reloaded_fit_kwargs=reloaded_fit_kwargs,
+        r_oracle = CachedOracle(oracle_final) if config.use_cache else oracle_final
+        r_model = _fit_reloaded(Xd, r_oracle, base_params=base_params, reloaded_params=reloaded_params, reloaded_fit_kwargs=reloaded_fit_kwargs,
                                 feature_names=feature_names, chosen_params=sel.chosen_params)
-        rows_r_final = rows_of(r_model)
-    rows_R_total = int(sel.selection_oracle_queries) + int(rows_r_final)
+        if config.use_cache:
+            r_cache_summary = r_oracle.summary()
+            rows_r_final = int(r_cache_summary["physical_rows"])
+        else:
+            rows_r_final = rows_of(r_model)
+    rows_R_total = int(stage.accounting["physical_rows"]) + int(rows_r_final)
 
-    tuned = fit_original_tuned_equal_rows(
-        Xd, yd, oracle_final, budget_rows=rows_R_total, base_params=base_params, feature_names=feature_names, oracle_factory=oracle_factory,
-        selection_fraction=config.selection_fraction, split_seed=config.random_state, final_rows_reserved=rows_o_t)
+    tuned = fit_original_tuned_crossfit_equal_rows(
+        Xd, yd, oracle_final, budget_rows=rows_R_total, k_used=int(stage.accounting["k_used"]), k_folds=int(config.k_folds),
+        fold_seed=int(config.selector.random_state), base_params=base_params, feature_names=feature_names, oracle_factory=oracle_factory,
+        final_rows_reserved=rows_o_t, use_cache=config.use_cache)
 
     # ---- a partir daqui o teste é aberto (só previsão e relato) ----
     Xt, yt = np.asarray(X_test, dtype=float), np.asarray(y_test)
@@ -203,7 +296,7 @@ def evaluate_unit(
     y_teacher = np.asarray(y_oracle_test_teacher)
     p_O, p_R, p_T = o_t.predict(Xt), r_model.predict(Xt), tuned.model.predict(Xt)
     p_c45 = np.asarray(c45_test_predict()) if c45_test_predict is not None else None
-    kw = dict(alpha=config.alpha, n_bootstrap=n_bootstrap, random_state=random_state)
+    kw = dict(alpha=config.selector.alpha, n_bootstrap=n_bootstrap, random_state=random_state)
     ext_R_vs_O = evaluate_external(y_true=yt, y_oracle=y_teacher, original_pred=p_O, reloaded_pred=p_R, c45_pred=p_c45, selection=sel, **kw)
     ext_R_vs_T = evaluate_external(y_true=yt, y_oracle=y_teacher, original_pred=p_T, reloaded_pred=p_R, selection=sel, **kw)
     ext_T_vs_O = evaluate_external(y_true=yt, y_oracle=y_teacher, original_pred=p_O, reloaded_pred=p_T, **kw)
@@ -213,10 +306,13 @@ def evaluate_unit(
         "selection": {"status": sel.status, "chosen": sel.chosen, "chosen_params": sel.chosen_params, "oracle_nested": sel.oracle_nested,
                       "n_selection_rows": sel.n_selection_rows, "oracle_label_agreement_selection": sel.oracle_label_agreement_selection},
         "mirrored": bool(mirrored),
-        "rows": {"selector": int(sel.selection_oracle_queries), "final_O_T": int(rows_o_t), "final_R": int(rows_r_final), "R_total": rows_R_total,
+        "lambda_stage": stage.accounting, "lambda_stage_folds": stage.folds, "R_final_cache": r_cache_summary,
+        "rows": {"selector": int(stage.accounting["physical_rows"]), "final_O_T": int(rows_o_t), "final_R": int(rows_r_final), "R_total": rows_R_total,
                  "O_T_tuned_total": int(tuned.rows_total), "O_T_tuned_overshoot": int(tuned.overshoot), "O_T_tuned_variants": tuned.n_variants,
-                 "ratio_final_R_over_final_O": (rows_r_final / rows_o_t) if rows_o_t else None, "R_breakdown": rows_breakdown(r_model)},
+                 "ratio_final_R_over_final_O": (rows_r_final / rows_o_t) if rows_o_t else None, "R_breakdown": rows_breakdown(r_model),
+                 "R_total_over_target_28_qO": (rows_R_total / stage.accounting["target_28_qO"]) if stage.accounting["target_28_qO"] else None},
         "O_T_tuned": {k: v for k, v in tuned.to_dict().items() if k != "variants"},
+        "complexity": {"O_T": complexity_of(o_t), "O_T_tuned": complexity_of(tuned.model), "R": complexity_of(r_model)},
         "level1_R_vs_O_T": ext_R_vs_O, "level1_R_vs_O_T_tuned": ext_R_vs_T, "O_T_tuned_vs_O_T": ext_T_vs_O,
     }
     if y_oracle_test_frozen_mlp is not None:
@@ -230,5 +326,5 @@ def evaluate_unit(
     return out
 
 
-__all__ = ["PROTOCOL_VERSION", "SEED_BLOCKS", "rows_of", "rows_breakdown", "array_digest", "fit_original_T", "fit_original_tuned_equal_rows",
-           "evaluate_unit", "TunedOriginalResult"]
+__all__ = ["PROTOCOL_VERSION", "SEED_BLOCKS", "rows_of", "rows_breakdown", "array_digest", "complexity_of", "fit_original_T", "fit_original_tuned_equal_rows",
+           "evaluate_unit", "TunedOriginalResult", "fit_original_tuned_crossfit_equal_rows"]
