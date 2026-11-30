@@ -148,3 +148,8 @@ Medição de consultas em 2 sementes de um dataset sintético (variação ×4 no
 * Regra de K **medida** (substitui a razão assumida do rascunho): `K' = max k ≤ K : k · custo_físico(1.ª dobra) ≤ B_max`.
 * `O_T,tuned` com cross-fit nas mesmas dobras e orçamento igual em **linhas físicas** totais.
 * **Por decidir:** B2-C (`statistical_fallback`) não foi ativado (partilha por cache exata); fábrica de oráculo aninhado não cobre o professor híbrido ponderado.
+
+## 15. Registo de implementação das Fases 3c e 3d
+* **3c:** `semantic_lambda_schedule` (`depth_decay`, `coverage`), 8 candidatos + Original no estágio Λ; resultados em `docs/RELOADED_V2_FASE3C_RESULTADOS.md`.
+* **3d:** `sampler ∈ {marginal, joint}` e `beam_width ∈ {1,2,4}` como factores comuns; o nível canónico é `(marginal, beam=2)` (o Original do BIURI usa `beam_width=2` por omissão). Resultados em `docs/RELOADED_V2_FASE3D_RESULTADOS.md`: o amostrador conjunto **não** reduziu a variância estrutural; a meta «SD total ≤ 1,0 pp» é inatingível por amostragem porque ≈ 1,0 pp é heterogeneidade real do efeito — proposta de redefinição: SD dentro do problema do Δ médio de m=3 sementes ≤ 1,0 pp.
+* **Decisão de utilizador mantida:** B2-C continua desligado por omissão; só como factor exploratório isolado.
