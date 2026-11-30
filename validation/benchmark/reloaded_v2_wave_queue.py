@@ -21,9 +21,23 @@ WAVES = {1: {"datasets": ["synthetic_latent", "breast_cancer", "german_credit"],
          3: {"datasets": ["synthetic_latent", "breast_cancer", "german_credit", "digits", "adult", "iris", "wine"], "seeds": list(range(4011, 4031))}}
 
 
+LEVEL2_REAL = {"breast_cancer", "digits", "german_credit", "adult"}          # reais pré-registados para o Nível 2 (decisão B); iris/wine só Nível 1
+
+
+def allowed(ds, seed, teacher, polarity):
+    """Subconjunto pré-registado: Nível 2 nos 4 reais indicados (todas as sementes) e no sintético só em 4001–4010; polaridade (exploratória) só em 4001–4010."""
+    if polarity and seed > 4010:
+        return False
+    if teacher in ("H", "E"):
+        return ds in LEVEL2_REAL or (ds == "synthetic_latent" and seed <= 4010)
+    if polarity:
+        return ds in LEVEL2_REAL or ds == "synthetic_latent"
+    return True
+
+
 def units(wave):
     w = WAVES[wave]
-    return [(ds, seed, v, t, p) for seed in w["seeds"] for ds in w["datasets"] for (v, t, p) in ARMS]
+    return [(ds, seed, v, t, p) for seed in w["seeds"] for ds in w["datasets"] for (v, t, p) in ARMS if allowed(ds, seed, t, p)]
 
 
 def run_one(args, out_dir):

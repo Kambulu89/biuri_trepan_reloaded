@@ -63,3 +63,14 @@ def test_synthetic_latent_is_new_data_per_seed_and_its_ontology_matches_the_gene
     for k in ("permuted", "random"):
         ctl = (ROOT / "validation" / "benchmark" / "ontologies" / "controls" / f"synthetic_latent_{k}.owl").read_text(encoding="utf-8")
         assert C.structure_summary(ctl)["domain_sizes"] == s["domain_sizes"] and ctl != text
+
+
+def test_wave_queue_is_the_preregistered_subset():
+    import reloaded_v2_wave_queue as Q
+    w1 = Q.units(1)
+    assert len(w1) == 300 and len({u for u in w1}) == 300
+    assert all(u[1] in range(4001, 4011) and u[0] in ("synthetic_latent", "breast_cancer", "german_credit") for u in w1)
+    w2, w3 = Q.units(2), Q.units(3)
+    assert not [u for u in w2 if u[0] in ("iris", "wine") and (u[3] != "MLP" or u[4])]                     # iris/wine só Nível 1, sem polaridade
+    assert not [u for u in w3 if u[4]] and not [u for u in w3 if u[0] == "synthetic_latent" and u[3] != "MLP"]   # sintético 4011–4030 só Nível 1; polaridade só até 4010
+    assert not set(w1) & set(w2) and not set(w1) & set(w3) and not set(w2) & set(w3)                        # vagas disjuntas
