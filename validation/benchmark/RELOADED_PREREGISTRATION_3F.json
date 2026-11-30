@@ -1,7 +1,7 @@
 {
  "preregistration": "RELOADED_PREREGISTRATION_3F",
- "status": "DRAFT_NOT_FROZEN",
- "code_commit_at_writing": "da44c924d5a6b34c6a34f7bffcc67a495f9abbfc",
+ "status": "FROZEN",
+ "code_commit_at_writing": "fe1689ee9021c07be3d2f67896809e1eddfce907",
  "seeds": "4001-4030",
  "pilot_seed": 9001,
  "datasets": [
@@ -70,7 +70,7 @@
   "validation/benchmark/ontologies/controls/VERIFICATION.json": "89e8fa18e0fb4ea230dfec1ec28bafbf4a23fbf0a50ebff9525e5b3d7b3f7c09",
   "validation/benchmark/ontologies/controls/CONTROLS_MANIFEST.json": "03e44aceac6ba9b093be33299c117958628e2c4d14e6f7c63a447495d1494322",
   "validation/benchmark/reloaded_v2_confirmatory_runner.py": "d361b04a0d545c11ffd501d79ada56816602f25cdca4e281085971a597b9d8d7",
-  "validation/benchmark/reloaded_v2_wave_queue.py": "0ccdbbd4c8f03c924db56864f1c03c4531aacd2644763572dda5ae533bb0726a",
+  "validation/benchmark/reloaded_v2_wave_queue.py": "5ffd848b3f3e0e3a48a55434cdda000ed1b1e91491da93564cbd824efc2a3eab",
   "validation/benchmark/reloaded_v2_phase3a_driver.py": "aa30579eb93198b700979937e22c35147bcb86a885df375c590dbf9167bacbe3",
   "validation/benchmark/datasets_synthetic_latent.py": "13b8c06a52be581bc13498112c2f4d6f0cf366e437f65e4020ccbabf12ff88f3",
   "validation/benchmark/reloaded_v2_sc_validation.py": "9b9b8c59e4f51a0de8f12eb713c0cc198696e2cbf200b2105372b47f77fd3d2d",
