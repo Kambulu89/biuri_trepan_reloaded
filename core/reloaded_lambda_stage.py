@@ -41,6 +41,11 @@ class LambdaStageConfig:
     # Decisão do utilizador (3e): a seleção usa m sementes de consultas por ajuste (Original e candidatos) e decide sobre a média por instância
     # (alvo: SD dentro do problema do Δ médio ≤ 1,0 pp; m=5 no canónico (marginal, beam=2): 0,79 pp, IC90 [0,68; 0,89]).
     m_seeds: int = 5
+    # Decisão 3f-A: B_max efetivo por unidade = max(b_max_rows, b_max_c·q_O); K fica fixo (3): se o custo medido não couber, reduz-se PRIMEIRO m (5→3→1), só depois K.
+    # Regra genérica por tamanho do desenvolvimento (nunca por identidade do dataset): com ≥ ``large_dev_rows`` linhas usa-se no máximo ``m_large`` sementes.
+    b_max_c: float = 80.0
+    m_large: int = 3
+    large_dev_rows: int = 1000
 
     def validate(self) -> None:
         self.selector.validate()
@@ -50,8 +55,8 @@ class LambdaStageConfig:
             raise ValueError("b_max_rows deve ser positivo")
         if self.coherence_metric not in ("usage_rate", "sc"):
             raise ValueError("coherence_metric deve ser 'usage_rate' ou 'sc'.")
-        if self.m_seeds < 1:
-            raise ValueError("m_seeds >= 1")
+        if self.m_seeds < 1 or self.m_large < 1 or self.b_max_c <= 0 or self.large_dev_rows < 1:
+            raise ValueError("m_seeds, m_large >= 1; b_max_c > 0; large_dev_rows >= 1")
 
 
 @dataclass
@@ -137,6 +142,8 @@ def run_lambda_stage(
     base.setdefault("random_state", sc.random_state)
     sem_kw = dict(reloaded_fit_kwargs or {})
     rparams = {k: v for k, v in dict(reloaded_params or {}).items() if k not in ("semantic_lambda", "semantic_calibration", "semantic_lambda_schedule", "semantic_lambda_gamma")}
+    m_eff = int(config.m_seeds) if len(y) < int(config.large_dev_rows) else min(int(config.m_seeds), int(config.m_large))
+    m_used, m_reason, b_eff = m_eff, "m_requested" if m_eff == int(config.m_seeds) else f"m_capped_{config.m_seeds}_to_{m_eff}_large_dev", int(config.b_max_rows)
     grid = [{"name": f"reloaded_l{float(l):g}" + (f"_{c}" if c else ""), "semantic_lambda": float(l), "semantic_calibration": c,
              "params": {"semantic_lambda": float(l), "semantic_calibration": c}} for l in sc.lambdas for c in sc.calibrations]
     for sched, lam0, gamma in sc.schedule_candidates:          # Fase 3c: λ por nó (calibração histórica)
@@ -181,8 +188,11 @@ def run_lambda_stage(
         base_seed = int(base.get("random_state", sc.random_state))
         orig_preds, orig_nodes_f, q_orig_logical = [], [], 0
         cand_preds = {i: [] for i in range(n_cand)}
+        nodes_f = {i: [] for i in range(n_cand)}
+        coh_f = {i: [] for i in range(n_cand)}
         cand_logical = [0] * n_cand
-        for j in range(int(config.m_seeds)):                       # m sementes de consultas por dobra (mesmos dados, cache partilhada)
+        m_this = m_eff if f == 0 else m_used
+        for j in range(m_this):                                    # m sementes de consultas por dobra (mesmos dados, cache partilhada)
             bj = dict(base, random_state=base_seed + j)
             orig = TrepanOriginalClassifier(**bj)
             orig.fit(Xf, oracle=cached, feature_names=feature_names)
@@ -193,22 +203,55 @@ def run_lambda_stage(
                 m.fit(Xf, oracle=cached, feature_names=feature_names, **sem_kw)
                 cand_logical[i] += rows_of(m)
                 cand_preds[i].append(m.predict(Xs))
-                nodes_cand[i].append(_nodes_of(m))
+                nodes_f[i].append(_nodes_of(m))
                 if config.coherence_metric == "sc" and sc_groups_ok:
-                    fold_models.append((i, m))
-                elif config.coherence_metric != "sc" or not sc_groups_ok:
-                    coh_cand[i].append(_coherence_of(m))
+                    fold_models.append((i, j, m))
+                else:
+                    coh_f[i].append(_coherence_of(m))
         if f == 0:
-            q_fold_logical_original = q_orig_logical // int(config.m_seeds)
+            q_fold_logical_original = q_orig_logical // m_this
         yo_s = np.asarray(cached.predict(Xs))
+        if isinstance(cached, CachedOracle):
+            d_phys_now = cached.stats["physical_rows"] - before_phys
+        else:
+            d_phys_now = q_orig_logical + sum(cand_logical)
+        if f == 0:                                                 # plano (m, K) com o custo FÍSICO medido da 1.ª dobra completa e B_max efetivo
+            q_ref = int(original_final_rows) if original_final_rows else (int(round(q_fold_logical_original * len(y) / max(1, len(y) - len(held)))) if q_fold_logical_original else None)
+            b_eff = max(int(config.b_max_rows), int(round(float(config.b_max_c) * q_ref))) if q_ref else int(config.b_max_rows)
+            per_seed = max(1, int(d_phys_now) // max(1, m_this))
+            k_cfg = min(int(config.k_folds), len(all_folds))
+            cand_m = sorted({m_eff, min(m_eff, 3), 1}, reverse=True)
+            chosen = next((mm for mm in cand_m if k_cfg * per_seed * mm <= b_eff), None)
+            if chosen is not None:
+                m_used, k_used = chosen, k_cfg
+                m_reason = m_reason if chosen == m_eff else f"m_reduced_{m_eff}_to_{chosen}_to_keep_K{k_cfg}"
+                k_reason = "k_requested"
+            else:
+                m_used = 1
+                k_used, k_reason = plan_k(int(config.k_folds), cost_first_fold_physical=per_seed, b_max_rows=b_eff)
+                k_used = min(k_used, len(all_folds))
+                m_reason = f"m_reduced_{m_eff}_to_1"
+            # trunca a 1.ª dobra às primeiras m_used sementes (as restantes foram só medição de custo)
+            orig_preds, orig_nodes_f = orig_preds[:m_used], orig_nodes_f[:m_used]
+            for i in range(n_cand):
+                cand_preds[i] = cand_preds[i][:m_used]
+                nodes_f[i] = nodes_f[i][:m_used]
+                coh_f[i] = coh_f[i][:m_used]
+            fold_models = [t for t in fold_models if t[1] < m_used]
+        for i in range(n_cand):
+            nodes_cand[i].extend(nodes_f[i])
+            coh_cand[i].extend(coh_f[i])
         if config.coherence_metric == "sc" and sc_groups_ok:
             from core.semantic_coherence import coherence_vector
-            vec, coh_report = coherence_vector([m for _, m in fold_models], list(sem_kw["semantic_feature_groups"]), X, seed=int(sc.random_state))
-            for (i, _), v in zip(fold_models, vec):
-                coh_cand[i].append(float(v))
+            vec, coh_report = coherence_vector([m for _, _, m in fold_models], list(sem_kw["semantic_feature_groups"]), X, seed=int(sc.random_state))
+            per_cand: dict = {}
+            for (i, _, _), v in zip(fold_models, vec):
+                per_cand.setdefault(i, []).append(float(v))
+            for i, vals in per_cand.items():
+                coh_cand[i].append(float(np.mean(vals)))
             coherence_info = coh_report
         for i in range(n_cand):
-            pooled_cand[i].append(np.vstack(cand_preds[i]))        # [m, n_held]
+            pooled_cand[i].append(np.vstack(cand_preds[i]))        # [m_used, n_held]
         orig_pred = np.vstack(orig_preds)
         pooled["y"].append(ys); pooled["yo"].append(yo_s); pooled["orig"].append(orig_pred); nodes_orig.extend(orig_nodes_f)
         if isinstance(cached, CachedOracle):
@@ -225,10 +268,7 @@ def run_lambda_stage(
                              "candidate_logical_rows": [int(c) for c in cand_logical], "physical_rows": int(d_phys), "logical_rows": int(d_log),
                              "cache": cs if shared_cache is None else None})
         f += 1
-        if f == 1:                                          # plano de K com o custo FÍSICO medido da 1.ª dobra completa
-            k_used, k_reason = plan_k(int(config.k_folds), cost_first_fold_physical=int(d_phys), b_max_rows=config.b_max_rows)
-            k_used = min(k_used, len(all_folds))
-        if physical_total > config.b_max_rows and f < k_used:        # guarda dura entre dobras: só dobras COMPLETAS entram na decisão
+        if physical_total > b_eff and f < k_used:        # guarda dura entre dobras: só dobras COMPLETAS entram na decisão
             exhausted = True
             k_reason = f"budget_exhausted_after_{f}_folds"
             k_used = f
@@ -257,17 +297,18 @@ def run_lambda_stage(
     target = int(config.reference_multiplier * q_o_ref) if q_o_ref else None
     accounting = {
         "k_requested": int(config.k_folds), "k_used": int(k_used), "k_reason": k_reason, "budget_exhausted": bool(exhausted),
-        "n_candidates": n_cand, "n_fits": int(k_used * (n_cand + 1) * int(config.m_seeds)), "pooled_selection_rows": int(len(y_pool)),
+        "n_candidates": n_cand, "n_fits": int(k_used * (n_cand + 1) * int(m_used)), "pooled_selection_rows": int(len(y_pool)),
         "physical_rows": int(physical_total), "logical_rows": int(logical_total), "probe_rows": int(probe_total),
         "cache_hit_rate": (1.0 - physical_total / logical_total) if (config.use_cache and logical_total) else None,
         "rows_saved_by_cache": int(logical_total - physical_total) if config.use_cache else 0,
-        "b_max_rows": int(config.b_max_rows), "within_b_max": bool(physical_total <= config.b_max_rows),
+        "b_max_rows": int(config.b_max_rows), "b_max_effective": int(b_eff), "b_max_c": float(config.b_max_c), "within_b_max": bool(physical_total <= b_eff),
+        "m_seeds_requested": int(config.m_seeds), "m_seeds_used": int(m_used), "m_reason": m_reason,
         "q_O_reference": q_o_ref, "q_O_reference_estimated": q_o_estimated, "target_28_qO": target,
         "physical_over_target": (physical_total / target) if target else None,
         "cache_enabled": bool(config.use_cache), "oracle_nested": oracle_factory is not None,
         "coherence_metric": config.coherence_metric, "coherence_metric_effective": coherence_effective,
         "coherence_fallback_reason": (None if coherence_effective == config.coherence_metric else "no_semantic_feature_groups"),
-        "m_seeds": int(config.m_seeds),
+        "m_seeds": int(m_used),
         "coherence_report": coherence_info, "ontology_alignment_status": (coherence_info or {}).get("status"),
     }
     return LambdaStageResult(selection=selection, accounting=accounting, folds=fold_records)

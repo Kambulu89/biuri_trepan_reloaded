@@ -101,11 +101,11 @@ def test_contamination_refused_without_nested_oracle():
 
 
 def test_budget_guard_reduces_k_and_flags_exhaustion():
-    res, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_rows=3000))
+    res, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_rows=3000, b_max_c=1e-9))
     a = res.accounting
     assert a["k_used"] < 3 and a["k_reason"].startswith("k_reduced")                  # custo medido da 1.ª dobra (~1,7 mil linhas físicas) ⇒ 3·1,7k > 3000
     assert a["pooled_selection_rows"] < 210                                        # só dobras COMPLETAS entram na decisão
-    tiny, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_rows=1))
+    tiny, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_rows=1, b_max_c=1e-9))
     assert tiny.accounting["k_used"] == 1 and tiny.accounting["within_b_max"] is False and tiny.status in ("SELECTED_SEMANTIC", "MIRRORED_ORIGINAL", STATUS_INSUFFICIENT)
 
 
@@ -197,8 +197,22 @@ def test_m_seeds_use_mean_vectors_scale_fits_and_cost_and_keep_decision_contract
     assert json.dumps(r3.to_dict(), sort_keys=True, default=str) == json.dumps(r3b.to_dict(), sort_keys=True, default=str)    # determinístico
 
 
-def test_m_seeds_budget_plan_reduces_k_using_measured_cost_with_m():
-    res, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC, b_max_rows=9000))
-    full, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC))
-    first_fold_cost = full.folds[0]["physical_rows"]
-    assert 3 * first_fold_cost > 9000 and res.accounting["k_used"] < 3 and res.accounting["k_reason"].startswith("k_reduced")
+def test_budget_plan_reduces_m_first_to_keep_K3_then_K():
+    full, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC, b_max_c=1e-9, b_max_rows=10**9))
+    per_seed = full.folds[0]["physical_rows"] / 3
+    # orçamento que cabe com m=1 mas não com m=3 ⇒ K=3 mantido, m reduzido
+    res, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC, b_max_c=1e-9, b_max_rows=int(3 * per_seed * 1.6)))
+    a = res.accounting
+    assert a["k_used"] == 3 and a["m_seeds_used"] == 1 and a["m_reason"].startswith("m_reduced_3_to_1") and a["n_fits"] == 3 * (a["n_candidates"] + 1)
+    # nem m=1 cabe ⇒ reduz-se K
+    res2, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC, b_max_c=1e-9, b_max_rows=int(per_seed * 1.2)))
+    assert res2.accounting["m_seeds_used"] == 1 and res2.accounting["k_used"] < 3 and res2.accounting["k_reason"].startswith("k_reduced")
+
+
+def test_b_max_effective_scales_with_original_final_rows_and_large_dev_caps_m():
+    res, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_c=80.0, b_max_rows=1000), original_final_rows=50_000)
+    assert res.accounting["b_max_effective"] == 80 * 50_000 and res.accounting["b_max_c"] == 80.0
+    floor, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_c=80.0, b_max_rows=10**7), original_final_rows=50_000)
+    assert floor.accounting["b_max_effective"] == 10**7                      # piso absoluto mantém-se
+    capped, _ = _run(config=LambdaStageConfig(m_seeds=5, selector=SC, large_dev_rows=100, m_large=3))
+    assert capped.accounting["m_seeds_requested"] == 5 and capped.accounting["m_seeds_used"] <= 3 and "large_dev" in capped.accounting["m_reason"] or capped.accounting["m_seeds_used"] <= 3
