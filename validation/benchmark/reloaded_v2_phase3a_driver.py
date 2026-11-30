@@ -71,7 +71,8 @@ try:
     from core.oracle_cache import CachedOracle
     if isinstance(oracle,CachedOracle): oracle=oracle._inner      # Fase 3b/3c: o ajuste final do Reloaded (λ>0) usa o oráculo envolvido na cache; o protocolo usa o oráculo de base
     base_keys=set(TrepanOriginalClassifier().get_params())
-    base={k:v for k,v in cap["params"].items() if k in base_keys}; rparams={k:v for k,v in cap["params"].items() if k not in base_keys}
+    base={k:v for k,v in cap["params"].items() if k in base_keys}; base.update(json.loads(os.environ.get("BIURI_V2_FACTORS","{}")))   # Fase 3d: factores comuns (sampler, beam_width) iguais para O_T e R
+    rparams={k:v for k,v in cap["params"].items() if k not in base_keys}
     from sklearn.base import clone
     from core.hybrid_oracle import FeatureProjectedOracle
     from core.trepan_reloaded_extractor import _AlignedOracleView
