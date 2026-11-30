@@ -84,6 +84,45 @@ class _AlignedOracleView:
             raise AttributeError('predict_proba')
         return self.oracle.predict_proba(self._matrix(X))
 
+def nested_oracle_factory(view):
+    """Fábrica ``(X_fit, y_fit) -> oráculo`` treinada SÓ na partição de ajuste, com os mesmos hiperparâmetros do oráculo final (Manifest v2, Fase 3b).
+
+    Suporta o adaptador nominal sobre um estimador clonável e o projetor de features do oráculo híbrido; devolve ``None`` se o oráculo não for
+    re-treinável (o estágio Λ recusa então selecionar quando o acordo oráculo×rótulos denuncia contaminação).
+    """
+    from sklearn.base import clone
+
+    inner = getattr(view, 'oracle', None)
+    if inner is None or not isinstance(view, _AlignedOracleView):
+        return None
+    if hasattr(inner, 'original_indices') and hasattr(inner, 'model'):          # FeatureProjectedOracle
+        try:
+            clone(inner.model)
+        except Exception:
+            return None
+        idx = list(inner.original_indices)
+        n_in = inner.n_features_in_
+
+        def factory(X_fit, y_fit):
+            from core.hybrid_oracle import FeatureProjectedOracle
+            m = clone(inner.model)
+            m.fit(np.asarray(X_fit, dtype=float)[:, idx], y_fit)
+            return FeatureProjectedOracle(m, idx, n_in)
+        return factory
+    try:
+        clone(inner)
+    except Exception:
+        return None
+    if not hasattr(inner, 'fit'):
+        return None
+
+    def factory(X_fit, y_fit):
+        m = clone(inner)
+        m.fit(view._matrix(X_fit), y_fit)
+        return _AlignedOracleView(view.extractor, m, view.feature_names)
+    return factory
+
+
 class TrepanReloadedExtractor:
     """TREPAN Reloaded sobre o mesmo núcleo histórico do TREPAN Original.
 
@@ -1068,7 +1107,51 @@ class TrepanReloadedExtractor:
         )
         semantic_tuning = None
         selected_cfg = base_cfg
-        if bool(limits.get('trepan_scientific_tuning', True)):
+        lambda_params: dict = {}
+        ontology_effective = bool(graph is not None and getattr(graph, 'is_active', False))
+        if bool(limits.get('trepan_scientific_tuning', True)) and bool(limits.get('reloaded_lambda_stage', True)):
+            # Manifest v2 (Fase 3b): estágio Λ ÚNICO (cross-fit K=3, oráculo aninhado, cache exata por dobra) em vez do estágio semântico
+            # de ``tune_scientific_trepan``. Só com ontologia efetiva (sem ela o Reloaded ≡ Original e não há nada a selecionar).
+            if ontology_effective:
+                from core.reloaded_lambda_stage import LambdaStageConfig, run_lambda_stage
+                from core.reloaded_selector import SelectorConfig
+                stage = run_lambda_stage(
+                    X_train_augmented, y_train_real, active_oracle_view, feature_names=tree_feature_names,
+                    base_params=base_cfg.common_tree_kwargs(),
+                    reloaded_params=dict(
+                        semantic_gain_strength=float(base_cfg.semantic_gain_strength), semantic_group_strength=float(base_cfg.semantic_group_strength),
+                        semantic_candidate_budget=int(base_cfg.semantic_candidate_budget), semantic_relation_threshold=float(base_cfg.semantic_relation_threshold),
+                        semantic_active_query_fraction=float(base_cfg.semantic_active_query_fraction),
+                        semantic_active_pool_multiplier=int(base_cfg.semantic_active_pool_multiplier),
+                        error_focused_refinement=bool(base_cfg.error_focused_refinement),
+                        error_focus_min_disagreement=float(base_cfg.error_focus_min_disagreement), error_focus_strength=float(base_cfg.error_focus_strength),
+                        error_focus_semantic_weight=float(base_cfg.error_focus_semantic_weight),
+                        error_focus_uncertainty_weight=float(base_cfg.error_focus_uncertainty_weight),
+                        error_focus_min_local_fidelity_gain=float(base_cfg.error_focus_min_local_fidelity_gain),
+                        error_focus_min_real_fidelity_gain=float(base_cfg.error_focus_min_real_fidelity_gain),
+                        error_focus_anchor_k=int(base_cfg.error_focus_anchor_k), error_focus_top_k=int(base_cfg.error_focus_top_k),
+                        error_focus_min_regions=int(base_cfg.error_focus_min_regions),
+                        mirror_when_no_semantic_effect=bool(base_cfg.mirror_when_no_semantic_effect),
+                        alpha=float(base_cfg.alpha), beta=float(base_cfg.beta), gain_criterion=str(base_cfg.gain_criterion),
+                        semantic_query_projection=bool(base_cfg.semantic_query_projection),
+                        error_focus_fidelity_tolerance=float(base_cfg.error_focus_fidelity_tolerance)),
+                    reloaded_fit_kwargs=dict(
+                        semantic_feature_weights=semantic_weights, semantic_feature_groups=semantic_groups,
+                        semantic_relatedness_matrix=semantic_relatedness,
+                        query_projector=None,          # o projector final usa todo o treino como referência; não entra na CV (contaminação entre dobras)
+                        ontology_graph=graph),
+                    oracle_factory=nested_oracle_factory(active_oracle_view),
+                    config=LambdaStageConfig(
+                        selector=SelectorConfig(
+                            lambdas=tuple(limits.get('lambda_stage_lambdas', (0.25, 0.5, 1.0))),
+                            calibrations=tuple(limits.get('lambda_stage_calibrations', (None, 'bounded'))),
+                            delta=float(limits.get('lambda_stage_delta', 0.0)),
+                            random_state=int(limits.get('random_state', 42))),
+                        k_folds=int(limits.get('lambda_stage_k_folds', 3)),
+                        b_max_rows=int(limits.get('lambda_stage_b_max_rows', 2_000_000))))
+                lambda_params = dict(stage.chosen_params)
+                semantic_tuning = {'stage': 'lambda_stage_v3b', **stage.to_dict()}
+        elif bool(limits.get('trepan_scientific_tuning', True)):
             semantic_tuning = tune_scientific_trepan(
                 X_train_augmented, y_train_real, oracle=active_oracle_view,
                 feature_names=tree_feature_names, base_config=base_cfg,
@@ -1090,6 +1173,11 @@ class TrepanReloadedExtractor:
             )
             selected_cfg = ControlledTrepanConfig(**semantic_tuning['selected_config'])
 
+        final_fit_oracle = active_oracle_view
+        final_fit_cache = None
+        if semantic_tuning is not None and semantic_tuning.get('stage') == 'lambda_stage_v3b' and semantic_tuning['accounting'].get('cache_enabled'):
+            from core.oracle_cache import CachedOracle
+            final_fit_cache = final_fit_oracle = CachedOracle(active_oracle_view)    # cache exata própria do ajuste final: respostas idênticas, sem 2.ª consulta
         model = TrepanReloadedClassifier(
             **selected_cfg.common_tree_kwargs(),
             semantic_gain_strength=float(selected_cfg.semantic_gain_strength),
@@ -1114,9 +1202,10 @@ class TrepanReloadedExtractor:
             gain_criterion=str(selected_cfg.gain_criterion),
             semantic_query_projection=bool(selected_cfg.semantic_query_projection),
             error_focus_fidelity_tolerance=float(selected_cfg.error_focus_fidelity_tolerance),
+            **lambda_params,
         ).fit(
             X_seed,
-            oracle=active_oracle_view,
+            oracle=final_fit_oracle,
             feature_names=tree_feature_names,
             semantic_feature_weights=semantic_weights,
             semantic_feature_groups=semantic_groups,
@@ -1124,6 +1213,8 @@ class TrepanReloadedExtractor:
             query_projector=projector,
             ontology_graph=graph,
         )
+        if final_fit_cache is not None:
+            semantic_tuning['final_fit_cache'] = final_fit_cache.summary()
         self.explainer_tree = model
 
         y_oracle_eval = self._mlp_predict(labeling_oracle, X_eval, tree_feature_names)

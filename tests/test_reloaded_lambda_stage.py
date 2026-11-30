@@ -109,3 +109,19 @@ def test_budget_guard_reduces_k_and_flags_exhaustion():
     assert a["pooled_selection_rows"] < 210                                        # só dobras COMPLETAS entram na decisão
     tiny, _ = _run(config=LambdaStageConfig(selector=SC, b_max_rows=1))
     assert tiny.accounting["k_used"] == 1 and tiny.accounting["within_b_max"] is False and tiny.status in ("SELECTED_SEMANTIC", "MIRRORED_ORIGINAL", STATUS_INSUFFICIENT)
+
+
+def test_nested_oracle_factory_trains_only_on_the_fit_partition_and_refuses_non_refittable():
+    from core.trepan_reloaded_extractor import _AlignedOracleView, nested_oracle_factory
+    X, y, names = _data()
+    final = LogisticRegression(max_iter=500).fit(X, y)
+    view = _AlignedOracleView(None, final, names)
+    fac = nested_oracle_factory(view)
+    assert fac is not None
+    Xf, yf = X[:120], y[:120]
+    nested = fac(Xf, yf)
+    ref = LogisticRegression(max_iter=500).fit(Xf, yf)
+    assert isinstance(nested, _AlignedOracleView) and np.array_equal(nested.predict(X), ref.predict(X))           # treinado SÓ em (Xf, yf)
+    assert not np.array_equal(nested.predict_proba(X), final.predict_proba(X))                                       # ≠ oráculo final (viu mais linhas)
+    assert nested_oracle_factory(_AlignedOracleView(None, object(), names)) is None                                 # não clonável ⇒ sem fábrica
+    assert nested_oracle_factory(final) is None                                                                      # só adaptadores conhecidos
