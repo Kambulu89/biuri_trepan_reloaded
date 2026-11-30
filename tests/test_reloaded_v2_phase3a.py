@@ -122,7 +122,7 @@ def _run_unit(**over):
     kw = dict(X_dev=Xd, y_dev=yd, X_test=Xt, y_test=yt, oracle_final=oracle, y_oracle_test_teacher=yo_t, y_oracle_test_frozen_mlp=yo_t,
               feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
               reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6),
-              config=LambdaStageConfig(selector=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3)), n_bootstrap=200,
+              config=LambdaStageConfig(m_seeds=1, selector=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3)), n_bootstrap=200,
               dev_ids=np.arange(len(Xd)), test_ids=np.arange(len(Xd), len(Xd) + len(Xt)))
     kw.update(over)
     return evaluate_unit(**kw), kw
@@ -205,7 +205,7 @@ def _unit_nested(**over):
     kw = dict(X_dev=Xd, y_dev=yd, X_test=Xt, y_test=yt, oracle_final=orc, y_oracle_test_teacher=np.asarray(orc.predict(Xt)),
               feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
               reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6), oracle_factory=_nested_factory,
-              config=LambdaStageConfig(selector=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3)), n_bootstrap=200)
+              config=LambdaStageConfig(m_seeds=1, selector=SelectorConfig(lambdas=(0.5, 1.0), calibrations=(None,), n_bootstrap=200, random_state=3)), n_bootstrap=200)
     kw.update(over)
     return evaluate_unit(**kw)
 

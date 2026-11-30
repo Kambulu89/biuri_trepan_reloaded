@@ -124,6 +124,8 @@ class SelectionResult:
 def per_instance_vectors(y_true: Sequence, y_oracle: Sequence, pred: Sequence) -> Dict[str, np.ndarray]:
     """Vetores 0/1 por instância: acerto face ao rótulo real e acordo com o oráculo."""
     y_true, y_oracle, pred = np.asarray(y_true), np.asarray(y_oracle), np.asarray(pred)
+    if pred.ndim == 2:        # Fase 3e/3f: m sementes de consultas [m, n]; o vetor por instância é a fração de sementes certas/concordantes (média das m)
+        return {"correct": (pred == y_true[None, :]).astype(float).mean(axis=0), "agree": (pred == y_oracle[None, :]).astype(float).mean(axis=0)}
     return {"correct": (pred == y_true).astype(float), "agree": (pred == y_oracle).astype(float)}
 
 

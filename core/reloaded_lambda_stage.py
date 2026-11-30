@@ -37,7 +37,10 @@ class LambdaStageConfig:
     use_cache: bool = True
     # Coerência do Pareto: 'usage_rate' (proxy histórico: taxa de uso da ontologia nos splits; omissão) ou 'sc' (Fase 3e: SC validada, exige
     # ``semantic_feature_groups`` em ``reloaded_fit_kwargs``; se z(O,D) < 2 o objetivo desliga-se e a unidade fica ONTOLOGY_NOT_ALIGNED)
-    coherence_metric: str = "usage_rate"
+    coherence_metric: str = "sc"
+    # Decisão do utilizador (3e): a seleção usa m sementes de consultas por ajuste (Original e candidatos) e decide sobre a média por instância
+    # (alvo: SD dentro do problema do Δ médio ≤ 1,0 pp; m=5 no canónico (marginal, beam=2): 0,79 pp, IC90 [0,68; 0,89]).
+    m_seeds: int = 5
 
     def validate(self) -> None:
         self.selector.validate()
@@ -47,6 +50,8 @@ class LambdaStageConfig:
             raise ValueError("b_max_rows deve ser positivo")
         if self.coherence_metric not in ("usage_rate", "sc"):
             raise ValueError("coherence_metric deve ser 'usage_rate' ou 'sc'.")
+        if self.m_seeds < 1:
+            raise ValueError("m_seeds >= 1")
 
 
 @dataclass
@@ -158,6 +163,9 @@ def run_lambda_stage(
     k_used, k_reason = int(config.k_folds), "k_requested"
     exhausted = False
     coherence_info: Optional[Dict[str, Any]] = None
+    groups_given = sem_kw.get("semantic_feature_groups")
+    sc_groups_ok = bool(groups_given is not None and any(g is not None for g in groups_given))
+    coherence_effective = config.coherence_metric if (config.coherence_metric != "sc" or sc_groups_ok) else "usage_rate"
     q_fold_logical_original: Optional[int] = None
     f = 0
     while f < k_used:
@@ -170,34 +178,39 @@ def run_lambda_stage(
         before_log = cached.stats["logical_rows"] if isinstance(cached, CachedOracle) else 0
 
         fold_models: list = []
-        orig = TrepanOriginalClassifier(**base)
-        orig.fit(Xf, oracle=cached, feature_names=feature_names)
-        q_orig_logical = rows_of(orig)
+        base_seed = int(base.get("random_state", sc.random_state))
+        orig_preds, orig_nodes_f, q_orig_logical = [], [], 0
+        cand_preds = {i: [] for i in range(n_cand)}
+        cand_logical = [0] * n_cand
+        for j in range(int(config.m_seeds)):                       # m sementes de consultas por dobra (mesmos dados, cache partilhada)
+            bj = dict(base, random_state=base_seed + j)
+            orig = TrepanOriginalClassifier(**bj)
+            orig.fit(Xf, oracle=cached, feature_names=feature_names)
+            q_orig_logical += rows_of(orig)
+            orig_preds.append(orig.predict(Xs)); orig_nodes_f.append(_nodes_of(orig))
+            for i, g in enumerate(grid):
+                m = TrepanReloadedClassifier(**bj, **rparams, **g["params"])
+                m.fit(Xf, oracle=cached, feature_names=feature_names, **sem_kw)
+                cand_logical[i] += rows_of(m)
+                cand_preds[i].append(m.predict(Xs))
+                nodes_cand[i].append(_nodes_of(m))
+                if config.coherence_metric == "sc" and sc_groups_ok:
+                    fold_models.append((i, m))
+                elif config.coherence_metric != "sc" or not sc_groups_ok:
+                    coh_cand[i].append(_coherence_of(m))
         if f == 0:
-            q_fold_logical_original = q_orig_logical
+            q_fold_logical_original = q_orig_logical // int(config.m_seeds)
         yo_s = np.asarray(cached.predict(Xs))
-        orig_pred = orig.predict(Xs)
-        cand_logical = []
-        for i, g in enumerate(grid):
-            m = TrepanReloadedClassifier(**base, **rparams, **g["params"])
-            m.fit(Xf, oracle=cached, feature_names=feature_names, **sem_kw)
-            cand_logical.append(rows_of(m))
-            pooled_cand[i].append(m.predict(Xs))
-            nodes_cand[i].append(_nodes_of(m))
-            if config.coherence_metric == "sc":
-                fold_models.append((i, m))
-            else:
-                coh_cand[i].append(_coherence_of(m))
-        if config.coherence_metric == "sc":
-            sc_groups = sem_kw.get("semantic_feature_groups")
-            if sc_groups is None:
-                raise ValueError("coherence_metric='sc' exige semantic_feature_groups em reloaded_fit_kwargs.")
+        if config.coherence_metric == "sc" and sc_groups_ok:
             from core.semantic_coherence import coherence_vector
-            vec, coh_report = coherence_vector([m for _, m in fold_models], list(sc_groups), X, seed=int(sc.random_state))
+            vec, coh_report = coherence_vector([m for _, m in fold_models], list(sem_kw["semantic_feature_groups"]), X, seed=int(sc.random_state))
             for (i, _), v in zip(fold_models, vec):
                 coh_cand[i].append(float(v))
             coherence_info = coh_report
-        pooled["y"].append(ys); pooled["yo"].append(yo_s); pooled["orig"].append(orig_pred); nodes_orig.append(_nodes_of(orig))
+        for i in range(n_cand):
+            pooled_cand[i].append(np.vstack(cand_preds[i]))        # [m, n_held]
+        orig_pred = np.vstack(orig_preds)
+        pooled["y"].append(ys); pooled["yo"].append(yo_s); pooled["orig"].append(orig_pred); nodes_orig.extend(orig_nodes_f)
         if isinstance(cached, CachedOracle):
             d_phys = cached.stats["physical_rows"] - before_phys
             d_log = cached.stats["logical_rows"] - before_log
@@ -227,12 +240,12 @@ def run_lambda_stage(
     else:
         probe_total = sum((r["cache"] or {}).get("probe_rows", 0) for r in fold_records)
 
-    y_pool = np.concatenate(pooled["y"]); yo_pool = np.concatenate(pooled["yo"]); orig_pool = np.concatenate(pooled["orig"])
+    y_pool = np.concatenate(pooled["y"]); yo_pool = np.concatenate(pooled["yo"]); orig_pool = np.concatenate(pooled["orig"], axis=1)
     cands = []
     for i, g in enumerate(grid):
         cands.append({"name": g["name"], "semantic_lambda": g["semantic_lambda"], "semantic_calibration": g["semantic_calibration"],
                       "semantic_lambda_schedule": g.get("semantic_lambda_schedule"), "semantic_lambda_gamma": g.get("semantic_lambda_gamma"),
-                      "pred": np.concatenate(pooled_cand[i]), "n_nodes": int(round(float(np.mean(nodes_cand[i])))), "coherence": float(np.mean(coh_cand[i]))})
+                      "pred": np.concatenate(pooled_cand[i], axis=1), "n_nodes": int(round(float(np.mean(nodes_cand[i])))), "coherence": float(np.mean(coh_cand[i]))})
     selection = select_from_predictions(
         y_true=y_pool, y_oracle=yo_pool, original_pred=orig_pool, candidates=cands, original_nodes=int(round(float(np.mean(nodes_orig)))),
         config=sc, selection_oracle_queries=int(physical_total), oracle_nested=oracle_factory is not None)
@@ -244,7 +257,7 @@ def run_lambda_stage(
     target = int(config.reference_multiplier * q_o_ref) if q_o_ref else None
     accounting = {
         "k_requested": int(config.k_folds), "k_used": int(k_used), "k_reason": k_reason, "budget_exhausted": bool(exhausted),
-        "n_candidates": n_cand, "n_fits": int(k_used * (n_cand + 1)), "pooled_selection_rows": int(len(y_pool)),
+        "n_candidates": n_cand, "n_fits": int(k_used * (n_cand + 1) * int(config.m_seeds)), "pooled_selection_rows": int(len(y_pool)),
         "physical_rows": int(physical_total), "logical_rows": int(logical_total), "probe_rows": int(probe_total),
         "cache_hit_rate": (1.0 - physical_total / logical_total) if (config.use_cache and logical_total) else None,
         "rows_saved_by_cache": int(logical_total - physical_total) if config.use_cache else 0,
@@ -252,7 +265,9 @@ def run_lambda_stage(
         "q_O_reference": q_o_ref, "q_O_reference_estimated": q_o_estimated, "target_28_qO": target,
         "physical_over_target": (physical_total / target) if target else None,
         "cache_enabled": bool(config.use_cache), "oracle_nested": oracle_factory is not None,
-        "coherence_metric": config.coherence_metric,
+        "coherence_metric": config.coherence_metric, "coherence_metric_effective": coherence_effective,
+        "coherence_fallback_reason": (None if coherence_effective == config.coherence_metric else "no_semantic_feature_groups"),
+        "m_seeds": int(config.m_seeds),
         "coherence_report": coherence_info, "ontology_alignment_status": (coherence_info or {}).get("status"),
     }
     return LambdaStageResult(selection=selection, accounting=accounting, folds=fold_records)

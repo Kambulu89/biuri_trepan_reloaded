@@ -34,7 +34,7 @@ def _factory(Xf, yf):
 def _run(**over):
     X, y, names = _data()
     kw = dict(feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
-              reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6), oracle_factory=_factory, config=LambdaStageConfig(selector=SC))
+              reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6), oracle_factory=_factory, config=LambdaStageConfig(m_seeds=1, selector=SC))
     kw.update(over)
     return run_lambda_stage(X, y, _factory(X, y), **kw), (X, y)
 
@@ -78,7 +78,7 @@ def test_end_to_end_accounting_consistent():
 
 def test_cache_does_not_change_the_decision_and_saves_rows():
     on, _ = _run()
-    off, _ = _run(config=LambdaStageConfig(selector=SC, use_cache=False))
+    off, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, use_cache=False))
     assert on.status == off.status and on.chosen_params == off.chosen_params
     assert [(r.name, r.accuracy, r.fidelity, r.margin) for r in on.selection.rows] == [(r.name, r.accuracy, r.fidelity, r.margin) for r in off.selection.rows]
     assert on.accounting["physical_rows"] < off.accounting["physical_rows"] and on.accounting["cache_hit_rate"] > 0.0
@@ -96,16 +96,16 @@ def test_contamination_refused_without_nested_oracle():
     _, _, orc = mp(3, p=6, k=2)
     y_self = np.asarray(orc.predict(X))                   # rótulos = oráculo: acordo 100 % ⇒ seleção não independente
     res = run_lambda_stage(X, y_self, orc, feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
-                           reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6), oracle_factory=None, config=LambdaStageConfig(selector=SC))
+                           reloaded_fit_kwargs=scenario_fit_kwargs("combined", 6), oracle_factory=None, config=LambdaStageConfig(m_seeds=1, selector=SC))
     assert res.status == STATUS_INSUFFICIENT and res.chosen_params["semantic_lambda"] == 0.0 and res.selection.oracle_nested is False
 
 
 def test_budget_guard_reduces_k_and_flags_exhaustion():
-    res, _ = _run(config=LambdaStageConfig(selector=SC, b_max_rows=3000))
+    res, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_rows=3000))
     a = res.accounting
     assert a["k_used"] < 3 and a["k_reason"].startswith("k_reduced")                  # custo medido da 1.ª dobra (~1,7 mil linhas físicas) ⇒ 3·1,7k > 3000
     assert a["pooled_selection_rows"] < 210                                        # só dobras COMPLETAS entram na decisão
-    tiny, _ = _run(config=LambdaStageConfig(selector=SC, b_max_rows=1))
+    tiny, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC, b_max_rows=1))
     assert tiny.accounting["k_used"] == 1 and tiny.accounting["within_b_max"] is False and tiny.status in ("SELECTED_SEMANTIC", "MIRRORED_ORIGINAL", STATUS_INSUFFICIENT)
 
 
@@ -130,7 +130,7 @@ def test_3c_default_grid_has_eight_candidates_plus_original_and_schedule_params_
     sc = cfg.selector
     assert len(sc.lambdas) * len(sc.calibrations) + len(sc.schedule_candidates) == 8
     sc2 = SelectorConfig(lambdas=(1.0,), calibrations=(None,), schedule_candidates=(("depth_decay", 1.0, 0.7), ("coverage", 1.0, 0.7)), n_bootstrap=200, random_state=3)
-    res, _ = _run(config=LambdaStageConfig(selector=sc2))
+    res, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=sc2))
     names = [r.name for r in res.selection.rows]
     assert names == ["original", "reloaded_l1", "reloaded_decay_l1_g0.7", "reloaded_coverage_l1"] and res.accounting["n_candidates"] == 3
     assert res.accounting["n_fits"] == 12 and res.accounting["k_used"] == 3
@@ -163,7 +163,7 @@ def test_3e_sc_coherence_option_wires_alignment_and_disables_when_not_aligned():
     for groups, expect in ((aligned, True), (misaligned, False)):
         res = run_lambda_stage(X, y, _factory(X, y), feature_names=names, base_params=dict(BUDGET, random_state=3), reloaded_params=dict(alpha=0.25, beta=0.1),
                                reloaded_fit_kwargs=dict(scenario_fit_kwargs("combined", 9), semantic_feature_groups=groups), oracle_factory=_factory,
-                               config=LambdaStageConfig(selector=SC, coherence_metric="sc"))
+                               config=LambdaStageConfig(m_seeds=1, selector=SC, coherence_metric="sc"))
         rep = res.accounting["coherence_report"]
         assert res.accounting["coherence_metric"] == "sc" and rep is not None and {"z", "status", "enabled"} <= set(rep)
         if expect:
@@ -174,8 +174,31 @@ def test_3e_sc_coherence_option_wires_alignment_and_disables_when_not_aligned():
 
 
 def test_3e_sc_requires_groups_and_default_metric_is_unchanged():
-    assert LambdaStageConfig().coherence_metric == "usage_rate"
+    assert LambdaStageConfig().coherence_metric == "sc" and LambdaStageConfig().m_seeds == 5          # decisões 3e (padrões)
     with pytest.raises(ValueError):
         LambdaStageConfig(coherence_metric="nope").validate()
+    # sem grupos ontológicos o 'sc' não é aplicável: recua para o proxy histórico, com registo explícito (nunca silencioso)
+    res, _ = _run(reloaded_fit_kwargs=scenario_fit_kwargs("weights", 6), config=LambdaStageConfig(m_seeds=1, selector=SC, coherence_metric="sc"))
+    assert res.accounting["coherence_metric"] == "sc" and res.accounting["coherence_metric_effective"] == "usage_rate"
+    assert res.accounting["coherence_fallback_reason"] == "no_semantic_feature_groups"
     with pytest.raises(ValueError):
-        _run(reloaded_fit_kwargs=scenario_fit_kwargs("weights", 6), config=LambdaStageConfig(selector=SC, coherence_metric="sc"))
+        LambdaStageConfig(m_seeds=0).validate()
+
+
+def test_m_seeds_use_mean_vectors_scale_fits_and_cost_and_keep_decision_contracts():
+    r1, _ = _run(config=LambdaStageConfig(m_seeds=1, selector=SC))
+    r3, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC))
+    a1, a3 = r1.accounting, r3.accounting
+    assert a3["m_seeds"] == 3 and a3["n_fits"] == 3 * a1["n_fits"] and a3["pooled_selection_rows"] == a1["pooled_selection_rows"]
+    assert a3["physical_rows"] > 2 * a1["physical_rows"]                 # custo escala ≈ m (sementes diferentes ⇒ poucas linhas repetidas)
+    for row in r3.selection.rows:                                         # métricas por instância = frações de sementes ⇒ valores em múltiplos de 1/(m·n)
+        assert 0.0 <= row.accuracy <= 1.0 and 0.0 <= row.fidelity <= 1.0
+    r3b, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC))
+    assert json.dumps(r3.to_dict(), sort_keys=True, default=str) == json.dumps(r3b.to_dict(), sort_keys=True, default=str)    # determinístico
+
+
+def test_m_seeds_budget_plan_reduces_k_using_measured_cost_with_m():
+    res, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC, b_max_rows=9000))
+    full, _ = _run(config=LambdaStageConfig(m_seeds=3, selector=SC))
+    first_fold_cost = full.folds[0]["physical_rows"]
+    assert 3 * first_fold_cost > 9000 and res.accounting["k_used"] < 3 and res.accounting["k_reason"].startswith("k_reduced")
