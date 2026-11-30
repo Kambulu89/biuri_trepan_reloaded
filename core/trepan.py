@@ -215,6 +215,17 @@ class TrepanReloaded:
             self.mlp_model_onto = None
             return f"Erro no treinamento MLP_Onto: {str(e)}", None
 
+    def _register_nested_teacher_builder(self, *, mlp_original, original_feature_names, selected_feature_names, preset,
+                                         acceptance_tolerance, top_k_onto_features, ontology_quality_report):
+        """Regista no extrator o construtor aninhado do professor (reconstrói-o só com as linhas de ajuste de cada dobra; Manifest v2 Nível 2)."""
+        try:
+            from core.nested_hybrid_teacher import NestedHybridBuilder
+            self.extractor.nested_teacher_builder = NestedHybridBuilder(
+                self, mlp_original=mlp_original, original_feature_names=list(original_feature_names), selected_feature_names=list(selected_feature_names),
+                preset=preset, acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
+        except Exception:                      # nunca falha o treino por causa do registo
+            pass
+
     def train_mlp_residual_onto(
         self,
         X_encoded_aug,
@@ -237,9 +248,13 @@ class TrepanReloaded:
         y_train=None,
         y_test=None,
         ontology_quality_report=None,
+        preselected_feature_space=False,
     ):
         """
         Treina MLP Residual Ontológico: [base_probs(MlP Original), onto_features].
+
+        ``preselected_feature_space=True`` (reconstrução aninhada, Manifest v2 Nível 2): ``X_encoded_aug`` já está no espaço de features SELECIONADO (o das
+        ``augmented_feature_names``); o gate de seleção semântica não corre (a seleção foi feita no desenvolvimento completo e é herdada).
         Avalia critério de aceitação e selecciona oráculo final.
         """
         preset = enforce_scientific_preset(preset)
@@ -329,18 +344,25 @@ class TrepanReloaded:
                 max_semantic_features=max(1, gate_limit),
                 random_state=42,
             ))
-            semantic_report = semantic_gate.evaluate(
-                X_fit_aug,
-                y_fit,
-                list(augmented_feature_names),
-                list(original_feature_names),
-                quality_report=ontology_quality_report,
-                reference_estimator=mlp_original,
-                semantic_processor=processor,
-                raw_base_frame=raw_fit_frame,
-            )
-            if processor is not None and hasattr(processor, 'merge_semantic_validation_audit'):
-                processor.merge_semantic_validation_audit(semantic_report)
+            if preselected_feature_space:
+                semantic_report = {
+                    'accepted': True, 'status': 'PRESELECTED_FEATURE_SPACE_INHERITED',
+                    'selected_indices': list(range(X_fit_aug.shape[1])),
+                    'selected_feature_names': list(augmented_feature_names), 'forced': True,
+                }
+            else:
+                semantic_report = semantic_gate.evaluate(
+                    X_fit_aug,
+                    y_fit,
+                    list(augmented_feature_names),
+                    list(original_feature_names),
+                    quality_report=ontology_quality_report,
+                    reference_estimator=mlp_original,
+                    semantic_processor=processor,
+                    raw_base_frame=raw_fit_frame,
+                )
+                if processor is not None and hasattr(processor, 'merge_semantic_validation_audit'):
+                    processor.merge_semantic_validation_audit(semantic_report)
             selected_indices = list(semantic_report['selected_indices'])
             selected_names = list(semantic_report['selected_feature_names'])
             selection_info = semantic_report
@@ -390,6 +412,9 @@ class TrepanReloaded:
                     'y_test': y_outer_test,
                     'test_role': 'locked_final_test_not_accessed_for_selection',
                 }
+                self._register_nested_teacher_builder(
+                    mlp_original=mlp_original, original_feature_names=original_feature_names, selected_feature_names=augmented_feature_names, preset=preset,
+                    acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
                 return (
                     'OWL válida, mas sem ganho preditivo OOF; professor original mantido.',
                     mlp_original, acceptance, mlp_original,
@@ -433,6 +458,9 @@ class TrepanReloaded:
                     'y_test': y_outer_test,
                     'test_role': 'locked_final_test_not_accessed_for_selection',
                 }
+                self._register_nested_teacher_builder(
+                    mlp_original=mlp_original, original_feature_names=original_feature_names, selected_feature_names=augmented_feature_names, preset=preset,
+                    acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
                 return (
                     "Sem features onto_* informativas — MLP Residual Ontológico não aplicável.",
                     mlp_original,
@@ -762,6 +790,9 @@ class TrepanReloaded:
                 f"BA professor={selected_validation_metrics['balanced_accuracy']:.3f} | "
                 f"BA C4.5={c45_metrics['balanced_accuracy']:.3f} | Oráculo={label}"
             )
+            self._register_nested_teacher_builder(
+                mlp_original=mlp_original, original_feature_names=original_feature_names, selected_feature_names=augmented_feature_names, preset=preset,
+                acceptance_tolerance=acceptance_tolerance, top_k_onto_features=top_k_onto_features, ontology_quality_report=ontology_quality_report)
             return (
                 (
                     f"Oráculo ontológico validado por não-inferioridade. Professor seleccionado: {label}."

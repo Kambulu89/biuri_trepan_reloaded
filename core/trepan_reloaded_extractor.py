@@ -84,7 +84,7 @@ class _AlignedOracleView:
             raise AttributeError('predict_proba')
         return self.oracle.predict_proba(self._matrix(X))
 
-def nested_oracle_factory(view):
+def nested_oracle_factory(view, teacher_arm=None):
     """Fábrica ``(X_fit, y_fit) -> oráculo`` treinada SÓ na partição de ajuste, com os mesmos hiperparâmetros do oráculo final (Manifest v2, Fase 3b).
 
     Suporta o adaptador nominal sobre um estimador clonável e o projetor de features do oráculo híbrido; devolve ``None`` se o oráculo não for
@@ -95,6 +95,14 @@ def nested_oracle_factory(view):
     inner = getattr(view, 'oracle', None)
     if inner is None or not isinstance(view, _AlignedOracleView):
         return None
+    builder = getattr(getattr(view, 'extractor', None), 'nested_teacher_builder', None)
+    if builder is not None and (teacher_arm == 'T_E' or type(inner).__name__ == 'WeightedHybridOracle'):
+        # Nível 2: reconstrói o professor híbrido (ou o controlo T_E) só com as linhas de ajuste de cada dobra; recusa em silêncio nunca (erros propagam)
+        build = builder.ensemble if teacher_arm == 'T_E' else builder
+
+        def factory_level2(X_fit, y_fit):
+            return _AlignedOracleView(view.extractor, build(np.asarray(X_fit, dtype=float), np.asarray(y_fit)), view.feature_names)
+        return factory_level2
     if hasattr(inner, 'original_indices') and hasattr(inner, 'model'):          # FeatureProjectedOracle
         try:
             clone(inner.model)
