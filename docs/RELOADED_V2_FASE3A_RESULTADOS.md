@@ -20,6 +20,17 @@ accR_minus_tuned: média -0.00 pp; min -4.4; max +3.3; n=5
 fidR_minus_tuned: média -2.67 pp; min -5.6; max +2.2; n=5
 
 
+## Valores absolutos e complexidade (teste de 90 linhas; MLP = acurácia face aos rótulos reais)
+| semente | MLP acc | C4.5 acc/fid | Orig. histórico acc/fid | O_T acc/fid | O_T,tuned acc/fid (semente da variante) | R acc/fid (escolhido) | nós internos/profundidade/literais O_T | O_T,tuned | R |
+|---|---|---|---|---|---|---|---|---|---|
+| 42 | 70.7 | 72.2/83.3 | 76.7/83.3 | 80.0/80.0 | 72.2/85.6 (seed 49) | 71.1/80.0 (reloaded_l0.75) | 20/7/105 | 30/11/184 | 28/8/159 |
+| 7 | 72.0 | 65.6/73.3 | 68.9/76.7 | 70.0/75.6 | 67.8/80.0 (seed 48) | 70.0/75.6 (original) | 8/6/34 | 13/6/60 | 8/6/34 |
+| 123 | 61.9 | 73.3/75.6 | 70.0/76.7 | 70.0/76.7 | 74.4/74.4 (seed 47) | 70.0/76.7 (original) | 9/6/41 | 14/6/65 | 9/6/41 |
+| 2024 | 66.4 | 71.1/75.6 | 61.1/78.9 | 63.3/81.1 | 66.7/80.0 (seed 44) | 70.0/74.4 (reloaded_l0.75) | 28/7/157 | 21/8/122 | 25/10/158 |
+| 11 | 68.9 | 64.4/82.2 | 68.9/80.0 | 71.1/84.4 | 71.1/84.4 (seed 42) | 71.1/84.4 (original) | 23/9/134 | 23/9/134 | 23/9/134 |
+
+A reexecução (com a complexidade capturada) reproduziu **exatamente** a 1.ª passagem nas 5 sementes (mesmas linhas, escolha e métricas). Complexidade = nós internos / profundidade / literais por regra.
+
 ## Leitura honesta
 * Seletor: 2/5 `SELECTED_SEMANTIC` (λ=0,75), 3/5 `MIRRORED_ORIGINAL` (R ≡ O_T exatamente; diferença 0,0 por construção — não é sucesso).
 * Nas 2 unidades selecionadas a condição conjunta **R ≥ O_T (acc e fid) não se verificou em nenhuma**: semente 42: acc −8,9 pp; semente 2024: acc +6,7 pp (estrita) mas fid −6,7 pp ⇒ **compromisso (`TRADEOFF`)**, nunca sucesso.

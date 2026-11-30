@@ -58,6 +58,29 @@
    "rows_total": 426096,
    "overshoot": 0
   },
+  "complexity": {
+   "O_T": {
+    "leaves": 21,
+    "internal_nodes": 20,
+    "depth": 7,
+    "rule_literals": 105,
+    "rules": 21
+   },
+   "O_T_tuned": {
+    "leaves": 31,
+    "internal_nodes": 30,
+    "depth": 11,
+    "rule_literals": 184,
+    "rules": 31
+   },
+   "R": {
+    "leaves": 29,
+    "internal_nodes": 28,
+    "depth": 8,
+    "rule_literals": 159,
+    "rules": 29
+   }
+  },
   "level1_R_vs_O_T": {
    "models": {
     "original": {
@@ -186,7 +209,7 @@
    "fidelity_frozen_mlp": 0.8333333333333334
   },
   "oracle_type": "_AlignedOracleView",
-  "seconds": 143.0,
+  "seconds": 166.5,
   "dev_rows": 210,
   "final_oracle_label_agreement_on_dev": 1.0
  },
