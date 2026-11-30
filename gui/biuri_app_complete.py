@@ -2533,12 +2533,14 @@ que la red se vuelve interpretable.
             matcher=self._get_ontology_matcher(),
             quality_gate=self.ontology_quality_gate,
             allow_train_calibrated_bounds=False,
+            polarity_gate=bool((getattr(self.trepan.extractor, '_training_limits', {}) or {}).get('semantic_polarity_gate', False)),
         )
         accepted_matches = [item for item in report.matches if item.get('accepted')]
         transformer.fit(
             train_frame,
             accepted_matches=accepted_matches,
             log=True,
+            polarity_labels=np.asarray(y_raw)[train_indices],
         )
         train_enriched = transformer.transform(train_frame)
         test_enriched = transformer.transform(test_frame)

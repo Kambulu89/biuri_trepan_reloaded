@@ -42,6 +42,8 @@ class OntologyProcessor:
         near_duplicate_correlation: float = 0.9999,
         low_variance_rate: float = 0.999,
         reasoner_report: Optional[Dict[str, Any]] = None,
+        polarity_gate: bool = False,
+        polarity_config: Optional[Any] = None,
     ):
         self.ontology = ontology
         self.matcher = matcher
@@ -55,6 +57,11 @@ class OntologyProcessor:
         self.near_duplicate_correlation = float(near_duplicate_correlation)
         self.low_variance_rate = float(low_variance_rate)
         self.reasoner_report = dict(reasoner_report or {})
+        # Manifest v2 (Fase 3e): porta de POLARIDADE antes de agregar features irmãs sob o conceito pai (hierarchical_aggregate). Desligada por omissão
+        # (comportamento anterior bit a bit); com ela ligada precisa dos rótulos do treino (coluna alvo no dataframe do fit) — sem eles não veta nada e regista-o.
+        self.polarity_gate = bool(polarity_gate)
+        self.polarity_config = polarity_config
+        self.polarity_audit_: List[Dict[str, Any]] = []
         self._inferred_subclass_pairs = {
             (str(pair[0]), str(pair[1]))
             for pair in self.reasoner_report.get("inferred_subclass_relations", []) or []
@@ -79,6 +86,7 @@ class OntologyProcessor:
         *,
         accepted_matches: Optional[Sequence[Dict[str, Any]]] = None,
         log: bool = True,
+        polarity_labels: Optional[Sequence[Any]] = None,
     ) -> "OntologyProcessor":
         if self.ontology is None:
             raise ValueError("Não é possível ajustar enriquecimento sem ontologia.")
@@ -110,7 +118,14 @@ class OntologyProcessor:
                 if name in feature_cols and entity and not info.get("ontology_derived"):
                     self.column_entity_map_[name] = entity
         candidates: List[Dict[str, Any]] = []
-        candidates.extend(self._fit_hierarchical_specs(train))
+        self.polarity_audit_ = []
+        if polarity_labels is not None:
+            polarity_labels = np.asarray(polarity_labels)
+            if len(polarity_labels) != len(dataframe):
+                raise ValueError("polarity_labels deve ter uma etiqueta por linha do treino.")
+        elif self.polarity_gate and target_column is not None and target_column in dataframe.columns:
+            polarity_labels = dataframe[target_column].to_numpy()
+        candidates.extend(self._fit_hierarchical_specs(train, polarity_labels))
         candidates.extend(self._fit_relational_specs(train))
         candidates.extend(self._fit_declared_relation_specs(train))
         candidates.extend(self._fit_constraint_specs(train))
@@ -399,7 +414,7 @@ class OntologyProcessor:
             series, errors="coerce"
         ).notna().mean() >= 0.95
 
-    def _fit_hierarchical_specs(self, train: pd.DataFrame) -> List[Dict[str, Any]]:
+    def _fit_hierarchical_specs(self, train: pd.DataFrame, polarity_labels=None) -> List[Dict[str, Any]]:
         by_name = self._entity_by_name()
         inferred_parents: set = set()
         parent_columns: Dict[str, List[str]] = defaultdict(list)
@@ -432,6 +447,17 @@ class OntologyProcessor:
             values = train.loc[:, sources].apply(pd.to_numeric, errors="raise")
             if values.isna().any().any():
                 continue
+            if self.polarity_gate:
+                if polarity_labels is None:
+                    self.polarity_audit_.append({"parent": parent, "sources": sources, "decision": "not_evaluated_no_target_labels"})
+                else:
+                    from core.semantic_polarity import PolarityConfig, polarity_check
+                    cfg = self.polarity_config if self.polarity_config is not None else PolarityConfig()
+                    verdict = polarity_check(values.to_numpy(dtype=float), np.asarray(polarity_labels), list(range(len(sources))), cfg)
+                    self.polarity_audit_.append({"parent": parent, "sources": sources, "decision": "aggregated" if verdict.accepted else "vetoed",
+                                                 "dominant_share": verdict.dominant_share, "min_abs_effect": verdict.min_abs_effect, "reasons": verdict.reasons})
+                    if not verdict.accepted:
+                        continue
             centers = values.mean(axis=0)
             scales = values.std(axis=0, ddof=0)
             safe_scales = scales.where(scales.abs() > 1e-12, 1.0)
