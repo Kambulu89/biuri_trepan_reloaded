@@ -359,6 +359,78 @@ def _entropy(y: np.ndarray, classes: np.ndarray) -> float:
     return _entropy_legacy(y, classes)
 
 
+class JointDistributionModel(FeatureDistributionModel):
+    """Amostrador CONJUNTO (Manifest v2, Fase 3d) — factor experimental comum a O_T e R; o Original canónico continua marginal.
+
+    DrawInstance condicionado ao caminho: toma as linhas reais do «reservatório» (linhas de treino do modelo) que satisfazem as restrições do caminho
+    ``C``, escolhe uma linha-base e perturba as features contínuas com *jitter* gaussiano de largura de banda de Silverman (``1,06·σ·n^(-1/5)``; as
+    discretas mantêm o valor), recorta ao intervalo observado de cada feature (``VALUE_BOUND`` derivado dos DADOS, igual para ambos os braços; a
+    ontologia não entra) e rejeita o que viole ``C``. Se o reservatório condicionado tiver menos de ``min_rows`` linhas, recua para o amostrador marginal
+    e regista o recuo (``audit``). Preserva (ligeiramente atenuada pelo jitter independente por feature) a dependência entre features que as marginais independentes destroem. Determinístico dado ``random_state``.
+    """
+
+    def __init__(self, random_state: int = 42, discrete_max_unique: int = 20, min_rows: int = 8, audit: Optional[dict] = None):
+        super().__init__(random_state=random_state, discrete_max_unique=discrete_max_unique)
+        self.min_rows = int(min_rows)
+        self.audit = audit
+
+    def fit(self, X) -> "JointDistributionModel":
+        super().fit(X)
+        X = np.asarray(X, dtype=float)
+        finite = X[np.isfinite(X).all(axis=1)]
+        self.reservoir_ = finite if len(finite) else X
+        n = len(self.reservoir_)
+        std = np.std(self.reservoir_, axis=0)
+        h = 1.06 * np.maximum(std, 1e-9) * (max(2, n) ** (-1 / 5))
+        discrete = np.asarray([spec.discrete for spec in self.features_], dtype=bool)
+        self.silverman_h_ = np.where(discrete, 0.0, h)
+        self.value_lo_ = self.reservoir_.min(axis=0)
+        self.value_hi_ = self.reservoir_.max(axis=0)
+        return self
+
+    def _jitter(self, base: np.ndarray) -> np.ndarray:
+        cand = base + self._rng.normal(size=base.shape) * self.silverman_h_
+        return np.clip(cand, self.value_lo_, self.value_hi_)
+
+    def _draw_unconstrained(self, n: int) -> np.ndarray:
+        base = self.reservoir_[self._rng.integers(0, len(self.reservoir_), size=n)]
+        return self._jitter(base)
+
+    def draw(self, n: int, constraints: Optional[ConstraintSet] = None) -> np.ndarray:
+        if n <= 0:
+            return np.empty((0, self.n_features_in_), dtype=float)
+        constraints = constraints or ConstraintSet()
+        pool = self.reservoir_[constraints.accepts(self.reservoir_)]
+        a = self.audit
+        if a is not None:
+            a["calls"] += 1
+            a["rows"] += int(n)
+        if len(pool) < self.min_rows:
+            if a is not None:
+                a["fallback_calls"] += 1
+                a["fallback_rows"] += int(n)
+            return super().draw(n, constraints)
+        accepted: list[np.ndarray] = []
+        remaining = int(n)
+        for _ in range(80):
+            if remaining <= 0:
+                break
+            base = pool[self._rng.integers(0, len(pool), size=max(64, remaining * 3))]
+            cand = self._jitter(base)
+            keep = cand[constraints.accepts(cand)]
+            self.n_drawn_ = getattr(self, "n_drawn_", 0) + len(cand)
+            self.n_rejected_ = getattr(self, "n_rejected_", 0) + (len(cand) - len(keep))
+            if len(keep):
+                take = keep[:remaining]
+                accepted.append(take)
+                remaining -= len(take)
+        if remaining > 0:                                        # nunca viola C: completa com linhas-base reais (sem jitter) do reservatório condicionado
+            accepted.append(pool[self._rng.integers(0, len(pool), size=remaining)])
+            if a is not None:
+                a["unjittered_rows"] += int(remaining)
+        return np.vstack(accepted)[:n]
+
+
 @dataclass
 class _Node:
     real_X: np.ndarray
@@ -441,7 +513,13 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         local_model_alpha: float = 0.10,
         random_state: int = 42,
         min_gain: float = 0.0,
+        sampler: str = "marginal",
+        joint_min_rows: int = 8,
     ):
+        if sampler not in ("marginal", "joint"):
+            raise ValueError("sampler deve ser 'marginal' (Original canónico) ou 'joint'.")
+        self.sampler = sampler
+        self.joint_min_rows = int(joint_min_rows)
         self.min_gain = min_gain
         self.max_nodes = max_nodes
         self.max_depth = max_depth
@@ -456,6 +534,12 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         self.mofn_alpha = mofn_alpha
         self.local_model_alpha = local_model_alpha
         self.random_state = random_state
+
+    def _make_distribution_model(self, random_state: int):
+        """Modelo de distribuição do DrawInstance: marginal (Original canónico, idêntico ao anterior) ou conjunto (factor experimental)."""
+        if getattr(self, "sampler", "marginal") == "joint":
+            return JointDistributionModel(random_state=random_state, min_rows=self.joint_min_rows, audit=self.sampler_audit_)
+        return FeatureDistributionModel(random_state=random_state)
 
     def _distribution(self, y: np.ndarray) -> np.ndarray:
         mass = np.asarray([(y == c).sum() for c in self.classes_], dtype=float)
@@ -632,9 +716,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         local_model = parent_model
         if len(X) >= 8:
             t_local = time.perf_counter()
-            candidate = FeatureDistributionModel(
-                random_state=self.random_state + max(0, node.node_id),
-            ).fit(X)
+            candidate = self._make_distribution_model(self.random_state + max(0, node.node_id)).fit(X)
             if candidate.differs_from(parent_model, X, alpha=self.local_model_alpha):
                 local_model = candidate
             self.local_model_time_ = getattr(self, "local_model_time_", 0.0) + (time.perf_counter() - t_local)
@@ -707,7 +789,8 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         self.n_features_in_ = X.shape[1]
         self.feature_names_in_ = list(feature_names or [f"x{i}" for i in range(X.shape[1])])
         self._rng = np.random.default_rng(self.random_state)
-        self.global_distribution_model_ = FeatureDistributionModel(random_state=self.random_state).fit(X)
+        self.sampler_audit_ = {"sampler": getattr(self, "sampler", "marginal"), "calls": 0, "rows": 0, "fallback_calls": 0, "fallback_rows": 0, "unjittered_rows": 0}
+        self.global_distribution_model_ = self._make_distribution_model(self.random_state).fit(X)
         self.membership_queries_ = 0
         self._fit_started_ = time.perf_counter()
         self.query_time_ = 0.0

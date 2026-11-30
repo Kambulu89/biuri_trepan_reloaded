@@ -243,6 +243,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         semantic_lambda: float = 1.0,
         semantic_lambda_schedule: Optional[str] = None,
         semantic_lambda_gamma: float = 0.7,
+        sampler: str = "marginal",
+        joint_min_rows: int = 8,
     ):
         super().__init__(
             max_nodes=max_nodes,
@@ -258,6 +260,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             mofn_alpha=mofn_alpha,
             local_model_alpha=local_model_alpha,
             random_state=random_state,
+            sampler=sampler,
+            joint_min_rows=joint_min_rows,
         )
         # λ MESTRE (Fase 1 do Reloaded evoluído): intensidade global dos efeitos semânticos, λ∈[0,1].
         #   λ=1 (omissão) = comportamento atual, bit a bit; λ=0 ≡ TREPAN Original (nenhum mecanismo semântico executa: estado S2 se houver ontologia,
@@ -328,6 +332,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         # ``FeatureDistributionModel`` do Original) e as colunas derivadas são recalculadas pelo transformador ajustado no treino. Só atua com ontologia
         # efetiva (S3); exige ``query_projector`` e ``coherent_original_indices`` no ``fit``. Incompatível com ``statistical_fallback`` (B2-C).
         self.coherent_sampling = bool(coherent_sampling)
+        if self.coherent_sampling and self.sampler == "joint":
+            raise ValueError("coherent_sampling e sampler='joint' não são combináveis (ambos substituem o DrawInstance).")
         if self.coherent_sampling and self.statistical_fallback:
             raise ValueError("coherent_sampling e statistical_fallback (B2-C) não são combináveis nesta etapa.")
 
@@ -608,6 +614,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
                 mofn_alpha=self.mofn_alpha,
                 local_model_alpha=self.local_model_alpha,
                 random_state=self.random_state,
+                sampler=self.sampler,
+                joint_min_rows=self.joint_min_rows,
             ).fit(
                 X_arr, y=y, oracle=rerun_oracle, sample_weight=sample_weight,
                 feature_names=feature_names,
@@ -763,7 +771,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         for name in (
             'root_', 'classes_', 'n_features_in_', 'feature_names_in_',
             'global_distribution_model_', 'membership_queries_', 'effective_min_sample_',
-            'oracle_query_count_', 'node_audit_', 'split_audit_', 'expansion_order_',
+            'oracle_query_count_', 'sampler_audit_', 'node_audit_', 'split_audit_', 'expansion_order_',
             'local_model_count_', 'node_count_', 'best_first_', 'm_of_n_',
             'oracle_', 'oracle_attached_',
             'expansion_log_', 'pruning_audit_', 'pruning_summary_', 'tree_raw_root_', 'nodes_raw_',
