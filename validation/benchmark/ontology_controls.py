@@ -124,6 +124,71 @@ def structure_summary(text: str) -> dict:
             "relation_ops": sorted(_target(r)[0] for i in info.values() for r in i["relations"]), "n_relations": sum(len(i["relations"]) for i in info.values())}
 
 
+
+def _label_of(body: str):
+    m = re.search(r'<rdfs:label[^>]*>([^<]*)</rdfs:label>', body)
+    return m.group(1) if m else None
+
+
+def conventional_groups(X, sizes: List[int]) -> List[List[int]]:
+    """Agrupamento guiado SÓ por |ρ de Spearman| em ``X`` (desenvolvimento, sem rótulos): para cada tamanho-alvo (decrescente) semeia com o par mais correlacionado
+    ainda livre e cresce pelo vizinho de maior |ρ| médio ao grupo; determinístico (empates pelo índice). Devolve listas de índices de coluna."""
+    from core.semantic_coherence import spearman_matrix
+    X = np.asarray(X, dtype=float)
+    rho = np.abs(spearman_matrix(X))
+    np.fill_diagonal(rho, 0.0)
+    free = list(range(X.shape[1]))
+    groups: List[List[int]] = []
+    for size in sorted(sizes, reverse=True):
+        size = min(int(size), len(free))
+        if size <= 0:
+            groups.append([])
+            continue
+        if size == 1 or len(free) == 1:
+            seed = max(free, key=lambda i: (rho[i, free].mean() if len(free) > 1 else 0.0, -i))
+            members = [seed]
+        else:
+            sub = rho[np.ix_(free, free)]
+            a, b = np.unravel_index(int(np.argmax(sub)), sub.shape)
+            members = [free[a], free[b]] if a != b else [free[a]]
+        for m in members:
+            free.remove(m)
+        while len(members) < size and free:
+            nxt = max(free, key=lambda i: (rho[i, members].mean(), -i))
+            members.append(nxt)
+            free.remove(nxt)
+        groups.append(members)
+    return groups
+
+
+def conventional_ontology(text: str, X_dev, column_names: List[str]) -> str:
+    """Controlo de ENGENHARIA CONVENCIONAL (Manifest v2/3f): mesmo nº e tamanhos de grupos da ontologia, mas formados só por correlação de Spearman em ``X_dev``
+    (nunca o OWL, nunca rótulos, nunca o teste), e SEM relações derivadas declaradas; passa pelo mesmo pipeline de agregados/seleção (é uma TBox no mesmo formato).
+    Propriedades sem coluna correspondente (rótulo ausente nos dados) mantêm o domínio original e contam-se em ``unmatched`` (ver testes)."""
+    names, info = _blocks(text)
+    from collections import Counter
+    dom_sizes = Counter(i["domain"] for i in info.values())
+    ordered = sorted(dom_sizes.items(), key=lambda kv: (-kv[1], kv[0]))
+    col_index = {n: j for j, n in enumerate(column_names)}
+    matched = {n: col_index[_label_of(info[n]["body"])] for n in names if _label_of(info[n]["body"]) in col_index}
+    cols = sorted(set(matched.values()))
+    sizes = [min(sz, len(cols)) for _, sz in ordered]
+    # só as propriedades com coluna entram no agrupamento; o tamanho de cada grupo desconta as não casadas desse domínio
+    unmatched_by_dom = Counter(info[n]["domain"] for n in names if n not in matched)
+    target = [max(0, sz - unmatched_by_dom.get(dom, 0)) for dom, sz in ordered]
+    sub = np.asarray(X_dev, dtype=float)[:, cols]
+    groups = conventional_groups(sub, target)
+    col_to_prop = {j: n for n, j in matched.items()}
+    per = {}
+    for (dom, _), members in zip(ordered, groups):
+        for k in members:
+            per[col_to_prop[cols[k]]] = dom
+    out = {}
+    for n in names:
+        out[n] = (per.get(n, info[n]["domain"]), [])
+    return _apply(text, out, "CONVENCIONAL (engenharia guiada por correlação)")
+
+
 DATASETS = {"iris": 0, "wine": 1, "breast_cancer": 2, "digits": 3, "german_credit": 4, "adult": 5}
 V2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ontologies", "v2")
 

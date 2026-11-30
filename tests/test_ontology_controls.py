@@ -62,3 +62,52 @@ def test_hermit_consistency_of_two_controls_runs_with_the_production_reasoner():
     for kind in ("permuted", "random"):
         rep = run_owl_reasoner(load_ontology_isolated(str(CTL / f"iris_{kind}.owl")), engine="hermit", infer_property_values=False)
         assert rep["executed"] is True and rep["consistent"] is True
+
+
+# ---------------------------------------------------------------- Controlo de engenharia convencional (3f-D)
+import numpy as np                                                              # noqa: E402
+
+
+def _latent_data(n=400, seed=0):
+    r = np.random.RandomState(seed)
+    z, w = r.randn(n), r.randn(n)
+    return np.column_stack([z + 0.3 * r.randn(n), z + 0.3 * r.randn(n), z + 0.3 * r.randn(n), w + 0.3 * r.randn(n), w + 0.3 * r.randn(n), r.randn(n)])
+
+
+def test_conventional_groups_recover_latent_structure_and_match_sizes():
+    X = _latent_data()
+    g = C.conventional_groups(X, [3, 2, 1])
+    assert sorted(map(sorted, g)) == sorted([[0, 1, 2], [3, 4], [5]]) and [len(x) for x in g] == [3, 2, 1]
+    assert C.conventional_groups(X, [3, 2, 1]) == g                                   # determinístico
+
+
+def test_conventional_ontology_same_group_sizes_no_relations_dev_only_and_hermit_consistent():
+    text = (V2 / "iris.owl").read_text(encoding="utf-8")
+    names = ["sepal length (cm)", "sepal width (cm)", "petal length (cm)", "petal width (cm)"]
+    from sklearn.datasets import load_iris
+    X = load_iris().data
+    conv = C.conventional_ontology(text, X, names)
+    a, b = C.structure_summary(text), C.structure_summary(conv)
+    assert a["properties"] == b["properties"] and a["domain_sizes"] == b["domain_sizes"] and b["n_relations"] == 0 and a["n_relations"] > 0
+    import inspect
+    assert [p for p in inspect.signature(C.conventional_ontology).parameters] == ["text", "X_dev", "column_names"]     # só X de desenvolvimento: sem y nem teste
+    from core.ontology_reasoner import run_owl_reasoner
+    from core.owl_runtime import load_ontology_isolated
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".owl", delete=False, encoding="utf-8") as f:
+        f.write(conv)
+    rep = run_owl_reasoner(load_ontology_isolated(f.name), engine="hermit", infer_property_values=False)
+    assert rep["executed"] is True and rep["consistent"] is True
+
+
+def test_conventional_ontology_does_not_use_the_ontology_grouping_knowledge():
+    """O agrupamento vem dos DADOS: com dados em que a estrutura difere da ontologia, o resultado segue os dados."""
+    text = (V2 / "iris.owl").read_text(encoding="utf-8")
+    names = ["sepal length (cm)", "sepal width (cm)", "petal length (cm)", "petal width (cm)"]
+    r = np.random.RandomState(1)
+    z, w = r.randn(500), r.randn(500)
+    X = np.column_stack([z + 0.1 * r.randn(500), w + 0.1 * r.randn(500), z + 0.1 * r.randn(500), w + 0.1 * r.randn(500)])    # pares (0,2) e (1,3)
+    conv = C.conventional_ontology(text, X, names)
+    _, info = C._blocks(conv)
+    doms = {n: info[n]["domain"] for n in info}
+    assert doms["hasSepalLengthCm"] == doms["hasPetalLengthCm"] and doms["hasSepalWidthCm"] == doms["hasPetalWidthCm"] and doms["hasSepalLengthCm"] != doms["hasSepalWidthCm"]
