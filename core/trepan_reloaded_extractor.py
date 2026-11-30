@@ -1175,7 +1175,8 @@ class TrepanReloadedExtractor:
 
         final_fit_oracle = active_oracle_view
         final_fit_cache = None
-        if semantic_tuning is not None and semantic_tuning.get('stage') == 'lambda_stage_v3b' and semantic_tuning['accounting'].get('cache_enabled'):
+        if semantic_tuning is not None and semantic_tuning.get('stage') == 'lambda_stage_v3b' and semantic_tuning['accounting'].get('cache_enabled') \
+                and float(lambda_params.get('semantic_lambda', 1.0)) > 0.0:          # λ=0 ≡ Original: só chama predict, a cache nada poupa
             from core.oracle_cache import CachedOracle
             final_fit_cache = final_fit_oracle = CachedOracle(active_oracle_view)    # cache exata própria do ajuste final: respostas idênticas, sem 2.ª consulta
         model = TrepanReloadedClassifier(

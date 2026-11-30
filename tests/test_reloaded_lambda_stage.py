@@ -55,15 +55,13 @@ def test_stratified_folds_partition_and_balance():
     assert all(np.array_equal(a, b) for a, b in zip(fs, stratified_folds(y, 3, 7)))
 
 
-def test_plan_k_is_deterministic_and_monotone():
-    kw = dict(n_candidates=6, r_assumed=4.5)
-    assert plan_k(3, q_fold_physical=10_000, b_max_rows=2_000_000, **kw) == (3, "k_requested")      # 3·10k·28 = 840k
-    k, why = plan_k(3, q_fold_physical=30_000, b_max_rows=2_000_000, **kw)                           # 3·30k·28 = 2,52M > 2M ⇒ 2 (1,68M)
-    assert k == 2 and why == "k_reduced_3_to_2"
-    k, why = plan_k(3, q_fold_physical=60_000, b_max_rows=2_000_000, **kw)                           # 2·60k·28 = 3,36M ⇒ 1
-    assert k == 1 and why == "k_reduced_3_to_1"
-    assert plan_k(3, q_fold_physical=10**9, b_max_rows=2_000_000, **kw)[0] == 1                       # nunca abaixo de 1
-    assert plan_k(3, q_fold_physical=10_000, b_max_rows=2_000_000, **kw) == plan_k(3, q_fold_physical=10_000, b_max_rows=2_000_000, **kw)
+def test_plan_k_is_deterministic_measured_and_monotone():
+    assert plan_k(3, cost_first_fold_physical=500_000, b_max_rows=2_000_000) == (3, "k_requested")      # 3·500k = 1,5M ≤ 2M
+    assert plan_k(3, cost_first_fold_physical=800_000, b_max_rows=2_000_000) == (2, "k_reduced_3_to_2")  # 3·800k = 2,4M > 2M ⇒ 2·800k = 1,6M
+    assert plan_k(3, cost_first_fold_physical=1_200_000, b_max_rows=2_000_000) == (1, "k_reduced_3_to_1")
+    assert plan_k(3, cost_first_fold_physical=10**9, b_max_rows=2_000_000)[0] == 1                        # nunca abaixo de 1
+    assert plan_k(3, cost_first_fold_physical=666_666, b_max_rows=2_000_000)[0] == 3                      # fronteira exata: 3·666 666 ≤ 2 M
+    assert plan_k(3, cost_first_fold_physical=666_667, b_max_rows=2_000_000)[0] == 2
 
 
 def test_end_to_end_accounting_consistent():
@@ -103,9 +101,9 @@ def test_contamination_refused_without_nested_oracle():
 
 
 def test_budget_guard_reduces_k_and_flags_exhaustion():
-    res, _ = _run(config=LambdaStageConfig(selector=SC, b_max_rows=1500, r_assumed=0.001))
+    res, _ = _run(config=LambdaStageConfig(selector=SC, b_max_rows=3000))
     a = res.accounting
-    assert a["k_used"] < 3 and (a["k_reason"].startswith("k_reduced") or a["budget_exhausted"])
+    assert a["k_used"] < 3 and a["k_reason"].startswith("k_reduced")                  # custo medido da 1.ª dobra (~1,7 mil linhas físicas) ⇒ 3·1,7k > 3000
     assert a["pooled_selection_rows"] < 210                                        # só dobras COMPLETAS entram na decisão
     tiny, _ = _run(config=LambdaStageConfig(selector=SC, b_max_rows=1))
     assert tiny.accounting["k_used"] == 1 and tiny.accounting["within_b_max"] is False and tiny.status in ("SELECTED_SEMANTIC", "MIRRORED_ORIGINAL", STATUS_INSUFFICIENT)

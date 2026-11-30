@@ -100,6 +100,9 @@ models=getattr(md,"models_data",{}) if md else {}
 full="\n".join(texts)
 res={"arff":arff,"owl":owl,"train_seconds":round(dur,1),"mlp_trained":w.mlp_model is not None,"models":{k:{kk:vv for kk,vv in v.items() if isinstance(vv,(int,float,str,type(None)))} for k,v in models.items()},"messages":msgs[:8],"text":full}
 res["selector"]=SEL
+try:
+    res["extractor_lambda_stage"]=(getattr(w.trepan.extractor,"_last_canonical_info",{}) or {}).get("scientific_semantic_tuning")
+except Exception as e: res["extractor_lambda_stage"]={"error":repr(e)}
 json.dump(res,open(out,"w"),ensure_ascii=False,indent=1,default=str)
 print("fim", round(dur,1), "modelos:", list(models))
 w.close()

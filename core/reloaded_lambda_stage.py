@@ -7,8 +7,8 @@ Substitui o estágio semântico de ``tune_scientific_trepan`` (que consumia 0,39
     decididas por ``select_from_predictions`` (porta só contra o Original; **sem C4.5**; recusa de contaminação herdada);
   * **cache exata por dobra** (``CachedOracle``): partilhada por Original e candidatos dessa dobra; ``predict`` servido de ``predict_proba`` quando o
     contrato argmax se verifica; contabilidade lógica vs física e taxa de acertos;
-  * **orçamento**: referência-alvo ``28·q_O`` (relato) e limite absoluto ``b_max_rows`` (linhas FÍSICAS). K planeado de forma determinística: após o
-    Original da 1.ª dobra, ``K·q_fold·(1 + n_cand·r_assumed) ≤ b_max`` senão K → K−1 … → 1 (as primeiras K dobras da mesma partição); guarda dura entre dobras.
+  * **orçamento**: referência-alvo ``28·q_O`` (relato) e limite absoluto ``b_max_rows`` (linhas FÍSICAS). K planeado de forma determinística com o custo FÍSICO
+    medido da 1.ª dobra completa: maior k ≤ K com ``k·custo ≤ b_max`` (as primeiras k dobras da mesma partição); guarda dura entre dobras.
 
 Dataset-agnóstico; o teste nunca entra (só recebe desenvolvimento).
 """
@@ -32,7 +32,6 @@ class LambdaStageConfig:
     selector: SelectorConfig = SelectorConfig(lambdas=(0.25, 0.5, 1.0), calibrations=(None, "bounded"))
     k_folds: int = 3
     b_max_rows: int = 2_000_000          # limite absoluto de segurança, em linhas FÍSICAS enviadas ao oráculo (Manifest v2 §2)
-    r_assumed: float = 4.5               # razão de custo Reloaded/Original assumida só para planear K (máx. observado: 4,2–4,5×); pré-registada
     reference_multiplier: int = 28       # referência-alvo 28·q_O (relato; não é teto rígido)
     use_cache: bool = True
 
@@ -40,8 +39,8 @@ class LambdaStageConfig:
         self.selector.validate()
         if self.k_folds < 1:
             raise ValueError("k_folds >= 1")
-        if self.b_max_rows < 1 or self.r_assumed <= 0:
-            raise ValueError("b_max_rows e r_assumed devem ser positivos")
+        if self.b_max_rows < 1:
+            raise ValueError("b_max_rows deve ser positivo")
 
 
 @dataclass
@@ -89,11 +88,12 @@ def _coherence_of(model) -> float:
         return 0.0
 
 
-def plan_k(requested: int, *, q_fold_physical: int, n_candidates: int, r_assumed: float, b_max_rows: int, already_spent: int = 0) -> Tuple[int, str]:
-    """Regra DETERMINÍSTICA de redução de K (Manifest v2 §2): maior K' ≤ K com K'·q_fold·(1 + n_cand·r) ≤ b_max (menos o já gasto); mínimo 1."""
-    per_fold = float(q_fold_physical) * (1.0 + float(n_candidates) * float(r_assumed))
+def plan_k(requested: int, *, cost_first_fold_physical: int, b_max_rows: int) -> Tuple[int, str]:
+    """Regra DETERMINÍSTICA e MEDIDA de redução de K (Manifest v2 §2): a 1.ª dobra é executada por completo (Original + todos os candidatos) e o seu custo
+    FÍSICO medido é usado como estimativa de cada dobra seguinte (cache nova por dobra); K' = maior k ≤ K com ``k · custo_1.ª_dobra ≤ b_max``; mínimo 1."""
+    cost = max(1, int(cost_first_fold_physical))
     for k in range(int(requested), 0, -1):
-        if k * per_fold + already_spent <= b_max_rows or k == 1:
+        if k * cost <= b_max_rows or k == 1:
             return k, ("k_requested" if k == requested else f"k_reduced_{requested}_to_{k}")
     return 1, "k_reduced_to_1"
 
@@ -161,13 +161,6 @@ def run_lambda_stage(
         q_orig_logical = rows_of(orig)
         if f == 0:
             q_fold_logical_original = q_orig_logical
-            if isinstance(cached, CachedOracle):
-                q_fold_phys = cached.stats["physical_rows"] - before_phys
-            else:
-                q_fold_phys = q_orig_logical
-            k_used, k_reason = plan_k(int(config.k_folds), q_fold_physical=q_fold_phys, n_candidates=n_cand, r_assumed=config.r_assumed,
-                                      b_max_rows=config.b_max_rows)
-            k_used = min(k_used, len(all_folds))
         yo_s = np.asarray(cached.predict(Xs))
         orig_pred = orig.predict(Xs)
         cand_logical = []
@@ -193,6 +186,9 @@ def run_lambda_stage(
                              "candidate_logical_rows": [int(c) for c in cand_logical], "physical_rows": int(d_phys), "logical_rows": int(d_log),
                              "cache": cs if shared_cache is None else None})
         f += 1
+        if f == 1:                                          # plano de K com o custo FÍSICO medido da 1.ª dobra completa
+            k_used, k_reason = plan_k(int(config.k_folds), cost_first_fold_physical=int(d_phys), b_max_rows=config.b_max_rows)
+            k_used = min(k_used, len(all_folds))
         if physical_total > config.b_max_rows and f < k_used:        # guarda dura entre dobras: só dobras COMPLETAS entram na decisão
             exhausted = True
             k_reason = f"budget_exhausted_after_{f}_folds"
@@ -228,7 +224,7 @@ def run_lambda_stage(
         "b_max_rows": int(config.b_max_rows), "within_b_max": bool(physical_total <= config.b_max_rows),
         "q_O_reference": q_o_ref, "q_O_reference_estimated": q_o_estimated, "target_28_qO": target,
         "physical_over_target": (physical_total / target) if target else None,
-        "r_assumed": config.r_assumed, "cache_enabled": bool(config.use_cache), "oracle_nested": oracle_factory is not None,
+        "cache_enabled": bool(config.use_cache), "oracle_nested": oracle_factory is not None,
     }
     return LambdaStageResult(selection=selection, accounting=accounting, folds=fold_records)
 
