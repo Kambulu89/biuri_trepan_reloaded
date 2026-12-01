@@ -89,7 +89,7 @@ if owl: print("ontologia carregada:", w.load_ontology_from_file(owl))
 print("ESQUEMA",w.arff_meta.get("target"),w.arff_meta.get("classes"),flush=True); w.train_model(); print("MSGS",msgs,flush=True)
 t0=time.time()
 import threading
-while time.time()-t0<(600 if w.mlp_model is None and getattr(w,"_training_worker",None) is None else 3000):
+while time.time()-t0<(600 if w.mlp_model is None and getattr(w,"_training_worker",None) is None else int(os.environ.get("BIURI_V2_TRAIN_TIMEOUT","28800"))):
     app.processEvents(); time.sleep(0.05)
     wk=getattr(w,"_training_worker",None)
     if int(time.time()-t0)%20==0 and not globals().get('_l')==int(time.time()): globals()['_l']=int(time.time()); print('TXT',texts[-3:],flush=True); print('ST',time.time()-t0,wk,wk and wk.isRunning(),w.mlp_model is not None,[t.name for t in threading.enumerate()],flush=True)
@@ -102,7 +102,7 @@ except Exception as e: print("compare ERR",repr(e)[:300],flush=True)
 t1=time.time()
 def _md():
     mw=getattr(w,"metrics_widget",None); v=getattr(mw,"metrics_visualizer",None); return getattr(v,"models_data",{}) if v else {}
-while time.time()-t1<1500:
+while time.time()-t1<int(os.environ.get("BIURI_V2_METRICS_TIMEOUT","7200")):
     app.processEvents(); time.sleep(0.1)
     if len(_md())>=4: 
         for _ in range(30): app.processEvents(); time.sleep(0.1)
