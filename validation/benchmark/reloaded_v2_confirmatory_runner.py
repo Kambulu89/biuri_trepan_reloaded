@@ -17,6 +17,10 @@ import ontology_controls as C
 VARIANTS = ("correct", "permuted", "random", "conventional")
 
 
+# Formato reduzido pré-registado (emenda v2.1): m de sementes de consulta por dataset (orquestração; parâmetro global do estágio Λ, não altera o algoritmo)
+REDUCED_M = {"digits": 1}
+
+
 def load_dataset(ds, seed=None):
     if ds == "synthetic_latent":                      # dados NOVOS por semente (bloco sintético)
         import validation.benchmark.datasets_synthetic_latent as syn
@@ -78,7 +82,7 @@ def run_unit(ds, seed, variant, teacher, polarity, out_dir, python=sys.executabl
     arff, owl, meta = prepare(ds, seed, variant, work)
     env = dict(os.environ, BIURI_V2_TEACHER=teacher, BIURI_V2_POLARITY=str(polarity), BIURI_DATASET_CONFIG_DIR=os.path.join(work, "cfg"),
                PYTHONUTF8="1", LC_ALL="C.UTF-8", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
-               BIURI_V2_LEAN="1", BIURI_V2_SHARE_DIR=os.path.join(out_dir, "share", f"{ds}_{seed}"))
+               BIURI_V2_LEAN="1", **({"BIURI_V2_M_SEEDS": str(REDUCED_M[ds])} if ds in REDUCED_M else {}), BIURI_V2_SHARE_DIR=os.path.join(out_dir, "share", f"{ds}_{seed}"))
     t0 = time.time()
     res_json = os.path.join(work, "res.json")
     proc = subprocess.run([python, "-u", os.path.join(HERE, "reloaded_v2_phase3a_driver.py"), arff, owl, res_json], env=env, capture_output=True, text=True)

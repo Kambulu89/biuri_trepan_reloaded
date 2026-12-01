@@ -75,10 +75,12 @@ def test_wave_queue_is_the_preregistered_subset_v21():
     assert not [u for u in w3 if u[3] != "MLP" or u[4]]                                                      # sintético 4006–4010 só Nível 1
     assert not [u for u in allu if (u[3] != "MLP" or u[4]) and u[0] == "synthetic_latent" and u[1] > 4005]
     per = {ds: len([u for u in allu if u[0] == ds]) for ds in Q.WAVES[1]["datasets"] + Q.WAVES[2]["datasets"]}
-    assert per["breast_cancer"] == 50 and per["german_credit"] == 50 and per["digits"] == 50 and per["adult"] == 50 and per["iris"] == 20 and per["wine"] == 20
+    assert per["breast_cancer"] == 50 and per["german_credit"] == 50 and per["digits"] == 12 and per["adult"] == 50 and per["iris"] == 20 and per["wine"] == 20
     # as 4 primeiras unidades de cada vaga são de (dataset, semente) distintos e são o braço «primer» (correta/MLP)
     for w in (w1, w2):
         first4 = w[:4]
         assert len({(u[0], u[1]) for u in first4}) == 4 and all(u[2:] == ("correct", "MLP", 0) for u in first4)
     total = len(allu)
-    assert total == 310, total
+    assert total == 272, total
+    assert not [u for u in allu if u[0] == "digits" and (u[1] > 4003 or u[3] != "MLP" or u[4])]      # digits reduzido: 4001–4003, só Nível 1
+    assert R.REDUCED_M == {"digits": 1}

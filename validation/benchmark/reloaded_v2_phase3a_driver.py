@@ -167,7 +167,7 @@ try:
     t1=time.time()
     open(os.path.join(os.path.dirname(os.path.abspath(out)),'STAGE_START'),'w').write(str(time.time()))      # marcador: início do protocolo (estágio Λ) para monitorização
     SEL=evaluate_unit(X_dev=cap["X"],y_dev=CAP["y_dev"],X_test=Xte_enr,y_test=yte,oracle_final=oracle,y_oracle_test_teacher=y_teacher,y_oracle_test_frozen_mlp=y_mlp,
-        oracle_factory=factory,feature_names=names,base_params=base,reloaded_params=rparams,reloaded_fit_kwargs=kw,config=LambdaStageConfig(),
+        oracle_factory=factory,feature_names=names,base_params=base,reloaded_params=rparams,reloaded_fit_kwargs=kw,config=LambdaStageConfig(**({'m_seeds':int(os.environ['BIURI_V2_M_SEEDS'])} if os.environ.get('BIURI_V2_M_SEEDS') else {})),
         c45_test_predict=lambda: c45.predict(Xte_o),
         historical_original_test_predict=lambda: _np.asarray(hist.predict(Xte_o)),
         dev_ids=so.get('train_indices'),test_ids=so.get('test_indices'),

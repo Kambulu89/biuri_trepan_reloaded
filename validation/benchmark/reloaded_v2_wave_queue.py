@@ -18,14 +18,18 @@ ARMS = [("correct", "MLP", 0), ("permuted", "MLP", 0), ("random", "MLP", 0), ("c
         ("correct", "H", 0), ("permuted", "H", 0), ("random", "H", 0), ("conventional", "H", 0), ("correct", "E", 0),
         ("correct", "MLP", 1)]                              # último: ablação exploratória da polaridade (nunca primária)
 WAVES = {1: {"datasets": ["synthetic_latent", "breast_cancer", "german_credit"], "seeds": list(range(4001, 4006))},
-         2: {"datasets": ["digits", "adult", "iris", "wine"], "seeds": list(range(4001, 4006))},
+         2: {"datasets": ["digits", "adult", "iris", "wine"], "seeds": list(range(4001, 4006))},   # digits: formato reduzido (ver DIGITS_*)
          3: {"datasets": ["synthetic_latent"], "seeds": list(range(4006, 4011))}}
 LEVEL2_REAL = {"breast_cancer", "digits", "german_credit", "adult"}          # reais pré-registados para o Nível 2; iris/wine só Nível 1
 SYN_LEVEL2_MAX_SEED = 4005
+DIGITS_MAX_SEED = 4003     # formato reduzido do digits (estágio Λ > 90 min no piloto): sementes 4001–4003, m=1, só Nível 1 (4 variantes)
 
 
 def allowed(ds, seed, teacher, polarity):
     """Subconjunto pré-registado: Nível 2 e polaridade (exploratória) nos 4 reais indicados e no sintético só em 4001–4005."""
+    if ds == "digits":
+        if seed > DIGITS_MAX_SEED or teacher in ("H", "E") or polarity:
+            return False
     level2_or_pol = teacher in ("H", "E") or polarity
     if not level2_or_pol:
         return True
