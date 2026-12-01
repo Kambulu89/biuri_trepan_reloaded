@@ -147,3 +147,30 @@ def test_nested_builder_is_exactly_equivalent_to_production_when_gate_does_not_t
     assert np.array_equal(prod_oracle.predict_proba(X), nested.predict_proba(X))      # igualdade EXATA das probabilidades
     assert np.array_equal(prod_oracle.predict(X), nested.predict(X))
     assert builder.last_audit_["training_rows"] == n
+
+
+def test_isolated_copy_works_with_a_real_owlready_ontology_attached_where_deepcopy_fails():
+    """Regressão do piloto 9001 (adult): ``copy.deepcopy`` do sistema com uma ontologia Owlready2 real entra em recursão infinita; a cópia isolada não."""
+    import copy
+
+    from core.nested_hybrid_teacher import _isolated_system_copy
+    from core.owl_runtime import load_ontology_isolated
+    import core.trepan as T
+
+    onto = load_ontology_isolated(str(ROOT / "validation" / "benchmark" / "ontologies" / "v2" / "iris.owl"))
+    trepan = T.TrepanReloaded(use_default_ontology=False)
+    trepan.extractor.ontology = onto
+    try:
+        copy.deepcopy(trepan)
+        deepcopy_ok = True
+    except RecursionError:
+        deepcopy_ok = False
+    assert deepcopy_ok is False                                  # o problema reproduz-se aqui
+    c = _isolated_system_copy(trepan)
+    assert c is not trepan and c.extractor is trepan.extractor    # ontologia partilhada, nunca copiada
+    sentinel = object()
+    trepan.extractor.nested_teacher_builder = sentinel
+    c._register_nested_teacher_builder(mlp_original=None)         # no-op: não sobrepõe o construtor registado
+    assert trepan.extractor.nested_teacher_builder is sentinel
+    c.ontology_acceptance = {"x": 1}
+    assert getattr(trepan, "ontology_acceptance", None) != {"x": 1}   # atribuições na cópia não vazam para o original

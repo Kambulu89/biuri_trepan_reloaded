@@ -71,6 +71,17 @@ def build_ensemble_teacher(
     return WeightedHybridOracle(final, weights, classes, X.shape[1], audit=audit), {**audit, "selected": "ensemble"}
 
 
+def _isolated_system_copy(system):
+    """Cópia do sistema para UMA reconstrução aninhada, SEM ``deepcopy`` do objeto inteiro (as ontologias Owlready2 não são copiáveis: recursão infinita em ``__getattr__``).
+    ``train_mlp_residual_onto`` só muda atributos do próprio sistema (cópia rasa ⇒ dicionário próprio) e treina in-place o ``mlp_trainer_residual`` (copiado em profundidade);
+    o extrator/ontologia/``mlp_trainer`` são só lidos e ficam partilhados; o registo do construtor aninhado é desligado para não sobrepor o original."""
+    sys_c = copy.copy(system)
+    if getattr(system, "mlp_trainer_residual", None) is not None:
+        sys_c.mlp_trainer_residual = copy.deepcopy(system.mlp_trainer_residual)
+    sys_c._register_nested_teacher_builder = lambda **kw: None
+    return sys_c
+
+
 class NestedHybridBuilder:
     """Reconstrói o professor de produção com UMA partição de ajuste (``__call__``) ou o controlo ``T_E`` (``ensemble``). Não é picklável de propósito (guarda só uma
     referência fraca ao sistema; ao serializar/copiar para disco perde-a e passa a recusar construir)."""
@@ -108,7 +119,7 @@ class NestedHybridBuilder:
         y = np.asarray(y_fit)
         orig_idx = _original_indices(self.selected_feature_names, self.original_feature_names)
         m0 = clone(self.mlp_original).fit(X[:, orig_idx], y)
-        sys_c = copy.deepcopy(system)                      # estado do sistema isolado: nada do produto é alterado
+        sys_c = _isolated_system_copy(system)               # estado mutável isolado: nada do produto é alterado (sem copiar a ontologia OWL)
         kw = {} if self.search else dict(optimize=False, run_grid=False, run_optuna=False)
         msg, _residual, acceptance, selected = sys_c.train_mlp_residual_onto(
             X, y, m0, self.original_feature_names, self.selected_feature_names, dataset_name=self.dataset_name, preset=self.preset,
