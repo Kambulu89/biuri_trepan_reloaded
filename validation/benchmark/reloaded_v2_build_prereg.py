@@ -33,7 +33,9 @@ def main(freeze):
         x = V[ds]; n = x["n_rows"]; d = dev(n); h = lambda k: "✔" if x[k].get("hermit_consistent") else "✘"
         rows.append(f"| {ds} | {n} × {x['n_features']} | {d} | {'FULL_GATE' if d >= 400 else 'LOW_POWER'} | `{x['correct']['sha256'][:12]}` | {h('correct')}/{h('permuted')}/{h('random')} | {x['correct']['match_coverage']:.0%} | {C.control_seed(ds, 'permuted')}/{C.control_seed(ds, 'random')} |")
     status = "CONGELADO" if freeze else "RASCUNHO (não congelado)"
-    doc = f"""# PRÉ-REGISTO — Fase 3f (estudo confirmatório do Reloaded evoluído) — **{status}**
+    doc = f"""# PRÉ-REGISTO v2.1 — Fase 3f (estudo confirmatório do Reloaded evoluído) — **{status}**
+
+> **Emenda de exequibilidade computacional (v2.1)** à v2.0 (congelada em `47e494f1`). A Vaga 1 da v2.0 foi **interrompida sem que qualquer resultado fosse lido** (apenas se confirmou, pelo nome dos ficheiros, que nenhuma unidade tinha terminado; o diretório foi renomeado `wave1_ABORTED_UNREAD_v2.0` e nunca será aberto para análise). Alterações: (1) estágio estrutural/MLP da GUI partilhado por (dataset, semente) por cache exata e GUI em modo *lean*; (2) `m=3` no estágio Λ (K=3, `B_max=max(2,0 M, 80·q_O)`); (3) matriz reduzida: synthetic_latent 4001–4010 e 6 reais × 4001–4005, Nível 2/polaridade em {breast_cancer, german_credit, digits, adult} e synthetic_latent (4001–4005); (4) piloto do Nível 2 (semente 9001, fora do bloco).
 
 Código no momento da redação: `{head}` (o commit que inclui este ficheiro é o do congelamento). SHA-256 dos {len(hashes)} ficheiros congelados em `validation/benchmark/RELOADED_PREREGISTRATION_3F.json`; qualquer alteração posterior a esses ficheiros invalida o pré-registo (exige novo manifest versionado). Nenhuma unidade confirmatória foi executada antes do congelamento (os pilotos usaram a semente 9001, fora do bloco).
 
