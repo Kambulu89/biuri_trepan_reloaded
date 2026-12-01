@@ -39,8 +39,8 @@ class LambdaStageConfig:
     # ``semantic_feature_groups`` em ``reloaded_fit_kwargs``; se z(O,D) < 2 o objetivo desliga-se e a unidade fica ONTOLOGY_NOT_ALIGNED)
     coherence_metric: str = "sc"
     # Decisão do utilizador (3e): a seleção usa m sementes de consultas por ajuste (Original e candidatos) e decide sobre a média por instância
-    # (alvo: SD dentro do problema do Δ médio ≤ 1,0 pp; m=5 no canónico (marginal, beam=2): 0,79 pp, IC90 [0,68; 0,89]).
-    m_seeds: int = 5
+    # (alvo: SD dentro do problema do Δ médio ≤ 1,0 pp; canónico (marginal, beam=2): m=3 ⇒ 1,03 pp [0,90; 1,16]; m=5 ⇒ 0,79 pp [0,68; 0,89]). Emenda 3f v2.1: m=3 por exequibilidade computacional.
+    m_seeds: int = 3
     # Decisão 3f-A: B_max efetivo por unidade = max(b_max_rows, b_max_c·q_O); K fica fixo (3): se o custo medido não couber, reduz-se PRIMEIRO m (5→3→1), só depois K.
     # Regra genérica por tamanho do desenvolvimento (nunca por identidade do dataset): com ≥ ``large_dev_rows`` linhas usa-se no máximo ``m_large`` sementes.
     b_max_c: float = 80.0

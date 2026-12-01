@@ -1,9 +1,10 @@
-"""Manifest v2, Fase 3f — fila PRÉ-REGISTADA de unidades por vaga (ordem fixa; retomável; sem paragem condicionada a resultados).
+"""Manifest v2, Fase 3f (EMENDA v2.1) — fila PRÉ-REGISTADA de unidades por vaga (ordem fixa; retomável; sem paragem condicionada a resultados).
 
-Vaga 1: sementes 4001–4010 × {synthetic_latent, breast_cancer, german_credit}. Por (dataset, semente), 10 execuções da pipeline:
-  Nível 1 (professor MLP congelado): ontologia correta, permutada, aleatória, convencional (+ braço exploratório correta com polaridade ligada);
-  Nível 2: T_H com ontologia correta/permutada/aleatória/convencional e T_E (ensemble sem ontologia).
-Vaga 2 (depois da análise da Vaga 1): digits, adult, iris, wine nas sementes 4001–4010 e as sementes 4011–4030.
+Matriz v2.1 (exequibilidade computacional): synthetic_latent nas sementes 4001–4010; 6 reais (breast_cancer, german_credit, digits, adult v2, iris, wine) nas sementes 4001–4005.
+Por (dataset, semente): Nível 1 (professor MLP congelado) com ontologia correta/permutada/aleatória/convencional; Nível 2 (T_H com as 4 variantes + T_E) e polaridade exploratória
+só em {breast_cancer, german_credit, digits, adult} (4001–4005) e synthetic_latent (4001–4005). Os braços de um mesmo (dataset, semente) partilham o estágio estrutural da GUI
+(cego à ontologia) por cache exata; as 4 primeiras unidades lançadas pertencem a (dataset, semente) DIFERENTES para não haver esperas pela cache.
+Vaga 1: 4001–4005 × {synthetic_latent, breast_cancer, german_credit}; Vaga 2: 4001–4005 × {digits, adult, iris, wine}; Vaga 3: synthetic_latent 4006–4010 (só Nível 1).
 Uso: python reloaded_v2_wave_queue.py WAVE OUT_DIR N_WORKERS [--list]
 """
 import json, os, sys, time
@@ -16,28 +17,30 @@ import reloaded_v2_confirmatory_runner as R
 ARMS = [("correct", "MLP", 0), ("permuted", "MLP", 0), ("random", "MLP", 0), ("conventional", "MLP", 0),
         ("correct", "H", 0), ("permuted", "H", 0), ("random", "H", 0), ("conventional", "H", 0), ("correct", "E", 0),
         ("correct", "MLP", 1)]                              # último: ablação exploratória da polaridade (nunca primária)
-WAVES = {1: {"datasets": ["synthetic_latent", "breast_cancer", "german_credit"], "seeds": list(range(4001, 4011))},
-         2: {"datasets": ["digits", "adult", "iris", "wine"], "seeds": list(range(4001, 4011))},
-         3: {"datasets": ["synthetic_latent", "breast_cancer", "german_credit", "digits", "adult", "iris", "wine"], "seeds": list(range(4011, 4031))}}
-
-
-LEVEL2_REAL = {"breast_cancer", "digits", "german_credit", "adult"}          # reais pré-registados para o Nível 2 (decisão B); iris/wine só Nível 1
+WAVES = {1: {"datasets": ["synthetic_latent", "breast_cancer", "german_credit"], "seeds": list(range(4001, 4006))},
+         2: {"datasets": ["digits", "adult", "iris", "wine"], "seeds": list(range(4001, 4006))},
+         3: {"datasets": ["synthetic_latent"], "seeds": list(range(4006, 4011))}}
+LEVEL2_REAL = {"breast_cancer", "digits", "german_credit", "adult"}          # reais pré-registados para o Nível 2; iris/wine só Nível 1
+SYN_LEVEL2_MAX_SEED = 4005
 
 
 def allowed(ds, seed, teacher, polarity):
-    """Subconjunto pré-registado: Nível 2 nos 4 reais indicados (todas as sementes) e no sintético só em 4001–4010; polaridade (exploratória) só em 4001–4010."""
-    if polarity and seed > 4010:
-        return False
-    if teacher in ("H", "E"):
-        return ds in LEVEL2_REAL or (ds == "synthetic_latent" and seed <= 4010)
-    if polarity:
-        return ds in LEVEL2_REAL or ds == "synthetic_latent"
-    return True
+    """Subconjunto pré-registado: Nível 2 e polaridade (exploratória) nos 4 reais indicados e no sintético só em 4001–4005."""
+    level2_or_pol = teacher in ("H", "E") or polarity
+    if not level2_or_pol:
+        return True
+    return ds in LEVEL2_REAL or (ds == "synthetic_latent" and seed <= SYN_LEVEL2_MAX_SEED)
 
 
-def units(wave):
+def units(wave, concurrent_groups=4):
     w = WAVES[wave]
-    return [(ds, seed, v, t, p) for seed in w["seeds"] for ds in w["datasets"] for (v, t, p) in ARMS if allowed(ds, seed, t, p)]
+    groups = [(seed, ds) for seed in w["seeds"] for ds in w["datasets"]]
+    out = []
+    for i in range(0, len(groups), concurrent_groups):                 # lotes de (dataset, semente) distintos; dentro do lote, por braço (o 1.º braço é o «primer» da cache)
+        chunk = groups[i:i + concurrent_groups]
+        for (v, t, p) in ARMS:
+            out += [(ds, seed, v, t, p) for (seed, ds) in chunk if allowed(ds, seed, t, p)]
+    return out
 
 
 def run_one(args, out_dir):

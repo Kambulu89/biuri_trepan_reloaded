@@ -77,7 +77,8 @@ def run_unit(ds, seed, variant, teacher, polarity, out_dir, python=sys.executabl
     work = os.path.join(out_dir, "work", tag)
     arff, owl, meta = prepare(ds, seed, variant, work)
     env = dict(os.environ, BIURI_V2_TEACHER=teacher, BIURI_V2_POLARITY=str(polarity), BIURI_DATASET_CONFIG_DIR=os.path.join(work, "cfg"),
-               PYTHONUTF8="1", LC_ALL="C.UTF-8", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+               PYTHONUTF8="1", LC_ALL="C.UTF-8", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
+               BIURI_V2_LEAN="1", BIURI_V2_SHARE_DIR=os.path.join(out_dir, "share", f"{ds}_{seed}"))
     t0 = time.time()
     res_json = os.path.join(work, "res.json")
     proc = subprocess.run([python, "-u", os.path.join(HERE, "reloaded_v2_phase3a_driver.py"), arff, owl, res_json], env=env, capture_output=True, text=True)

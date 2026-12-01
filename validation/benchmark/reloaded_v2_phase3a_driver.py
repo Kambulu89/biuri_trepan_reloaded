@@ -32,6 +32,50 @@ if os.environ.get("BIURI_V2_POLARITY")=="1":      # braço exploratório: porta 
     def _pfit(self,*a,**k):
         self.polarity_gate=True; return _ofit(self,*a,**k)
     _OP.OntologyProcessor.fit=_pfit
+# ---- Fase 3f v2.1: partilha EXATA do estágio estrutural (cego à ontologia) e modo «lean» (sem o estágio Λ duplicado do extrator da GUI) ----
+import hashlib as _hl, pickle as _pk
+STRUCT_LOG={"cache":"disabled"}
+_SHARE=os.environ.get("BIURI_V2_SHARE_DIR","")
+if _SHARE:
+    import fcntl as _fc
+    import core.trepan_scientific_tuning as _TS2
+    _orig_tune2=_TS2.tune_scientific_trepan
+    def _tune_cached(X,y,*a,**k):
+        orc=k.get("oracle"); h=_hl.sha256()
+        try:
+            Xa=_np.ascontiguousarray(_np.asarray(X,dtype=float)); ya=_np.asarray(y)
+            h.update(Xa.tobytes()); h.update(str(Xa.shape).encode()); h.update(_np.ascontiguousarray(ya).tobytes())
+            for kk in sorted(k):
+                if kk=="oracle": continue
+                r=repr(k[kk])
+                if " at 0x" in r: raise ValueError("kwarg não determinístico: "+kk)
+                h.update(kk.encode()+r.encode())
+            h.update(_np.ascontiguousarray(_np.asarray(orc.predict(Xa))).tobytes())
+            if hasattr(orc,"predict_proba"): h.update(_np.ascontiguousarray(_np.asarray(orc.predict_proba(Xa),dtype=float)).tobytes())     # chave matemática exata: o professor é o mesmo
+        except Exception as e:
+            STRUCT_LOG["cache"]="skipped: "+repr(e)[:80]; return _orig_tune2(X,y,*a,**k)
+        key=h.hexdigest()[:24]; os.makedirs(_SHARE,exist_ok=True); path=os.path.join(_SHARE,f"struct_{key}.pkl")
+        with open(os.path.join(_SHARE,f"struct_{key}.lock"),"w") as lk:
+            _fc.flock(lk,_fc.LOCK_EX)
+            if os.path.exists(path):
+                STRUCT_LOG["cache"]="hit"; STRUCT_LOG["key"]=key; return _pk.load(open(path,"rb"))
+            t0=time.time(); out=_orig_tune2(X,y,*a,**k); STRUCT_LOG.update(cache="miss",key=key,seconds=round(time.time()-t0,1))
+            _pk.dump(out,open(path+".tmp","wb")); os.replace(path+".tmp",path); return out
+    _TS2.tune_scientific_trepan=_tune_cached
+if os.environ.get("BIURI_V2_LEAN")=="1":
+    # O estágio Λ do extrator da GUI repetiria exatamente o de ``evaluate_unit`` (mesmas entradas): no modo lean o extrator recebe um resultado trivial (Original equivalente, λ=0)
+    # e o protocolo corre o estágio UMA vez. O R do GUI deixa de ser o R do protocolo (que é o que se avalia).
+    import core.reloaded_lambda_stage as _LS2
+    import core.reloaded_v2_protocol as _PROTO        # liga o protocolo ao estágio REAL antes de o extrator receber o stub
+    assert _PROTO.run_lambda_stage is not None
+    from core.reloaded_selector import SelectionResult as _SR, STATUS_MIRRORED as _SM
+    _real_stage=_LS2.run_lambda_stage
+    def _stub_stage(X,y,*a,**k):
+        CAP["X_dev"]=_np.array(X,dtype=float); CAP["y_dev"]=_np.array(y)
+        sel=_SR(status=_SM,chosen="original",chosen_params={"semantic_lambda":0.0,"semantic_calibration":None},rows=[],reference_original={"accuracy":0.0,"fidelity":0.0},
+                n_selection_rows=0,pareto_front=["original"],reasons=["lean_gui_stub"],config_fingerprint="lean")
+        return _LS2.LambdaStageResult(selection=sel,accounting={"cache_enabled":False,"lean_stub":True,"physical_rows":0},folds=[])
+    _LS2.run_lambda_stage=_stub_stage
 app=QApplication([])
 from gui.biuri_app_complete import BiuriApp
 arff, owl, out = sys.argv[1], (sys.argv[2] if sys.argv[2]!="-" else None), sys.argv[3]
@@ -127,7 +171,7 @@ try:
         historical_original_test_predict=lambda: _np.asarray(hist.predict(Xte_o)),
         dev_ids=so.get('train_indices'),test_ids=so.get('test_indices'),
         n_bootstrap=1000,random_state=42)
-    SEL["teacher"]=TEACHER_INFO; SEL["oracle_type"]=type(oracle).__name__; SEL["seconds"]=round(time.time()-t1,1); SEL["dev_rows"]=nd; SEL["final_oracle_label_agreement_on_dev"]=float(_np.mean(_np.asarray(oracle.predict(cap["X"]))==CAP["y_dev"]))
+    SEL["teacher"]=TEACHER_INFO; SEL["struct_cache"]=STRUCT_LOG; SEL["lean_gui"]=os.environ.get("BIURI_V2_LEAN")=="1"; SEL["oracle_type"]=type(oracle).__name__; SEL["seconds"]=round(time.time()-t1,1); SEL["dev_rows"]=nd; SEL["final_oracle_label_agreement_on_dev"]=float(_np.mean(_np.asarray(oracle.predict(cap["X"]))==CAP["y_dev"]))
     print("UNIT",SEL["selection"]["status"],SEL["selection"]["chosen"],SEL["rows"],flush=True)
 except Exception as e:
     import traceback; SEL={"error":repr(e),"trace":traceback.format_exc()[-2500:]}; print("UNIT_ERRO",repr(e),SEL["trace"],flush=True)

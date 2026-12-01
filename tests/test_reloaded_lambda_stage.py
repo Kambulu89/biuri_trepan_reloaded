@@ -174,7 +174,7 @@ def test_3e_sc_coherence_option_wires_alignment_and_disables_when_not_aligned():
 
 
 def test_3e_sc_requires_groups_and_default_metric_is_unchanged():
-    assert LambdaStageConfig().coherence_metric == "sc" and LambdaStageConfig().m_seeds == 5          # decisões 3e (padrões)
+    assert LambdaStageConfig().coherence_metric == "sc" and LambdaStageConfig().m_seeds == 3          # emenda 3f v2.1 (m=3); coherence_metric=sc (decisão 3e)
     with pytest.raises(ValueError):
         LambdaStageConfig(coherence_metric="nope").validate()
     # sem grupos ontológicos o 'sc' não é aplicável: recua para o proxy histórico, com registo explícito (nunca silencioso)
