@@ -20,4 +20,4 @@ results/logs/
 
 # Fase 3f: diretórios de trabalho das unidades (ARFF/logs/cfg); só os unit_*.json e queue_*.jsonl são resultados
 results/confirmatory_3f/**/work/
-results/confirmatory_3f/**/share/*.lock
+results/confirmatory_3f/**/share/**/*.lock
