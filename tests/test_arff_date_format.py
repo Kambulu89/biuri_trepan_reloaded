@@ -35,3 +35,14 @@ def test_pattern_conversion():
     assert java_date_pattern_to_strftime("dd/MM/yyyy") == "%d/%m/%Y"
     assert java_date_pattern_to_strftime("yyyy-MM-dd'T'HH:mm:ss") == "%Y-%m-%dT%H:%M:%S"
     assert java_date_pattern_to_strftime("yyyy-MM-dd HH:mm:ss Z") is None
+
+
+def test_missing_date_is_missing_not_an_invalid_date_in_the_dataset_contract(tmp_path):
+    """Regressão: '?' num atributo DATE vira NaT; o contrato do dataset dizia «é datetime mas há valores que não são datas»."""
+    from core.dataset_schema import build_schema, is_missing, read_arff_header, validate_schema
+    p = _write(tmp_path, '"dd/MM/yyyy"', ["1,01/02/2019,a", "2,?,b", "3,13/01/2019,a", "4,05/03/2019,b"])
+    df, _ = read_arff(p)
+    assert is_missing(df["d"][1]) and not is_missing(df["d"][0])
+    sch = build_schema(df, file_path=str(p), source_format="arff", arff_header=read_arff_header(p))
+    codes = [i.code for i in validate_schema(sch, df).issues]
+    assert "TYPE_DATETIME_INVALID" not in codes
