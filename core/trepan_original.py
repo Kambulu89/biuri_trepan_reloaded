@@ -385,6 +385,29 @@ class _Node:
         return self.test is None
 
 
+def _class_label(pred, class_names, classes=None) -> str:
+    """Nome legível da classe prevista numa regra (apenas apresentação; não afeta decisões).
+
+    ``class_names`` pode vir (a) indexado pelo VALOR da classe (0..K-1, o caso do Original) ou (b) alinhado por POSIÇÃO a ``classes_`` (o caso do
+    Reloaded quando a árvore só viu um subconjunto das classes). Se o tamanho coincide com ``classes_`` e difere dos valores, usa a posição;
+    caso contrário, o valor. Sem nome disponível devolve o valor cru.
+    """
+    names = list(class_names or [])
+    try:
+        pi = int(pred)
+    except (TypeError, ValueError):
+        return str(pred)
+    if classes is not None and len(names) == len(classes):
+        cls = [c for c in np.asarray(classes).tolist()]
+        try:
+            ci = cls.index(pred if pred in cls else pi)
+        except ValueError:
+            ci = -1
+        if 0 <= ci < len(names) and cls != list(range(len(cls))):
+            return str(names[ci])
+    return str(names[pi]) if 0 <= pi < len(names) else str(pred)
+
+
 class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
     """TREPAN Original histórico, sem dependência de CART/sklearn trees."""
 
@@ -1070,11 +1093,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         lines = []
         for idx, rule in enumerate(self.export_rules(), start=1):
             pred = rule["prediction"]
-            try:
-                pi = int(pred)
-            except (TypeError, ValueError):
-                pi = -1
-            label = class_names[pi] if 0 <= pi < len(class_names) else str(pred)
+            label = _class_label(pred, class_names, getattr(self, "classes_", None))
             premise = " E ".join(rule["conditions"]) or "VERDADEIRO"
             confidence = max(rule.get("probabilities") or [0.0])
             lines.append(
@@ -1171,11 +1190,7 @@ class TrepanOriginalExtractor:
         lines = []
         for idx, rule in enumerate(tree.export_rules(), start=1):
             pred = rule['prediction']
-            try:
-                pi = int(pred)
-            except (TypeError, ValueError):
-                pi = -1
-            label = class_names[pi] if 0 <= pi < len(class_names) else str(pred)
+            label = _class_label(pred, class_names, getattr(tree, 'classes_', None))
             premise = ' E '.join(rule['conditions']) or 'VERDADEIRO'
             confidence = max(rule.get('probabilities') or [0.0])
             lines.append(
