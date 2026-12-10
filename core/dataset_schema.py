@@ -207,6 +207,8 @@ def is_missing(value: Any) -> bool:
         return True
     if isinstance(value, float) and np.isnan(value):
         return True
+    if value is pd.NaT or value is pd.NA:                       # data ausente ('?' num atributo DATE do ARFF) → NaT; antes «NaT» contava como valor e invalidava a coluna de datas
+        return True
     return _norm_text(value).lower() in MISSING_TOKENS
 
 
