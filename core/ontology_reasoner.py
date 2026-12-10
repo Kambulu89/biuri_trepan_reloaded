@@ -11,7 +11,9 @@ import glob
 import importlib
 import os
 from pathlib import Path
+import re
 import shutil
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Sequence
@@ -38,9 +40,43 @@ class ReasonerReport:
     inferred_subclass_relations: List[List[str]] = field(default_factory=list)
     inferred_equivalences: List[List[str]] = field(default_factory=list)
     inferred_individual_types: List[List[str]] = field(default_factory=list)
+    # Tipos de dados fora do mapa OWL 2 (p.ex. xsd:date) que o HermiT recusa: o raciocínio corre numa cópia onde passam a xsd:string (a ontologia original não é alterada)
+    datatype_workaround: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
+
+
+_UNSUPPORTED_DT_RE = re.compile(r"The datatype '([^']+)' is not part of the OWL 2 datatype map")
+_MAX_DATATYPE_RETRIES = 8
+
+
+def _unsupported_datatypes(exc: BaseException) -> List[str]:
+    """IRIs que o HermiT recusa por não pertencerem ao mapa de tipos de dados OWL 2 (vazio se o erro for outro)."""
+    return _UNSUPPORTED_DT_RE.findall(str(exc))
+
+
+def _clone_with_datatypes_as_string(ontology, datatype_iris: Sequence[str]):
+    """Cópia da ontologia (World isolado) com os tipos ``datatype_iris`` substituídos por ``xsd:string`` (a forma lexical dos valores mantém-se).
+
+    Só para o raciocínio: tipos como ``xsd:date`` não existem no mapa OWL 2, mas valores e ``rdfs:range`` com eles são válidos para a análise de
+    consistência de classes/indivíduos. A ontologia original NÃO é modificada.
+    """
+    import owlready2
+
+    xsd_string = "http://www.w3.org/2001/XMLSchema#string"
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "orig.owl")
+        ontology.save(file=src, format="rdfxml")
+        text = Path(src).read_text(encoding="utf-8")
+        for iri in datatype_iris:
+            text = text.replace(f'"{iri}"', f'"{xsd_string}"')
+        dst = os.path.join(tmp, "reasoning_copy.owl")
+        Path(dst).write_text(text, encoding="utf-8")
+        world = owlready2.World()
+        clone = world.get_ontology(Path(dst).as_uri()).load()
+        clone._biuri_world_keepalive = world
+    return clone
 
 
 def _hierarchy_snapshot(ontology) -> Dict[str, set]:
@@ -302,34 +338,49 @@ def run_owl_reasoner(
 
         from owlready2 import Nothing, sync_reasoner, sync_reasoner_pellet
 
-        before = _hierarchy_snapshot(ontology)
+        def _call(target):
+            if requested == "pellet":
+                sync_reasoner_pellet(
+                    [target],
+                    infer_property_values=infer_property_values,
+                    infer_data_property_values=False,
+                    debug=debug,
+                )
+            elif requested == "hermit":
+                sync_reasoner(
+                    [target],
+                    infer_property_values=infer_property_values,
+                    debug=debug,
+                )
+
+        target, workaround = ontology, []
+        before = _hierarchy_snapshot(target)
         started = time.perf_counter()
-        if requested == "pellet":
-            sync_reasoner_pellet(
-                [ontology],
-                infer_property_values=infer_property_values,
-                infer_data_property_values=False,
-                debug=debug,
-            )
-        elif requested == "hermit":
-            sync_reasoner(
-                [ontology],
-                infer_property_values=infer_property_values,
-                debug=debug,
-            )
+        for _attempt in range(_MAX_DATATYPE_RETRIES + 1):
+            try:
+                _call(target)
+                break
+            except Exception as exc:
+                bad = [i for i in _unsupported_datatypes(exc) if i not in workaround]
+                if not bad or _attempt >= _MAX_DATATYPE_RETRIES:
+                    raise
+                workaround += bad
+                target = _clone_with_datatypes_as_string(ontology, workaround)
+                before = _hierarchy_snapshot(target)
+        ontology_checked = target
         duration = time.perf_counter() - started
-        inferred = _inferred_since(before, _hierarchy_snapshot(ontology))
+        inferred = _inferred_since(before, _hierarchy_snapshot(ontology_checked))
         inconsistent = []
         try:
-            inconsistent = list(ontology.world.inconsistent_classes())
+            inconsistent = list(ontology_checked.world.inconsistent_classes())
         except Exception:
             try:
-                inconsistent = list(ontology.inconsistent_classes())
+                inconsistent = list(ontology_checked.inconsistent_classes())
             except Exception:
                 inconsistent = []
         unsatisfiable = []
         try:
-            for cls in ontology.classes():
+            for cls in ontology_checked.classes():
                 if cls is Nothing:
                     continue
                 if Nothing in getattr(cls, "equivalent_to", []):
@@ -351,6 +402,7 @@ def run_owl_reasoner(
             java_executable=java_executable,
             reasoner_used=True,
             reasoning_mode="inferred",
+            datatype_workaround=list(workaround),
             duration_seconds=float(duration),
             **inferred,
         ).to_dict()

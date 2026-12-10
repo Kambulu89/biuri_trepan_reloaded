@@ -108,10 +108,55 @@ def _attribute_kind(decl: str, name: str, lineno: int) -> Tuple[str, Optional[Tu
     if first == "string":
         return "string", None
     if first == "date":
-        return "date", None
+        rest = decl.strip()[4:].strip()
+        fmt = rest[1:-1] if len(rest) >= 2 and rest[0] == rest[-1] and rest[0] in "'\"" else rest
+        return "date", ((fmt,) if fmt else None)
     if first == "relational":
         raise ValueError(f"ARFF, linha {lineno}: atributos relacionais não são suportados ('{name}').")
     raise ValueError(f"ARFF, linha {lineno}: tipo desconhecido '{decl}' no atributo '{name}'.")
+
+
+_JAVA_DATE_TOKENS = [("yyyy", "%Y"), ("yy", "%y"), ("MMMM", "%B"), ("MMM", "%b"), ("MM", "%m"), ("M", "%m"), ("dd", "%d"), ("d", "%d"),
+                     ("HH", "%H"), ("H", "%H"), ("hh", "%I"), ("h", "%I"), ("mm", "%M"), ("ss", "%S"), ("SSS", "%f"), ("a", "%p"), ("EEEE", "%A"), ("EEE", "%a")]
+
+
+def java_date_pattern_to_strftime(pattern: str) -> Optional[str]:
+    """Converte o padrão de data do ARFF (``SimpleDateFormat``, p.ex. ``dd/MM/yyyy``) em ``strftime``; ``None`` se tiver símbolos não suportados."""
+    out, i = [], 0
+    while i < len(pattern):
+        ch = pattern[i]
+        if ch == "'":                                                    # literal entre aspas simples (``''`` = aspa)
+            j = pattern.find("'", i + 1)
+            if j < 0:
+                return None
+            out.append("'" if j == i + 1 else pattern[i + 1:j].replace("%", "%%"))
+            i = j + 1
+            continue
+        for tok, rep in _JAVA_DATE_TOKENS:
+            if pattern.startswith(tok, i):
+                out.append(rep)
+                i += len(tok)
+                break
+        else:
+            if ch.isalpha():
+                return None
+            out.append("%%" if ch == "%" else ch)
+            i += 1
+    return "".join(out)
+
+
+def _parse_dates(vals, pattern: Optional[str], name: str, rows: list):
+    """Datas segundo o formato DECLARADO no ARFF (por omissão o do ARFF: ``yyyy-MM-dd'T'HH:mm:ss``); nunca infere dia/mês a partir do 1.º valor."""
+    ser = pd.Series(vals, dtype=object)
+    fmt = java_date_pattern_to_strftime(pattern or "yyyy-MM-dd'T'HH:mm:ss")
+    try:
+        if fmt is None:
+            raise ValueError(f"padrão de data não suportado {pattern!r}")
+        out = pd.to_datetime(ser, format=fmt, errors="raise") if pattern else pd.to_datetime(ser, format="ISO8601", errors="raise")
+    except ValueError as e:
+        bad = next((f"linha {rows[i]}: {v!r}" for i, v in enumerate(vals) if v is not None), "")
+        raise ValueError(f"ARFF: o atributo de data '{name}' declara o formato {pattern or 'yyyy-MM-dd'+chr(39)+'T'+chr(39)+'HH:mm:ss'!r} mas há valores que não o cumprem ({e}). Primeiro valor: {bad}") from None
+    return out.to_numpy()
 
 
 def read_arff(path) -> Tuple[pd.DataFrame, ArffMeta]:
@@ -180,7 +225,7 @@ def read_arff(path) -> Tuple[pd.DataFrame, ArffMeta]:
             columns[name] = np.asarray([("?" if (v == "?" and not q) else v) for _ln, (v, q) in raw], dtype=object)
         else:  # date
             vals = [None if (v == "?" and not q) else v for _ln, (v, q) in raw]
-            columns[name] = pd.to_datetime(pd.Series(vals, dtype=object), errors="raise").to_numpy()
+            columns[name] = _parse_dates(vals, values[0] if values else None, name, [ln for ln, _ in raw])
     df = pd.DataFrame(columns, columns=[a[0] for a in attributes])
     return df, ArffMeta(relation, attributes, encoding)
 
