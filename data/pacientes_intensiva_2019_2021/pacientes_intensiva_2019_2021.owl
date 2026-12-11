@@ -1,0 +1,944 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://example.org/biuri/pacientes-intensiva" xmlns="http://example.org/biuri/pacientes-intensiva#">
+
+<owl:Ontology rdf:about="http://example.org/biuri/pacientes-intensiva">
+  <rdfs:comment>TBox de domínio (cuidados intensivos) com vocabulário controlado de categorias; contém zero registos de pacientes.</rdfs:comment>
+  <rdfs:comment>Estrutura definida a partir da descrição das colunas e de conhecimento clínico geral; rótulos (desfecho), partições e resultados não foram consultados.</rdfs:comment>
+</owl:Ontology>
+
+<owl:Class rdf:about="#ConceitoClinico">
+  <rdfs:label>ConceitoClinico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#PerfilDoPaciente">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>Perfil do paciente</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ContextoDeAdmissao">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>Contexto de admissão</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#PeriodoDeAdmissao">
+  <rdfs:subClassOf rdf:resource="#ContextoDeAdmissao"/>
+  <rdfs:label>PeriodoDeAdmissao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#EstacaoDeAdmissao">
+  <rdfs:subClassOf rdf:resource="#ContextoDeAdmissao"/>
+  <rdfs:label>EstacaoDeAdmissao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#GravidadeClinica">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>Gravidade clínica</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#SuporteVentilatorio">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>SuporteVentilatorio</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ModalidadeDeVentilacao">
+  <rdfs:subClassOf rdf:resource="#SuporteVentilatorio"/>
+  <rdfs:label>ModalidadeDeVentilacao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#VentilacaoInvasiva">
+  <rdfs:subClassOf rdf:resource="#ModalidadeDeVentilacao"/>
+  <rdfs:label>VentilacaoInvasiva</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#VentilacaoEspontanea">
+  <rdfs:subClassOf rdf:resource="#ModalidadeDeVentilacao"/>
+  <rdfs:label>VentilacaoEspontanea</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#VentilacaoNaoInvasiva">
+  <rdfs:subClassOf rdf:resource="#ModalidadeDeVentilacao"/>
+  <rdfs:label>VentilacaoNaoInvasiva</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Infecao">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>Infecao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#InfecaoIntrahospitalar">
+  <rdfs:subClassOf rdf:resource="#Infecao"/>
+  <rdfs:label>InfecaoIntrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#InfecaoExtrahospitalar">
+  <rdfs:subClassOf rdf:resource="#Infecao"/>
+  <rdfs:label>InfecaoExtrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#AgenteInfeccioso">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>AgenteInfeccioso</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#BacteriaGramNegativa">
+  <rdfs:subClassOf rdf:resource="#AgenteInfeccioso"/>
+  <rdfs:label>BacteriaGramNegativa</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#BacteriaGramPositiva">
+  <rdfs:subClassOf rdf:resource="#AgenteInfeccioso"/>
+  <rdfs:label>BacteriaGramPositiva</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Fungo">
+  <rdfs:subClassOf rdf:resource="#AgenteInfeccioso"/>
+  <rdfs:label>Fungo</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#AgenteIntrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteInfeccioso"/>
+  <rdfs:label>AgenteIntrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#AgenteExtrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteInfeccioso"/>
+  <rdfs:label>AgenteExtrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#GramNegativoIntrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteIntrahospitalar"/>
+  <rdfs:label>GramNegativoIntrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#GramPositivoIntrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteIntrahospitalar"/>
+  <rdfs:label>GramPositivoIntrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#FungoIntrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteIntrahospitalar"/>
+  <rdfs:label>FungoIntrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#GramNegativoExtrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteExtrahospitalar"/>
+  <rdfs:label>GramNegativoExtrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#GramPositivoExtrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteExtrahospitalar"/>
+  <rdfs:label>GramPositivoExtrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#FungoExtrahospitalar">
+  <rdfs:subClassOf rdf:resource="#AgenteExtrahospitalar"/>
+  <rdfs:label>FungoExtrahospitalar</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Terapeutica">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>Terapeutica</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#TerapiaAntiinfeciosa">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>TerapiaAntiinfeciosa</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Antibiotico">
+  <rdfs:subClassOf rdf:resource="#TerapiaAntiinfeciosa"/>
+  <rdfs:label>Antibiotico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Antiviral">
+  <rdfs:subClassOf rdf:resource="#TerapiaAntiinfeciosa"/>
+  <rdfs:label>Antiviral</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#SuporteHemodinamico">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>SuporteHemodinamico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#AnalgesiaSedacao">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>AnalgesiaSedacao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Anticoagulacao">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Anticoagulacao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Hidratacao">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Hidratacao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Corticoide">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Corticoide</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Neuroprotecao">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Neuroprotecao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Vitamina">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Vitamina</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ControloMetabolico">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>ControloMetabolico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Diuretico">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Diuretico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ProtecaoGastrica">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>ProtecaoGastrica</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Broncodilatador">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Broncodilatador</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Imunossupressor">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Imunossupressor</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Hemoderivado">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>Hemoderivado</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ProcedimentoRespiratorio">
+  <rdfs:subClassOf rdf:resource="#Terapeutica"/>
+  <rdfs:label>ProcedimentoRespiratorio</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#DiagnosticoPorSistema">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>DiagnosticoPorSistema</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ServicoDeOrigem">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>ServicoDeOrigem</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ServicoCirurgico">
+  <rdfs:subClassOf rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:label>ServicoCirurgico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ServicoMedico">
+  <rdfs:subClassOf rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:label>ServicoMedico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#CuidadoCritico">
+  <rdfs:subClassOf rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:label>CuidadoCritico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#ServicoMaterno">
+  <rdfs:subClassOf rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:label>ServicoMaterno</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#Domicilio">
+  <rdfs:subClassOf rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:label>Domicilio</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#HospitalExterno">
+  <rdfs:subClassOf rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:label>HospitalExterno</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#EquipamentoVentilatorio">
+  <rdfs:subClassOf rdf:resource="#ConceitoClinico"/>
+  <rdfs:label>EquipamentoVentilatorio</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#VentiladorMecanico">
+  <rdfs:subClassOf rdf:resource="#EquipamentoVentilatorio"/>
+  <rdfs:label>VentiladorMecanico</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#SemVentilacao">
+  <rdfs:subClassOf rdf:resource="#EquipamentoVentilatorio"/>
+  <rdfs:label>SemVentilacao</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="#InfecaoIntrahospitalar"><owl:disjointWith rdf:resource="#InfecaoExtrahospitalar"/></owl:Class>
+<owl:Class rdf:about="#BacteriaGramNegativa"><owl:disjointWith rdf:resource="#BacteriaGramPositiva"/></owl:Class>
+<owl:Class rdf:about="#ServicoCirurgico"><owl:disjointWith rdf:resource="#ServicoMedico"/></owl:Class>
+<owl:Class rdf:about="#VentiladorMecanico"><owl:disjointWith rdf:resource="#SemVentilacao"/></owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_edad">
+  <rdfs:domain rdf:resource="#PerfilDoPaciente"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>Edad</rdfs:label>
+  <rdfs:comment>Coluna «Edad» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_sexo">
+  <rdfs:domain rdf:resource="#PerfilDoPaciente"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label>Sexo</rdfs:label>
+  <rdfs:comment>Coluna «Sexo» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_raza">
+  <rdfs:domain rdf:resource="#PerfilDoPaciente"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label>Raza</rdfs:label>
+  <rdfs:comment>Coluna «Raza» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_anio_ingreso">
+  <rdfs:domain rdf:resource="#PeriodoDeAdmissao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>anio_ingreso</rdfs:label>
+  <rdfs:comment>Coluna «anio_ingreso» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_mes_ingreso">
+  <rdfs:domain rdf:resource="#EstacaoDeAdmissao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>mes_ingreso</rdfs:label>
+  <rdfs:comment>Coluna «mes_ingreso» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_fue_un_traslado">
+  <rdfs:domain rdf:resource="#ContextoDeAdmissao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label>Fue un traslado</rdfs:label>
+  <rdfs:comment>Coluna «Fue un traslado» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_lugar_de_origen">
+  <rdfs:domain rdf:resource="#ServicoDeOrigem"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label>Lugar de origen</rdfs:label>
+  <rdfs:comment>Coluna «Lugar de origen» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_apache">
+  <rdfs:domain rdf:resource="#GravidadeClinica"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>Apache</rdfs:label>
+  <rdfs:comment>Coluna «Apache» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_equipo_de_ventilacion_utilizado">
+  <rdfs:domain rdf:resource="#EquipamentoVentilatorio"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label>Equipo de ventilacion utilizado</rdfs:label>
+  <rdfs:comment>Coluna «Equipo de ventilacion utilizado» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_tiempo_exacto_de_ventilacion">
+  <rdfs:domain rdf:resource="#SuporteVentilatorio"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>Tiempo exacto de ventilacion</rdfs:label>
+  <rdfs:comment>Coluna «Tiempo exacto de ventilacion» do dataset.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_ps_asv">
+  <rdfs:domain rdf:resource="#VentilacaoEspontanea"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_ps_asv</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade PS/ASV.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_vcrp">
+  <rdfs:domain rdf:resource="#VentilacaoInvasiva"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_vcrp</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade VCRP.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_vc">
+  <rdfs:domain rdf:resource="#VentilacaoInvasiva"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_vc</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade VC.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_vni">
+  <rdfs:domain rdf:resource="#VentilacaoNaoInvasiva"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_vni</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade VNI.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_avm">
+  <rdfs:domain rdf:resource="#VentilacaoInvasiva"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_avm</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade AVM.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_cpap">
+  <rdfs:domain rdf:resource="#VentilacaoEspontanea"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_cpap</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade CPAP.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_pc">
+  <rdfs:domain rdf:resource="#VentilacaoInvasiva"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_pc</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade PC.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_vent_autoflow">
+  <rdfs:domain rdf:resource="#VentilacaoInvasiva"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>vent_autoflow</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Modalidade Autoflow.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_intra_respiratoria">
+  <rdfs:domain rdf:resource="#InfecaoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_intra_respiratoria</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção respiratoria.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_intra_intraabdominal">
+  <rdfs:domain rdf:resource="#InfecaoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_intra_intraabdominal</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção intraabdominal.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_intra_partes_blandas">
+  <rdfs:domain rdf:resource="#InfecaoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_intra_partes_blandas</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção partes blandas.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_intra_hematologica">
+  <rdfs:domain rdf:resource="#InfecaoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_intra_hematologica</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção hematologica.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_intra_liquido_pleural">
+  <rdfs:domain rdf:resource="#InfecaoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_intra_liquido_pleural</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção liquido pleural.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_extra_respiratoria">
+  <rdfs:domain rdf:resource="#InfecaoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_extra_respiratoria</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção respiratoria.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_extra_intraabdominal">
+  <rdfs:domain rdf:resource="#InfecaoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_extra_intraabdominal</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção intraabdominal.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_extra_urinaria">
+  <rdfs:domain rdf:resource="#InfecaoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_extra_urinaria</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção urinaria.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_extra_partes_blandas">
+  <rdfs:domain rdf:resource="#InfecaoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_extra_partes_blandas</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção partes blandas.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_extra_hematologica">
+  <rdfs:domain rdf:resource="#InfecaoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_extra_hematologica</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção hematologica.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_inf_extra_liquido_cefaloraquideo">
+  <rdfs:domain rdf:resource="#InfecaoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>inf_extra_liquido_cefaloraquideo</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Infeção liquido cefaloraquideo.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_intra_acinetobacter">
+  <rdfs:domain rdf:resource="#GramNegativoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_intra_acinetobacter</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Acinetobacter.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_intra_pseudomonas_aeruginosa">
+  <rdfs:domain rdf:resource="#GramNegativoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_intra_pseudomonas_aeruginosa</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Pseudomonas aeruginosa.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_intra_staphylococcus_aureus_mrsa">
+  <rdfs:domain rdf:resource="#GramPositivoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_intra_staphylococcus_aureus_mrsa</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Staphylococcus aureus MRSA.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_intra_klebsiella">
+  <rdfs:domain rdf:resource="#GramNegativoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_intra_klebsiella</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Klebsiella.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_intra_staphylococcus_aureus_mssa">
+  <rdfs:domain rdf:resource="#GramPositivoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_intra_staphylococcus_aureus_mssa</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Staphylococcus aureus MSSA.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_intra_enterobacter_cloacae">
+  <rdfs:domain rdf:resource="#GramNegativoIntrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_intra_enterobacter_cloacae</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Enterobacter cloacae.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_extra_escherichia_coli">
+  <rdfs:domain rdf:resource="#GramNegativoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_extra_escherichia_coli</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Escherichia coli.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_extra_staphylococcus_aureus_mrsa">
+  <rdfs:domain rdf:resource="#GramPositivoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_extra_staphylococcus_aureus_mrsa</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Staphylococcus aureus MRSA.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_extra_pseudomonas_aeruginosa">
+  <rdfs:domain rdf:resource="#GramNegativoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_extra_pseudomonas_aeruginosa</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Pseudomonas aeruginosa.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_extra_staphylococcus_aureus_mssa">
+  <rdfs:domain rdf:resource="#GramPositivoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_extra_staphylococcus_aureus_mssa</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Staphylococcus aureus MSSA.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_germen_extra_streptococcus_pneumoniae">
+  <rdfs:domain rdf:resource="#GramPositivoExtrahospitalar"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>germen_extra_streptococcus_pneumoniae</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Streptococcus pneumoniae.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_hidratacion">
+  <rdfs:domain rdf:resource="#Hidratacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_hidratacion</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Hidratacion.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_anticoagulacion_profilactica">
+  <rdfs:domain rdf:resource="#Anticoagulacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_anticoagulacion_profilactica</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Anticoagulacion profilactica.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_analgesia">
+  <rdfs:domain rdf:resource="#AnalgesiaSedacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_analgesia</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Analgesia.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_ceftriaxona">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_ceftriaxona</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Ceftriaxona.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_meropenen">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_meropenen</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Meropenen.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_norepinefrina">
+  <rdfs:domain rdf:resource="#SuporteHemodinamico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_norepinefrina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Norepinefrina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_fenitoina">
+  <rdfs:domain rdf:resource="#Neuroprotecao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_fenitoina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Fenitoina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_manitol">
+  <rdfs:domain rdf:resource="#Neuroprotecao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_manitol</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Manitol.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_azitromicina">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_azitromicina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Azitromicina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_antibioprofilaxis">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_antibioprofilaxis</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Antibioprofilaxis.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_metronidazol">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_metronidazol</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Metronidazol.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_dobutamina">
+  <rdfs:domain rdf:resource="#SuporteHemodinamico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_dobutamina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Dobutamina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_hidrocortisona">
+  <rdfs:domain rdf:resource="#Corticoide"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_hidrocortisona</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Hidrocortisona.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_aspiracion_por_overholt">
+  <rdfs:domain rdf:resource="#ProcedimentoRespiratorio"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_aspiracion_por_overholt</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Aspiracion por Overholt.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_vitamina_c">
+  <rdfs:domain rdf:resource="#Vitamina"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_vitamina_c</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Vitamina C.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_trifamox">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_trifamox</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Trifamox.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_cefepime">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_cefepime</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Cefepime.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_piperacilina_tazobactan">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_piperacilina_tazobactan</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Piperacilina tazobactan.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_vancomicina">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_vancomicina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Vancomicina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_vitamina_b1">
+  <rdfs:domain rdf:resource="#Vitamina"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_vitamina_b1</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Vitamina B1.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_vitamina_b6">
+  <rdfs:domain rdf:resource="#Vitamina"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_vitamina_b6</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Vitamina B6.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_esquema_de_sedacion_y_analgesia_con_morfina_y_midazolam">
+  <rdfs:domain rdf:resource="#AnalgesiaSedacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_esquema_de_sedacion_y_analgesia_con_morfina_y_midazolam</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Esquema de sedacion y analgesia con morfina y midazolam.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_insulina_simple_en_infusion">
+  <rdfs:domain rdf:resource="#ControloMetabolico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_insulina_simple_en_infusion</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Insulina simple en infusion.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_anticoagulacion_a_dosis_terapeutica">
+  <rdfs:domain rdf:resource="#Anticoagulacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_anticoagulacion_a_dosis_terapeutica</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Anticoagulacion a dosis terapeutica.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_furosemida">
+  <rdfs:domain rdf:resource="#Diuretico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_furosemida</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Furosemida.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_aminofilina">
+  <rdfs:domain rdf:resource="#Broncodilatador"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_aminofilina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Aminofilina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_aerosol_de_salbutamol">
+  <rdfs:domain rdf:resource="#Broncodilatador"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_aerosol_de_salbutamol</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Aerosol de salbutamol.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_gentamicina">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_gentamicina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Gentamicina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_cellcept">
+  <rdfs:domain rdf:resource="#Imunossupressor"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_cellcept</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Cellcept.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_midazolan">
+  <rdfs:domain rdf:resource="#AnalgesiaSedacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_midazolan</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Midazolan.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_omeprazol">
+  <rdfs:domain rdf:resource="#ProtecaoGastrica"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_omeprazol</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Omeprazol.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_analgesia_peridural">
+  <rdfs:domain rdf:resource="#AnalgesiaSedacao"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_analgesia_peridural</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Analgesia peridural.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_neoral">
+  <rdfs:domain rdf:resource="#Imunossupressor"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_neoral</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Neoral.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_globulos">
+  <rdfs:domain rdf:resource="#Hemoderivado"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_globulos</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Globulos.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_amikacina">
+  <rdfs:domain rdf:resource="#Antibiotico"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_amikacina</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Amikacina.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_oseltamivir">
+  <rdfs:domain rdf:resource="#Antiviral"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_oseltamivir</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Oseltamivir.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_trat_plasma">
+  <rdfs:domain rdf:resource="#Hemoderivado"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>trat_plasma</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Plasma.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sistema_cardiovascular">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sistema_cardiovascular</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sistema Cardiovascular.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_status_postoperatorio">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_status_postoperatorio</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Status Postoperatorio.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sistema_respiratorio">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sistema_respiratorio</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sistema Respiratorio.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sepsis">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sepsis</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sepsis.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_politrauma">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_politrauma</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Politrauma.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_materna_grave">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_materna_grave</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Materna Grave.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sistema_nervioso_central">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sistema_nervioso_central</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sistema Nervioso Central.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sistema_endocrino_metabolico">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sistema_endocrino_metabolico</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sistema endocrino-metabolico.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_equilibrio_acidobase_e_hidroelectrolitico">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_equilibrio_acidobase_e_hidroelectrolitico</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Equilibrio acidobase e hidroelectrolitico.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_higado_pancreas">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_higado_pancreas</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Higado-Pancreas.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sistema_renal">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sistema_renal</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sistema Renal.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_sistema_digestivo">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_sistema_digestivo</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Sistema digestivo.</rdfs:comment>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="#has_dx_intoxicaciones_exogenas">
+  <rdfs:domain rdf:resource="#DiagnosticoPorSistema"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label>dx_intoxicaciones_exogenas</rdfs:label>
+  <rdfs:comment>Indicador 0/1: Intoxicaciones exogenas.</rdfs:comment>
+</owl:DatatypeProperty>
+
+<owl:NamedIndividual rdf:about="#origen_angiologia">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Angiologia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_cardiologia">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Cardiologia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_cirugia_a">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Cirugia A</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_cirugia_b">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Cirugia B</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_cirugia_c">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Cirugia C</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_domicilio">
+  <rdf:type rdf:resource="#Domicilio"/>
+  <rdfs:label>Domicilio</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_geriatria">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Geriatria</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hematologia">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Hematologia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hopspital_de_remedio">
+  <rdf:type rdf:resource="#HospitalExterno"/>
+  <rdfs:label>Hopspital de Remedio</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hospital_celestino_hernandez">
+  <rdf:type rdf:resource="#HospitalExterno"/>
+  <rdfs:label>Hospital Celestino Hernandez</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hospital_militar">
+  <rdf:type rdf:resource="#HospitalExterno"/>
+  <rdfs:label>Hospital Militar</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hospital_sancti_spiritus">
+  <rdf:type rdf:resource="#HospitalExterno"/>
+  <rdfs:label>Hospital Sancti Spiritus</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hospital_de_placetas">
+  <rdf:type rdf:resource="#HospitalExterno"/>
+  <rdfs:label>Hospital de Placetas</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_hospital_de_sagua">
+  <rdf:type rdf:resource="#HospitalExterno"/>
+  <rdfs:label>Hospital de Sagua</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_intermedia">
+  <rdf:type rdf:resource="#CuidadoCritico"/>
+  <rdfs:label>Intermedia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_medicina_d">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>MEDICINA D</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_materno">
+  <rdf:type rdf:resource="#ServicoMaterno"/>
+  <rdfs:label>Materno</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_maxilo_facial">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Maxilo Facial</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_medicina_b">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Medicina B</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_medicina_c">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Medicina C</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_neumologia">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Neumologia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_neurocirugia">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Neurocirugia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_neurologia">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Neurologia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_observacion">
+  <rdf:type rdf:resource="#CuidadoCritico"/>
+  <rdfs:label>Observacion</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_ortopedia">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Ortopedia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_rehabilitacion">
+  <rdf:type rdf:resource="#ServicoMedico"/>
+  <rdfs:label>Rehabilitacion</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_sala_de_extrajero_ami">
+  <rdf:type rdf:resource="#CuidadoCritico"/>
+  <rdfs:label>Sala de Extrajero (AMI)</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_salon_de_operaciones">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Salon de operaciones</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_transplante">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Transplante</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_ucie">
+  <rdf:type rdf:resource="#CuidadoCritico"/>
+  <rdfs:label>UCIE</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#origen_urologia">
+  <rdf:type rdf:resource="#ServicoCirurgico"/>
+  <rdfs:label>Urologia</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_abetha">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>ABETHA</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_bella_vista">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Bella Vista</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_evita_4">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Evita-4</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_hamilton_raphael">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Hamilton-Raphael</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_jenny">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Jenny</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_no_ventilado">
+  <rdf:type rdf:resource="#SemVentilacao"/>
+  <rdfs:label>No ventilado</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_r_50_siriusmed">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>R 50 SIRIUSMED</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_savina">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Savina</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_savina_300">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Savina-300</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_servo_s">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Servo S</rdfs:label>
+</owl:NamedIndividual>
+<owl:NamedIndividual rdf:about="#equipo_servo_i">
+  <rdf:type rdf:resource="#VentiladorMecanico"/>
+  <rdfs:label>Servo-i</rdfs:label>
+</owl:NamedIndividual>
+</rdf:RDF>
