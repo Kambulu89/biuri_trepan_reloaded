@@ -231,9 +231,10 @@ class MetricsVisualizer(QWidget):
                 f"Fidelity={'n/a (sem Oracle)' if data.get('fidelity_kind', 'oracle') is None else format(data['fidelity'], '.1f') + '%'}"
             )
 
+        # O MLP Ontológico não entra neste gráfico (pedido do projeto): a comparação mostra o MLP Original (oráculo de
+        # referência), o C4.5 e os dois TREPAN. Os dados do MLP Ontológico continuam em models_data e nos cartões.
         precision_order = [
             'MLP Original',
-            'MLP Ontológico',
             'Trepan-Original',
             'C4.5-Nativo',
             'Trepan-Reloaded',
