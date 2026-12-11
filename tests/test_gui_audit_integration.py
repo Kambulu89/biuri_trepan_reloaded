@@ -201,3 +201,18 @@ def test_counterfactual_combo_shows_c45_but_keeps_the_internal_model_name(qapp):
     assert "C4.5" in texts and "C4.5-Nativo" not in texts
     panel.model_combo.setCurrentIndex(texts.index("C4.5"))
     assert panel.options()["target_model"] == "C4.5-Nativo"
+
+
+def test_comparison_chart_does_not_show_ontological_mlp(qapp):
+    """Pedido: o gráfico de comparação não mostra o MLP Ontológico; os restantes valores e os dados internos não mudam."""
+    from gui.pyqt_metrics_visualizer import MetricsVisualizer
+    v = MetricsVisualizer()
+    for name, prec, fid, kind in (("MLP Original", 66.6, 0, None), ("MLP Ontológico", 74.8, 0, None),
+                                  ("C4.5-Nativo", 81.6, 0, "agreement"), ("Trepan-Original", 69.2, 81.3, "oracle"),
+                                  ("Trepan-Reloaded", 75.4, 81.3, "oracle")):
+        v.add_model_data(name, prec, fid, accuracy=prec, sample_size=45, fidelity_kind=kind)
+    fig = getattr(v._create_bar_chart(), "figure", None)
+    ticks = [t.get_text() for ax in fig.axes for t in ax.get_xticklabels()]
+    assert not any("Ontol" in t for t in ticks), ticks
+    assert [round(p.get_height(), 1) for p in fig.axes[0].patches] == [66.6, 69.2, 81.6, 75.4]
+    assert "MLP Ontológico" in v.models_data
