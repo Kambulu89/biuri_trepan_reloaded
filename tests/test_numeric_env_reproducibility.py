@@ -114,3 +114,48 @@ def test_mlp_oracle_id_reproduces_bit_for_bit_across_processes():
     first = _run(_TRAIN)
     second = _run(_TRAIN)
     assert first == second
+
+
+_CHILD_WORKER = '''
+import os
+
+
+def child_report(_=None):
+    import numpy  # carrega o BLAS no filho
+    from threadpoolctl import threadpool_info
+    return {"env": {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")},
+            "threads": sorted({i.get("num_threads") for i in threadpool_info()})}
+'''
+
+_CHILDREN = """
+import json, multiprocessing as mp, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
+from core.numeric_env import pin_numeric_threads
+pin_numeric_threads()
+import numpy
+from a6_child_worker import child_report
+out = {}
+for method in mp.get_all_start_methods():
+    with mp.get_context(method).Pool(1) as pool:
+        out["mp_" + method] = pool.apply(child_report)
+    with ProcessPoolExecutor(1, mp_context=mp.get_context(method)) as ex:
+        out["pool_executor_" + method] = ex.submit(child_report).result()
+code = "import json; from a6_child_worker import child_report; print(json.dumps(child_report()))"
+out["subprocess"] = json.loads(subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout)
+try:
+    from joblib import Parallel, delayed
+    out["joblib_loky"] = Parallel(n_jobs=2, backend="loky")(delayed(child_report)(i) for i in range(2))[0]
+except ImportError:
+    pass
+print(json.dumps(out))
+"""
+
+
+def test_child_processes_inherit_single_thread_environment(tmp_path):
+    """Filhos (multiprocessing spawn/fork/forkserver, ProcessPoolExecutor, subprocess, joblib/loky) herdam as variáveis a 1."""
+    (tmp_path / "a6_child_worker.py").write_text(_CHILD_WORKER, encoding="utf-8")
+    rep = _run(_CHILDREN, PYTHONPATH=os.pathsep.join([str(ROOT), str(tmp_path)]))
+    assert "mp_spawn" in rep and "subprocess" in rep
+    for kind, child in rep.items():
+        assert all(v == "1" for v in child["env"].values()), (kind, child)
+        assert child["threads"] in ([1], []), (kind, child)
