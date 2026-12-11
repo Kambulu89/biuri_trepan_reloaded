@@ -138,4 +138,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from core.numeric_env import pin_numeric_threads; pin_numeric_threads()
     raise SystemExit(main())

@@ -37,6 +37,16 @@ Nenhuma experiência anterior tinha atributos nominais com valores que parecem n
 - Suite completa depois de P20/P21 (código de `010619f`, executada em `7a4ccf7`): 1773 aprovados, 40 ignorados, 0 falhados, código de saída 0 (`evidencia/arff_identidade/pytest_completo_7a4ccf7.log`). Inclui os 19 testes dirigidos novos e os testes acrescentados nas fases 2 a 9.
 - Suite completa depois de P03 parcial (código de `03471b9`): 1779 aprovados, 40 ignorados, 0 falhados, código de saída 0 (`evidencia/fase12/pytest_completo_03471b9.log`).
 
+## A6 — ambiente numérico fixo nos pontos de entrada (P13)
+
+- `core/numeric_env.py`: `pin_numeric_threads()` põe `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS` e `NUMEXPR_NUM_THREADS` a 1 (sem sobrepor um valor já definido pelo utilizador) e, se o numpy já estiver carregado, limita também as bibliotecas em execução com o `threadpoolctl`. Não define `OPENBLAS_CORETYPE`: forçar um núcleo de CPU, como faz o benchmark num ambiente controlado, pode falhar noutras máquinas.
+- Chamado em `run_biuri.py` (antes de importar a GUI), em `gui/biuri_app_complete.py:main`, em `scripts/biuri_cli.py`, em todos os `scripts/run_*.py` e em todos os `run_*.py` da raiz. O benchmark (`validation/benchmark/run.py` e afins) já fixava as mesmas variáveis e não foi alterado.
+- O `manifest.json` da produção passa a registar `numeric_environment` (variáveis e threads efetivas por biblioteca).
+- Testes (`tests/test_numeric_env_reproducibility.py`): contrato estático sobre todos os pontos de entrada; variáveis e threads efetivas iguais a 1, também quando o numpy já foi importado; valor do utilizador respeitado; dois processos novos treinam o MLP (construtor de produção e treinador da GUI) e obtêm o mesmo `oracle_id`.
+- Execução real: `scripts/biuri_cli.py train-production` com o iris, seed 7, duas vezes em processos novos sem variáveis definidas: o mesmo `oracle_id` (`b72d15efbbef14bd`), threads efetivas 1 (OpenMP e OpenBLAS). Os relatórios só diferem em tempos de execução (165 campos) e em `base_oracle_identity`, que é o `id()` do objeto em memória e não uma impressão digital.
+- Limite da evidência: neste ambiente (4 CPUs, MLP pequeno) o treino com 4 threads deu o mesmo `oracle_id` que com 1. O teste protege a reprodutibilidade; não demonstra que, aqui, o multithread a quebrasse. A mudança é a política preventiva pedida pelo plano.
+- Consequência: resultados de produção ou da GUI obtidos antes, com várias threads, podem diferir nos últimos bits dos obtidos agora. Os resultados históricos não foram alterados. As chaves de cache do tuning (`core/tuning_checkpoint.py`) já incluem `OMP_NUM_THREADS` e `OPENBLAS_NUM_THREADS`, por isso caches antigas da GUI ou da CLI deixam de corresponder e são recalculadas.
+
 ## O que não corrigi, e porquê
 
 | Problema | Razão |

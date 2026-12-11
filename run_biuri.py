@@ -7,6 +7,10 @@ from pathlib import Path
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
+# Ambiente numérico reprodutível (1 thread BLAS/OpenMP) antes de o numpy ser carregado.
+from core.numeric_env import pin_numeric_threads
+pin_numeric_threads()
+
 try:
     from gui.biuri_app_complete import main
     

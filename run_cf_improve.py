@@ -9,6 +9,7 @@ from validation.counterfactual_research.service_batch import improve_surrogates
 setup()
 
 if __name__ == "__main__":
+    from core.numeric_env import pin_numeric_threads; pin_numeric_threads()
     if len(sys.argv) > 1:
         if sys.argv[1] not in ALL_DATASETS:
             print(f"Dataset '{sys.argv[1]}' não reconhecido. Opções: {ALL_DATASETS}")
