@@ -74,7 +74,8 @@ def _clone_with_datatypes_as_string(ontology, datatype_iris: Sequence[str]):
         dst = os.path.join(tmp, "reasoning_copy.owl")
         Path(dst).write_text(text, encoding="utf-8")
         world = owlready2.World()
-        clone = world.get_ontology(Path(dst).as_uri()).load()
+        # Caminho simples (como em core/owl_runtime.py): no Windows, o owlready2 converte um URI file:///C:/... em "/C:/...", inválido.
+        clone = world.get_ontology(str(Path(dst).resolve())).load()
         clone._biuri_world_keepalive = world
     return clone
 
