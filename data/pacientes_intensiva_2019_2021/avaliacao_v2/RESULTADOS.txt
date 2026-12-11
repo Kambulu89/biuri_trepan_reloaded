@@ -1,0 +1,62 @@
+v1: 10/10 relatórios; em falta: []
+v2: 10/10 relatórios; em falta: []
+
+== v1 (teste de cada semente)
+seed | acc_MLP | acc_Orig | acc_Rel | acc_C45 | fid_Orig | fid_Rel | fid_C45 | bal_Orig | bal_Rel | bal_C45 | nos_Orig | nos_Rel | atribuição | contribuição | oráculo
+0 | 0.864 | 0.892 | 0.892 | 0.878 | 0.944 | 0.944 | 0.916 | 0.737 | 0.737 | 0.750 | 21 | 21 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+1 | 0.843 | 0.839 | 0.839 | 0.864 | 0.913 | 0.913 | 0.930 | 0.632 | 0.632 | 0.683 | 15 | 15 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+2 | 0.839 | 0.857 | 0.857 | 0.846 | 0.892 | 0.892 | 0.916 | 0.635 | 0.635 | 0.658 | 45 | 45 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_invalido
+3 | 0.881 | 0.864 | 0.850 | 0.871 | 0.948 | 0.927 | 0.955 | 0.690 | 0.667 | 0.731 | 51 | 45 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+4 | 0.811 | 0.815 | 0.815 | 0.846 | 0.976 | 0.976 | 0.867 | 0.500 | 0.500 | 0.687 | 19 | 19 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+5 | 0.846 | 0.846 | 0.846 | 0.878 | 0.895 | 0.895 | 0.920 | 0.629 | 0.629 | 0.706 | 39 | 39 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+6 | 0.850 | 0.822 | 0.822 | 0.864 | 0.895 | 0.895 | 0.909 | 0.606 | 0.606 | 0.720 | 39 | 39 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_invalido
+7 | 0.853 | 0.881 | 0.850 | 0.871 | 0.944 | 0.927 | 0.927 | 0.716 | 0.616 | 0.680 | 39 | 47 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+8 | 0.867 | 0.829 | 0.794 | 0.843 | 0.920 | 0.871 | 0.920 | 0.618 | 0.596 | 0.699 | 47 | 37 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+9 | 0.836 | 0.829 | 0.829 | 0.832 | 0.944 | 0.944 | 0.927 | 0.603 | 0.603 | 0.649 | 47 | 47 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+
+== v2 (teste de cada semente)
+seed | acc_MLP | acc_Orig | acc_Rel | acc_C45 | fid_Orig | fid_Rel | fid_C45 | bal_Orig | bal_Rel | bal_C45 | nos_Orig | nos_Rel | atribuição | contribuição | oráculo
+0 | 0.864 | 0.892 | 0.892 | 0.878 | 0.944 | 0.944 | 0.916 | 0.737 | 0.737 | 0.750 | 21 | 21 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+1 | 0.843 | 0.839 | 0.818 | 0.864 | 0.913 | 0.878 | 0.930 | 0.632 | 0.611 | 0.683 | 15 | 31 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+2 | 0.839 | 0.857 | 0.857 | 0.846 | 0.892 | 0.892 | 0.916 | 0.635 | 0.635 | 0.658 | 45 | 45 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_invalido
+3 | 0.881 | 0.864 | 0.867 | 0.871 | 0.948 | 0.944 | 0.955 | 0.690 | 0.707 | 0.731 | 51 | 35 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+4 | 0.811 | 0.815 | 0.815 | 0.846 | 0.976 | 0.976 | 0.867 | 0.500 | 0.500 | 0.687 | 19 | 19 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+5 | 0.846 | 0.846 | 0.836 | 0.878 | 0.895 | 0.892 | 0.920 | 0.629 | 0.608 | 0.706 | 39 | 53 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+6 | 0.850 | 0.822 | 0.822 | 0.864 | 0.895 | 0.895 | 0.909 | 0.606 | 0.606 | 0.720 | 39 | 39 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_invalido
+7 | 0.853 | 0.881 | 0.881 | 0.871 | 0.944 | 0.944 | 0.927 | 0.716 | 0.716 | 0.680 | 39 | 39 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+8 | 0.867 | 0.829 | 0.850 | 0.843 | 0.920 | 0.913 | 0.920 | 0.618 | 0.638 | 0.699 | 47 | 51 | ATTRIBUTED_TO_ONTOLOGY | SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN | oraculo_valido
+9 | 0.836 | 0.829 | 0.829 | 0.832 | 0.944 | 0.944 | 0.927 | 0.603 | 0.603 | 0.649 | 47 | 47 | NOT_ATTRIBUTED | NO_OBSERVED_SEMANTIC_CONTRIBUTION | oraculo_valido
+
+== Comparação principal: Reloaded v2 − Reloaded v1 (emparelhada, 10 sementes)
+accuracy                                 n=10 média +0.0073 IC95 [-0.0042, +0.0210]  >0:3 =0:5 <0:2  IC inclui 0
+fidelidade                               n=10 média +0.0038 IC95 [-0.0077, +0.0154]  >0:3 =0:5 <0:2  IC inclui 0
+balanced accuracy                        n=10 média +0.0140 IC95 [-0.0042, +0.0379]  >0:3 =0:5 <0:2  IC inclui 0
+macro-F1                                 n=10 média +0.0162 IC95 [-0.0071, +0.0443]  >0:3 =0:5 <0:2  IC inclui 0
+nº de nós                                n=10 média +2.6000 IC95 [-2.6000, +8.0000]  >0:3 =0:5 <0:2  IC inclui 0
+
+== Integridade: modelos que não usam a OWL devem ser iguais em v1 e v2
+  acc_MLP: iguais em 10/10
+  acc_Orig: iguais em 10/10
+  fid_Orig: iguais em 10/10
+  acc_C45: iguais em 10/10
+  nos_Orig: iguais em 10/10
+
+== Hierarquia por semente (CLAUDE.md): accuracy R>O, R>C, O>C; fidelidade R>O, R>C
+  v1: R>O acc 0/10, R>C acc 2/10, O>C acc 3/10, R>O fid 0/10, R>C fid 3/10, todas 0/10
+  v1 accuracy Reloaded − Original        n=10 média -0.0080 IC95 [-0.0171, +0.0000]  >0:0 =0:7 <0:3  IC inclui 0
+  v1 fidelidade Reloaded − Original      n=10 média -0.0087 IC95 [-0.0196, +0.0000]  >0:0 =0:7 <0:3  IC inclui 0
+  v1 accuracy Reloaded − C4.5            n=10 média -0.0199 IC95 [-0.0318, -0.0073]  >0:2 =0:0 <0:8  IC abaixo de 0
+  v1 accuracy Original − C4.5            n=10 média -0.0119 IC95 [-0.0234, -0.0003]  >0:3 =0:0 <0:7  IC abaixo de 0
+  v1 bal.acc MLP − 0,5                   n=10 média +0.1566 IC95 [+0.1199, +0.1866]  >0:10 =0:0 <0:0  IC acima de 0
+    atribuicao: {'NOT_ATTRIBUTED': 7, 'ATTRIBUTED_TO_ONTOLOGY': 3}
+    contribuicao: {'NO_OBSERVED_SEMANTIC_CONTRIBUTION': 7, 'SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN': 3}
+    oraculo: {'oraculo_valido': 8, 'oraculo_invalido': 2}
+  v2: R>O acc 2/10, R>C acc 4/10, O>C acc 3/10, R>O fid 0/10, R>C fid 4/10, todas 0/10
+  v2 accuracy Reloaded − Original        n=10 média -0.0007 IC95 [-0.0070, +0.0056]  >0:2 =0:6 <0:2  IC inclui 0
+  v2 fidelidade Reloaded − Original      n=10 média -0.0049 IC95 [-0.0122, -0.0003]  >0:0 =0:6 <0:4  IC abaixo de 0
+  v2 accuracy Reloaded − C4.5            n=10 média -0.0126 IC95 [-0.0273, +0.0014]  >0:4 =0:0 <0:6  IC inclui 0
+  v2 accuracy Original − C4.5            n=10 média -0.0119 IC95 [-0.0238, -0.0000]  >0:3 =0:0 <0:7  IC abaixo de 0
+  v2 bal.acc MLP − 0,5                   n=10 média +0.1566 IC95 [+0.1196, +0.1865]  >0:10 =0:0 <0:0  IC acima de 0
+    atribuicao: {'NOT_ATTRIBUTED': 6, 'ATTRIBUTED_TO_ONTOLOGY': 4}
+    contribuicao: {'NO_OBSERVED_SEMANTIC_CONTRIBUTION': 6, 'SEMANTIC_EFFECT_WITHOUT_FIDELITY_GAIN': 4}
+    oraculo: {'oraculo_valido': 8, 'oraculo_invalido': 2}
