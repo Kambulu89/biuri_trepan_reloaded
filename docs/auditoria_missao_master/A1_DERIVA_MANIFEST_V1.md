@@ -59,11 +59,32 @@ equivalência exata v1 → `bb2a3c6`** com o protocolo congelado. Isso é o que 
 `tests/test_manifest_v2_draft.py` exige que **não exista** nenhum `validation/benchmark/BENCHMARK_MANIFEST_v2*`. O `latest_manifest_path()` do benchmark passaria a usar
 automaticamente um v2 escrito ali.
 
-## 4. Porque não gerei o v2
+## 4. Porque não gerei o v2 (antes da decisão)
 
 `write_manifest()` escreveria `validation/benchmark/BENCHMARK_MANIFEST_v2.json`. Isso (a) faz falhar o teste acima na CI, (b) ocupa o número de versão reservado
 ao manifest confirmatório e (c) congela código cuja equivalência ao v1 não está provada para 7 commits. Precisa de uma decisão do responsável do projeto
 (ver relatório ao utilizador). Nenhum ficheiro de manifest foi criado ou alterado.
+
+## 4b. Decisão e equivalência v1 → `bb2a3c6` (executada em 2026-12-11)
+
+Decisão do responsável: **Opção 1, equivalência primeiro**. Os nomes ficam reservados (v2 confirmatório, v3 B1/B2), o v1 continua congelado e efetivo,
+e a D-13 mantém-se. Nenhum manifest foi congelado.
+
+Execução: as mesmas 5 unidades do relatório anterior (iris 42/7, wine 42/7, breast_cancer 42), braços A–F, ambiente numérico fixo, com o código do v1
+(`5788562`) e com a `main` (`bb2a3c6`). Proveniência, ajustes de harness no lado v1 e cobertura: `docs/b1b4/manifest_v2/equivalencia_v1_bb2a3c6/proveniencia.json`.
+
+- **Comparação por unidade** (`comparacao_por_unidade.txt`): **igual (exato, tolerância 0) nos 30 pares unidade × braço**, em 37 campos cada (split, pré-processamento,
+  `oracle_id`, previsões, fidelidade, accuracy, balanced accuracy, macro-F1, nós, folhas, profundidade, estrutura das árvores, gate, auditoria semântica
+  por braço), e a configuração selecionada pelo tuning é igual nas 5 unidades.
+- **Relatório oficial** (`BASELINE_VS_OPTIMIZED_EQUIVALENCE.md`): `FAIL` em 6 de 78 campos, todos explicados por 2 campos que **só existem no código atual**
+  (`candidate_count` no relatório do tuning; `scientific_preprocessing_id` na auditoria do split): instrumentação acrescentada depois do v1, não valores alterados.
+- **Limitação encontrada na ferramenta:** `equivalence_report` agrupa os registos por dataset e braço; com duas sementes do mesmo dataset compara só uma
+  (também no relatório de outubro). Por isso foi acrescentada a comparação por unidade.
+- **Cobertura:** os 8 commits posteriores a `1789c17` (secção 2) estão cobertos nestas unidades. **Não coberto:** digits, outras sementes, outros
+  datasets (incluindo os confirmatórios), outras máquinas, pipelines de produção e GUI.
+- O rascunho `BENCHMARK_MANIFEST_v2.DRAFT.json` foi regenerado (`frozen=false`) com os hashes atuais e a referência a esta evidência
+  (`code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6`). A pré-condição «baseline hash drift resolved (D-13)» fica com evidência DEV parcial;
+  as restantes pré-condições do rascunho continuam por cumprir.
 
 ## 5. Plano para A2 e B1–B4 (resumo de `PLANO_CORRECCAO.md`, com o que já existe no código)
 

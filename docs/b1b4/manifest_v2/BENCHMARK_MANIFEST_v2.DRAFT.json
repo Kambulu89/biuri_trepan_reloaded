@@ -35,9 +35,30 @@
       "core/benchmark/semantic.py",
       "core/benchmark/timing.py",
       "core/trepan_original.py",
+      "core/trepan_reloaded_historical.py",
       "core/trepan_scientific_tuning.py"
     ],
     "equivalence_report_v1_to_current": {
+      "a1_v1_to_bb2a3c6": {
+        "files_sha256": {
+          "BASELINE_VS_OPTIMIZED_EQUIVALENCE.md": "e45b6f8986636e97ebf6b2fa03678150d80504c4ec16e40d4e41fd3a550d9ff8",
+          "EQUIVALENCE_REPORT_v1_to_bb2a3c6.json": "a5af5acfb8829df96d91133a2740e9393664dba610744bb814a7ded15fd27408",
+          "campos_que_falham.txt": "3d664614029422672f29a5c43bb0a46125630105c1ea52a828c90c53a2630a05",
+          "comparacao_por_unidade.txt": "f2268546b27662743161cf65c0a0fb1ad7fd317d94aa0d6dc00a9b8ff697b991",
+          "comparar_por_unidade.py": "9a4de0343c6d1f6d6fce42a9682fb3a627d58b57cde0315c0f6af98ec7c7a5bb",
+          "proveniencia.json": "8fcd1d2b830e858771f2d1b7730028e2b0028ab2d9d2b21d5f28b75898e1fc6a"
+        },
+        "not_covered": [
+          "digits",
+          "other seeds",
+          "other datasets",
+          "other machines"
+        ],
+        "optimized_commit": "bb2a3c6",
+        "scientific_fields": "IGUAL exato em 30 pares unidade x braço e na configuração do tuning; 2 campos só existem no código atual (instrumentação)",
+        "status": "DEV_PARTIAL",
+        "units": "iris(42,7) wine(42,7) breast_cancer(42)"
+      },
       "files_sha256": {
         "equivalence_provenance.json": "4e66e18342d83c522f5da08a235d54d66c5a7339105c44632422425ed1ac7956",
         "equivalence_v1_to_current.json": "a5af5acfb8829df96d91133a2740e9393664dba610744bb814a7ded15fd27408",
@@ -49,6 +70,7 @@
         "other seeds",
         "other machines"
       ],
+      "optimized_commit": "1789c17",
       "scientific_fields": "PASS exato sob ambiente numérico fixado; 2 campos de contabilidade/instrumentação diferem por dataset",
       "status": "DEV_PARTIAL",
       "units": "iris(42,7) wine(42,7) breast_cancer(42)"
@@ -58,14 +80,14 @@
       "core/benchmark/metrics.py": "2e7473f3a45bbefef9094138e7b870bd435d4fd90855c14da39df56a87dd12b7",
       "core/benchmark/ontology_gate.py": "cafe2bbbe9f5e88e0543025fc84abaabbdcceb46d2b35f683488ee3d344adb56",
       "core/benchmark/preprocessing.py": "0c0a28b214648d0381b26bdb9f398e07d31422d9b425bea1d900b2f2a3f50155",
-      "core/benchmark/runner.py": "aed95acc0460dce6c58f4ed8b27b5577735f166311c453eab6813dabbec74734",
-      "core/benchmark/semantic.py": "f4efdc770ae47c852fd99724ee0d96105758511e51d148df6ed0de1cf307a47c",
+      "core/benchmark/runner.py": "fc9613a0f494c206f8a56aeef694c1e8b436d641d48a2e70b8a9e0aca47a8c43",
+      "core/benchmark/semantic.py": "cf2a2f961fb217491ce6facf48a772480e537f791021ad02e60c4677cfd12a5b",
       "core/benchmark/structure.py": "34974a4b97fff0aa42b810c16fba164be3feffe3bdeb57f55a54965bd7f4bad1",
       "core/benchmark/timing.py": "5fa2cc3e806cb57409cc2ce5c246616af6b4555fee3625242170fc7b577c0991",
       "core/c45_j48_tree.py": "bca2294a748a75e796ada6c923fd101804b81334cecdd50109ac0779def32920",
       "core/scientific_experiment_contract.py": "b1ce5f8174cafdc82536f7ed20fc598dcf97b795cdecc65a1d2c63f293ccd581",
-      "core/trepan_original.py": "c3a4965724b78bcd230df863f226f3dcce15d295bbe09c1808f1aa4f55d5a331",
-      "core/trepan_reloaded_historical.py": "675dd135ddf2a769cd56663dce1261cebd3e147840911eab3d5d4b7e95a90416",
+      "core/trepan_original.py": "5a4cf0d0bb75be6503a434cd0337c0413ac415cf13b57fc1359660111c0a5e7b",
+      "core/trepan_reloaded_historical.py": "75a912bbea1dc1f5ad4fa88feffb8765a10922d0d97fee6fcb8c7329f9199664",
       "core/trepan_scientific_tuning.py": "1d98473c40cea8f9361883c34471eeaf4f26cabaf6f433c1cdc195f4835b88ee"
     },
     "v1_hashes": {
@@ -258,7 +280,7 @@
       "INSUFFICIENT_EVIDENCE"
     ]
   },
-  "manifest_sha256": "9cdafccea9f06f5572d71323df4946d101c96bb634f34cdc5555eb8d6a56d8cb",
+  "manifest_sha256": "d9733152acdd0d060f27ef59ce977f215c3044ad7129a5bafd7558dad7e72cae",
   "manifest_version": "2-DRAFT",
   "ontology_protocol": {
     "doc": "docs/b1b4/09_AUTORIA_ONTOLOGIAS_E_CONGELAMENTO_OWL.md",
@@ -268,10 +290,10 @@
     "sha256": "8bd8180225578cc275a3e69a0c868c2bdfc921b98e6d6cb502e1b476a22eb852"
   },
   "protocol_documents": {
-    "02_PROTOCOLO_EXPERIMENTAL.md": "8e4cddef9e4d845470569e8c8cbde2657d057e85434fb04521d20ba153fcdae8",
+    "02_PROTOCOLO_EXPERIMENTAL.md": "32c2ef0d23ad2503f5cb3ace7981629c1f1bdb2fe119002ff733d5e9db1ece1c",
     "04_MATRIZ_ABLACAO.md": "3312afd7f6bf68a55ce7035f6c56fded744d089a2e574b371a56c3e65aa4b2d1",
-    "05_CONTRATO_SUPERIORIDADE.md": "3db12c03923035f478cb6fce3d807d5b3fa505dfe25602465ae94d21a616f0fa",
-    "07_CONTRATO_EQUIVALENCIA.md": "de3fc2e95711f046b267bac11579530456ad7dc4b316c32691c336bc0f12d074",
+    "05_CONTRATO_SUPERIORIDADE.md": "9fd2f026aa2bdfa9ae80da790df21c3b8b80ae3e423dbf54e5ebbf9d139104cd",
+    "07_CONTRATO_EQUIVALENCIA.md": "4f78f6e48f19e915f3fcf9b114350ae75c135283fc5def003508d52b7f221883",
     "08_ELEGIBILIDADE_DATASETS.md": "af67b889bb74634b200a85acef38f063756f83c29b38bc2fc0142b8af22a37f1",
     "09_AUTORIA_ONTOLOGIAS_E_CONGELAMENTO_OWL.md": "8bd8180225578cc275a3e69a0c868c2bdfc921b98e6d6cb502e1b476a22eb852",
     "10_GRELHAS_MARGENS_CUSTO.md": "e516b963b8f49adb54b433ee1cb51589478b319b660c16696da7d7bdb1cb9c1b",

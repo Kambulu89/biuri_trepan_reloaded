@@ -1,0 +1,64 @@
+{
+ "purpose": "A1 (PLANO_CORRECCAO.md): equivalência de resultados científicos entre o código do manifest v1 e a main bb2a3c6, protocolo congelado v1, DEV",
+ "base_commit": "578856215d3dc5d1720acd70b938b59fa7d5137f",
+ "optimized_commit": "bb2a3c6c5dc01cd1c83d8a28bd15daca6feac616",
+ "covers_commits_after_previous_report_1789c17": [
+  "e528c72",
+  "d1043fe",
+  "ef8b010",
+  "91b4892",
+  "12deb9f",
+  "0c4411b",
+  "010619f",
+  "65493ca"
+ ],
+ "units": [
+  [
+   "iris",
+   42
+  ],
+  [
+   "iris",
+   7
+  ],
+  [
+   "wine",
+   42
+  ],
+  [
+   "wine",
+   7
+  ],
+  [
+   "breast_cancer",
+   42
+  ]
+ ],
+ "arms": "A-F do manifest v1",
+ "numeric_environment_both_sides": {
+  "OPENBLAS_CORETYPE": "Haswell",
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_KNL AVX512_KNM"
+ },
+ "harness_only_changes_on_base": [
+  "validation/benchmark/BENCHMARK_MANIFEST_v1.json copiado do commit 88e8f88 (o congelamento do v1, filho de 5788562; idêntico byte a byte ao da main)",
+  "validation/benchmark/manifest.py: verify_manifest ignora o data_hash dos datasets sintéticos (hash bit a bit dependente do BLAS; não entram nestas unidades). O mesmo ajuste do relatório anterior. Nenhum ficheiro congelado ou algoritmo tocado."
+ ],
+ "execution": "python -m validation.benchmark.run --unit DATASET SEED --out DIR, uma unidade por processo, Python 3.13.18, Linux (Ubuntu 24.04), 2026-12-11",
+ "tools": [
+  "validation.benchmark.equivalence_report (relatório oficial)",
+  "docs/b1b4/manifest_v2/equivalencia_v1_bb2a3c6/comparar_por_unidade.py (comparação por dataset × semente × braço; PYTHONPATH=. python ... DIR)"
+ ],
+ "result_scientific_fields": "IGUAL (comparação exata, tolerância 0) em 30 pares unidade × braço: split_hash, preprocessing_id, oracle_id, previsões (índices de teste, y, oráculo, substituto), fidelidade, accuracy, balanced accuracy, macro-F1, nós, folhas, profundidade, estrutura das árvores, campos do gate e da auditoria semântica por braço; configuração selecionada pelo tuning igual nas 5 unidades",
+ "result_failures_official_report": "2 campos por dataset, ambos de instrumentação acrescentada depois do v1: 'candidate_count' no relatório do tuning e 'scientific_preprocessing_id' na auditoria do split (existem só no código atual)",
+ "tool_limitation_found": "equivalence_report agrupa registos só por dataset e braço: com duas sementes do mesmo dataset compara apenas uma (também no relatório anterior). A comparação por unidade cobre as 5.",
+ "not_covered": [
+  "digits",
+  "seeds fora de {42,7}",
+  "outros datasets (incl. os confirmatórios)",
+  "outras máquinas/CPUs",
+  "pipelines de produção e GUI"
+ ]
+}

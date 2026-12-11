@@ -36,9 +36,19 @@ def _equivalence_reference() -> Dict[str, Any]:
                                       "equivalence_v1_to_current_UNPINNED_ENV.md") if (d / n).exists()}
     if not files:
         return {"status": "PENDING"}
-    return {"status": "DEV_PARTIAL", "files_sha256": files, "units": "iris(42,7) wine(42,7) breast_cancer(42)",
-            "scientific_fields": "PASS exato sob ambiente numérico fixado; 2 campos de contabilidade/instrumentação diferem por dataset",
-            "not_covered": ["digits", "other seeds", "other machines"]}
+    ref = {"status": "DEV_PARTIAL", "files_sha256": files, "units": "iris(42,7) wine(42,7) breast_cancer(42)",
+           "scientific_fields": "PASS exato sob ambiente numérico fixado; 2 campos de contabilidade/instrumentação diferem por dataset",
+           "not_covered": ["digits", "other seeds", "other machines"], "optimized_commit": "1789c17"}
+    # A1 (docs/auditoria_missao_master/A1_DERIVA_MANIFEST_V1.md): relatório v1 -> bb2a3c6, que cobre os commits posteriores a 1789c17.
+    a1 = d / "equivalencia_v1_bb2a3c6"
+    a1_files = {p.name: _sha(p) for p in sorted(a1.glob("*")) if p.is_file()} if a1.is_dir() else {}
+    if a1_files:
+        ref["a1_v1_to_bb2a3c6"] = {
+            "status": "DEV_PARTIAL", "optimized_commit": "bb2a3c6", "files_sha256": a1_files,
+            "units": "iris(42,7) wine(42,7) breast_cancer(42)",
+            "scientific_fields": "IGUAL exato em 30 pares unidade x braço e na configuração do tuning; 2 campos só existem no código atual (instrumentação)",
+            "not_covered": ["digits", "other seeds", "other datasets", "other machines"]}
+    return ref
 
 
 def build() -> Dict[str, Any]:
