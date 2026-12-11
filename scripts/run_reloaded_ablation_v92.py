@@ -32,4 +32,6 @@ def main(argv=None):
     (out/'ablation_rows.json').write_text(json.dumps(rows,indent=2,ensure_ascii=False,default=str),encoding='utf-8')
     (out/'summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding='utf-8')
     print(json.dumps(summary,ensure_ascii=False))
-if __name__=='__main__': main()
+if __name__=='__main__':
+    from core.numeric_env import pin_numeric_threads; pin_numeric_threads()
+    main()

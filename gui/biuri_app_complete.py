@@ -5789,6 +5789,8 @@ Use la pestaña Métricas para el detalle visual de fidelidad y precisión.
 
 
 def main():
+    from core.numeric_env import pin_numeric_threads
+    pin_numeric_threads()   # MLP reprodutível bit a bit (A6); idempotente se run_biuri.py já o fez
     app = QApplication(sys.argv)
     app.setStyleSheet(theme.APP_QSS)
 

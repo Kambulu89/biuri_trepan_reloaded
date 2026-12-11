@@ -78,4 +78,6 @@ def main(argv=None):
     x=sub.add_parser('explain'); x.add_argument('--artifact',required=True); x.add_argument('--data',required=True); x.add_argument('--row',type=int,default=0); x.set_defaults(func=cmd_explain)
     xp=sub.add_parser('explain-production'); xp.add_argument('--artifact',required=True); xp.add_argument('--data',required=True); xp.add_argument('--row',type=int,default=0); xp.add_argument('--model',choices=['trepan_original','trepan_reloaded'],default='trepan_reloaded'); xp.set_defaults(func=cmd_explain_production)
     a=ap.parse_args(argv); configure_logging(verbose=a.verbose,quiet=a.quiet); a.func(a)
-if __name__=='__main__': main()
+if __name__=='__main__':
+    from core.numeric_env import pin_numeric_threads; pin_numeric_threads()
+    main()

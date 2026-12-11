@@ -11,6 +11,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any, Dict, Optional
 import hashlib, json, platform, sys
+from core.numeric_env import numeric_environment_report
 
 import joblib
 import numpy as np
@@ -450,6 +451,7 @@ def train_production_dataframe(
         'format_version':'biuri-v9.2-production-5-semantic-real-gain','seed':seed,'target':contract.target,
         'dataset_sha256':_hash_dataframe(clean),'owl_sha256':_sha256_file(owl_path),
         'python':platform.python_version(),'numpy':np.__version__,'pandas':pd.__version__,
+        'numeric_environment':numeric_environment_report(),
         'train_rows':len(tr),'test_rows':len(te),'test_used_for_selection':False,
         'tree_runtime_policy':'historical_trepan_only_no_cart',
         'reloaded_feature_space':reloaded_space['space'],'reloaded_mode':reloaded_mode,
