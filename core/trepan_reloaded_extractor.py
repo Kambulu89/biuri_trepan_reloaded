@@ -148,6 +148,10 @@ class TrepanReloadedExtractor:
             onto_feature_bias_weight = self.ONTO_FEATURE_BIAS_WEIGHT_DEFAULT
         self.onto_feature_bias_weight = float(onto_feature_bias_weight)
         self._onto_bias_source = bias_source
+        # B1 (protótipo, desligado por omissão): "prefix" = peso fixo por prefixo onto_* (comportamento histórico);
+        # "ontology_content" = peso por feature derivada a partir da qualidade da correspondência OWL (core/onto_content_weights.py).
+        self.onto_weight_source = "prefix"
+        self.onto_content_weight_audit_ = {}
         self._onto_bias_calibration_audit = None
 
         self.explainer_tree = None
@@ -3493,13 +3497,27 @@ class TrepanReloadedExtractor:
 
         return weights / max(np.mean(weights), 1e-6)
 
+    def _content_weights_by_name(self, feature_names):
+        """B1: pesos das features derivadas a partir do conteúdo da OWL; {} se o processador não estiver ajustado."""
+        proc = self.ontology_processor
+        if proc is None or not getattr(proc, "is_fitted_", False):
+            return {}
+        from core.onto_content_weights import content_gain_weights
+        audit = content_gain_weights(feature_names, proc.feature_specs_, proc.column_entity_map_, proc._entity_by_name(),
+                                     proc.quality_gate._candidate_score, self.onto_feature_bias_weight,
+                                     coherence=getattr(proc, "source_coherence_", {}))
+        self.onto_content_weight_audit_ = audit
+        return {name: row["weight"] for name, row in audit.items()}
+
     def _build_feature_gain_weights(self, feature_names):
         """Peso elevado no ganho de informação para colunas onto_* e features mapeadas na OWL."""
         weights = np.ones(len(feature_names), dtype=float)
+        content = self._content_weights_by_name(feature_names) if self.onto_weight_source == "ontology_content" else None
         for idx, name in enumerate(feature_names):
             info = self.feature_semantics.get(idx, {})
             if self._is_ontology_derived_feature(name) or info.get('ontology_derived'):
-                weights[idx] = self.onto_feature_bias_weight
+                weights[idx] = (self.onto_feature_bias_weight if content is None
+                                else content.get(str(name), self.onto_feature_bias_weight))
             elif info.get('ontology_mapped') and info.get('mapping_score', 0) >= self.PARTIAL_MATCH_THRESHOLD:
                 weights[idx] = self.MAPPED_FEATURE_GAIN_BOOST
         return weights
