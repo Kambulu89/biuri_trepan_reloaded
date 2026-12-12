@@ -1,0 +1,38 @@
+registos v1=30 main=30; chaves iguais: True
+breast_cancer  seed  42  c45                      campos 37  IGUAL
+breast_cancer  seed  42  mlp_original             campos 37  IGUAL
+breast_cancer  seed  42  reloaded_core            campos 37  IGUAL
+breast_cancer  seed  42  reloaded_owl_full        campos 37  IGUAL
+breast_cancer  seed  42  reloaded_owl_shuffled    campos 37  IGUAL
+breast_cancer  seed  42  trepan_original          campos 37  IGUAL
+iris           seed   7  c45                      campos 37  IGUAL
+iris           seed   7  mlp_original             campos 37  IGUAL
+iris           seed   7  reloaded_core            campos 37  IGUAL
+iris           seed   7  reloaded_owl_full        campos 37  IGUAL
+iris           seed   7  reloaded_owl_shuffled    campos 37  IGUAL
+iris           seed   7  trepan_original          campos 37  IGUAL
+iris           seed  42  c45                      campos 37  IGUAL
+iris           seed  42  mlp_original             campos 37  IGUAL
+iris           seed  42  reloaded_core            campos 37  IGUAL
+iris           seed  42  reloaded_owl_full        campos 37  IGUAL
+iris           seed  42  reloaded_owl_shuffled    campos 37  IGUAL
+iris           seed  42  trepan_original          campos 37  IGUAL
+wine           seed   7  c45                      campos 37  IGUAL
+wine           seed   7  mlp_original             campos 37  IGUAL
+wine           seed   7  reloaded_core            campos 37  IGUAL
+wine           seed   7  reloaded_owl_full        campos 37  IGUAL
+wine           seed   7  reloaded_owl_shuffled    campos 37  IGUAL
+wine           seed   7  trepan_original          campos 37  IGUAL
+wine           seed  42  c45                      campos 37  IGUAL
+wine           seed  42  mlp_original             campos 37  IGUAL
+wine           seed  42  reloaded_core            campos 37  IGUAL
+wine           seed  42  reloaded_owl_full        campos 37  IGUAL
+wine           seed  42  reloaded_owl_shuffled    campos 37  IGUAL
+wine           seed  42  trepan_original          campos 37  IGUAL
+tuning ('breast_cancer', 42): configuração selecionada igual = True
+tuning ('iris', 7): configuração selecionada igual = True
+tuning ('iris', 42): configuração selecionada igual = True
+tuning ('wine', 7): configuração selecionada igual = True
+tuning ('wine', 42): configuração selecionada igual = True
+
+RESULTADO: IGUAL em todas as unidades e braços
