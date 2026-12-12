@@ -45,6 +45,7 @@ def production_kwargs(a):
         require_reasoner=not a.allow_unreasoned_owl,
         semantic_attribution=_attribution_config() if a.semantic_attribution else None,
         semantic_enrichment=_enrichment_config() if getattr(a,'semantic_enrichment',False) else None,
+        oracle_builder=getattr(a,'oracle_builder','factory'),
     )
 
 
@@ -83,7 +84,7 @@ def main(argv=None):
     ap.add_argument('--verbose',action='store_true'); ap.add_argument('--quiet',action='store_true')
     sub=ap.add_subparsers(dest='cmd',required=True)
     t=sub.add_parser('train'); t.add_argument('--data',required=True); t.add_argument('--target',required=True); t.add_argument('--out',required=True); t.add_argument('--seed',type=int,default=42); t.add_argument('--owl'); t.add_argument('--encoding'); t.add_argument('--separator'); t.add_argument('--preset',choices=['scientific'],default='scientific'); t.add_argument('--max-nodes',type=int,default=31); t.set_defaults(func=cmd_train)
-    tp=sub.add_parser('train-production'); tp.add_argument('--data',required=True); tp.add_argument('--target',required=True); tp.add_argument('--out',required=True); tp.add_argument('--seed',type=int,default=42); tp.add_argument('--owl'); tp.add_argument('--encoding'); tp.add_argument('--separator'); tp.add_argument('--allow-unreasoned-owl',action='store_true'); tp.add_argument('--semantic-attribution',action='store_true',help='avalia a atribuição à ontologia contra controlos (só treino)'); tp.add_argument('--semantic-enrichment',action='store_true',help='liga o enriquecimento semântico (features OWL, MLP semântico e espaço aumentado do Reloaded se a porta aceitar); desligado por omissão'); tp.set_defaults(func=cmd_train_production)
+    tp=sub.add_parser('train-production'); tp.add_argument('--data',required=True); tp.add_argument('--target',required=True); tp.add_argument('--out',required=True); tp.add_argument('--seed',type=int,default=42); tp.add_argument('--owl'); tp.add_argument('--encoding'); tp.add_argument('--separator'); tp.add_argument('--allow-unreasoned-owl',action='store_true'); tp.add_argument('--semantic-attribution',action='store_true',help='avalia a atribuição à ontologia contra controlos (só treino)'); tp.add_argument('--oracle-builder',choices=['factory','factory_balanced','robust'],default='factory',help="construtor do MLP: 'factory' (referência, por omissão), 'factory_balanced' (reamostragem equilibrada do treino se desequilíbrio >= 3:1), 'robust' (MLP otimizado da GUI)"); tp.add_argument('--semantic-enrichment',action='store_true',help='liga o enriquecimento semântico (features OWL, MLP semântico e espaço aumentado do Reloaded se a porta aceitar); desligado por omissão'); tp.set_defaults(func=cmd_train_production)
     e=sub.add_parser('evaluate'); e.add_argument('--artifact',required=True); e.add_argument('--data',required=True); e.add_argument('--target',required=True); e.set_defaults(func=cmd_evaluate)
     p=sub.add_parser('predict'); p.add_argument('--artifact',required=True); p.add_argument('--data',required=True); p.set_defaults(func=cmd_predict)
     pp=sub.add_parser('predict-production'); pp.add_argument('--artifact',required=True); pp.add_argument('--data',required=True); pp.add_argument('--model',choices=['mlp','trepan_original','trepan_reloaded','c45_native'],default='mlp'); pp.set_defaults(func=cmd_predict_production)
