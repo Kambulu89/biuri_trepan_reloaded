@@ -47,3 +47,13 @@ def test_registered_without_replacing_the_reference_builder():
     from core.scientific_experiment_contract import ORACLE_BUILDERS, _build_factory
     assert ORACLE_BUILDERS["factory"] is _build_factory
     assert ORACLE_BUILDERS["factory_balanced"] is build_factory_balanced
+
+
+def test_string_labels_above_threshold_train_and_decode():
+    """Com reamostragem o MLP passa a adam + early_stopping; rótulos de texto têm de funcionar (treino com códigos)."""
+    rng = np.random.RandomState(0)
+    X = rng.randn(450, 8)
+    y = np.array(["a"] * 381 + ["b"] * 69, dtype=object)
+    m = build_factory_balanced(X, y, 1)
+    assert m._resampling_audit["applied"] and set(m.predict(X)) <= {"a", "b"}
+    assert list(m.classes_) == ["a", "b"] and m.predict_proba(X).shape == (450, 2)

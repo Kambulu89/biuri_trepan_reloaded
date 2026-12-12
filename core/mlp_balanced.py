@@ -53,8 +53,19 @@ def build_factory_balanced(Z, y, seed: int, threshold: float = DEFAULT_THRESHOLD
     """Construtor registável em ``ORACLE_BUILDERS`` (assinatura (Z, y, seed))."""
     from core.mlp_convergence import fit_with_convergence
     from core.mlp_factory import build_mlp_for_data
+    from core.scientific_experiment_contract import _LabelDecoded, _build_factory
     Zb, yb, audit = balanced_resample(Z, y, seed=seed, threshold=threshold)
-    mlp = build_mlp_for_data(Zb, yb, random_state=seed)
-    fit_with_convergence(mlp, Zb, yb)
-    mlp._resampling_audit = audit          # prefixo "_": fora da impressão digital do oracle_id
-    return mlp
+    if not audit["applied"]:
+        mlp = _build_factory(Zb, yb, seed)         # abaixo do limiar: exatamente o construtor de referência
+        mlp._resampling_audit = audit              # prefixo "_": fora da impressão digital do oracle_id
+        return mlp
+    # Com reamostragem o treino cresce e o MLP pode passar a adam + early_stopping, que no scikit-learn falha com rótulos de texto:
+    # treina-se com códigos 0..k−1 e expõem-se os rótulos originais (o mesmo invólucro do construtor 'robust').
+    classes, y_int = np.unique(yb, return_inverse=True)
+    model = build_mlp_for_data(Zb, y_int, random_state=seed)
+    fit_with_convergence(model, Zb, y_int)
+    wrapper = _LabelDecoded(estimator=model)
+    wrapper.classes_ = classes
+    wrapper.estimator_ = model
+    wrapper._resampling_audit = audit
+    return wrapper
