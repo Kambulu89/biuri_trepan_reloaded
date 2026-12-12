@@ -63,7 +63,7 @@ def build() -> Dict[str, Any]:
                       "3": "BIURI-B1B4-v2/S3-opaque-and-track-M", "4": "BIURI-B1B4-v2/S4-factorial"},
         "unit_id_scheme": "{experiment_family_id}/{stage}/{dataset_id}/{seed}/{arm_id}",
         "architecture": {"statement": "Reloaded = Original + extensão ontológica", "equivalence_contract": "E1-E9 (docs/b1b4/07_CONTRATO_EQUIVALENCIA.md)",
-                         "equivalence_allowlist": [], "known_nonconformities": [{"id": "V1", "status": "open", "fix_phase": "1a"}, {"id": "V2", "status": "to_assess"}]},
+                         "equivalence_allowlist": [], "known_nonconformities": [{"id": "V1", "status": "fixed_verified", "fix_phase": "1a", "evidence": "docs/b1b4/13_RELATORIO_FASE1A.md"}, {"id": "V2", "status": "resolved_by_contract_v2.0_S0S3", "fix_phase": "1b", "evidence": "docs/b1b4/15_RELATORIO_FASE1B_V2.md (parte redundante corrigida) + docs/b1b4/07_CONTRATO_EQUIVALENCIA.md §9 (caso 4 = estado S3: porção Original ≡ Original isolado + tentativa auditada)"}]},
         "hierarchy": {"accuracy": "Accuracy_R_OWL > Accuracy_Original > Accuracy_C45", "fidelity": "Fidelity_R_OWL > Fidelity_Original",
                       "delta_accuracy": 0.0, "delta_fidelity": 0.0, "nu_fidelity_selection": 0.0, "comparison": "strict, unrounded",
                       "statuses": ["HIERARCHY_SATISFIED", "HIERARCHY_NOT_SATISFIED", "HIERARCHY_INFEASIBLE", "INSUFFICIENT_EVIDENCE"],
@@ -90,6 +90,12 @@ def build() -> Dict[str, Any]:
         "statistics": {"alpha": 0.05, "within_dataset": "Nadeau-Bengio corrected resampled t + paired bootstrap", "across_datasets": "one-sided Wilcoxon signed-rank + bootstrap CI over datasets",
                        "multiplicity": "Holm over {H1,H2,H3}", "equivalence": "TOST margin 0.01 (non-inferiority/no-effect only)", "H0": "exact equivalence R0=O"},
         "protocol_documents": {d: _sha(ROOT / "docs/b1b4" / d) for d in PROTOCOL_DOCS if (ROOT / "docs/b1b4" / d).exists()},
+        "freeze_preconditions_status": {
+            "datasets verified by inspection (EC1-EC8)": "PENDING: ficheiros a fornecer pelo responsável (UCI inacessível no ambiente de desenvolvimento)",
+            "ontologies authored, validated and hashed": "PENDING",
+            "V1 fixed + EQ tests green + golden anchor equal": "V1 fixed (Doc. 13); V2 resolvida pelo contrato EQ v2.0; tests/test_eq_reloaded_original.py 203 passed, 40 skipped em 0ad4b5a (Linux); a repetir no commit de congelamento",
+            "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6)",
+            "user approval of grids and margins (D-8)": "PENDING: aguarda decisão; nota: a definição de lambda_b1b aqui difere da do Doc. 10 §1 (clip simétrico, desvio 2λ/(1+λ))"},
         "freeze_preconditions": ["datasets verified by inspection (EC1-EC8)", "ontologies authored, validated and hashed", "V1 fixed + EQ tests green + golden anchor equal",
                                  "baseline hash drift resolved (D-13)", "user approval of grids and margins (D-8)"],
     }

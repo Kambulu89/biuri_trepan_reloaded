@@ -4,13 +4,16 @@
     "equivalence_contract": "E1-E9 (docs/b1b4/07_CONTRATO_EQUIVALENCIA.md)",
     "known_nonconformities": [
       {
+        "evidence": "docs/b1b4/13_RELATORIO_FASE1A.md",
         "fix_phase": "1a",
         "id": "V1",
-        "status": "open"
+        "status": "fixed_verified"
       },
       {
+        "evidence": "docs/b1b4/15_RELATORIO_FASE1B_V2.md (parte redundante corrigida) + docs/b1b4/07_CONTRATO_EQUIVALENCIA.md §9 (caso 4 = estado S3: porção Original ≡ Original isolado + tentativa auditada)",
+        "fix_phase": "1b",
         "id": "V2",
-        "status": "to_assess"
+        "status": "resolved_by_contract_v2.0_S0S3"
       }
     ],
     "statement": "Reloaded = Original + extensão ontológica"
@@ -236,6 +239,13 @@
     "baseline hash drift resolved (D-13)",
     "user approval of grids and margins (D-8)"
   ],
+  "freeze_preconditions_status": {
+    "V1 fixed + EQ tests green + golden anchor equal": "V1 fixed (Doc. 13); V2 resolvida pelo contrato EQ v2.0; tests/test_eq_reloaded_original.py 203 passed, 40 skipped em 0ad4b5a (Linux); a repetir no commit de congelamento",
+    "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6)",
+    "datasets verified by inspection (EC1-EC8)": "PENDING: ficheiros a fornecer pelo responsável (UCI inacessível no ambiente de desenvolvimento)",
+    "ontologies authored, validated and hashed": "PENDING",
+    "user approval of grids and margins (D-8)": "PENDING: aguarda decisão; nota: a definição de lambda_b1b aqui difere da do Doc. 10 §1 (clip simétrico, desvio 2λ/(1+λ))"
+  },
   "frozen": false,
   "grids": {
     "b1_variants": [
@@ -280,7 +290,7 @@
       "INSUFFICIENT_EVIDENCE"
     ]
   },
-  "manifest_sha256": "d9733152acdd0d060f27ef59ce977f215c3044ad7129a5bafd7558dad7e72cae",
+  "manifest_sha256": "235f7e96e2bd1e6513bbd819d5a9247a6948e63aec6e990940f75425ef947888",
   "manifest_version": "2-DRAFT",
   "ontology_protocol": {
     "doc": "docs/b1b4/09_AUTORIA_ONTOLOGIAS_E_CONGELAMENTO_OWL.md",
