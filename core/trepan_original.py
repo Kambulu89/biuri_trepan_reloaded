@@ -122,6 +122,40 @@ class ConstraintSet:
         return out
 
 
+_DISCRETE_FAST_PATH_OK: Optional[bool] = None
+
+
+def _fast_discrete_draw(rng, values, probabilities, n):
+    cdf = np.asarray(probabilities, dtype=np.float64).cumsum()
+    cdf /= cdf[-1]
+    return values[cdf.searchsorted(rng.random(n), side="right")]
+
+
+def _discrete_fast_path_verified() -> bool:
+    """Verificação de comportamento, uma vez por processo: o caminho rápido da amostragem discreta tem de dar exatamente o mesmo que
+    ``Generator.choice(p=...)`` (valores, tipo e estado do gerador a seguir) em sorteios fixos. Se uma versão do NumPy mudar o algoritmo
+    interno, devolve False e a amostragem volta a usar ``choice`` (resultado igual ao histórico em qualquer ambiente)."""
+    global _DISCRETE_FAST_PATH_OK
+    if _DISCRETE_FAST_PATH_OK is None:
+        ok = True
+        try:
+            for seed, k, n in ((0, 2, 7), (1, 5, 64), (2, 13, 501), (3, 1, 3)):
+                probe = np.random.default_rng(1000 + seed)
+                counts = probe.integers(1, 50, k).astype(float)
+                p = counts / counts.sum()
+                values = np.sort(probe.normal(size=k))
+                a, b = np.random.default_rng(seed), np.random.default_rng(seed)
+                ref = a.choice(values, size=n, replace=True, p=p)
+                got = _fast_discrete_draw(b, values, p, n)
+                if not (np.array_equal(ref, got) and ref.dtype == got.dtype and a.bit_generator.state == b.bit_generator.state):
+                    ok = False
+                    break
+        except Exception:  # noqa: BLE001 - qualquer surpresa desliga o caminho rápido
+            ok = False
+        _DISCRETE_FAST_PATH_OK = ok
+    return _DISCRETE_FAST_PATH_OK
+
+
 @dataclass
 class _FeatureDistribution:
     discrete: bool
@@ -175,14 +209,27 @@ class FeatureDistributionModel:
 
     def __getstate__(self):
         state = self.__dict__.copy()
-        for derived in ("_kde_random_state", "_gaussian_cache"):      # caches de desempenho: nunca entram em pickles/cópias persistidas
+        for derived in ("_kde_random_state", "_gaussian_cache", "_discrete_cdf_cache"):      # caches de desempenho: nunca entram em pickles/cópias persistidas
             state.pop(derived, None)
         return state
 
     def _sample_column(self, j: int, n: int) -> np.ndarray:
         spec = self.features_[j]
         if spec.discrete:
-            return self._rng.choice(spec.values, size=n, replace=True, p=spec.probabilities)
+            # Exatamente o algoritmo de ``Generator.choice(values, size=n, replace=True, p=p)`` (numpy ≥ 1.17): cdf = cumsum(p) / cdf[-1],
+            # u = random(n), índices = searchsorted(cdf, u, 'right'). Mesmos valores e mesmo consumo do gerador; a cdf é calculada uma vez
+            # por coluna em vez de em cada chamada (validações de ``choice`` são redundantes: p vem do próprio fit).
+            cdfs = getattr(self, "_discrete_cdf_cache", None)
+            if cdfs is None:
+                cdfs = self._discrete_cdf_cache = {}
+            if not _discrete_fast_path_verified():
+                return self._rng.choice(spec.values, size=n, replace=True, p=spec.probabilities)
+            cdf = cdfs.get(j)
+            if cdf is None:
+                cdf = np.asarray(spec.probabilities, dtype=np.float64).cumsum()
+                cdf /= cdf[-1]
+                cdfs[j] = cdf
+            return spec.values[cdf.searchsorted(self._rng.random(n), side="right")]
         # KernelDensity.sample aceita int/RandomState, não Generator em versões antigas.
         seed = int(self._rng.integers(0, np.iinfo(np.int32).max))
         rs = getattr(self, "_kde_random_state", None)
