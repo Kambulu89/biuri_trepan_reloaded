@@ -244,7 +244,7 @@
     "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6)",
     "datasets verified by inspection (EC1-EC8)": "PENDING: ficheiros a fornecer pelo responsável (UCI inacessível no ambiente de desenvolvimento)",
     "ontologies authored, validated and hashed": "PENDING",
-    "user approval of grids and margins (D-8)": "PENDING: aguarda decisão; nota: a definição de lambda_b1b aqui difere da do Doc. 10 §1 (clip simétrico, desvio 2λ/(1+λ))"
+    "user approval of grids and margins (D-8)": "APPROVED 2026-12-13: clip simétrico (Doc. 10 §1), delta=0, nu=0 com sensibilidade offline [0, 0.02]; teto de lambda decidido com a D-14"
   },
   "frozen": false,
   "grids": {
@@ -253,7 +253,7 @@
       "B_bounded",
       "C_normalised"
     ],
-    "grid_status": "PROPOSED; review in docs/b1b4/10_GRELHAS_MARGENS_CUSTO.md",
+    "grid_status": "APPROVED D-8 (2026-12-13): definição clip simétrica, variantes A/B/C, K=3; teto de lambda pendente da D-14",
     "inner_folds_K": 3,
     "lambda_b1b": [
       0.0,
@@ -263,7 +263,8 @@
       0.4,
       0.8
     ],
-    "lambda_b1b_definition": "score_i = s_i + min(m_i, lambda*s_i); max statistical shortfall = lambda/(1+lambda)",
+    "lambda_b1b_ceiling": "PENDING D-14: 0.80 (89 % de desvio máximo) só como extremo histórico ou teto prático 0.40",
+    "lambda_b1b_definition": "score_i = s_i + clip(m_i, -lambda*s_i, +lambda*s_i); max statistical deviation per node = 2*lambda/(1+lambda) (Doc. 10 §1)",
     "legacy_semantic_lambda": [
       0.0,
       0.5,
@@ -282,7 +283,18 @@
     ],
     "fidelity": "Fidelity_R_OWL > Fidelity_Original",
     "fidelity_loss_tolerance": "exploratory sensitivity only; never used to claim fidelity superiority",
+    "margins_status": "APPROVED D-8 (2026-12-13)",
     "nu_fidelity_selection": 0.0,
+    "nu_sensitivity_offline": {
+      "requires": "SelectionRecord com as métricas OOF de todos os candidatos",
+      "use": "sensibilidade reportada; nunca altera a seleção principal (nu=0)",
+      "values": [
+        0.0,
+        0.005,
+        0.01,
+        0.02
+      ]
+    },
     "statuses": [
       "HIERARCHY_SATISFIED",
       "HIERARCHY_NOT_SATISFIED",
@@ -290,7 +302,7 @@
       "INSUFFICIENT_EVIDENCE"
     ]
   },
-  "manifest_sha256": "235f7e96e2bd1e6513bbd819d5a9247a6948e63aec6e990940f75425ef947888",
+  "manifest_sha256": "cbf5502c18956d8e012a1e3304db2f98585019517719b91c2abcfbb1cbf65e5b",
   "manifest_version": "2-DRAFT",
   "ontology_protocol": {
     "doc": "docs/b1b4/09_AUTORIA_ONTOLOGIAS_E_CONGELAMENTO_OWL.md",
