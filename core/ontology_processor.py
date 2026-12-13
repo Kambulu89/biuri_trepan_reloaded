@@ -68,6 +68,7 @@ class OntologyProcessor:
         self.column_entity_map_: Dict[str, str] = {}
         self.category_matching_: Dict[str, Dict[str, Any]] = {}
         self.feature_audit_: List[Dict[str, Any]] = []
+        self.source_coherence_: Dict[str, float] = {}
         self.fit_row_count_: int = 0
         self.last_engineering_stats: Dict[str, Any] = {}
 
@@ -116,6 +117,9 @@ class OntologyProcessor:
         candidates.extend(self._fit_constraint_specs(train))
         candidates.extend(self._fit_categorical_specs(train))
         self.feature_specs_ = self._deduplicate_specs(train, candidates)
+        # Auditoria (não altera specs nem transform): coerência no TREINO, sem rótulos, das colunas de origem de cada feature
+        # derivada com ≥ 2 origens = média de |correlação de Pearson| entre pares. Usada só pelo protótipo B1 (flag no extrator).
+        self.source_coherence_ = self._source_coherence(train, self.feature_specs_)
         self.output_features_ = feature_cols + [spec["name"] for spec in self.feature_specs_]
         if len(set(self.output_features_)) != len(self.output_features_):
             raise OntologySchemaError("Enriquecimento produziu nomes de features duplicados.")
@@ -167,6 +171,22 @@ class OntologyProcessor:
         if log:
             self.log_feature_engineering_summary(self.last_engineering_stats)
         return self
+
+    @staticmethod
+    def _source_coherence(train: pd.DataFrame, specs: Sequence[Dict[str, Any]]) -> Dict[str, float]:
+        out: Dict[str, float] = {}
+        for spec in specs:
+            sources = [c for c in (spec.get("sources") or []) if c in train.columns]
+            if len(sources) < 2:
+                continue
+            values = train.loc[:, sources].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+            if not np.isfinite(values).all() or (values.std(axis=0) <= 1e-12).any():
+                out[str(spec["name"])] = 0.0
+                continue
+            corr = np.abs(np.corrcoef(values.T))
+            upper = corr[np.triu_indices(len(sources), 1)]
+            out[str(spec["name"])] = float(np.nan_to_num(upper).mean())
+        return out
 
     def merge_semantic_validation_audit(self, semantic_report: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Combina proveniência OWL (fit) com efeito/estabilidade OOF (gate).
