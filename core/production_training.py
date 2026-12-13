@@ -458,7 +458,7 @@ def train_production_dataframe(
         'dataset_sha256':_hash_dataframe(clean),'owl_sha256':_sha256_file(owl_path),
         'python':platform.python_version(),'numpy':np.__version__,'pandas':pd.__version__,
         'numeric_environment':numeric_environment_report(),
-        'oracle_builder':oracle_builder,'oracle_resampling':getattr(mlp,'_resampling_audit',None),
+        'oracle_builder':oracle_builder,'oracle_resampling':getattr(mlp,'_resampling_audit',None) or getattr(getattr(mlp,'estimator_',None),'_resampling_audit',None),
         'train_rows':len(tr),'test_rows':len(te),'test_used_for_selection':False,
         'tree_runtime_policy':'historical_trepan_only_no_cart',
         'reloaded_feature_space':reloaded_space['space'],'reloaded_mode':reloaded_mode,
