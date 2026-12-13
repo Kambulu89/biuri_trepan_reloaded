@@ -1,6 +1,12 @@
-# D-14 — proposta de orçamento exequível em 4 núcleos (para aprovação antes do congelamento do v2)
+# D-14 — orçamento exequível em 4 núcleos (aprovado; ressalva: aceleração exata antes do congelamento do v2)
 
-Estado: **PROPOSTA**. Nada aqui foi ajustado com resultados confirmatórios (nenhum dataset confirmatório foi ainda carregado).
+Estado: **APROVADA pelo responsável em 2026-12-13** (teto n ≤ 5 000 com subamostragem estratificada determinística por SHA-256 nos 6 datasets
+maiores; λ ≤ 0,40, com 0,80 só como extremo histórico; seleção completa só em R6/R7, controlos herdam a configuração; faseamento: 6 pequenos
+primeiro, depois os 6 com teto). Nada aqui foi ajustado com resultados confirmatórios (nenhum dataset confirmatório foi ainda carregado).
+
+**Ressalva operacional obrigatória (decisão do responsável):** implementar e validar a **aceleração exata do tuning** (prova de equivalência por
+unidade) logo a seguir e **antes de congelar o v2**. Se, depois da aceleração e do lote dos 6 pequenos, o lote grande continuar acima de um orçamento
+realista, o teto pode baixar de 5 000 para **3 000** linhas, **antes** do congelamento final do v2 (nunca depois de ver resultados do lote grande).
 Decisão do responsável (2026-12-13): combinar (1) aceleração exata do tuning, (2) teto global agnóstico de dimensão por subamostragem
 estratificada determinística pré-registada e (3) faseamento retomável com seleção completa só nos braços principais.
 
@@ -56,7 +62,7 @@ vehicle 8 / 9 · banknote 13 / 21 · car 16 / 32 · steel 18 / 40 · rice 36 / 1
   unidade como `resource_limit_exceeded` e nunca muda a configuração científica para terminar.
 - Antes do Estágio 1a: medir **uma unidade por dataset** (semente 1) só para custo, sem ler métricas, e rever esta estimativa.
 
-## 3. O que fica por decidir
-1. Aprovar o teto **n ≤ 5 000** (ou 10 000: ~685 / 4 830 CPU-h) e a regra de subamostragem.
-2. Aprovar o teto de **λ = 0,40** (λ = 0,80 só histórico).
-3. Aprovar a herança da configuração pelos controlos.
+## 3. Decisões
+1. Teto **n ≤ 5 000** e regra de subamostragem: aprovados (pode baixar para 3 000 antes do congelamento, ver ressalva).
+2. Teto de **λ = 0,40** (λ = 0,80 só histórico): aprovado.
+3. Herança da configuração pelos controlos: aprovada (limitação declarada).
