@@ -22,6 +22,9 @@ from core.data_contract import build_data_contract
 from core.preprocessing import DataPreprocessor
 from core.mlp_factory import build_mlp_for_data
 from core.scientific_experiment_contract import freeze_oracle, oracle_id_of, OracleContractViolation, ORACLE_BUILDERS
+from core.mlp_balanced import build_factory_balanced
+# Braço separado (não substitui o 'factory' de referência): MLP de produção com reamostragem equilibrada do treino (≥ 3:1).
+ORACLE_BUILDERS.setdefault('factory_balanced', build_factory_balanced)
 from core.mlp_convergence import fit_with_convergence, extract_mlp_convergence
 from core.c45_j48_tree import C45Classifier
 from core.evaluation_protocol import classification_metrics
@@ -452,6 +455,7 @@ def train_production_dataframe(
         'dataset_sha256':_hash_dataframe(clean),'owl_sha256':_sha256_file(owl_path),
         'python':platform.python_version(),'numpy':np.__version__,'pandas':pd.__version__,
         'numeric_environment':numeric_environment_report(),
+        'oracle_builder':oracle_builder,'oracle_resampling':getattr(mlp,'_resampling_audit',None),
         'train_rows':len(tr),'test_rows':len(te),'test_used_for_selection':False,
         'tree_runtime_policy':'historical_trepan_only_no_cart',
         'reloaded_feature_space':reloaded_space['space'],'reloaded_mode':reloaded_mode,

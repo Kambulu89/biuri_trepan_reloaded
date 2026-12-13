@@ -38,7 +38,8 @@ def test_default_is_off_and_kwargs_match_previous_behaviour():
     assert ns.semantic_enrichment is False
     kw = cli.production_kwargs(ns)
     assert kw["semantic_enrichment"] is None and kw["semantic_attribution"] is None
-    assert set(kw) == {"target", "out_dir", "seed", "owl_path", "require_reasoner", "semantic_attribution", "semantic_enrichment"}
+    assert set(kw) == {"target", "out_dir", "seed", "owl_path", "require_reasoner", "semantic_attribution", "semantic_enrichment", "oracle_builder"}
+    assert kw["oracle_builder"] == "factory"                     # oráculo de referência por omissão
 
 
 def test_flag_passes_default_enrichment_config():
