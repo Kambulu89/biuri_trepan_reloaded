@@ -610,8 +610,42 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         if counters is not None:
             counters[name] = counters.get(name, 0) + int(amount)
 
+    def _mofn_mask(self, test: MofNTest, X: np.ndarray) -> np.ndarray:
+        """``test.evaluate(X)``; durante ``_best_mofn`` (mesmo objeto ``X``) usa máscaras de literais e votos em cache: os votos de um
+        teste são os do teste base mais a máscara do literal novo (mesmas contagens inteiras ⇒ mesma máscara booleana)."""
+        cache = getattr(self, "_mofn_cache_", None)
+        if cache is None or cache["X"] is not X:
+            return test.evaluate(X)
+        masks = cache["masks"]
+        hit = masks.get(test)
+        if hit is not None:
+            return hit
+        if not test.literals or (test.m == 1 and len(test.literals) == 1):
+            out = test.evaluate(X)
+        else:
+            votes = self._mofn_votes(test.literals, X, cache)
+            out = votes >= test.m
+        masks[test] = out
+        return out
+
+    def _mofn_votes(self, literals: Tuple["Literal", ...], X: np.ndarray, cache: dict) -> np.ndarray:
+        votes = cache["votes"].get(literals)
+        if votes is not None:
+            return votes
+        lit_masks = cache["literals"]
+        last = literals[-1]
+        lm = lit_masks.get(last)
+        if lm is None:
+            lm = lit_masks[last] = last.evaluate(X)
+        if len(literals) == 1:
+            votes = lm.astype(np.int64)
+        else:
+            votes = self._mofn_votes(literals[:-1], X, cache) + lm
+        cache["votes"][literals] = votes
+        return votes
+
     def _partition_significantly_different(self, base: MofNTest, candidate: MofNTest, X: np.ndarray) -> bool:
-        a = base.evaluate(X); b = candidate.evaluate(X)
+        a = self._mofn_mask(base, X); b = self._mofn_mask(candidate, X)
         table = np.asarray([
             [np.sum(~a & ~b), np.sum(~a & b)],
             [np.sum(a & ~b), np.sum(a & b)],
@@ -625,6 +659,17 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
             return not np.array_equal(a, b)
 
     def _best_mofn(self, X: np.ndarray, y: np.ndarray) -> Optional[tuple[MofNTest, float]]:
+        previous = getattr(self, "_mofn_cache_", None)
+        self._mofn_cache_ = {"X": X, "masks": {}, "votes": {}, "literals": {}}
+        try:
+            return self._best_mofn_search(X, y)
+        finally:
+            if previous is None:
+                self.__dict__.pop("_mofn_cache_", None)        # nenhum estado de procura fica no objeto (pickles/cópias iguais a antes)
+            else:
+                self._mofn_cache_ = previous
+
+    def _best_mofn_search(self, X: np.ndarray, y: np.ndarray) -> Optional[tuple[MofNTest, float]]:
         ranked = self._candidate_literals(X, y)
         if not ranked:
             return None
@@ -652,7 +697,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
                         if not self._partition_significantly_different(test, cand, X):
                             self._count("mofn_rejected_not_distinct")
                             continue
-                        mask = cand.evaluate(X)
+                        mask = self._mofn_mask(cand, X)
                         if mask.sum() < self.min_samples_leaf or (~mask).sum() < self.min_samples_leaf:
                             self._count("mofn_rejected_min_samples_leaf")
                             continue
