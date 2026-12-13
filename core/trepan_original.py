@@ -331,10 +331,18 @@ def _class_codes(y: np.ndarray, classes: np.ndarray):
 
 
 def _information_gain(y: np.ndarray, mask: np.ndarray, classes: np.ndarray) -> float:
-    if len(y) == 0 or not np.any(mask) or np.all(mask):
+    if len(y) == 0:
         return 0.0
     mask_arr = mask
-    if getattr(mask_arr, "dtype", None) != np.bool_ or len(mask_arr) != len(y):
+    fast_mask = getattr(mask_arr, "dtype", None) == np.bool_ and getattr(mask_arr, "ndim", 0) == 1 and len(mask_arr) == len(y)
+    if fast_mask:
+        # Máscara booleana 1-D: uma só contagem decide «nenhum/todos» (igual a not any / all) e é reutilizada abaixo.
+        n_left = int(np.count_nonzero(mask_arr))
+        if n_left == 0 or n_left == len(mask_arr):
+            return 0.0
+    else:
+        if not np.any(mask) or np.all(mask):
+            return 0.0
         return _information_gain_legacy(y, mask, classes)
     cache = _class_codes(y, classes)
     if cache is None:
@@ -343,7 +351,6 @@ def _information_gain(y: np.ndarray, mask: np.ndarray, classes: np.ndarray) -> f
     k = len(cache["counts"])
     left = np.bincount(cache["codes"][mask_arr], minlength=k).astype(float)
     right = cache["counts"] - left
-    n_left = int(np.count_nonzero(mask_arr))
     memo = cache["entropy_memo"]                      # o mesmo vetor de contagens (p.ex. máscaras complementares) → mesma entropia
     key_l, key_r = left.tobytes(), right.tobytes()
     h_left = memo.get(key_l)
