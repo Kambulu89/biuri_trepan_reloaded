@@ -21,6 +21,7 @@ from sklearn.model_selection import train_test_split
 from core.data_contract import build_data_contract
 from core.preprocessing import DataPreprocessor
 from core.mlp_factory import build_mlp_for_data
+from core.mlp_labels import factory_builder, fit_text_label_safe
 from core.scientific_experiment_contract import freeze_oracle, oracle_id_of, OracleContractViolation, ORACLE_BUILDERS
 from core.mlp_convergence import fit_with_convergence, extract_mlp_convergence
 from core.c45_j48_tree import C45Classifier
@@ -225,11 +226,13 @@ def train_production_dataframe(
     Ztr,Zte=pre.transform(Xtr),pre.transform(Xte); model_names=list(map(str,pre.get_feature_names_out()))
     model_names_original=list(model_names)
     # Construtor do MLP registado no contrato científico ('factory' = produção; 'robust' = caminho robusto usado pela GUI).
+    # Rótulos de texto (CSV sem ordem declarada): treino com códigos e rótulos expostos pelo invólucro (core/mlp_labels.py);
+    # com rótulos numéricos a chamada é exatamente a de antes.
     if oracle_builder=='factory':
-        mlp=build_mlp_for_data(Ztr,ytr,random_state=seed); fit_with_convergence(mlp,Ztr,ytr)
+        mlp=fit_text_label_safe(factory_builder,Ztr,ytr,seed)
     else:
         if oracle_builder not in ORACLE_BUILDERS: raise ValueError(f"oracle_builder desconhecido: {oracle_builder!r}")
-        mlp=ORACLE_BUILDERS[oracle_builder](Ztr,ytr,seed)
+        mlp=fit_text_label_safe(ORACLE_BUILDERS[oracle_builder],Ztr,ytr,seed)
     health=oracle_health_gate(mlp,Ztr,ytr,random_state=seed)
     c45=C45Classifier(random_state=seed).fit(Xtr.to_numpy(dtype=object),ytr)
 
