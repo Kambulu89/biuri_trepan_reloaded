@@ -51,7 +51,8 @@ def train_dataset(df:pd.DataFrame,*,target,seed:int=42,out:Optional[str|Path]=No
     Xtr,Xte=X.iloc[tr].copy(),X.iloc[te].copy(); ytr,yte=y[tr],y[te]
     pre=DataPreprocessor(contract,scale_numeric=False).fit(Xtr,ytr)
     Ztr,Zte=pre.transform(Xtr),pre.transform(Xte)
-    mlp=build_mlp_for_data(Ztr,ytr,random_state=seed); fit_with_convergence(mlp,Ztr,ytr)
+    from core.mlp_labels import factory_builder, fit_text_label_safe
+    mlp=fit_text_label_safe(factory_builder,Ztr,ytr,seed)   # rótulos de texto: códigos + invólucro; numéricos: igual a antes
     signal=signal_capacity_audit(mlp,Ztr,ytr,margin=.02,cv_folds=3,random_state=seed)
     if require_signal and not signal['capable']: raise InsufficientSignalError('O oráculo MLP não superou o baseline maioritário na validação interna.')
     # C4.5-Nativo vê apenas atributos originais, nunca onto_*.
