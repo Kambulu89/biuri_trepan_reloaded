@@ -1,0 +1,21 @@
+CPU-horas (12 datasets × 10 sementes; dividir por 4 núcleos para horas de relógio; ANTES de qualquer aceleração exata)
+cenário                                                     otimista  pessimista
+Doc. 10 A: sem teto, G=8, 5 braços selecionam                   2628       42281
+sem teto, G=7 (λ≤0,40), só R6/R7 selecionam                     1169       18959
+teto n≤10 000, G=7, só R6/R7 selecionam                          685        4830
+teto n≤5 000, G=7, só R6/R7 selecionam                           419        1746
+teto n≤5 000, G=8 (com λ=0,80), só R6/R7                         459        1905
+
+Por dataset (teto 5 000, G=7, só R6/R7; CPU-horas para 10 sementes, otimista / pessimista):
+  car_evaluation                         n=  1728 n_treino=  1296    16.3 /    32.2
+  banknote_authentication                n=  1372 n_treino=  1029    13.0 /    21.2
+  spambase                               n=  4601 n_treino=  3451    43.5 /   189.3
+  statlog_vehicle_silhouettes            n=   846 n_treino=   634     8.0 /     8.9
+  online_shoppers_purchasing_intention   n= 12330 n_treino=  3750    47.3 /   220.1
+  dry_bean                               n= 13611 n_treino=  3750    47.3 /   220.1
+  steel_plates_faults                    n=  1941 n_treino=  1456    18.4 /    39.7
+  mushroom                               n=  8124 n_treino=  3750    47.3 /   220.1
+  bank_marketing                         n= 45211 n_treino=  3750    47.3 /   220.1
+  rice_cammeo_osmancik                   n=  3810 n_treino=  2858    36.0 /   134.5
+  phishing_websites                      n= 11055 n_treino=  3750    47.3 /   220.1
+  magic_gamma_telescope                  n= 19020 n_treino=  3750    47.3 /   220.1
