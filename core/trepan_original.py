@@ -32,8 +32,9 @@ from sklearn.neighbors import KernelDensity
 
 try:  # scipy é dependência transitiva do scikit-learn
     from scipy.stats import chi2_contingency, ks_2samp
+    from scipy import special as _scipy_special
 except Exception:  # pragma: no cover - fallback conservador
-    chi2_contingency = ks_2samp = None
+    chi2_contingency = ks_2samp = _scipy_special = None
 
 
 class StopReason:
@@ -120,6 +121,53 @@ class ConstraintSet:
                 lit = test.literals[0]
                 out.append(lit if outcome else lit.negate())
         return out
+
+
+_CHI2_FAST_PATH_OK: Optional[bool] = None
+
+
+def _chi2_2x2_pvalue(table) -> float:
+    """p-valor de ``chi2_contingency(table, correction=False)`` para uma tabela 2×2, pelos mesmos passos do scipy 1.15
+    (frequências esperadas pelas margens, verificação das somas, soma de (obs−esp)²/esp, ``special.chdtrc(1, ·)``), sem o
+    overhead de validação/broadcasting. Lança ``ValueError`` exatamente nos casos em que o scipy lança."""
+    observed = np.asarray(table, dtype=np.float64)
+    m0 = np.sum(observed, axis=1, keepdims=True)
+    m1 = np.sum(observed, axis=0, keepdims=True)
+    expected = m0 * m1 / observed.sum() ** 1
+    if np.any(expected == 0):
+        raise ValueError("tabela de frequências esperadas com zero")
+    rtol = np.finfo(np.float64).eps ** 0.5
+    s_obs, s_exp = np.sum(observed), np.sum(expected)
+    if abs(s_obs - s_exp) / min(s_obs, s_exp) > rtol:
+        raise ValueError("somas observada/esperada diferentes")
+    stat = np.sum((observed - expected) ** 2 / expected)
+    return _scipy_special.chdtrc(1, stat)
+
+
+def _chi2_fast_path_verified() -> bool:
+    """Uma vez por processo: o caminho rápido tem de dar o mesmo p-valor (bit a bit) e os mesmos erros que ``chi2_contingency``
+    em tabelas fixas; caso contrário (outra versão do scipy) usa-se sempre ``chi2_contingency``."""
+    global _CHI2_FAST_PATH_OK
+    if _CHI2_FAST_PATH_OK is None:
+        ok = chi2_contingency is not None and _scipy_special is not None
+        probes = ([[1, 2], [3, 4]], [[10, 0], [3, 7]], [[0, 5], [0, 9]], [[120, 37], [5, 2210]], [[2, 49999], [1, 31234]], [[6, 6], [6, 6]])
+        for t in probes if ok else ():
+            t = np.asarray(t, dtype=float)
+            try:
+                ref = ("ok", float(chi2_contingency(t, correction=False)[1]))
+            except ValueError:
+                ref = ("erro",)
+            try:
+                got = ("ok", float(_chi2_2x2_pvalue(t)))
+            except ValueError:
+                got = ("erro",)
+            except Exception:  # noqa: BLE001
+                got = ("falha",)
+            if got != ref:
+                ok = False
+                break
+        _CHI2_FAST_PATH_OK = bool(ok)
+    return _CHI2_FAST_PATH_OK
 
 
 _DISCRETE_FAST_PATH_OK: Optional[bool] = None
@@ -653,7 +701,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         if chi2_contingency is None or np.any(table.sum(axis=0) == 0) or np.any(table.sum(axis=1) == 0):
             return not np.array_equal(a, b)
         try:
-            _, p, _, _ = chi2_contingency(table, correction=False)
+            p = _chi2_2x2_pvalue(table) if _chi2_fast_path_verified() else chi2_contingency(table, correction=False)[1]
             return bool(p < self.mofn_alpha)
         except ValueError:
             return not np.array_equal(a, b)
