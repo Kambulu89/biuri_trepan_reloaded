@@ -97,3 +97,18 @@ Execução: as mesmas 5 unidades do relatório anterior (iris 42/7, wine 42/7, b
 | B4 (P10) | Limites físicos restringem a amostragem de consultas | Nenhuma consulta fora do domínio; efeito na fidelidade medido | parcial: `OntologySemanticGraph.domain_constraints` é usado pelo Reloaded histórico; falta medir a cobertura e o efeito |
 
 O plano põe todos os B «sob manifest v2»: dependem da decisão da secção 4.
+
+## 6. Alteração posterior ao A1: aceleração exata do tuning (PR #43, D-14)
+
+Quatro otimizações exatas em `core/trepan_original.py` (ficheiro congelado no v1), a pedido da D-14, antes do congelamento do v2:
+
+| Versão | SHA-256 de `core/trepan_original.py` |
+|---|---|
+| manifest v1 (`5788562`) | `fc57a1487fd6657923e76acb7d564e01c855b20ac19c045e7fd46bd78859f931` |
+| `main` `bb2a3c6`/`bee2a76` (referência do A1) | `5a4cf0d0bb75be6503a434cd0337c0413ac415cf13b57fc1359660111c0a5e7b` |
+| `perf/opt4-chi2` `805d2b7` (PR #43) | `a65c710680e0cc091e95fea0da0cdc2021a4278941945e4d71858a41382c0c6b` |
+
+Equivalência contra `bee2a76`, com tolerância 0, para cada otimização isolada e para o conjunto: as 5 unidades do A1 (30 pares unidade × braço e
+configuração do tuning), `digits`/42 e um sintético de 4 000 linhas (previsões e todos os campos dos 6 braços); mais as duas unidades medidas sem carga
+no passo 4. Testes: `tests/test_perf_exact_*.py`. Como `bee2a76` é igual ao v1 nas unidades do A1 (secção 4b), a cadeia v1 → `bee2a76` → `805d2b7` é
+exata nessas unidades. O rascunho v2 é regenerado com o hash novo (`code_freeze.files`). Ganho: `D14_PROPOSTA_ORCAMENTO.md` §4.

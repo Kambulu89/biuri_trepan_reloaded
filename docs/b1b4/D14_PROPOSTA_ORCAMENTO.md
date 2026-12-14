@@ -66,3 +66,35 @@ vehicle 8 / 9 · banknote 13 / 21 · car 16 / 32 · steel 18 / 40 · rice 36 / 1
 1. Teto **n ≤ 5 000** e regra de subamostragem: aprovados (pode baixar para 3 000 antes do congelamento, ver ressalva).
 2. Teto de **λ = 0,40** (λ = 0,80 só histórico): aprovado.
 3. Herança da configuração pelos controlos: aprovada (limitação declarada).
+
+## 4. Revisão depois da aceleração exata (passo 4, 2026-12-14)
+
+Medição **sem carga paralela**, uma execução de cada vez, mesma máquina: `main` `bee2a76` contra `perf/opt4-chi2` `805d2b7` (PR #43).
+Resultados das duas versões iguais com tolerância 0 nas duas unidades. Cálculo: `D14_revisao_aceleracao.txt`.
+
+| Unidade | Tuning | Árvore Reloaded + OWL | Unidade completa |
+|---|---|---|---|
+| `digits`/42 (n_treino 1 347, p 64) | 2 835 → 2 171 s (−23 %) | 148,0 → 138,8 s (−6 %) | 3 168 → 2 470 s (−22 %) |
+| sintético 4 000 (n_treino 3 000, p 16) | 691 → 512 s (−26 %) | 24,5 → 16,3 s (−33 %) | 760 → 558 s (−27 %) |
+
+**Estimativa revista** (fatores conservadores: tuning ×0,766, árvores ×0,938), 12 datasets × 10 sementes, |G| = 7, seleção só em R6/R7:
+
+| Teto | Antes (CPU-h otim. / pess.) | Com aceleração (CPU-h) | Relógio em 4 núcleos |
+|---|---|---|---|
+| n ≤ 5 000 | 419 / 1 746 | **383 / 1 605** | 96–401 h |
+| n ≤ 3 000 | 283 / 800 | **258 / 733** | 65–183 h |
+| Lote pequeno (6 datasets com n ≤ 5 000), com aceleração | — | **124 / 391** | 31–98 h |
+
+**O que o modelo assume (resposta à pergunta do responsável):**
+- O **tuning estrutural** conta **uma vez por unidade** e é partilhado pelos braços C–F, como faz o runner. O **MLP/oráculo** é treinado uma vez por
+  unidade e partilhado (nem entra no custo). Não há repetição destes dois.
+- **Sobrestima** em dois pontos: todas as árvores são avaliadas ao custo do Reloaded + OWL (no breast_cancer, 46,4 s contra 2,5 s do Original), e não
+  se desconta a memoização de candidatos idênticos (o λ = 0 repete o ranking estatístico).
+- O que domina é a **seleção** (K × |G| ajustes do Reloaded por braço selecionado), onde a aceleração rende menos (−6 % no `digits`): por isso a
+  estimativa só baixa ~9 %.
+
+**Calibração:** o modelo (escala só em n, a partir do breast_cancer) erra muito nas duas direções: tuning do `digits` medido 2 835 s contra
+832–1 640 s previstos (p = 64 pesa); sintético medido 691 s contra 1 852–5 859 s previstos (árvores pequenas). Além disso, a mesma unidade do `digits`
+com o mesmo código demorou 1 870 s numa sessão e 3 168 s noutra (variação da máquina na nuvem): os **rácios** entre versões são fiáveis, os
+**tempos absolutos** não. Conclusão: a decisão 5 000 vs 3 000 deve usar a medição de **uma unidade por dataset confirmatório** (só custo, sem ler
+métricas), já prevista no §2.4, e não este modelo.
