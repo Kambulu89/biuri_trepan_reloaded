@@ -12,6 +12,11 @@ from matplotlib.figure import Figure
 from core.metrics_view_model import claim_banner
 
 
+def _pct(value):
+    """Percentagem para apresentação; None (métrica não calculada) aparece como N/D."""
+    return "N/D" if value is None else f"{float(value):.1f}%"
+
+
 def display_model_name(name):
     """Rótulo mostrado ao utilizador (apenas visual): «C4.5-Nativo» aparece como «C4.5». As chaves internas dos dados não mudam."""
     return str(name).replace('C4.5-Nativo', 'C4.5')
@@ -200,6 +205,31 @@ class MetricsVisualizer(QWidget):
         dialog.setLayout(layout)
         dialog.exec()
 
+    def _draw_balanced_macro_panel(self, ax, model_names, ax_ref=None):
+        """Painel complementar: Balanced Accuracy e Macro-F1 por modelo, nas mesmas posições do painel de Precision.
+        Só apresentação: os valores vêm de ``models_data``; uma métrica não calculada aparece como «N/D» (sem barra)."""
+        width = 0.38
+        colors = {"Balanced Accuracy": "#4C72B0", "Macro-F1": "#DD8452"}
+        for k, (label, key) in enumerate((("Balanced Accuracy", "balanced_accuracy"), ("Macro-F1", "macro_f1"))):
+            offset = (k - 0.5) * width
+            for i, name in enumerate(model_names):
+                value = self.models_data.get(name, {}).get(key)
+                x = i + offset
+                if value is None:
+                    ax.text(x, 2, "N/D", ha="center", va="bottom", fontsize=8, color="#555555")
+                    continue
+                ax.bar(x, float(value), width=width, color=colors[label], edgecolor="black", linewidth=1.0)
+                ax.text(x, float(value) + 1, f"{float(value):.1f}%", ha="center", va="bottom", fontsize=8, fontweight="bold")
+        # Sem legenda (decisão anterior do projeto): a cor de cada métrica vai no próprio título.
+        ax.set_title("Balanced Accuracy (azul, à esquerda) e Macro-F1 (laranja, à direita)", fontsize=12, fontweight="bold")
+        ax.set_ylabel("(%)")
+        ax.set_ylim(0, 110)
+        ax.set_facecolor("#F5F5F5")
+        ax.set_xticks(range(len(model_names)))
+        ax.set_xticklabels([display_model_name(n) for n in model_names], rotation=0, ha="center")
+        if ax_ref is not None and model_names:
+            ax.set_xlim(ax_ref.get_xlim())
+
     def _download_chart_image(self, chart_widget, parent=None):
         """Guarda EXATAMENTE a figura mostrada (só exporta; não recalcula nem altera métricas)."""
         figure = getattr(chart_widget, 'figure', None)
@@ -302,7 +332,7 @@ class MetricsVisualizer(QWidget):
         
         bar_width = 0.8
         
-        ax1 = fig.add_subplot(2, 1, 1)
+        ax1 = fig.add_subplot(3, 1, 1)
         if precision_models:
             x_pos1 = np.arange(len(precision_models))
             bars1 = ax1.bar(x_pos1, precision_values, width=bar_width, color=precision_colors_list, 
@@ -333,7 +363,10 @@ class MetricsVisualizer(QWidget):
                     ha='center', va='bottom', fontweight='bold', color='black', fontsize=9
                 )
         
-        ax2 = fig.add_subplot(2, 1, 2)
+        ax_bm = fig.add_subplot(3, 1, 2)
+        self._draw_balanced_macro_panel(ax_bm, precision_models, ax1)
+
+        ax2 = fig.add_subplot(3, 1, 3)
         if fidelity_models:
             # Mantém os TREPAN alinhados com as respetivas posições no gráfico
             # superior, deixando explícito que MLP e C4.5 não têm barras de
@@ -470,9 +503,9 @@ As fidelidades só são comparadas diretamente quando usam a mesma referência d
         card_frame.setLineWidth(2)
         
         accuracy = data.get('accuracy') if data.get('accuracy') is not None else data['precision']
-        balanced = data.get('balanced_accuracy') if data.get('balanced_accuracy') is not None else accuracy
-        macro_f1 = data.get('macro_f1') if data.get('macro_f1') is not None else accuracy
-        available = [accuracy, balanced, macro_f1]
+        balanced = data.get('balanced_accuracy')          # None = não calculada (mostrada como N/D, nunca substituída pela accuracy)
+        macro_f1 = data.get('macro_f1')
+        available = [v for v in (accuracy, balanced, macro_f1) if v is not None]
         if data.get('fidelity') is not None and data.get('fidelity') > 0:
             available.append(data['fidelity'])
         avg_score = float(np.mean(available))
@@ -497,7 +530,7 @@ As fidelidades só são comparadas diretamente quando usam a mesma referência d
         metrics_layout = QHBoxLayout()
         
         precision_label = QLabel(
-            f"Precision: {data['precision']:.1f}%  |  Recall/BA: {balanced:.1f}%  |  Macro-F1: {macro_f1:.1f}%  |  Exatidão(auditoria): {accuracy:.1f}%"
+            f"Precision: {data['precision']:.1f}%  |  Recall/BA: {_pct(balanced)}  |  Macro-F1: {_pct(macro_f1)}  |  Exatidão(auditoria): {accuracy:.1f}%"
         )
         precision_label.setFont(QFont("Arial", 12))
         precision_label.setStyleSheet("color: white;")

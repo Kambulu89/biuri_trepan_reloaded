@@ -811,8 +811,9 @@ class MetricsComparisonWidget(QWidget):
                 fid_val,
                 accuracy=accuracy_val,
                 sample_size=n_samples,
-                balanced_accuracy=(prec_data.get('balanced_accuracy') or 0) * 100,
-                macro_f1=(prec_data.get('f1_macro') or 0) * 100,
+                # Métrica em falta fica None (N/D), nunca 0 %: um 0 seria lido como valor medido.
+                balanced_accuracy=(prec_data['balanced_accuracy'] * 100 if prec_data.get('balanced_accuracy') is not None else None),
+                macro_f1=(prec_data['f1_macro'] * 100 if prec_data.get('f1_macro') is not None else None),
                 fidelity_kind=fid_kind,
                 oracle=(fidelity.get(fid_key) or {}).get('fidelity_reference') if fid_key else 'rótulo real',
                 feature_space=(fidelity.get(fid_key) or {}).get('feature_space', 'original') if fid_key else 'original',
