@@ -1,6 +1,7 @@
 # v3.1 — pré-registo da ablação curta em DEV
 
-Estado: **RASCUNHO para aprovação** (2026-12-14). Escrito antes de qualquer execução com a v3.1 ligada. Nada é corrido sem aprovação.
+Estado: **APROVADO** pelo utilizador (2026-12-14), antes de qualquer execução com a v3.1 ligada. Rascunho original: commit 0348445; as
+alterações desde então limitam-se às decisões do utilizador (secção 6) e a uma nota de interpretação (secção 7) — nenhuma depende de resultados.
 Base de código: `main` com #46 (λ por nó), #47 (GUI) e #48 (ganho híbrido). Manifest efetivo: v1. DEV já observado ⇒ **descritivo, nunca confirmatório**.
 
 ## 1. Pergunta
@@ -50,3 +51,21 @@ Custo: medir primeiro uma unidade por dataset (só tempo); estimativa grosseira 
 - Estados `observed_only` (DEV). Nenhuma superioridade se declara daqui; um ganho observado só justifica a confirmação com 5 réplicas e, depois, a
   campanha confirmatória da D-14.
 - **Proibido:** mudar braços, constantes, unidades ou leitura depois de ver resultados.
+
+## 6. Decisões do utilizador na aprovação (vinculativas)
+
+1. **B1 fora desta ablação** (testado depois, na GUI, onde vive o peso das `onto_*` por conteúdo).
+2. **γ = 0,7** para o `depth_decay`.
+3. **Critério primário estrito mantido** (secção 5: accuracy **e** fidelidade em conjunto, e `R_soft v3.1` > `R_soft v3.1 perm`), mas a tabela final
+   reporta **sempre lado a lado** balanced accuracy, macro-F1, nós e profundidade (leitura secundária transparente; não decide).
+4. **n₀ = S_min** (`hybrid_gain_n0=None` ⇒ `effective_min_sample_`), η₀ ∈ {0,5; 1,0}.
+5. Ordem: medir primeiro **1 unidade por dataset** (só tempo, semente 42) e comparar com a estimativa de 8–15 CPU-h antes de lançar as 20 unidades.
+
+## 7. Nota de interpretação (antes de qualquer resultado)
+
+«O mesmo modelo com λ = 0» na porta (secção 2) lê-se literalmente: o **mesmo** braço R_soft (mesma representação enriquecida, projetor, oráculo,
+η₀, n₀ e estrutura) com `semantic_lambda = 0`, i.e. só o contributo semântico do score/λ desligado. A equivalência `λ₀ = 0 ⇒ R_soft ≡ O_soft`
+(contrato testado em `tests/test_v31_hybrid_gain.py`) vale **no mesmo espaço de features**; como o R_soft (tal como o braço E) vive no espaço
+enriquecido, o modelo de λ = 0 da porta não é o braço `O_soft` (espaço original). O contraste `R_soft v3.1 − O_soft` da secção 4 mede o ganho
+ontológico total (representação + score); a porta só decide λ. Implementação: `validation/benchmark/run_v31.py` (consultas da porta contabilizadas
+no FrozenOracle em âmbitos `gate::…`; unidade falha se algum braço pré-registado não correr).
