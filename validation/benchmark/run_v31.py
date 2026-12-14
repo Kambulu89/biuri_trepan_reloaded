@@ -25,14 +25,15 @@ import argparse
 import dataclasses
 import json
 import time
+from fractions import Fraction
 from pathlib import Path
 from typing import Dict, List, Tuple
 
 from validation.benchmark import run as R      # PRIMEIRO: fixa o ambiente numérico
 import numpy as np
-from sklearn.model_selection import KFold, StratifiedKFold
 
 from core.benchmark.runner import ArmSpec, BenchmarkRunner, default_arms
+from core.v31_options import gate_folds as _core_gate_folds
 from validation.benchmark import datasets as ds_mod
 from validation.benchmark import manifest as mf
 from validation.benchmark.raw_store import write_unit
@@ -75,11 +76,8 @@ def v31_arms(cfg) -> Tuple[List[ArmSpec], Dict[str, Dict[str, object]], Dict[str
 
 
 def gate_folds(y: np.ndarray, seed: int, k: int = GATE_K):
-    """Dobras internas determinísticas (só treino). Estratificadas quando todas as classes têm ≥ k linhas; senão KFold (genérico)."""
-    _, counts = np.unique(y, return_counts=True)
-    stratified = bool(counts.min() >= k)
-    splitter = StratifiedKFold(k, shuffle=True, random_state=seed) if stratified else KFold(k, shuffle=True, random_state=seed)
-    return [(np.asarray(tr), np.asarray(va)) for tr, va in splitter.split(np.zeros((len(y), 1)), y)], stratified
+    """Dobras internas determinísticas (só treino); a mesma função da porta da GUI (core/v31_options.py)."""
+    return _core_gate_folds(y, k, seed)
 
 
 class V31Runner(BenchmarkRunner):
@@ -112,7 +110,7 @@ class V31Runner(BenchmarkRunner):
             row, pred = self._fit_eval(spec, args, kw)
         row.update(self._v31_fields(spec.arm_id))
         row.update(v31_gate_k=GATE_K, v31_gate_stratified=gate["stratified"], v31_gate_score_r_soft=gate["score_r_soft"],
-                   v31_gate_score_lambda0=gate["score_lambda0"], v31_gate_use_lambda0=gate["use_lambda0"],
+                   v31_gate_score_lambda0=gate["score_lambda0"], v31_gate_use_lambda0=gate["use_lambda0"], v31_gate_tie=gate["tie"],
                    v31_gate_decision="lambda0" if gate["use_lambda0"] else "r_soft",
                    v31_gate_folds=json.dumps(gate["folds"]), v31_gate_oracle_queries=gate["oracle_queries"],
                    v31_gate_seconds=gate_seconds,
@@ -146,15 +144,18 @@ class V31Runner(BenchmarkRunner):
             fold_kw = dict(kw, oracle_train_pred=np.asarray(mlp_o.predict(Xf)))
             _, pr = self._fit_eval_as(dataclasses.replace(spec, arm_id=f"gate::{spec.arm_id}::k{k}"), spec.arm_id, fold_args, fold_kw)
             _, p0 = self._fit_eval_as(dataclasses.replace(spec, arm_id=f"gate::{spec.arm_id}::lambda0::k{k}"), lam0_key, fold_args, fold_kw)
-            acc_r, fid_r = float(np.mean(pr == yv)), float(np.mean(pr == ref_v))
-            acc_0, fid_0 = float(np.mean(p0 == yv)), float(np.mean(p0 == ref_v))
+            n = len(va)                                                                 # aritmética EXATA (empates nunca por arredondamento)
+            acc_r, fid_r = Fraction(int(np.sum(pr == yv)), n), Fraction(int(np.sum(pr == ref_v)), n)
+            acc_0, fid_0 = Fraction(int(np.sum(p0 == yv)), n), Fraction(int(np.sum(p0 == ref_v)), n)
             s_r.append(acc_r + fid_r); s_0.append(acc_0 + fid_0)
+            acc_r, fid_r, acc_0, fid_0 = float(acc_r), float(fid_r), float(acc_0), float(fid_0)
             out_folds.append({"k": k, "n_fit": int(len(tr)), "n_val": int(len(va)), "acc_r_soft": acc_r, "fid_r_soft": fid_r,
                               "acc_lambda0": acc_0, "fid_lambda0": fid_0})
         queries = sum(int(v["queries"]) - scopes_before.get(name, 0) for name, v in fo.calls.items()
                       if name.startswith(f"gate::{spec.arm_id}::"))
-        score_r, score_0 = float(np.mean(s_r)), float(np.mean(s_0))
-        return {"stratified": stratified, "score_r_soft": score_r, "score_lambda0": score_0, "use_lambda0": bool(score_r < score_0),
+        exact_r, exact_0 = sum(s_r) / len(s_r), sum(s_0) / len(s_0)
+        return {"stratified": stratified, "score_r_soft": float(exact_r), "score_lambda0": float(exact_0), "use_lambda0": bool(exact_r < exact_0),
+                "tie": bool(exact_r == exact_0),
                 "folds": out_folds, "oracle_queries": int(queries)}
 
 
