@@ -32,8 +32,9 @@ from sklearn.neighbors import KernelDensity
 
 try:  # scipy é dependência transitiva do scikit-learn
     from scipy.stats import chi2_contingency, ks_2samp
+    from scipy import special as _scipy_special
 except Exception:  # pragma: no cover - fallback conservador
-    chi2_contingency = ks_2samp = None
+    chi2_contingency = ks_2samp = _scipy_special = None
 
 
 class StopReason:
@@ -122,6 +123,87 @@ class ConstraintSet:
         return out
 
 
+_CHI2_FAST_PATH_OK: Optional[bool] = None
+
+
+def _chi2_2x2_pvalue(table) -> float:
+    """p-valor de ``chi2_contingency(table, correction=False)`` para uma tabela 2×2, pelos mesmos passos do scipy 1.15
+    (frequências esperadas pelas margens, verificação das somas, soma de (obs−esp)²/esp, ``special.chdtrc(1, ·)``), sem o
+    overhead de validação/broadcasting. Lança ``ValueError`` exatamente nos casos em que o scipy lança."""
+    observed = np.asarray(table, dtype=np.float64)
+    m0 = np.sum(observed, axis=1, keepdims=True)
+    m1 = np.sum(observed, axis=0, keepdims=True)
+    expected = m0 * m1 / observed.sum() ** 1
+    if np.any(expected == 0):
+        raise ValueError("tabela de frequências esperadas com zero")
+    rtol = np.finfo(np.float64).eps ** 0.5
+    s_obs, s_exp = np.sum(observed), np.sum(expected)
+    if abs(s_obs - s_exp) / min(s_obs, s_exp) > rtol:
+        raise ValueError("somas observada/esperada diferentes")
+    stat = np.sum((observed - expected) ** 2 / expected)
+    return _scipy_special.chdtrc(1, stat)
+
+
+def _chi2_fast_path_verified() -> bool:
+    """Uma vez por processo: o caminho rápido tem de dar o mesmo p-valor (bit a bit) e os mesmos erros que ``chi2_contingency``
+    em tabelas fixas; caso contrário (outra versão do scipy) usa-se sempre ``chi2_contingency``."""
+    global _CHI2_FAST_PATH_OK
+    if _CHI2_FAST_PATH_OK is None:
+        ok = chi2_contingency is not None and _scipy_special is not None
+        probes = ([[1, 2], [3, 4]], [[10, 0], [3, 7]], [[0, 5], [0, 9]], [[120, 37], [5, 2210]], [[2, 49999], [1, 31234]], [[6, 6], [6, 6]])
+        for t in probes if ok else ():
+            t = np.asarray(t, dtype=float)
+            try:
+                ref = ("ok", float(chi2_contingency(t, correction=False)[1]))
+            except ValueError:
+                ref = ("erro",)
+            try:
+                got = ("ok", float(_chi2_2x2_pvalue(t)))
+            except ValueError:
+                got = ("erro",)
+            except Exception:  # noqa: BLE001
+                got = ("falha",)
+            if got != ref:
+                ok = False
+                break
+        _CHI2_FAST_PATH_OK = bool(ok)
+    return _CHI2_FAST_PATH_OK
+
+
+_DISCRETE_FAST_PATH_OK: Optional[bool] = None
+
+
+def _fast_discrete_draw(rng, values, probabilities, n):
+    cdf = np.asarray(probabilities, dtype=np.float64).cumsum()
+    cdf /= cdf[-1]
+    return values[cdf.searchsorted(rng.random(n), side="right")]
+
+
+def _discrete_fast_path_verified() -> bool:
+    """Verificação de comportamento, uma vez por processo: o caminho rápido da amostragem discreta tem de dar exatamente o mesmo que
+    ``Generator.choice(p=...)`` (valores, tipo e estado do gerador a seguir) em sorteios fixos. Se uma versão do NumPy mudar o algoritmo
+    interno, devolve False e a amostragem volta a usar ``choice`` (resultado igual ao histórico em qualquer ambiente)."""
+    global _DISCRETE_FAST_PATH_OK
+    if _DISCRETE_FAST_PATH_OK is None:
+        ok = True
+        try:
+            for seed, k, n in ((0, 2, 7), (1, 5, 64), (2, 13, 501), (3, 1, 3)):
+                probe = np.random.default_rng(1000 + seed)
+                counts = probe.integers(1, 50, k).astype(float)
+                p = counts / counts.sum()
+                values = np.sort(probe.normal(size=k))
+                a, b = np.random.default_rng(seed), np.random.default_rng(seed)
+                ref = a.choice(values, size=n, replace=True, p=p)
+                got = _fast_discrete_draw(b, values, p, n)
+                if not (np.array_equal(ref, got) and ref.dtype == got.dtype and a.bit_generator.state == b.bit_generator.state):
+                    ok = False
+                    break
+        except Exception:  # noqa: BLE001 - qualquer surpresa desliga o caminho rápido
+            ok = False
+        _DISCRETE_FAST_PATH_OK = ok
+    return _DISCRETE_FAST_PATH_OK
+
+
 @dataclass
 class _FeatureDistribution:
     discrete: bool
@@ -175,14 +257,27 @@ class FeatureDistributionModel:
 
     def __getstate__(self):
         state = self.__dict__.copy()
-        for derived in ("_kde_random_state", "_gaussian_cache"):      # caches de desempenho: nunca entram em pickles/cópias persistidas
+        for derived in ("_kde_random_state", "_gaussian_cache", "_discrete_cdf_cache"):      # caches de desempenho: nunca entram em pickles/cópias persistidas
             state.pop(derived, None)
         return state
 
     def _sample_column(self, j: int, n: int) -> np.ndarray:
         spec = self.features_[j]
         if spec.discrete:
-            return self._rng.choice(spec.values, size=n, replace=True, p=spec.probabilities)
+            # Exatamente o algoritmo de ``Generator.choice(values, size=n, replace=True, p=p)`` (numpy ≥ 1.17): cdf = cumsum(p) / cdf[-1],
+            # u = random(n), índices = searchsorted(cdf, u, 'right'). Mesmos valores e mesmo consumo do gerador; a cdf é calculada uma vez
+            # por coluna em vez de em cada chamada (validações de ``choice`` são redundantes: p vem do próprio fit).
+            cdfs = getattr(self, "_discrete_cdf_cache", None)
+            if cdfs is None:
+                cdfs = self._discrete_cdf_cache = {}
+            if not _discrete_fast_path_verified():
+                return self._rng.choice(spec.values, size=n, replace=True, p=spec.probabilities)
+            cdf = cdfs.get(j)
+            if cdf is None:
+                cdf = np.asarray(spec.probabilities, dtype=np.float64).cumsum()
+                cdf /= cdf[-1]
+                cdfs[j] = cdf
+            return spec.values[cdf.searchsorted(self._rng.random(n), side="right")]
         # KernelDensity.sample aceita int/RandomState, não Generator em versões antigas.
         seed = int(self._rng.integers(0, np.iinfo(np.int32).max))
         rs = getattr(self, "_kde_random_state", None)
@@ -331,10 +426,18 @@ def _class_codes(y: np.ndarray, classes: np.ndarray):
 
 
 def _information_gain(y: np.ndarray, mask: np.ndarray, classes: np.ndarray) -> float:
-    if len(y) == 0 or not np.any(mask) or np.all(mask):
+    if len(y) == 0:
         return 0.0
     mask_arr = mask
-    if getattr(mask_arr, "dtype", None) != np.bool_ or len(mask_arr) != len(y):
+    fast_mask = getattr(mask_arr, "dtype", None) == np.bool_ and getattr(mask_arr, "ndim", 0) == 1 and len(mask_arr) == len(y)
+    if fast_mask:
+        # Máscara booleana 1-D: uma só contagem decide «nenhum/todos» (igual a not any / all) e é reutilizada abaixo.
+        n_left = int(np.count_nonzero(mask_arr))
+        if n_left == 0 or n_left == len(mask_arr):
+            return 0.0
+    else:
+        if not np.any(mask) or np.all(mask):
+            return 0.0
         return _information_gain_legacy(y, mask, classes)
     cache = _class_codes(y, classes)
     if cache is None:
@@ -343,7 +446,6 @@ def _information_gain(y: np.ndarray, mask: np.ndarray, classes: np.ndarray) -> f
     k = len(cache["counts"])
     left = np.bincount(cache["codes"][mask_arr], minlength=k).astype(float)
     right = cache["counts"] - left
-    n_left = int(np.count_nonzero(mask_arr))
     memo = cache["entropy_memo"]                      # o mesmo vetor de contagens (p.ex. máscaras complementares) → mesma entropia
     key_l, key_r = left.tobytes(), right.tobytes()
     h_left = memo.get(key_l)
@@ -556,8 +658,42 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         if counters is not None:
             counters[name] = counters.get(name, 0) + int(amount)
 
+    def _mofn_mask(self, test: MofNTest, X: np.ndarray) -> np.ndarray:
+        """``test.evaluate(X)``; durante ``_best_mofn`` (mesmo objeto ``X``) usa máscaras de literais e votos em cache: os votos de um
+        teste são os do teste base mais a máscara do literal novo (mesmas contagens inteiras ⇒ mesma máscara booleana)."""
+        cache = getattr(self, "_mofn_cache_", None)
+        if cache is None or cache["X"] is not X:
+            return test.evaluate(X)
+        masks = cache["masks"]
+        hit = masks.get(test)
+        if hit is not None:
+            return hit
+        if not test.literals or (test.m == 1 and len(test.literals) == 1):
+            out = test.evaluate(X)
+        else:
+            votes = self._mofn_votes(test.literals, X, cache)
+            out = votes >= test.m
+        masks[test] = out
+        return out
+
+    def _mofn_votes(self, literals: Tuple["Literal", ...], X: np.ndarray, cache: dict) -> np.ndarray:
+        votes = cache["votes"].get(literals)
+        if votes is not None:
+            return votes
+        lit_masks = cache["literals"]
+        last = literals[-1]
+        lm = lit_masks.get(last)
+        if lm is None:
+            lm = lit_masks[last] = last.evaluate(X)
+        if len(literals) == 1:
+            votes = lm.astype(np.int64)
+        else:
+            votes = self._mofn_votes(literals[:-1], X, cache) + lm
+        cache["votes"][literals] = votes
+        return votes
+
     def _partition_significantly_different(self, base: MofNTest, candidate: MofNTest, X: np.ndarray) -> bool:
-        a = base.evaluate(X); b = candidate.evaluate(X)
+        a = self._mofn_mask(base, X); b = self._mofn_mask(candidate, X)
         table = np.asarray([
             [np.sum(~a & ~b), np.sum(~a & b)],
             [np.sum(a & ~b), np.sum(a & b)],
@@ -565,12 +701,23 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         if chi2_contingency is None or np.any(table.sum(axis=0) == 0) or np.any(table.sum(axis=1) == 0):
             return not np.array_equal(a, b)
         try:
-            _, p, _, _ = chi2_contingency(table, correction=False)
+            p = _chi2_2x2_pvalue(table) if _chi2_fast_path_verified() else chi2_contingency(table, correction=False)[1]
             return bool(p < self.mofn_alpha)
         except ValueError:
             return not np.array_equal(a, b)
 
     def _best_mofn(self, X: np.ndarray, y: np.ndarray) -> Optional[tuple[MofNTest, float]]:
+        previous = getattr(self, "_mofn_cache_", None)
+        self._mofn_cache_ = {"X": X, "masks": {}, "votes": {}, "literals": {}}
+        try:
+            return self._best_mofn_search(X, y)
+        finally:
+            if previous is None:
+                self.__dict__.pop("_mofn_cache_", None)        # nenhum estado de procura fica no objeto (pickles/cópias iguais a antes)
+            else:
+                self._mofn_cache_ = previous
+
+    def _best_mofn_search(self, X: np.ndarray, y: np.ndarray) -> Optional[tuple[MofNTest, float]]:
         ranked = self._candidate_literals(X, y)
         if not ranked:
             return None
@@ -598,7 +745,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
                         if not self._partition_significantly_different(test, cand, X):
                             self._count("mofn_rejected_not_distinct")
                             continue
-                        mask = cand.evaluate(X)
+                        mask = self._mofn_mask(cand, X)
                         if mask.sum() < self.min_samples_leaf or (~mask).sum() < self.min_samples_leaf:
                             self._count("mofn_rejected_min_samples_leaf")
                             continue

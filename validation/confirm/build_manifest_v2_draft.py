@@ -97,7 +97,7 @@ def build() -> Dict[str, Any]:
             "datasets verified by inspection (EC1-EC8)": "PENDING: ficheiros a fornecer pelo responsável (UCI inacessível no ambiente de desenvolvimento)",
             "ontologies authored, validated and hashed": "PENDING",
             "V1 fixed + EQ tests green + golden anchor equal": "V1 fixed (Doc. 13); V2 resolvida pelo contrato EQ v2.0; tests/test_eq_reloaded_original.py 203 passed, 40 skipped em 0ad4b5a (Linux); a repetir no commit de congelamento",
-            "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6)",
+            "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6); aceleração exata do tuning (PR #43, trepan_original a65c7106…) igual a bee2a76 com tolerância 0 nas mesmas 5 unidades, digits/42 e sintético 4 000 (A1_DERIVA_MANIFEST_V1.md §6)",
             "user approval of grids and margins (D-8)": "APPROVED 2026-12-13: clip simétrico (Doc. 10 §1), delta=0, nu=0 com sensibilidade offline [0, 0.02]; teto de lambda decidido com a D-14"},
         "freeze_preconditions": ["datasets verified by inspection (EC1-EC8)", "ontologies authored, validated and hashed", "V1 fixed + EQ tests green + golden anchor equal",
                                  "baseline hash drift resolved (D-13)", "user approval of grids and margins (D-8)"],

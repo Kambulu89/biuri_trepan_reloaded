@@ -89,7 +89,7 @@
       "core/benchmark/timing.py": "5fa2cc3e806cb57409cc2ce5c246616af6b4555fee3625242170fc7b577c0991",
       "core/c45_j48_tree.py": "bca2294a748a75e796ada6c923fd101804b81334cecdd50109ac0779def32920",
       "core/scientific_experiment_contract.py": "b1ce5f8174cafdc82536f7ed20fc598dcf97b795cdecc65a1d2c63f293ccd581",
-      "core/trepan_original.py": "5a4cf0d0bb75be6503a434cd0337c0413ac415cf13b57fc1359660111c0a5e7b",
+      "core/trepan_original.py": "a65c710680e0cc091e95fea0da0cdc2021a4278941945e4d71858a41382c0c6b",
       "core/trepan_reloaded_historical.py": "75a912bbea1dc1f5ad4fa88feffb8765a10922d0d97fee6fcb8c7329f9199664",
       "core/trepan_scientific_tuning.py": "1d98473c40cea8f9361883c34471eeaf4f26cabaf6f433c1cdc195f4835b88ee"
     },
@@ -241,7 +241,7 @@
   ],
   "freeze_preconditions_status": {
     "V1 fixed + EQ tests green + golden anchor equal": "V1 fixed (Doc. 13); V2 resolvida pelo contrato EQ v2.0; tests/test_eq_reloaded_original.py 203 passed, 40 skipped em 0ad4b5a (Linux); a repetir no commit de congelamento",
-    "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6)",
+    "baseline hash drift resolved (D-13)": "DEV_PARTIAL: equivalência exata v1 -> bb2a3c6 em 5 unidades (code_freeze.equivalence_report_v1_to_current.a1_v1_to_bb2a3c6); aceleração exata do tuning (PR #43, trepan_original a65c7106…) igual a bee2a76 com tolerância 0 nas mesmas 5 unidades, digits/42 e sintético 4 000 (A1_DERIVA_MANIFEST_V1.md §6)",
     "datasets verified by inspection (EC1-EC8)": "PENDING: ficheiros a fornecer pelo responsável (UCI inacessível no ambiente de desenvolvimento)",
     "ontologies authored, validated and hashed": "PENDING",
     "user approval of grids and margins (D-8)": "APPROVED 2026-12-13: clip simétrico (Doc. 10 §1), delta=0, nu=0 com sensibilidade offline [0, 0.02]; teto de lambda decidido com a D-14"
@@ -302,7 +302,7 @@
       "INSUFFICIENT_EVIDENCE"
     ]
   },
-  "manifest_sha256": "cbf5502c18956d8e012a1e3304db2f98585019517719b91c2abcfbb1cbf65e5b",
+  "manifest_sha256": "6fb471f0db66e669b6766579ee32834f7858e7dd8e308aaf1bdc8f36d0a06475",
   "manifest_version": "2-DRAFT",
   "ontology_protocol": {
     "doc": "docs/b1b4/09_AUTORIA_ONTOLOGIAS_E_CONGELAMENTO_OWL.md",

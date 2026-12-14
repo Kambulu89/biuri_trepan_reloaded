@@ -1,0 +1,11 @@
+Ganho medido sem carga (antes -> depois; fator = depois/antes)
+  digits/42 (n_treino 1347, p 64): tuning 2835->2171 s (x0.766); Reloaded+OWL 148.0->138.8 s (x0.938); unidade 3168->2470 s (x0.780)
+  sintético 4 000 (n_treino 3000, p 16): tuning 691->512 s (x0.742); Reloaded+OWL 24.5->16.3 s (x0.665); unidade 760->558 s (x0.734)
+Fatores conservadores aplicados: tuning x0.766, árvores x0.938
+  calibração digits: modelo otimista 832 s, pessimista 1640 s, medido 2835 s
+  calibração sintético: modelo otimista 1852 s, pessimista 5859 s, medido 691 s
+
+D-14 (12 datasets x 10 sementes, G=7, seleção só em R6/R7), CPU-h otimista / pessimista; relógio = /4
+  teto 5000: antes 419 / 1746  ->  com aceleração 383 / 1605  (relógio 96–401 h)
+  teto 3000: antes 283 / 800  ->  com aceleração 258 / 733  (relógio 65–183 h)
+  lote pequeno (6 datasets n<=5000), com aceleração: 124 / 391 CPU-h (relógio 31–98 h)
