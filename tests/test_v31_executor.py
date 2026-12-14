@@ -1,0 +1,107 @@
+"""Executor da ablação v3.1: braços do benchmark inalterados, parâmetros v3.1 só nos braços novos e porta contra λ = 0 só no treino."""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+
+from core.benchmark.runner import BenchmarkConfig, BenchmarkRunner, TreeBudget, default_arms
+from core.benchmark.semantic import GroupSemanticProvider
+from core.benchmark.synthetic import make_synthetic
+from validation.benchmark import run_v31 as V
+
+CFG = BenchmarkConfig(seeds=(11,), tree=TreeBudget(min_sample=150, max_queries=1500, max_nodes=7, max_depth=4), extra_ablations=False,
+                      n_boot=100, inner_cv_splits=2, structure_tuning=False)
+BASE = [a for a in default_arms(CFG) if a.group in V.BASE_GROUPS]
+GATED = ("r_soft_e05", "r_soft_perm_e05", "r_soft_e10", "r_soft_perm_e10")
+
+
+def test_arm_plan_matches_the_preregistration():
+    arms, extra, gated = V.v31_arms(CFG)
+    ids = [a.arm_id for a in arms]
+    assert arms[:4] == BASE and len(ids) == len(set(ids)) == 10
+    assert set(gated) == set(GATED) and all(gated[a] == "o_soft_" + a.rsplit("_", 1)[1] for a in GATED)
+    by_id = {a.arm_id: a for a in arms}
+    for tag, eta0 in (("e05", 0.5), ("e10", 1.0)):
+        assert by_id[f"o_soft_{tag}"].family == "trepan_original" and by_id[f"o_soft_{tag}"].tree_space == "orig"
+        assert extra[f"o_soft_{tag}"] == {"hybrid_gain_eta0": eta0, "hybrid_gain_n0": None}
+        for a_id, sem in ((f"r_soft_{tag}", "real"), (f"r_soft_perm_{tag}", "shuffled")):
+            a = by_id[a_id]
+            assert (a.family, a.tree_space, a.semantic, a.calibration, a.lambda_cap) == ("trepan_reloaded", "enr", sem, "bounded", 0.40)
+            assert extra[a_id] == {"hybrid_gain_eta0": eta0, "hybrid_gain_n0": None,
+                                   "semantic_lambda_schedule": "depth_decay", "semantic_lambda_gamma": 0.7}
+    assert not any(k in extra for k in ("mlp_original", "c45", "trepan_original", "reloaded_owl_full"))
+
+
+def test_gate_folds_only_partition_the_training_rows():
+    y = np.repeat([0, 1, 2], [10, 8, 6])
+    folds, strat = V.gate_folds(y, 3)
+    assert strat and len(folds) == 3
+    assert sorted(np.concatenate([va for _, va in folds]).tolist()) == list(range(len(y)))
+    for tr, va in folds:
+        assert not set(tr) & set(va)
+    folds2, _ = V.gate_folds(y, 3)
+    assert all(np.array_equal(a[1], b[1]) for a, b in zip(folds, folds2))          # determinístico
+    _, strat_small = V.gate_folds(np.array([0, 0, 0, 0, 1, 1]), 3)                     # classe com < K linhas ⇒ KFold
+    assert strat_small is False
+
+
+def _data():
+    return make_synthetic("syn_v31", n_samples=180, n_features=6, n_classes=2, n_groups=2, seed=5)
+
+
+@pytest.fixture(scope="module")
+def runs():
+    ds, groups = _data()
+    base = BenchmarkRunner(CFG, BASE).run(ds, GroupSemanticProvider(groups))
+    ext = V.V31Runner(CFG).run(ds, GroupSemanticProvider(groups))
+    return base, ext
+
+
+def test_benchmark_arms_identical_to_the_benchmark_runner(runs):
+    base, ext = runs
+    assert not ext.skipped
+    for a in BASE:
+        assert np.array_equal(base.predictions[f"pred__{a.arm_id}"], ext.predictions[f"pred__{a.arm_id}"]), a.arm_id
+    fb, fe = base.frame().set_index("arm"), ext.frame().set_index("arm")
+    for a in BASE:
+        for c in ("accuracy_real_labels", "fidelity_to_oracle", "node_count", "oracle_id", "oracle_queries"):
+            x, y = fb.loc[a.arm_id, c], fe.loc[a.arm_id, c]
+            assert (x == y) or (x != x and y != y), (a.arm_id, c)
+
+
+def test_gate_is_recorded_and_consistent(runs):
+    _, ext = runs
+    f = ext.frame().set_index("arm")
+    for a in GATED:
+        r = f.loc[a]
+        assert bool(r["v31_gate_use_lambda0"]) == bool(r["v31_gate_score_r_soft"] < r["v31_gate_score_lambda0"])
+        assert r["v31_effective_model"] == ("o_soft" if r["v31_gate_use_lambda0"] else "r_soft")
+        folds = json.loads(r["v31_gate_folds"])
+        assert len(folds) == 3 and sum(x["n_val"] for x in folds) == int(r["n_train"])       # só linhas de treino
+        assert int(r["v31_gate_oracle_queries"]) > 0                                        # consultas da porta contabilizadas
+        if r["v31_gate_use_lambda0"]:                                                       # λ = 0 ⇒ é exatamente o O_soft
+            o = "o_soft_" + a.rsplit("_", 1)[1]
+            assert np.array_equal(ext.predictions[f"pred__{a}"], ext.predictions[f"pred__{o}"])
+    scopes = ext.semantic_report[0]["work"]["oracle_query_samples_per_scope"]
+    assert any(k.startswith("gate::r_soft_e05::") for k in scopes) and any(k.startswith("gate::o_soft_e05::") for k in scopes)
+
+
+@pytest.mark.parametrize("forced", [True, False])
+def test_forced_gate_decision_selects_the_right_model(monkeypatch, forced):
+    ds, groups = _data()
+    real_gate = V.V31Runner._gate
+
+    def fake(self, spec, *a, **k):
+        g = real_gate(self, spec, *a, **k)
+        g["use_lambda0"] = forced
+        return g
+
+    monkeypatch.setattr(V.V31Runner, "_gate", fake)
+    r = V.V31Runner(CFG)
+    r.arms = [x for x in r.arms if x.arm_id in ("o_soft_e05", "r_soft_e05")]
+    p = r.run(ds, GroupSemanticProvider(groups)).predictions
+    same = np.array_equal(p["pred__r_soft_e05"], p["pred__o_soft_e05"])
+    if forced:
+        assert same
