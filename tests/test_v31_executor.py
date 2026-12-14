@@ -21,7 +21,9 @@ def test_arm_plan_matches_the_preregistration():
     arms, extra, gated = V.v31_arms(CFG)
     ids = [a.arm_id for a in arms]
     assert arms[:4] == BASE and len(ids) == len(set(ids)) == 10
-    assert set(gated) == set(GATED) and all(gated[a] == "o_soft_" + a.rsplit("_", 1)[1] for a in GATED)
+    assert set(gated) == set(GATED)
+    for a in GATED:                                     # λ = 0 = o MESMO modelo (mesmos parâmetros v3.1) com semantic_lambda = 0
+        assert extra[gated[a]] == dict(extra[a], semantic_lambda=0.0)
     by_id = {a.arm_id: a for a in arms}
     for tag, eta0 in (("e05", 0.5), ("e10", 1.0)):
         assert by_id[f"o_soft_{tag}"].family == "trepan_original" and by_id[f"o_soft_{tag}"].tree_space == "orig"
@@ -32,6 +34,7 @@ def test_arm_plan_matches_the_preregistration():
             assert extra[a_id] == {"hybrid_gain_eta0": eta0, "hybrid_gain_n0": None,
                                    "semantic_lambda_schedule": "depth_decay", "semantic_lambda_gamma": 0.7}
     assert not any(k in extra for k in ("mlp_original", "c45", "trepan_original", "reloaded_owl_full"))
+    assert all(a.arm_id in extra for a in arms[4:])
 
 
 def test_gate_folds_only_partition_the_training_rows():
@@ -77,31 +80,34 @@ def test_gate_is_recorded_and_consistent(runs):
     for a in GATED:
         r = f.loc[a]
         assert bool(r["v31_gate_use_lambda0"]) == bool(r["v31_gate_score_r_soft"] < r["v31_gate_score_lambda0"])
-        assert r["v31_effective_model"] == ("o_soft" if r["v31_gate_use_lambda0"] else "r_soft")
+        assert r["v31_semantic_lambda_effective"] == (0.0 if r["v31_gate_use_lambda0"] else 1.0)
         folds = json.loads(r["v31_gate_folds"])
         assert len(folds) == 3 and sum(x["n_val"] for x in folds) == int(r["n_train"])       # só linhas de treino
         assert int(r["v31_gate_oracle_queries"]) > 0                                        # consultas da porta contabilizadas
-        if r["v31_gate_use_lambda0"]:                                                       # λ = 0 ⇒ é exatamente o O_soft
-            o = "o_soft_" + a.rsplit("_", 1)[1]
-            assert np.array_equal(ext.predictions[f"pred__{a}"], ext.predictions[f"pred__{o}"])
     scopes = ext.semantic_report[0]["work"]["oracle_query_samples_per_scope"]
-    assert any(k.startswith("gate::r_soft_e05::") for k in scopes) and any(k.startswith("gate::o_soft_e05::") for k in scopes)
+    assert any(k.startswith("gate::r_soft_e05::k") for k in scopes) and any(k.startswith("gate::r_soft_e05::lambda0::k") for k in scopes)
 
 
 @pytest.mark.parametrize("forced", [True, False])
 def test_forced_gate_decision_selects_the_right_model(monkeypatch, forced):
+    from core import trepan_reloaded_historical as H
     ds, groups = _data()
-    real_gate = V.V31Runner._gate
+    real_gate, real_init, lams = V.V31Runner._gate, H.TrepanReloadedClassifier.__init__, []
 
     def fake(self, spec, *a, **k):
         g = real_gate(self, spec, *a, **k)
         g["use_lambda0"] = forced
         return g
 
+    def spy(self, *a, **k):
+        lams.append(k.get("semantic_lambda", 1.0))
+        real_init(self, *a, **k)
+
     monkeypatch.setattr(V.V31Runner, "_gate", fake)
+    monkeypatch.setattr(H.TrepanReloadedClassifier, "__init__", spy)
     r = V.V31Runner(CFG)
-    r.arms = [x for x in r.arms if x.arm_id in ("o_soft_e05", "r_soft_e05")]
-    p = r.run(ds, GroupSemanticProvider(groups)).predictions
-    same = np.array_equal(p["pred__r_soft_e05"], p["pred__o_soft_e05"])
-    if forced:
-        assert same
+    r.arms = [x for x in r.arms if x.arm_id == "r_soft_e05"]
+    res = r.run(ds, GroupSemanticProvider(groups))
+    assert not res.skipped
+    assert lams[:6] == [1.0, 0.0] * 3                   # porta: R_soft e λ = 0 em cada uma das K = 3 dobras
+    assert lams[-1] == (0.0 if forced else 1.0) and len(lams) == 7
