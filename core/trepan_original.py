@@ -1361,6 +1361,9 @@ class TrepanOriginalExtractor:
 
     def _build_classifier(self, *, training_limits, sample_size, n_train):
         limits = self._limits(training_limits, sample_size, n_train)
+        v31 = getattr(self, 'v31_options', None)                       # v3.1 (opção explícita): O_soft; omissão ⇒ {}
+        if v31 is not None:
+            limits.update(v31.original_kwargs())
         if self.preset:
             return TrepanOriginalClassifier.from_preset(
                 self.preset, random_state=self.random_state, **limits

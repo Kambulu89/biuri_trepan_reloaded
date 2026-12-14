@@ -33,6 +33,7 @@ import time
 from pathlib import Path
 from core.trepan_original import TrepanOriginalClassifier, TrepanOriginalExtractor
 from core.trepan_reloaded_historical import TrepanReloadedClassifier
+from core.v31_options import lambda0_gate as v31_lambda0_gate, resolve as resolve_v31
 from core.training_config import resolve_trepan_structure_limits
 from core.controlled_trepan_experiment import ControlledTrepanConfig
 from core.trepan_scientific_tuning import ScientificTrepanSearchConfig, tune_scientific_trepan
@@ -930,6 +931,25 @@ class TrepanReloadedExtractor:
             'test_used': False,
         }
 
+    def set_v31_options(self, options) -> None:
+        """Liga/desliga a v3.1 (core/v31_options.py). Desligada ⇒ fonte B1 histórica (prefixo) e kwargs vazios."""
+        self.v31_options = resolve_v31(options)
+        self.onto_weight_source = self.v31_options.onto_weight_source()
+        self._original_extractor.v31_options = self.v31_options
+
+    @staticmethod
+    def _v31_lambda0_gate(reloaded_kwargs, fit_kwargs, X_train, y_train, oracle, v31):
+        """Porta v3.1 contra λ = 0: CV interna nas linhas de treino reais (sem contrafactuais nem teste)."""
+        X_train = np.asarray(X_train, dtype=float)
+
+        def fit_predict(tr, va, lam):
+            m = TrepanReloadedClassifier(**dict(reloaded_kwargs, semantic_lambda=float(lam)))
+            m.fit(X_train[tr], **fit_kwargs)
+            return m.predict(X_train[va])
+
+        return v31_lambda0_gate(fit_predict, X_train, y_train, oracle.predict, k=int(v31.gate_k),
+                                seed=int(reloaded_kwargs.get('random_state', 42)))
+
     def _extract_historical_reloaded_core(
         self, *, labeling_oracle, mlp_model, X_train_augmented, y_train_real,
         X_eval, y_eval_real, tree_feature_names, base_feature_names, class_names,
@@ -1094,7 +1114,7 @@ class TrepanReloadedExtractor:
             )
             selected_cfg = ControlledTrepanConfig(**semantic_tuning['selected_config'])
 
-        model = TrepanReloadedClassifier(
+        reloaded_kwargs = dict(
             **selected_cfg.common_tree_kwargs(),
             semantic_gain_strength=float(selected_cfg.semantic_gain_strength),
             semantic_group_strength=float(selected_cfg.semantic_group_strength),
@@ -1118,8 +1138,8 @@ class TrepanReloadedExtractor:
             gain_criterion=str(selected_cfg.gain_criterion),
             semantic_query_projection=bool(selected_cfg.semantic_query_projection),
             error_focus_fidelity_tolerance=float(selected_cfg.error_focus_fidelity_tolerance),
-        ).fit(
-            X_seed,
+        )
+        fit_kwargs = dict(
             oracle=active_oracle_view,
             feature_names=tree_feature_names,
             semantic_feature_weights=semantic_weights,
@@ -1128,6 +1148,17 @@ class TrepanReloadedExtractor:
             query_projector=projector,
             ontology_graph=graph,
         )
+        # v3.1 (opção explícita; omissão = desligada e kwargs vazios ⇒ comportamento histórico inalterado)
+        v31 = resolve_v31(getattr(self, 'v31_options', None))
+        self.v31_audit_ = {'enabled': False}
+        if v31.enabled:
+            reloaded_kwargs.update(v31.reloaded_kwargs())
+            gate = self._v31_lambda0_gate(reloaded_kwargs, fit_kwargs, X_train_augmented, y_train_real,
+                                          active_oracle_view, v31)
+            reloaded_kwargs['semantic_lambda'] = float(gate['semantic_lambda_effective'])
+            self.v31_audit_ = {'enabled': True, 'options': v31.to_dict(), 'gate': gate,
+                               'onto_weight_source': self.onto_weight_source}
+        model = TrepanReloadedClassifier(**reloaded_kwargs).fit(X_seed, **fit_kwargs)
         self.explainer_tree = model
 
         y_oracle_eval = self._mlp_predict(labeling_oracle, X_eval, tree_feature_names)

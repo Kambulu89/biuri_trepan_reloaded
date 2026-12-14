@@ -1140,6 +1140,17 @@ class BiuriApp(DatasetSchemaMixin, QMainWindow):
         train_cluster_layout.addWidget(self.execution_mode_combo)
         train_cluster_layout.addWidget(self.training_mode_combo)
         train_cluster_layout.addWidget(self.training_cache_checkbox)
+        # v3.1 experimental (desligada por omissão): O_soft no Original e R_soft no Reloaded (B1, bounded, depth_decay, porta λ=0)
+        self.v31_checkbox = QCheckBox("v3.1 experimental (O_soft / R_soft)")
+        self.v31_checkbox.setChecked(False)
+        self.v31_checkbox.setStyleSheet("font-size: 12px; font-weight: normal;")
+        self.v31_checkbox.setToolTip(
+            "Desligada = TREPAN Original e Reloaded canónicos.\n"
+            "Ligada = ganho híbrido (η₀=0,5, n₀=S_min) no Original E no Reloaded; no Reloaded também B1 (pesos onto_* pelo conteúdo OWL),\n"
+            "calibração bounded (λcap=0,40), depth_decay (γ=0,7) e porta K=3 contra λ=0 só no treino."
+        )
+        self.v31_checkbox.setAccessibleName("Activar configuración experimental v3.1")
+        train_cluster_layout.addWidget(self.v31_checkbox)
         pipeline_layout.addWidget(train_cluster)
         pipeline_layout.addWidget(self.btn_generate_explanation)
 
@@ -1519,6 +1530,7 @@ que la red se vuelve interpretable.
             self.btn_train_model,
             self.training_mode_combo,
             self.training_cache_checkbox,
+            self.v31_checkbox,
             self.btn_generate_explanation,
             self.advanced_toggle,
             self.btn_visualize_tree,
@@ -4518,6 +4530,11 @@ Asegúrese de que:
                 t_trep_o = perf.start_stage("Trepan Original")
                 from core.trepan_original import TrepanOriginalExtractor
                 original_extractor = TrepanOriginalExtractor()
+                from core.v31_options import V31Options
+                _v31_box = getattr(self, 'v31_checkbox', None)
+                self.v31_options = V31Options(enabled=bool(_v31_box is not None and _v31_box.isChecked()))
+                original_extractor.v31_options = self.v31_options          # desligada ⇒ kwargs vazios (Original canónico)
+                self.trepan.extractor.set_v31_options(self.v31_options)
                 _split_for_limits = self._eval_split_original
                 _n_train_limits = int(len(
                     _split_for_limits['X_train'] if _split_for_limits is not None else X_encoded
@@ -4726,6 +4743,15 @@ Asegúrese de que:
                     self.trepan_reloaded_audit = dict(
                         getattr(self.trepan.extractor, 'last_audit', {}) or {}
                     )
+                    _v31_audit = dict(getattr(self.trepan.extractor, 'v31_audit_', {}) or {})
+                    self.trepan_reloaded_audit['v31'] = _v31_audit
+                    if _v31_audit.get('enabled'):
+                        _g = _v31_audit.get('gate') or {}
+                        tree_rules_all += (
+                            f"\nℹ️ v3.1 experimental: O_soft/R_soft (η₀={_v31_audit['options']['hybrid_gain_eta0']:g}); "
+                            f"porta K={_g.get('k')} contra λ=0 → λ efectivo = {_g.get('semantic_lambda_effective')} "
+                            f"(treino: {_g.get('score_lambda', float('nan')):.4f} vs λ=0 {_g.get('score_lambda0', float('nan')):.4f}).\n"
+                        )
                 perf.end_stage(
                     "Trepan Reloaded",
                     t_trep_r,
