@@ -111,3 +111,21 @@ def test_forced_gate_decision_selects_the_right_model(monkeypatch, forced):
     assert not res.skipped
     assert lams[:6] == [1.0, 0.0] * 3                   # porta: R_soft e λ = 0 em cada uma das K = 3 dobras
     assert lams[-1] == (0.0 if forced else 1.0) and len(lams) == 7
+
+
+def test_report_rebuilds_from_raw_only(runs, tmp_path):
+    from validation.benchmark.raw_store import write_unit
+    from validation.benchmark import report_v31 as RV
+    _, ext = runs
+    write_unit(ext, tmp_path, manifest_sha256="test", labels=[0, 1])
+    df = RV.load_raw(tmp_path)
+    f = ext.frame().set_index("arm")
+    for a in RV.ARMS:
+        r = df[df["arm"] == a].iloc[0]
+        for m in ("accuracy_real_labels", "fidelity_to_oracle", "node_count"):
+            assert r[m] == f.loc[a, m], (a, m)
+    c = RV.contrasts(df)
+    d = c[(c["contraste"] == "R_soft(0,5) − O_soft(0,5)") & (c["métrica"] == "acc")]["média_datasets"].iloc[0]
+    assert d == pytest.approx(f.loc["r_soft_e05", "accuracy_real_labels"] - f.loc["o_soft_e05", "accuracy_real_labels"])
+    text = RV.render(tmp_path)
+    assert "Leitura pré-registada" in text and "observed_only" in text and len(RV.hierarchy(df)) == 2
