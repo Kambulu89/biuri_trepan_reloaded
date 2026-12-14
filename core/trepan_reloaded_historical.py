@@ -241,6 +241,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         b2c_semantic_node_priority: bool = False,
         coherent_sampling: bool = False,
         semantic_lambda: float = 1.0,
+        semantic_lambda_schedule: Optional[str] = None,
+        semantic_lambda_gamma: float = 0.7,
     ):
         super().__init__(
             max_nodes=max_nodes,
@@ -263,6 +265,15 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         if not (0.0 <= float(semantic_lambda) <= 1.0):
             raise ValueError("semantic_lambda deve estar em [0, 1].")
         self.semantic_lambda = float(semantic_lambda)
+        # Fase 3c — λ por nó: None (constante), 'depth_decay' (λ(n)=λ₀·γ^profundidade) ou 'coverage' (λ(n)=λ₀·fração das features VARIÁVEIS no nó com suporte
+        # ontológico). λ₀=0 ⇒ λ(n)=0 em todos os nós ⇒ Original exato em todas as famílias; schedule=None ⇒ comportamento anterior bit a bit.
+        if semantic_lambda_schedule not in (None, "depth_decay", "coverage"):
+            raise ValueError("semantic_lambda_schedule deve ser None, 'depth_decay' ou 'coverage'.")
+        if not (0.0 < float(semantic_lambda_gamma) <= 1.0):
+            raise ValueError("semantic_lambda_gamma deve estar em (0, 1].")
+        self.semantic_lambda_schedule = semantic_lambda_schedule
+        self.semantic_lambda_gamma = float(semantic_lambda_gamma)
+        self._node_ctx_ = None
         self.semantic_gain_strength = semantic_gain_strength
         self.semantic_group_strength = float(semantic_group_strength)
         self.semantic_candidate_budget = int(semantic_candidate_budget)
@@ -514,6 +525,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         # candidato consulta-a, por isso é calculada uma única vez.
         self._semantic_structure_cache_ = None
         self._semantic_structure_cache_enabled_ = True
+        self._node_ctx_ = None
+        self._support_cache_ = None
         ledger = None
         pass_oracle = oracle
         if oracle is not None:
@@ -545,6 +558,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             self._ontology_domain_fit = None
             self._semantic_structure_cache_enabled_ = False
             self._semantic_structure_cache_ = None
+            self._node_ctx_ = None
+            self._support_cache_ = None
         if ledger is not None:
             self.oracle_info_["oracle_type"] = type(oracle).__name__      # o invólucro de observação não é visível no relato
         self.semantic_split_audit_ = []
@@ -699,7 +714,33 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
 
     # ---- intensidades efetivas (λ·parâmetro). Multiplicar por λ=1.0 é exato em IEEE-754: com λ=1 todos os valores são idênticos aos de antes.
     def _lam(self) -> float:
-        return float(getattr(self, "semantic_lambda", 1.0))
+        base = float(getattr(self, "semantic_lambda", 1.0))
+        sched = getattr(self, "semantic_lambda_schedule", None)
+        if sched is None or base <= 0.0:
+            return base
+        ctx = getattr(self, "_node_ctx_", None)
+        if ctx is None:                                   # fora do contexto de um nó (p. ex. decisões globais do fit): λ₀
+            return base
+        depth, coverage = ctx
+        if sched == "depth_decay":
+            return float(base * (float(self.semantic_lambda_gamma) ** int(depth)))
+        return float(base * coverage)
+
+    def _node_context(self, node: _Node):
+        """(profundidade, cobertura ontológica) do nó. Cobertura = fração das features com variação nas linhas reais do nó que têm suporte ontológico
+        (peso ≠ 1, grupo com ≥ 2 membros ou relação); 1.0 se o nó não tem variação (nada a discriminar). Só relato/escala: não consulta o oráculo."""
+        X = node.real_X
+        support = getattr(self, "_support_cache_", None)
+        if support is None:
+            support = self._semantic_support_vector() > 0.0
+            self._support_cache_ = support
+        if len(X) >= 2 and X.ndim == 2 and X.shape[1] == len(support):
+            varying = np.ptp(np.asarray(X, dtype=float), axis=0) > 0.0
+            n_var = int(varying.sum())
+            cov = float(np.sum(support & varying)) / n_var if n_var else 1.0
+        else:
+            cov = float(np.mean(support)) if len(support) else 0.0
+        return int(node.depth), cov
 
     def _alpha_eff(self) -> float:
         return float(self.alpha) * self._lam()
@@ -879,6 +920,16 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
     def _priority(self, node: _Node) -> float:
         if not self._ontology_effective():
             return TrepanOriginalClassifier._priority(self, node)
+        if getattr(self, "semantic_lambda_schedule", None) is None:
+            return self._priority_in_ctx(node)
+        prev = self._node_ctx_
+        self._node_ctx_ = self._node_context(node)
+        try:
+            return self._priority_in_ctx(node)
+        finally:
+            self._node_ctx_ = prev
+
+    def _priority_in_ctx(self, node: _Node) -> float:
         base = TrepanOriginalClassifier._priority(self, node)
         if self._b2c_active() and not self.b2c_semantic_node_priority:
             return base                 # B2-C: ordem de expansão do Original preservada (fator experimental separado)
@@ -901,6 +952,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
     def _decision_sample(self, node: _Node):
         if not self._ontology_effective():
             return super()._decision_sample(node)
+        if getattr(self, "semantic_lambda_schedule", None) is not None:
+            self._node_ctx_ = self._node_context(node)     # λ(n) válido até à próxima decisão de nó (a busca de splits do mesmo nó vem a seguir)
         if self._b2c_active():
             return self._decision_sample_b2c(node)
         if self._coherent_active():
