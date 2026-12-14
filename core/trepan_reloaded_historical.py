@@ -242,7 +242,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         coherent_sampling: bool = False,
         semantic_lambda: float = 1.0,
         hybrid_gain_eta0: float = 0.0,
-        hybrid_gain_n0: float = 100.0,
+        hybrid_gain_n0: Optional[float] = None,
         semantic_lambda_schedule: Optional[str] = None,
         semantic_lambda_gamma: float = 0.7,
     ):

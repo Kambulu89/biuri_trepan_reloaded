@@ -112,3 +112,18 @@ Equivalência contra `bee2a76`, com tolerância 0, para cada otimização isolad
 configuração do tuning), `digits`/42 e um sintético de 4 000 linhas (previsões e todos os campos dos 6 braços); mais as duas unidades medidas sem carga
 no passo 4. Testes: `tests/test_perf_exact_*.py`. Como `bee2a76` é igual ao v1 nas unidades do A1 (secção 4b), a cadeia v1 → `bee2a76` → `805d2b7` é
 exata nessas unidades. O rascunho v2 é regenerado com o hash novo (`code_freeze.files`). Ganho: `D14_PROPOSTA_ORCAMENTO.md` §4.
+
+## 7. Alterações posteriores: camadas v3.1 atrás de flag (PR #48 e ramo `feat/v3.1-ablacao`)
+
+O ganho híbrido (v3.1-d) e o n₀ = S_min acrescentam parâmetros a `core/trepan_original.py` com omissão que deixa o algoritmo histórico intacto
+(`hybrid_gain_eta0 = 0`; com η₀ = 0 o oráculo nem é consultado com `predict_proba`). O ramo `feat/v3.1-ablacao` acrescenta ainda, no
+`TrepanOriginalExtractor` da GUI, os parâmetros da opção v3.1 (vazios por omissão).
+
+| Versão | SHA-256 de `core/trepan_original.py` |
+|---|---|
+| `main` `2de69e2` (PR #48, ganho híbrido) | `0257bb581c7342df4d2efee4aac355c987feff7f0179e739ff75c7e0cb65bf60` |
+| `feat/v3.1-ablacao` (n₀ = S_min + opção v3.1 do extrator) | `d99a0d032372fd3fc3e1fa5b43d739d35c8606d6853b5c8479195b9b47766bf6` |
+
+Equivalência com as flags desligadas, tolerância 0, contra as referências `bee2a76` (secção 6): PR #48 — 5 unidades do A1, `digits`/42 e o sintético
+de 4 000 linhas, todos IGUAIS; `feat/v3.1-ablacao` (`bf4d285`, n₀ = S_min) — 5 unidades do A1, IGUAL em 30/30 pares unidade × braço e nas 5
+configurações do tuning. Testes: `tests/test_v31_hybrid_gain.py`, `tests/test_v31_gui_options.py`.

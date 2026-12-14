@@ -65,3 +65,22 @@ def test_soft_information_gain_basic_properties():
     p = np.array([[0.9, 0.1], [0.8, 0.2], [0.2, 0.8], [0.1, 0.9]])
     assert _soft_information_gain(p, np.array([True, True, False, False])) > _soft_information_gain(p, np.array([True, False, True, False]))
     assert _soft_information_gain(p, np.ones(4, bool)) == 0.0 and _soft_information_gain(p, np.zeros(4, bool)) == 0.0
+
+
+def test_n0_none_is_s_min():
+    # Decisão aprovada: n₀ = S_min (effective_min_sample_) quando hybrid_gain_n0 é None (omissão).
+    X, names, oracle = make_problem(3, p=8, k=3, kind="continuous")
+    m_none, s_none = fit_model(TrepanOriginalClassifier, {"hybrid_gain_eta0": 0.5}, X[:200], names, oracle, 3)
+    s_min = float(m_none.effective_min_sample_)
+    m_expl, s_expl = fit_model(TrepanOriginalClassifier, {"hybrid_gain_eta0": 0.5, "hybrid_gain_n0": s_min}, X[:200], names, oracle, 3)
+    f0, f1 = fingerprint(m_none, s_none, X[200:]), fingerprint(m_expl, s_expl, X[200:])
+    for f in E_FIELDS:
+        assert f0[f] == f1[f], f
+    assert TrepanOriginalClassifier().hybrid_gain_n0 is None and TrepanReloadedClassifier().hybrid_gain_n0 is None
+
+
+@pytest.mark.parametrize("bad", [0.0, -5.0, float("nan")])
+def test_n0_invalid_rejected(bad):
+    X, names, oracle = make_problem(3, p=8, k=3, kind="continuous")
+    with pytest.raises(ValueError):
+        fit_model(TrepanOriginalClassifier, {"hybrid_gain_eta0": 0.5, "hybrid_gain_n0": bad}, X[:200], names, oracle, 3)
