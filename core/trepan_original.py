@@ -561,10 +561,10 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         random_state: int = 42,
         min_gain: float = 0.0,
         hybrid_gain_eta0: float = 0.0,
-        hybrid_gain_n0: float = 100.0,
+        hybrid_gain_n0: Optional[float] = None,
     ):
         # v3.1-d (O_soft): ganho de divisão G = (1−η)·IG_hard + η·IG_soft, η = η₀·n₀/(n₀+n), IG_soft sobre as probabilidades do oráculo.
-        # η₀ = 0 (omissão) ⇒ algoritmo histórico inalterado.
+        # η₀ = 0 (omissão) ⇒ algoritmo histórico inalterado. n₀ = None (omissão, decisão aprovada) ⇒ n₀ = S_min = effective_min_sample_.
         self.hybrid_gain_eta0 = hybrid_gain_eta0
         self.hybrid_gain_n0 = hybrid_gain_n0
         self.min_gain = min_gain
@@ -582,13 +582,22 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         self.local_model_alpha = local_model_alpha
         self.random_state = random_state
 
+    def _hybrid_gain_n0_value(self) -> float:
+        """n₀ efetivo do ganho híbrido: o valor explícito, ou S_min (effective_min_sample_) quando hybrid_gain_n0 é None."""
+        if self.hybrid_gain_n0 is None:
+            return float(getattr(self, "effective_min_sample_", self.min_sample))
+        n0 = float(self.hybrid_gain_n0)
+        if not np.isfinite(n0) or n0 <= 0.0:
+            raise ValueError(f"hybrid_gain_n0 deve ser None ou > 0 (recebido {self.hybrid_gain_n0!r})")
+        return n0
+
     def _soft_context(self, X: np.ndarray, y: np.ndarray):
         """Probabilidades do oráculo para as linhas do nó (da cache) e η do nó; None se o ganho híbrido está desligado."""
         eta0 = float(self.hybrid_gain_eta0)
         if eta0 <= 0.0 or self.oracle_ is None or not hasattr(self.oracle_, "predict_proba") or len(y) == 0:
             return None
         proba = np.asarray(self.oracle_.predict_proba(X), dtype=float)
-        n0 = float(self.hybrid_gain_n0)
+        n0 = self._hybrid_gain_n0_value()
         eta = eta0 * n0 / (n0 + float(len(y)))
         return {"y": y, "proba": proba, "eta": float(eta)}
 
