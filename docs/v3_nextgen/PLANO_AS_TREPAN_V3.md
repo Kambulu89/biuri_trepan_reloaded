@@ -1,6 +1,6 @@
 # AS-TREPAN (v3 / Next-Gen) — desenho técnico e plano de ablação
 
-Estado: **DESENHO para revisão** (2026-12-14). Nenhum código pesado escrito; nenhuma execução. Base: `main` `a39ffd8` (inclui a aceleração exata,
+Estado: **DESENHO APROVADO com 4 decisões do responsável** (2026-12-14, ver fim do documento). Nenhum código pesado escrito; nenhuma execução. Base: `main` `a39ffd8` (inclui a aceleração exata,
 PR #43). Baselines v1 e o rascunho v2 ficam intactos; tudo o que se segue entra **atrás de flags desligadas por omissão** e, com as flags desligadas,
 o comportamento tem de ser **igual bit a bit** ao da `main` (prova pela comparação por unidade do A1: 5 unidades, `digits`/42 e sintético de 4 000 linhas).
 
@@ -102,9 +102,15 @@ só ao Reloaded viola o §2b. Proposta: aplicá-lo também ao Original como vari
 Fase 0 (port + revisão) → v3.1-e (GUI, só apresentação) → v3.1-a/b/c/d → ablação DEV da v3.1 → v3.2 → v3.4-a → braço híbrido (v3.3, v3.4-b).
 Cada subfase: PR próprio, flag desligada por omissão, prova de igualdade bit a bit com as flags desligadas, testes, e só depois a ablação.
 
-## Decisões que preciso de ti antes de implementar
-1. Fase 0: portar só `oracle_cache.py`, `semantic_polarity.py` e `semantic_coherence.py` (sem tocar em ficheiros congelados)? E o que fazer às alterações
-   do ramo v2 a `trepan_original.py`/`trepan_reloaded_historical.py`?
-2. Aceitas que **v3.3** e **v3.4-b** sejam um algoritmo distinto (braço próprio, protocolo separado), por usarem rótulos reais / mecanismos não ontológicos?
-3. Aceitas que o **ganho suave** (v3.1-d) seja aplicado também ao Original (`O_soft`) para não violar o contrato EQ?
-4. Coerência: Pearson (B1) ou Spearman (ramo v2)?
+## Decisões do responsável (2026-12-14)
+1. **Fase 0:** portar só os módulos autónomos `core/oracle_cache.py`, `core/semantic_polarity.py`, `core/semantic_coherence.py` e os seus testes. Não integrar o
+   ramo inteiro nem sobrescrever o #43. Das alterações do ramo a `trepan_original.py`/`trepan_reloaded_historical.py`: inspecionar o diff, ignorar o que a
+   `main` já cobre ou conflitua com o #43, e trazer só peças pontuais úteis (p.ex. `depth_decay` `λ₀·γ^d`, correção cosmética de `export_text`) num passo
+   isolado, atrás de flag, preservando a equivalência com tolerância 0.
+2. **Dois trilhos:** (i) **Reloaded ontológico** = v3.1 + v3.2 + v3.4-a (só mecanismos ontológicos o distinguem do Original equivalente);
+   (ii) **AS-TREPAN** = trilho (i) + v3.3 (ancoragem por incerteza) + v3.4-b (folhas lineares esparsas sob MDL), registado e avaliado como **algoritmo
+   híbrido distinto**, com braço e protocolo próprios, sem atribuir esses ganhos à ontologia; mede-se se supera Original, Reloaded e C4.5.
+3. **Ganho suave também no Original (`O_soft`):** λ = 0 ⇒ `R_soft ≡ O_soft`; separa o ganho da destilação suave do ganho adicional da ontologia.
+   A GUI passa a mostrar balanced accuracy e macro-F1 no gráfico de comparação.
+4. **Coerência por Spearman** como padrão no v3 (`SC`, `z(O, D)`, coerência de agregados); o Pearson do B1 (`source_coherence_`) fica estável por
+   compatibilidade, e a unificação testa-se na ablação.
