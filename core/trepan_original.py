@@ -425,6 +425,23 @@ def _class_codes(y: np.ndarray, classes: np.ndarray):
     return c if codes is not None else None
 
 
+def _soft_entropy(p: np.ndarray) -> float:
+    q = p[p > 0]
+    return float(-(q * np.log2(q)).sum())
+
+
+def _soft_information_gain(proba: np.ndarray, mask: np.ndarray) -> float:
+    """IG_soft: redução de entropia da distribuição média das probabilidades do oráculo (v3.1-d); 0 se um dos lados está vazio."""
+    m = np.asarray(mask, dtype=bool)
+    n, n_left = len(m), int(np.count_nonzero(m))
+    if n == 0 or n_left == 0 or n_left == n:
+        return 0.0
+    parent = _soft_entropy(proba.mean(axis=0))
+    left = _soft_entropy(proba[m].mean(axis=0))
+    right = _soft_entropy(proba[~m].mean(axis=0))
+    return float(parent - n_left / n * left - (n - n_left) / n * right)
+
+
 def _information_gain(y: np.ndarray, mask: np.ndarray, classes: np.ndarray) -> float:
     if len(y) == 0:
         return 0.0
@@ -543,7 +560,13 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         local_model_alpha: float = 0.10,
         random_state: int = 42,
         min_gain: float = 0.0,
+        hybrid_gain_eta0: float = 0.0,
+        hybrid_gain_n0: float = 100.0,
     ):
+        # v3.1-d (O_soft): ganho de divisão G = (1−η)·IG_hard + η·IG_soft, η = η₀·n₀/(n₀+n), IG_soft sobre as probabilidades do oráculo.
+        # η₀ = 0 (omissão) ⇒ algoritmo histórico inalterado.
+        self.hybrid_gain_eta0 = hybrid_gain_eta0
+        self.hybrid_gain_n0 = hybrid_gain_n0
         self.min_gain = min_gain
         self.max_nodes = max_nodes
         self.max_depth = max_depth
@@ -558,6 +581,16 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         self.mofn_alpha = mofn_alpha
         self.local_model_alpha = local_model_alpha
         self.random_state = random_state
+
+    def _soft_context(self, X: np.ndarray, y: np.ndarray):
+        """Probabilidades do oráculo para as linhas do nó (da cache) e η do nó; None se o ganho híbrido está desligado."""
+        eta0 = float(self.hybrid_gain_eta0)
+        if eta0 <= 0.0 or self.oracle_ is None or not hasattr(self.oracle_, "predict_proba") or len(y) == 0:
+            return None
+        proba = np.asarray(self.oracle_.predict_proba(X), dtype=float)
+        n0 = float(self.hybrid_gain_n0)
+        eta = eta0 * n0 / (n0 + float(len(y)))
+        return {"y": y, "proba": proba, "eta": float(eta)}
 
     def _distribution(self, y: np.ndarray) -> np.ndarray:
         mass = np.asarray([(y == c).sum() for c in self.classes_], dtype=float)
@@ -596,8 +629,12 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
     def _split_selection_score(
         self, y: np.ndarray, mask: np.ndarray, test: Optional[MofNTest] = None
     ) -> float:
-        """Score usado para seleccionar splits; no Original = Information Gain."""
-        return _information_gain(y, mask, self.classes_)
+        """Score usado para seleccionar splits; no Original = Information Gain (com η₀ > 0: ganho híbrido, v3.1-d)."""
+        hard = _information_gain(y, mask, self.classes_)
+        ctx = getattr(self, "_soft_ctx_", None)
+        if ctx is None or ctx["y"] is not y:
+            return hard
+        return float((1.0 - ctx["eta"]) * hard + ctx["eta"] * _soft_information_gain(ctx["proba"], mask))
 
     def _split_audit_metadata(self, test: MofNTest) -> dict:
         return {}
@@ -846,7 +883,12 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
             w = np.asarray(sample_weight)
             if w.shape != (len(X),):
                 raise ValueError("sample_weight incompatível com X.")
+        if oracle is not None and float(self.hybrid_gain_eta0) > 0.0 and hasattr(oracle, "predict_proba"):
+            # O_soft: as probabilidades do nó vêm da cache exata (predict servido do mesmo predict_proba; nenhuma consulta duplicada).
+            from core.oracle_cache import CachedOracle
+            oracle = CachedOracle(oracle)
         self.oracle_ = oracle
+        self._soft_ctx_ = None
         y_oracle = np.asarray(oracle.predict(X) if oracle is not None else y)
         if len(y_oracle) != len(X):
             raise ValueError("X e y/oráculo têm tamanhos incompatíveis.")
@@ -1005,6 +1047,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
                 continue
             self._split_counters_ = {}
             t0 = time.perf_counter()
+            self._soft_ctx_ = self._soft_context(decision_X, decision_y)
             try:
                 best = self._best_mofn(decision_X, decision_y)
             except (FloatingPointError, ZeroDivisionError, ValueError) as exc:
@@ -1123,6 +1166,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         # O oráculo só é necessário durante a extracção. Não o persistir evita
         # acoplar o artefacto final ao MLP, ao extractor/GUI ou a callbacks de
         # treino, e permite carregar a árvore em qualquer directório/processo.
+        self.__dict__.pop("_soft_ctx_", None)          # nenhum estado do ganho híbrido fica no modelo ajustado
         self.oracle_ = None
         self.oracle_attached_ = False
         return self

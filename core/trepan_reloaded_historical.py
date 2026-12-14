@@ -241,6 +241,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         b2c_semantic_node_priority: bool = False,
         coherent_sampling: bool = False,
         semantic_lambda: float = 1.0,
+        hybrid_gain_eta0: float = 0.0,
+        hybrid_gain_n0: float = 100.0,
         semantic_lambda_schedule: Optional[str] = None,
         semantic_lambda_gamma: float = 0.7,
     ):
@@ -257,6 +259,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             purity_alpha=purity_alpha,
             mofn_alpha=mofn_alpha,
             local_model_alpha=local_model_alpha,
+            hybrid_gain_eta0=hybrid_gain_eta0,
+            hybrid_gain_n0=hybrid_gain_n0,
             random_state=random_state,
         )
         # λ MESTRE (Fase 1 do Reloaded evoluído): intensidade global dos efeitos semânticos, λ∈[0,1].
