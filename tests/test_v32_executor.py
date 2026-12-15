@@ -133,3 +133,20 @@ def test_ineligible_returns_equivalent_original_without_gate(monkeypatch):
     for a, fb in (("r", "o_soft"), ("r_bnd_grp", "o_soft_bnd")):
         assert f.loc[a, "v32_decision"] == "fallback_ineligible" and int(f.loc[a, "v32_gate_oracle_queries"]) == 0
         assert np.array_equal(res.predictions[f"pred__{a}"], res.predictions[f"pred__{fb}"])
+
+
+def test_report_rebuilds_from_raw_only(eligible_run, tmp_path):
+    from validation.benchmark import report_v32 as RV
+    from validation.benchmark.raw_store import write_unit
+    write_unit(eligible_run, tmp_path, manifest_sha256="test", labels=[0, 1])
+    df = RV.load_raw(tmp_path)
+    f = eligible_run.frame().set_index("arm")
+    for a in RV.ARMS:
+        r = df[df["arm"] == a].iloc[0]
+        for m in ("accuracy_real_labels", "fidelity_to_oracle", "node_count"):
+            assert r[m] == f.loc[a, m], (a, m)
+    c = RV.contrasts(df)
+    d = c[(c["contraste"] == "R+bnd+grp − O_soft+bnd") & (c["métrica"] == "fid")]["média_datasets"].iloc[0]
+    assert d == pytest.approx(f.loc["r_bnd_grp", "fidelity_to_oracle"] - f.loc["o_soft_bnd", "fidelity_to_oracle"])
+    text = RV.render(tmp_path)
+    assert "Leitura pré-registada" in text and "observed_only" in text and len(RV.hierarchy(df)) == 1
