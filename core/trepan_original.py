@@ -562,7 +562,21 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         min_gain: float = 0.0,
         hybrid_gain_eta0: float = 0.0,
         hybrid_gain_n0: Optional[float] = None,
+        boundary_query_fraction: float = 0.0,
+        boundary_margin_quantile: float = 0.2,
+        boundary_k: int = 20,
     ):
+        # v3.2 (amostragem de fronteira, não ontológica): fração ρ das consultas de cada nó gerada perto da fronteira do oráculo
+        # (core/boundary_sampling.py). ρ = 0 (omissão) ⇒ algoritmo histórico inalterado, bit a bit (o caminho nem é executado).
+        if not (0.0 <= float(boundary_query_fraction) <= 1.0):
+            raise ValueError("boundary_query_fraction deve estar em [0, 1].")
+        if not (0.0 < float(boundary_margin_quantile) <= 1.0):
+            raise ValueError("boundary_margin_quantile deve estar em ]0, 1].")
+        if int(boundary_k) < 1:
+            raise ValueError("boundary_k deve ser ≥ 1.")
+        self.boundary_query_fraction = float(boundary_query_fraction)
+        self.boundary_margin_quantile = float(boundary_margin_quantile)
+        self.boundary_k = int(boundary_k)
         # v3.1-d (O_soft): ganho de divisão G = (1−η)·IG_hard + η·IG_soft, η = η₀·n₀/(n₀+n), IG_soft sobre as probabilidades do oráculo.
         # η₀ = 0 (omissão) ⇒ algoritmo histórico inalterado. n₀ = None (omissão, decisão aprovada) ⇒ n₀ = S_min = effective_min_sample_.
         self.hybrid_gain_eta0 = hybrid_gain_eta0
@@ -818,6 +832,42 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         """
         return model.draw(n, constraints)
 
+    # ---- v3.2: consultas de fronteira (ρ > 0 apenas)
+    def _boundary_query_count(self, needed: int) -> int:
+        rho = float(getattr(self, "boundary_query_fraction", 0.0))
+        if rho <= 0.0 or needed <= 0 or self.oracle_ is None or not hasattr(self.oracle_, "predict_proba"):
+            return 0
+        return int(min(needed, round(rho * needed)))
+
+    def _boundary_covariance_mask(self, n_features: int):
+        """Máscara da covariância local; ``None`` (covariância completa) no Original. O Reloaded pode impor blocos por grupo OWL."""
+        return None
+
+    def _project_boundary_queries(self, rows: np.ndarray) -> np.ndarray:
+        """Projeção das consultas de fronteira antes do filtro do caminho; identidade no Original."""
+        return rows
+
+    def _draw_boundary_queries(self, node: _Node, n: int) -> np.ndarray:
+        from core.boundary_sampling import boundary_queries
+        X = np.asarray(node.real_X, dtype=float)
+        proba = np.asarray(self.oracle_.predict_proba(X), dtype=float) if len(X) else np.empty((0, 0))
+        model = self.global_distribution_model_
+        discrete = [spec.values if spec.discrete else None for spec in model.features_]
+        rng = np.random.default_rng([int(self.random_state) & 0xFFFFFFFF, max(0, int(node.node_id)), 0xB0])   # fluxo dedicado
+        rows, audit = boundary_queries(
+            X, proba, int(n), node.constraints.accepts, rng,
+            margin_quantile=self.boundary_margin_quantile, k=self.boundary_k,
+            cov_mask=self._boundary_covariance_mask(X.shape[1]), discrete_values=discrete,
+            project=self._project_boundary_queries,
+        )
+        a = self.boundary_audit_
+        a["nodes"] += 1; a["requested"] += int(n); a["generated"] += int(len(rows)); a["rejected"] += int(audit["rejected"])
+        a["filled_by_standard_draw"] += int(n - len(rows))
+        a["proba_rows"] = int(a.get("proba_rows", 0)) + int(len(X))         # linhas reais do nó avaliadas (cache exata; sementes sintéticas contam como consultas)
+        a["masked"] = bool(audit["masked"])
+        node.stats["boundary"] = audit
+        return rows
+
     def _decision_sample(self, node: _Node) -> tuple[np.ndarray, np.ndarray, FeatureDistributionModel]:
         X = node.real_X
         y = node.real_y
@@ -845,7 +895,13 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
             drawn_before = getattr(local_model, "n_drawn_", 0)
             rejected_before = getattr(local_model, "n_rejected_", 0)
             t0 = time.perf_counter()
-            qx = self._draw_membership_queries(local_model, needed, node.constraints, node)
+            n_boundary = self._boundary_query_count(needed)
+            if n_boundary > 0:
+                qb = self._draw_boundary_queries(node, n_boundary)
+                qr = self._draw_membership_queries(local_model, needed - len(qb), node.constraints, node)
+                qx = np.vstack([qb, qr]) if len(qb) else qr
+            else:
+                qx = self._draw_membership_queries(local_model, needed, node.constraints, node)
             t1 = time.perf_counter()
             qy = np.asarray(self.oracle_.predict(qx))
             t2 = time.perf_counter()
@@ -892,8 +948,9 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
             w = np.asarray(sample_weight)
             if w.shape != (len(X),):
                 raise ValueError("sample_weight incompatível com X.")
-        if oracle is not None and float(self.hybrid_gain_eta0) > 0.0 and hasattr(oracle, "predict_proba"):
-            # O_soft: as probabilidades do nó vêm da cache exata (predict servido do mesmo predict_proba; nenhuma consulta duplicada).
+        self.boundary_audit_ = {"nodes": 0, "requested": 0, "generated": 0, "rejected": 0, "filled_by_standard_draw": 0}
+        if oracle is not None and (float(self.hybrid_gain_eta0) > 0.0 or self.boundary_query_fraction > 0.0) and hasattr(oracle, "predict_proba"):
+            # O_soft / fronteira: as probabilidades do nó vêm da cache exata (predict servido do mesmo predict_proba; nenhuma consulta duplicada).
             from core.oracle_cache import CachedOracle
             oracle = CachedOracle(oracle)
         self.oracle_ = oracle

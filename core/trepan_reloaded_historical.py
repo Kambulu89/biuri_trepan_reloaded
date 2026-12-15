@@ -245,6 +245,11 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         hybrid_gain_n0: Optional[float] = None,
         semantic_lambda_schedule: Optional[str] = None,
         semantic_lambda_gamma: float = 0.7,
+        boundary_query_fraction: float = 0.0,
+        boundary_margin_quantile: float = 0.2,
+        boundary_k: int = 20,
+        boundary_group_covariance: bool = False,
+        boundary_covariance_groups: Optional[Sequence[Optional[str]]] = None,
     ):
         super().__init__(
             max_nodes=max_nodes,
@@ -261,8 +266,16 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             local_model_alpha=local_model_alpha,
             hybrid_gain_eta0=hybrid_gain_eta0,
             hybrid_gain_n0=hybrid_gain_n0,
+            boundary_query_fraction=boundary_query_fraction,
+            boundary_margin_quantile=boundary_margin_quantile,
+            boundary_k=boundary_k,
             random_state=random_state,
         )
+        # v3.2 (ontológico): covariância local das consultas de fronteira restrita a blocos por grupo OWL. Só atua com ontologia efetiva e λ > 0
+        # (com λ = 0 os grupos são descartados no fit ⇒ covariância completa, como no Original). ``boundary_covariance_groups`` substitui os grupos
+        # da ontologia (controlo «grupos aleatórios»); None ⇒ grupos de ``semantic_feature_groups``.
+        self.boundary_group_covariance = bool(boundary_group_covariance)
+        self.boundary_covariance_groups = None if boundary_covariance_groups is None else list(boundary_covariance_groups)
         # λ MESTRE (Fase 1 do Reloaded evoluído): intensidade global dos efeitos semânticos, λ∈[0,1].
         #   λ=1 (omissão) = comportamento atual, bit a bit; λ=0 ≡ TREPAN Original (nenhum mecanismo semântico executa: estado S2 se houver ontologia,
         #   S0 se não); 0<λ<1 escala os termos semânticos do score (α, β, expoente do peso, coesão de grupo, oportunidade semântica do EFSR).
@@ -476,6 +489,10 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         self._coherent_train_X = X_arr if (self.coherent_sampling and self.ontology_effective_) else None
         self._coherent_global_model = None
         self.coherent_sampling_audit_ = {"enabled": bool(self.coherent_sampling and self.ontology_effective_), "batches": 0, "rows": 0}
+        if self.boundary_query_fraction > 0.0 and (self.coherent_sampling or self.statistical_fallback):
+            raise ValueError("boundary_query_fraction > 0 não está definido com coherent_sampling nem statistical_fallback (cópias do sorteio).")
+        if self.boundary_covariance_groups is not None and len(self.boundary_covariance_groups) != X_arr.shape[1]:
+            raise ValueError("boundary_covariance_groups incompatível com o número de features.")
         if self.coherent_sampling and self.ontology_effective_ and (self._coherent_idx is None or query_projector is None):
             raise ValueError("coherent_sampling exige query_projector e coherent_original_indices no fit.")
         self.b2c_audit_: list[dict] = []
@@ -1999,6 +2016,20 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             'semantic_query_projection': dict(getattr(self, 'semantic_query_projection_audit_', {}) or {}),
             'ontology_sampling': dict(getattr(self, 'ontology_sampling_audit_', {}) or {}),
         }
+
+    # ---- v3.2: ganchos da amostragem de fronteira
+    def _boundary_covariance_mask(self, n_features: int):
+        if not (self.boundary_group_covariance and self._ontology_effective() and float(self.semantic_lambda) > 0.0):
+            return None
+        from core.boundary_sampling import group_covariance_mask
+        groups = self.boundary_covariance_groups if self.boundary_covariance_groups is not None else getattr(self, "semantic_feature_groups_", None)
+        if not groups or len(groups) != int(n_features):
+            return None
+        return group_covariance_mask(groups)
+
+    def _project_boundary_queries(self, rows: np.ndarray) -> np.ndarray:
+        projector = getattr(self, "_query_projector_fit", None) if self._ontology_effective() else None
+        return rows if projector is None else np.asarray(projector(rows), dtype=float)
 
     def _draw_membership_queries(
         self,
