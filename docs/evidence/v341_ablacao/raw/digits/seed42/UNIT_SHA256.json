@@ -1,0 +1,14 @@
+{
+ "as_trepan.json": "b710b4fed0e1773de9230ffe50eeb7bd32ff8529a2a6dc00a4e85cf74df05c7a",
+ "c45.json": "690e65eb7fb3eb03ef023f78c14995139654833899a32affb7fcc5e2c80914e3",
+ "mlp_original.json": "2f7c2ac9f82441cdccd0a2ca956ceb90ed479625ef23c9d23959f7d6a51b4227",
+ "o_soft.json": "619eb9e3960be0ed5cb3c0e42d5e01c5f41652f9f7e7d0c61256c06f58c35423",
+ "o_soft_ll.json": "6ada262544a9e31f7b904330c98348e2e311834aaded2a7f9d0d7c71b2b7b223",
+ "r.json": "86d3baf60fe3f8988fdf4310f7f4f34fa8ef841fdf48a6fdc3adc210adb03de8",
+ "r_cm.json": "ca5dc39c5bb4e09709113a8a46ad04558a004e04c0c9d0033334e3fb538fd2d6",
+ "r_cm_perm.json": "8d4b6ccdac10e11153c00f42b4ed7d5cd5b43fe1f0627404b72cd0aaa6040c6f",
+ "r_cm_rand.json": "ed96f746a6e81e561a166091f74c55f7866c3d07c7bd0d78df3cf449880c4410",
+ "reloaded_owl_full.json": "6fe8ef0e0d8e2baefe84e85888dcd3d0807bfda71d461b27ca4caa24a1fda30e",
+ "split.json": "fe4ab0fea63119fa69339839e287e90d2059302fe4e01144f46bab296e594989",
+ "trepan_original.json": "6c407cd991c06ad5ee61739e8c969aa515190d017fc68c17edfb80882aa9ca69"
+}
