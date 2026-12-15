@@ -1,0 +1,28 @@
+{
+ "dataset": "wine",
+ "seed": 7,
+ "seconds": 457.93679814000006,
+ "executor": "run_v32",
+ "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V32.md",
+ "constants": {
+  "eta0": 1.0,
+  "n0": "S_min",
+  "lambda_cap": 0.4,
+  "schedule": "depth_decay",
+  "gamma": 0.7,
+  "rho": 0.25,
+  "margin_quantile": 0.2,
+  "boundary_k": 20,
+  "gate_k": 5,
+  "z_min": 2.0
+ },
+ "manifest_used": "BENCHMARK_MANIFEST_v1.json",
+ "frozen_code_drift": [
+  "core/trepan_scientific_tuning.py",
+  "core/trepan_original.py",
+  "core/trepan_reloaded_historical.py",
+  "core/benchmark/runner.py",
+  "core/benchmark/semantic.py"
+ ],
+ "run_code_commit": "e167e1a38c7701faef31e6b386250f0fa5a176e8"
+}
