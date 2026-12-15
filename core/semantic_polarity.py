@@ -41,6 +41,7 @@ class PolarityDecision:
     sign_stability: List[float] = field(default_factory=list)
     ig_aggregate: Optional[float] = None
     ig_best_single: Optional[float] = None
+    active: List[int] = field(default_factory=list)      # só aligned_polarity_check: índices (em siblings) dos irmãos ativos
 
     def to_dict(self) -> Dict[str, Any]:
         return dict(self.__dict__)
@@ -133,6 +134,63 @@ def polarity_check(X_node, y_node, siblings: Sequence[int], config: PolarityConf
                             dominant_share=share, min_abs_effect=min_abs, sign_stability=stab, ig_aggregate=ig_agg, ig_best_single=ig_best)
 
 
+def aligned_polarity_check(X_node, y_node, siblings: Sequence[int], config: PolarityConfig = PolarityConfig()) -> PolarityDecision:
+    """v3.4.1 — polaridade ALINHADA (cada irmão orientado pelo seu próprio sinal) para m-of-n conceituais.
+
+    Diferente de ``polarity_check`` (agregação por soma SEM inverter sinais), aqui os irmãos que puxam ``c*`` em sentidos opostos não se anulam,
+    porque cada literal é orientado pelo sinal do seu efeito (``x > t`` se ``e_i > 0``; ``x ≤ t`` se ``e_i < 0``). Regras, nas linhas do nó:
+      1. irmãos ATIVOS = ``|e_i| ≥ eps``; exige ``≥ 2`` ativos (os fracos são excluídos, não chumbam a família);
+      2. o sinal de cada irmão ativo é estável em ``≥ stability_min`` das ``n_bootstrap`` reamostragens (estabilidade da orientação);
+      3. ``IG(agregado alinhado) ≥ max_i IG(x_i) − tau`` com o agregado ``Σ_ativos sign(e_i)·z_i`` (sem perda de informação).
+    ``c*`` e ``e_i`` definem-se como em ``polarity_check`` (sobre todos os irmãos). Sem regra de quota de sinal (``share_min`` não se aplica).
+    ``effects`` = efeitos de todos os irmãos; ``sign_stability`` = só dos ativos; os ativos ficam em ``active`` (índices em ``siblings``).
+    TODOS os motivos de rejeição são devolvidos (não só o primeiro).
+    """
+    config.validate()
+    X = np.asarray(X_node, dtype=float)[:, list(siblings)]
+    y = np.asarray(y_node)
+    if len(siblings) < 2 or len(y) < 10 or len(np.unique(y)) < 2:
+        return PolarityDecision(False, ["sem informação suficiente (≥ 2 irmãos, ≥ 10 linhas e ≥ 2 classes) para agregar"])
+    c_star = _target_class(X, y)
+    ind = (y == c_star).astype(float)
+    e = _corr_with_indicator(X, ind)
+    abs_e = np.abs(e)
+    active = [i for i in range(X.shape[1]) if abs_e[i] >= config.eps and e[i] != 0]
+    reasons: List[str] = []
+    ok = True
+    stab: List[float] = []
+    ig_agg = ig_best = None
+    if len(active) < 2:
+        ok = False
+        reasons.append(f"irmãos ativos insuficientes: {len(active)} com |e| ≥ eps {config.eps} (< 2)")
+    else:
+        Xa, ea = X[:, active], e[active]
+        rng = np.random.default_rng(config.seed)
+        n = len(y)
+        same = np.zeros(len(active))
+        for _ in range(config.n_bootstrap):
+            idx = rng.integers(0, n, n)
+            same += np.sign(_corr_with_indicator(Xa[idx], ind[idx])) == np.sign(ea)
+        stab = (same / config.n_bootstrap).tolist()
+        if min(stab) < config.stability_min:
+            ok = False
+            reasons.append(f"orientação instável em bootstrap (mín. {min(stab):.0%} < {config.stability_min:.0%})")
+        sd = Xa.std(axis=0)
+        Z = (Xa - Xa.mean(axis=0)) / np.where(sd > 0, sd, 1.0)
+        ig_agg = information_gain(Z @ np.sign(ea), y)
+        ig_best = max(information_gain(Xa[:, j], y) for j in range(Xa.shape[1]))
+        if ig_agg < ig_best - config.tau:
+            ok = False
+            reasons.append(f"IG(agregado alinhado) {ig_agg:.4f} < max IG(irmão) {ig_best:.4f} − tau {config.tau}")
+    if ok:
+        reasons.append("irmãos ativos com orientação estável e sem perda de informação: m-of-n alinhado admissível")
+    pos, neg = float(abs_e[e > 0].sum()), float(abs_e[e < 0].sum())
+    return PolarityDecision(accepted=ok, reasons=reasons, target_class=c_star.item() if hasattr(c_star, "item") else c_star, effects=e.tolist(),
+                         dominant_share=(max(pos, neg) / (pos + neg)) if pos + neg > 0 else 0.0,
+                         min_abs_effect=float(abs_e[active].min()) if active else 0.0, sign_stability=stab,
+                         ig_aggregate=ig_agg, ig_best_single=ig_best, active=active)
+
+
 def aggregate_siblings(X_node, y_node, siblings: Sequence[int], config: PolarityConfig = PolarityConfig()) -> Tuple[Optional[np.ndarray], PolarityDecision]:
     """Coluna agregada (soma das features padronizadas; sem inverter sinais) SÓ se a verificação de polaridade aceitar; caso contrário ``None``."""
     d = polarity_check(X_node, y_node, siblings, config)
@@ -143,4 +201,4 @@ def aggregate_siblings(X_node, y_node, siblings: Sequence[int], config: Polarity
     return ((X - X.mean(axis=0)) / sd).sum(axis=1), d
 
 
-__all__ = ["PolarityConfig", "PolarityDecision", "polarity_check", "aggregate_siblings", "information_gain"]
+__all__ = ["PolarityConfig", "PolarityDecision", "polarity_check", "aligned_polarity_check", "aggregate_siblings", "information_gain"]

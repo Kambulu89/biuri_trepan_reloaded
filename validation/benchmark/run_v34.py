@@ -1,4 +1,7 @@
-"""Executor da ablação v3.4 (pré-registo ``docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md``).
+"""Executor da ablação v3.4.1 (pré-registo ``docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md`` + emenda ``EMENDA_V34_1.md``).
+
+v3.4.1 (emenda, decidida após o piloto DEV da seed 42; o código v3.4 original é o commit a8336bb): m-of-n conceituais com polaridade
+ALINHADA (``conceptual_mofn_rule="aligned"``) e suporte real mínimo ``max(30, 10·K)`` para folhas lineares em multiclasse.
 
 Braços (η₀ = 1,0 e n₀ = S_min no ganho híbrido; sem fronteira — D2):
   base A/B/C/E inalterados (MLP, C4.5, TREPAN Original canónico, Reloaded v2);
@@ -45,7 +48,13 @@ BASE_GROUPS = ("A", "B", "C", "E")
 
 SOFT = {"hybrid_gain_eta0": ETA0, "hybrid_gain_n0": None}
 R_SOFT = dict(SOFT, semantic_lambda_schedule=SCHEDULE, semantic_lambda_gamma=GAMMA)
-CM = {"conceptual_mofn": True}
+CM = {"conceptual_mofn": True, "conceptual_mofn_rule": "aligned"}
+VERSION = "v3.4.1"
+LL_KW = {"min_real_rows_floor": 30, "min_real_rows_per_class": 10}
+
+
+def make_sparse_leaf() -> SparseLeafMDL:
+    return SparseLeafMDL(**LL_KW)
 
 
 def v34_arms(cfg) -> Tuple[List[ArmSpec], Dict[str, Dict[str, object]], Dict[str, str]]:
@@ -89,7 +98,7 @@ def _patched_trees(ll: bool):
             def fit(self, X, *a, oracle=None, **k):
                 out = super().fit(X, *a, oracle=oracle, **k)
                 if ll:
-                    self.sparse_leaf_ = SparseLeafMDL().fit(self, oracle)
+                    self.sparse_leaf_ = make_sparse_leaf().fit(self, oracle)
                 _LAST_TREE[0] = self
                 return out
 
@@ -135,7 +144,8 @@ class V34Runner(BenchmarkRunner):
                 row.update(ll_applied=True, ll_node_count=a["ll_node_count"], ll_depth=a["ll_depth"], ll_leaves=a["ll_leaves"],
                            ll_linear_leaves=a["ll_linear_leaves"], ll_linear_params=a["ll_linear_params"], ll_nodes_pruned=a["nodes_pruned"],
                            ll_pool_rows=a["pool_rows"], ll_oracle_logical_rows=a["oracle_cache"]["logical_rows"],
-                           ll_oracle_physical_rows=a["oracle_cache"]["physical_rows"])
+                           ll_oracle_physical_rows=a["oracle_cache"]["physical_rows"], ll_real_rows=a["real_rows"],
+                           ll_min_real_rows=a["min_real_rows"], ll_linear_blocked_by_support=a["linear_blocked_by_support"])
             cm = getattr(tree, "conceptual_mofn_audit_", None)
             if cm is not None:
                 row["v34_conceptual_mofn_audit"] = json.dumps(cm)
@@ -145,7 +155,8 @@ class V34Runner(BenchmarkRunner):
         p = self.v34_extra.get(arm_id, {})
         return dict(v34_hybrid_gain_eta0=float(p.get("hybrid_gain_eta0", 0.0)), v34_hybrid_gain_n0="S_min" if "hybrid_gain_eta0" in p else None,
                     v34_conceptual_mofn=bool(p.get("conceptual_mofn", False)), v34_random_groups=bool(p.get("_random_groups", False)),
-                    v34_sparse_leaves=bool(p.get("_ll", False)), v34_lambda_schedule=p.get("semantic_lambda_schedule"))
+                    v34_sparse_leaves=bool(p.get("_ll", False)), v34_lambda_schedule=p.get("semantic_lambda_schedule"),
+                    v34_version=VERSION, v34_conceptual_mofn_rule=p.get("conceptual_mofn_rule"))
 
     def _run_arm(self, spec, ds, Xtr, ytr, Xte, yte, Xte_enr, mlp_o, mlp_e, info_o, info_e, ctx_real, ctx_shuf,
                  oracle_preds, infos, selected, budget, seed, labels, minority, fo=None, fe=None,
@@ -230,10 +241,11 @@ def run_unit(dataset_id: str, seed: int, out: Path) -> Path:
     if result.skipped:
         raise SystemExit(f"Braços não executados em {dataset_id}/{seed}: {result.skipped}")
     write_unit(result, out, manifest_sha256=verification["manifest_sha256"], labels=list(range(len(classes))))
-    meta = {"dataset": dataset_id, "seed": seed, "seconds": time.perf_counter() - t0, "executor": "run_v34",
-            "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md",
+    meta = {"dataset": dataset_id, "seed": seed, "seconds": time.perf_counter() - t0, "executor": "run_v34", "version": VERSION,
+            "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md + docs/v3_nextgen/EMENDA_V34_1.md",
             "constants": {"eta0": ETA0, "n0": "S_min", "lambda_cap": LAMBDA_CAP, "schedule": SCHEDULE, "gamma": GAMMA, "gate_k": GATE_K,
-                          "z_min": Z_MIN, "fidsample_factor": FIDSAMPLE_FACTOR, "ll": SparseLeafMDL().__dict__},
+                          "z_min": Z_MIN, "fidsample_factor": FIDSAMPLE_FACTOR, "ll": make_sparse_leaf().__dict__,
+                          "conceptual_mofn_rule": CM["conceptual_mofn_rule"]},
             "manifest_used": manifest_path.name, "frozen_code_drift": verification["frozen_code_drift"],
             "run_code_commit": verification["current_code_commit"]}
     (out / "raw" / dataset_id / f"seed{seed}" / "V34_META.txt").write_text(json.dumps(meta, indent=1), encoding="utf-8")

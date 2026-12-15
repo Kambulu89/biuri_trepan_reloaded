@@ -13,6 +13,9 @@ Invólucro pós-ajuste de uma árvore TREPAN já treinada (Original ou Reloaded)
 * **MDL (bits):** ``L(modelo) = n_par·½·log₂ n + k·log₂ d + 1``; ``L(dados|modelo)`` = entropia cruzada FORA DA DOBRA (``n_folds`` dobras
   determinísticas nas linhas do nó), em bits. Constante: ``n_par = K_eff − 1``, k = 0. Linear só se ``n ≥ min_rows_per_param·n_par`` e
   ``MDL < MDL constante``.
+* **Suporte real mínimo em multiclasse (v3.4.1, desligado por omissão):** com ``min_real_rows_floor``/``min_real_rows_per_class`` definidos e
+  ``K > 2`` classes no oráculo, uma folha/subárvore só pode receber modelo linear se o nó tiver ``≥ max(floor, per_class·K)`` linhas REAIS de
+  treino (as consultas sintéticas não contam). Binário: sem alteração.
 * **Poda MDL de baixo para cima:** um nó interno cujos filhos são terminais passa a terminal se a melhor folha nas suas linhas custa
   ``≤ Σ custo(filhos) + L(teste)``, ``L(teste) = 1 + log₂(n_lit) + Σ_lit (log₂ d + log₂ n + 1)``.
 * **Previsão:** folha linear ⇒ argmax do softmax nas classes efetivas; folha da árvore não alterada ⇒ a distribuição original da folha
@@ -112,7 +115,8 @@ class SparseLeafMDL:
     """Invólucro AS-TREPAN: ``SparseLeafMDL(...).fit(tree, oracle)`` e depois ``predict(X)``."""
 
     def __init__(self, k_max: int = 2, screen: int = 8, n_folds: int = 3, min_class_prob: float = 0.01,
-                 min_rows_per_param: int = 10, ridge: float = 1e-4, prune: bool = True):
+                 min_rows_per_param: int = 10, ridge: float = 1e-4, prune: bool = True,
+                 min_real_rows_floor: Optional[int] = None, min_real_rows_per_class: Optional[int] = None):
         if not (1 <= int(k_max) <= 2):
             raise ValueError("k_max ∈ {1, 2} (pré-registo v3.4).")
         if int(n_folds) < 2 or int(screen) < int(k_max) or not (0.0 <= float(min_class_prob) < 1.0):
@@ -120,6 +124,10 @@ class SparseLeafMDL:
         self.k_max, self.screen, self.n_folds = int(k_max), int(screen), int(n_folds)
         self.min_class_prob, self.min_rows_per_param = float(min_class_prob), int(min_rows_per_param)
         self.ridge, self.prune = float(ridge), bool(prune)
+        if (min_real_rows_floor is None) != (min_real_rows_per_class is None):
+            raise ValueError("min_real_rows_floor e min_real_rows_per_class definem-se em conjunto.")
+        self.min_real_rows_floor = None if min_real_rows_floor is None else int(min_real_rows_floor)
+        self.min_real_rows_per_class = None if min_real_rows_per_class is None else int(min_real_rows_per_class)
 
     # ------------------------------------------------------------------ dados
     @staticmethod
@@ -169,14 +177,20 @@ class SparseLeafMDL:
             out[2] = (best, second)
         return out
 
-    def _leaf(self, X: np.ndarray, Pfull: np.ndarray) -> LeafChoice:
+    def min_real_rows(self, n_classes: int) -> int:
+        """Linhas reais mínimas para um modelo linear (0 = sem requisito: regra desligada ou problema binário)."""
+        if self.min_real_rows_floor is None or int(n_classes) <= 2:
+            return 0
+        return max(self.min_real_rows_floor, self.min_real_rows_per_class * int(n_classes))
+
+    def _leaf(self, X: np.ndarray, Pfull: np.ndarray, allow_linear: bool = True) -> LeafChoice:
         n, d = X.shape
         cls = self._k_eff(Pfull)
         P = Pfull[:, cls]
         P = P / np.clip(P.sum(axis=1, keepdims=True), _EPS, None)
         K = len(cls)
         npar_c = K - 1
-        if n < self.n_folds * 2 or K == 1:
+        if n < self.n_folds * 2 or K == 1 or not allow_linear:
             q = np.clip(P.mean(axis=0), _EPS, 1.0); q = q / q.sum()
             bits = npar_c * 0.5 * _log2(n) + 1 + _ce_bits(P, np.tile(q, (n, 1)))
             return LeafChoice("constant", bits, n, K, npar_c, cls, const_q=q, mdl_constant=bits)
@@ -228,33 +242,42 @@ class SparseLeafMDL:
         self.tree_ = tree
         self.n_features_ = X.shape[1]
         self.terminal_: Dict[int, Dict[str, Any]] = {}      # node_id -> {"kind": base|constant|linear, ...}
-        self.audit_: Dict[str, Any] = {"pool_rows": int(len(X)), "leaves_linear": 0, "nodes_pruned": 0,
-                                       "leaf_decisions": []}
+        Xr = np.asarray(tree.root_.real_X, dtype=float)
+        min_real = self.min_real_rows(len(self.classes_))
+        self.audit_: Dict[str, Any] = {"pool_rows": int(len(X)), "real_rows": int(len(Xr)), "leaves_linear": 0, "nodes_pruned": 0,
+                                       "min_real_rows": int(min_real), "linear_blocked_by_support": 0, "leaf_decisions": []}
         self._cost: Dict[int, float] = {}
 
-        def rec(node, idx) -> bool:
-            """Devolve True se o nó fica terminal."""
+        def leaf(idx, ridx) -> LeafChoice:
+            ok = len(ridx) >= min_real
+            if not ok:
+                self.audit_["linear_blocked_by_support"] += 1
+            return self._leaf(X[idx], P[idx], allow_linear=ok)
+
+        def rec(node, idx, ridx) -> bool:
+            """Devolve True se o nó fica terminal (``idx`` = linhas do pool; ``ridx`` = linhas reais de treino)."""
             if node.is_leaf:
-                ch = self._leaf(X[idx], P[idx]) if len(idx) else None
+                ch = leaf(idx, ridx) if len(idx) else None
                 if ch is not None and ch.kind == "linear":
                     self.terminal_[node.node_id] = {"kind": "linear", "choice": ch}
                     self.audit_["leaves_linear"] += 1
                 else:
                     self.terminal_[node.node_id] = {"kind": "base", "choice": ch}
                 self._cost[node.node_id] = ch.mdl_bits if ch is not None else 0.0
-                self.audit_["leaf_decisions"].append({"node_id": int(node.node_id), "n": int(len(idx)),
+                self.audit_["leaf_decisions"].append({"node_id": int(node.node_id), "n": int(len(idx)), "n_real": int(len(ridx)),
                                                       "kind": self.terminal_[node.node_id]["kind"],
                                                       "k_eff": (ch.k_eff if ch else 0), "n_params": (ch.n_params if ch else 0)})
                 return True
             m = node.test.evaluate(X[idx]) if len(idx) else np.zeros(0, dtype=bool)
-            t_ok = rec(node.true_child, idx[m])
-            f_ok = rec(node.false_child, idx[~m])
+            mr = node.test.evaluate(Xr[ridx]) if len(ridx) else np.zeros(0, dtype=bool)
+            t_ok = rec(node.true_child, idx[m], ridx[mr])
+            f_ok = rec(node.false_child, idx[~m], ridx[~mr])
             sub = self._cost[node.true_child.node_id] + self._cost[node.false_child.node_id] \
                 + 1 + _log2(len(node.test.literals)) + sum(_log2(self.n_features_) + _log2(len(idx)) + 1 for _ in node.test.literals)
             self._cost[node.node_id] = sub
             if not (self.prune and t_ok and f_ok and len(idx)):
                 return False
-            ch = self._leaf(X[idx], P[idx])
+            ch = leaf(idx, ridx)
             if ch.mdl_bits <= sub:
                 for c in (node.true_child, node.false_child):
                     if self.terminal_.get(c.node_id, {}).get("kind") == "linear":
@@ -268,7 +291,7 @@ class SparseLeafMDL:
                 return True
             return False
 
-        rec(tree.root_, np.arange(len(X)))
+        rec(tree.root_, np.arange(len(X)), np.arange(len(Xr)))
         self.audit_["oracle_cache"] = self.cached_oracle_.summary()
         self.audit_.update(self.complexity())
         return self

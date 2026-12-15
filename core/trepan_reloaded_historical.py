@@ -252,6 +252,7 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         boundary_covariance_groups: Optional[Sequence[Optional[str]]] = None,
         conceptual_mofn: bool = False,
         conceptual_mofn_groups: Optional[Sequence[Optional[str]]] = None,
+        conceptual_mofn_rule: str = "coherent",
     ):
         super().__init__(
             max_nodes=max_nodes,
@@ -283,6 +284,11 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         # ``conceptual_mofn_groups`` substitui os grupos só neste mecanismo (controlo «grupos aleatórios»).
         self.conceptual_mofn = bool(conceptual_mofn)
         self.conceptual_mofn_groups = None if conceptual_mofn_groups is None else list(conceptual_mofn_groups)
+        # Regra de polaridade dos m-of-n conceituais: "coherent" (v3.4: polarity_check, quota de sinal + min|e| sobre todos os irmãos) ou
+        # "aligned" (v3.4.1: aligned_polarity_check, só irmãos ativos |e| ≥ eps, cada um orientado pelo seu sinal, estabilidade da orientação).
+        if conceptual_mofn_rule not in ("coherent", "aligned"):
+            raise ValueError("conceptual_mofn_rule ∈ {'coherent', 'aligned'}.")
+        self.conceptual_mofn_rule = str(conceptual_mofn_rule)
         # λ MESTRE (Fase 1 do Reloaded evoluído): intensidade global dos efeitos semânticos, λ∈[0,1].
         #   λ=1 (omissão) = comportamento atual, bit a bit; λ=0 ≡ TREPAN Original (nenhum mecanismo semântico executa: estado S2 se houver ontologia,
         #   S0 se não); 0<λ<1 escala os termos semânticos do score (α, β, expoente do peso, coesão de grupo, oportunidade semântica do EFSR).
@@ -504,6 +510,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             raise ValueError("conceptual_mofn_groups incompatível com o número de features.")
         if self.conceptual_mofn:
             self.conceptual_mofn_audit_ = {"nodes": 0, "groups_tested": 0, "groups_accepted": 0, "candidates": 0, "winners": 0, "rejections": {}}
+            if self.conceptual_mofn_rule == "aligned":
+                self.conceptual_mofn_audit_.update(rule="aligned", rejection_reasons_all={}, active_siblings=0, siblings_tested=0)
             self._conceptual_sigs_ = set()
         if self.coherent_sampling and self.ontology_effective_ and (self._coherent_idx is None or query_projector is None):
             raise ValueError("coherent_sampling exige query_projector e coherent_original_indices no fit.")
@@ -1668,7 +1676,9 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         audit["nodes"] += 1
         if not families:
             return []
-        from core.semantic_polarity import PolarityConfig, polarity_check
+        from core.semantic_polarity import PolarityConfig, aligned_polarity_check, polarity_check
+        aligned = self.conceptual_mofn_rule == "aligned"
+        check = aligned_polarity_check if aligned else polarity_check
         ranked = self._candidate_literals(X, y)
         best_lit: dict = {}
         for score, lit in ranked:
@@ -1678,13 +1688,21 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         for _g, sib in families:
             audit["groups_tested"] += 1
             seed = int(np.random.SeedSequence([int(self.random_state) & 0xFFFFFFFF, 0xC3, *sib]).generate_state(1)[0])
-            dec = polarity_check(X, y, sib, PolarityConfig(seed=seed))
+            dec = check(X, y, sib, PolarityConfig(seed=seed))
+            if aligned:
+                audit["siblings_tested"] = audit.get("siblings_tested", 0) + len(sib)
+                audit["active_siblings"] = audit.get("active_siblings", 0) + len(dec.active)
+                if not dec.accepted:
+                    allr = audit.setdefault("rejection_reasons_all", {})
+                    for r in dec.reasons:
+                        allr[r.split(":")[0].split(" (")[0]] = allr.get(r.split(":")[0].split(" (")[0], 0) + 1
             if not dec.accepted:
                 key = dec.reasons[0].split(":")[0] if dec.reasons else "rejeitado"
                 audit["rejections"][key] = audit["rejections"].get(key, 0) + 1
                 continue
             audit["groups_accepted"] += 1
-            order = sorted(range(len(sib)), key=lambda i: (-abs(dec.effects[i]), sib[i]))[: int(self.max_n)]
+            pool_i = dec.active if aligned else range(len(sib))       # aligned: só os irmãos ativos entram no m-of-n
+            order = sorted(pool_i, key=lambda i: (-abs(dec.effects[i]), sib[i]))[: int(self.max_n)]
             literals = []
             for i in order:
                 lit = best_lit.get((sib[i], bool(dec.effects[i] > 0)))
