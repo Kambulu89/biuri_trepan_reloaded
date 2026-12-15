@@ -1,0 +1,27 @@
+{
+ "dataset": "digits",
+ "seed": 11,
+ "seconds": 7906.625327354,
+ "executor": "run_v31",
+ "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V31.md",
+ "constants": {
+  "eta0": {
+   "e05": 0.5,
+   "e10": 1.0
+  },
+  "n0": "S_min",
+  "lambda_cap": 0.4,
+  "schedule": "depth_decay",
+  "gamma": 0.7,
+  "gate_k": 3
+ },
+ "manifest_used": "BENCHMARK_MANIFEST_v1.json",
+ "frozen_code_drift": [
+  "core/trepan_scientific_tuning.py",
+  "core/trepan_original.py",
+  "core/trepan_reloaded_historical.py",
+  "core/benchmark/runner.py",
+  "core/benchmark/semantic.py"
+ ],
+ "run_code_commit": "9928c05933d11b49e1be162127779f3ce63a358a"
+}

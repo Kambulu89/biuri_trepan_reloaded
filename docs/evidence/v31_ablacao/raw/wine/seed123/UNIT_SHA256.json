@@ -1,0 +1,13 @@
+{
+ "c45.json": "dcaabe2f10fd754b293707a8e92f64f06728a5756f07add5b6a33cfbfec79ab2",
+ "mlp_original.json": "d852cee9c1cc5d789f1a6acf365ae88accdf081af5f8a625b1bee1e1056a13a4",
+ "o_soft_e05.json": "bec2e25ab58945f1b526ff52f19930e1dad44b8a846fef12dfcc1aba1c356ff0",
+ "o_soft_e10.json": "8f813046cab50f39afa19332f591d08e1a78f5fc6a58c6e1bafd479665de1a68",
+ "r_soft_e05.json": "0ccd344613d3a2e71aabb1506192181ac00432b73d3f2e416b977195e9b1db20",
+ "r_soft_e10.json": "8bc7aed49b2dd432ebee16d34109e92394cde65bef7dbcbfe04896fcd7d581da",
+ "r_soft_perm_e05.json": "98e1e5b391a2d8d8fd16d9facdec6d1d3f7d2aed2d489c189fe371a29bfb3059",
+ "r_soft_perm_e10.json": "3d0a19db919a3a080d289abf9766fc073ac63e23ce2bd44c2aef7db73802a5ac",
+ "reloaded_owl_full.json": "c9fd6d3e4f8dc0fd31afba82a0f2eef78af1e040923babfc66dd8b0083fa0826",
+ "split.json": "a2a0d3d840bad9a4fd9a8481dcbc5155057ad2f09d8c90324f45fd68458b78a4",
+ "trepan_original.json": "1bc11df346e56ffb0fc3487bc4629d31234e87900a085aec1b48ecbeeef7dd0c"
+}
