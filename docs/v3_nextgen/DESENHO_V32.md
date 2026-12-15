@@ -1,6 +1,6 @@
-# v3.2 — diagnóstico da ablação v3.1 e desenho (RASCUNHO, por aprovar)
+# v3.2 — diagnóstico da ablação v3.1 e desenho
 
-Estado: **rascunho**. Nada aqui altera código, braços ou o pré-registo v3.1. Base: brutos imutáveis em `docs/evidence/v31_ablacao/raw/`
+Estado: **decisões D-a a D-e aprovadas** (2026-12-15); o pré-registo fechado é `PREREGISTO_ABLACAO_V32.md`. Nada aqui altera código, braços ou o pré-registo v3.1. Base: brutos imutáveis em `docs/evidence/v31_ablacao/raw/`
 (20 unidades DEV, `observed_only`). Scripts e saídas do diagnóstico: `docs/evidence/v31_ablacao_diagnostico/`.
 Nenhuma unidade foi re-executada; o `z(O, D)` foi calculado à parte, só nas linhas de **treino** de cada unidade (partições verificadas
 iguais às dos brutos).
