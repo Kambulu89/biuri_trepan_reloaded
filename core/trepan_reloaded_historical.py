@@ -250,6 +250,8 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         boundary_k: int = 20,
         boundary_group_covariance: bool = False,
         boundary_covariance_groups: Optional[Sequence[Optional[str]]] = None,
+        conceptual_mofn: bool = False,
+        conceptual_mofn_groups: Optional[Sequence[Optional[str]]] = None,
     ):
         super().__init__(
             max_nodes=max_nodes,
@@ -276,6 +278,11 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         # da ontologia (controlo «grupos aleatórios»); None ⇒ grupos de ``semantic_feature_groups``.
         self.boundary_group_covariance = bool(boundary_group_covariance)
         self.boundary_covariance_groups = None if boundary_covariance_groups is None else list(boundary_covariance_groups)
+        # v3.4-a (ontológico): m-of-n conceituais — irmãos sob o mesmo conceito pai OWL que passam a verificação de polaridade
+        # (``core/semantic_polarity.py``, rótulos do ORÁCULO no nó). Desligado por omissão ⇒ caminho histórico intacto.
+        # ``conceptual_mofn_groups`` substitui os grupos só neste mecanismo (controlo «grupos aleatórios»).
+        self.conceptual_mofn = bool(conceptual_mofn)
+        self.conceptual_mofn_groups = None if conceptual_mofn_groups is None else list(conceptual_mofn_groups)
         # λ MESTRE (Fase 1 do Reloaded evoluído): intensidade global dos efeitos semânticos, λ∈[0,1].
         #   λ=1 (omissão) = comportamento atual, bit a bit; λ=0 ≡ TREPAN Original (nenhum mecanismo semântico executa: estado S2 se houver ontologia,
         #   S0 se não); 0<λ<1 escala os termos semânticos do score (α, β, expoente do peso, coesão de grupo, oportunidade semântica do EFSR).
@@ -493,6 +500,11 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
             raise ValueError("boundary_query_fraction > 0 não está definido com coherent_sampling nem statistical_fallback (cópias do sorteio).")
         if self.boundary_covariance_groups is not None and len(self.boundary_covariance_groups) != X_arr.shape[1]:
             raise ValueError("boundary_covariance_groups incompatível com o número de features.")
+        if self.conceptual_mofn_groups is not None and len(self.conceptual_mofn_groups) != X_arr.shape[1]:
+            raise ValueError("conceptual_mofn_groups incompatível com o número de features.")
+        if self.conceptual_mofn:
+            self.conceptual_mofn_audit_ = {"nodes": 0, "groups_tested": 0, "groups_accepted": 0, "candidates": 0, "winners": 0, "rejections": {}}
+            self._conceptual_sigs_ = set()
         if self.coherent_sampling and self.ontology_effective_ and (self._coherent_idx is None or query_projector is None):
             raise ValueError("coherent_sampling exige query_projector e coherent_original_indices no fit.")
         self.b2c_audit_: list[dict] = []
@@ -1636,6 +1648,65 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         self.semantic_candidate_generation_count_ += len(selected)
         return selected
 
+    def _conceptual_mofn_candidates(self, X: np.ndarray, y: np.ndarray) -> list[tuple[float, MofNTest]]:
+        """v3.4-a: candidatos m-of-n formados por irmãos OWL (mesmo conceito pai) com polaridade coerente e estável.
+
+        ``y`` são os rótulos do ORÁCULO na amostra do nó (nunca rótulos reais). O bootstrap da polaridade usa um rng próprio, derivado de
+        ``random_state`` e do conjunto de irmãos: o rng do TREPAN não é tocado. Os thresholds vêm dos literais de melhor pontuação de cada
+        feature (os mesmos do Original), orientados para a classe-alvo c*; o score é ``_split_selection_score`` (igual a todos os candidatos).
+        """
+        audit = self.__dict__.setdefault("conceptual_mofn_audit_", {"nodes": 0, "groups_tested": 0, "groups_accepted": 0,
+                                                                     "candidates": 0, "rejections": {}})
+        if not (self._ontology_effective() and self._lam() > 0.0) or self.max_n < 2:
+            return []
+        groups = self.conceptual_mofn_groups if self.conceptual_mofn_groups is not None else list(getattr(self, "semantic_feature_groups_", []) or [])
+        by_parent: dict = {}
+        for f, g in enumerate(groups[: X.shape[1]]):
+            if g is not None and str(g).strip() and str(g).lower() not in {"general", "none"}:
+                by_parent.setdefault(str(g), []).append(int(f))
+        families = [(g, fs) for g, fs in sorted(by_parent.items()) if len(fs) >= 2]
+        audit["nodes"] += 1
+        if not families:
+            return []
+        from core.semantic_polarity import PolarityConfig, polarity_check
+        ranked = self._candidate_literals(X, y)
+        best_lit: dict = {}
+        for score, lit in ranked:
+            best_lit.setdefault((int(lit.feature), bool(lit.greater)), lit)
+        out: list[tuple[float, MofNTest]] = []
+        seen = set()
+        for _g, sib in families:
+            audit["groups_tested"] += 1
+            seed = int(np.random.SeedSequence([int(self.random_state) & 0xFFFFFFFF, 0xC3, *sib]).generate_state(1)[0])
+            dec = polarity_check(X, y, sib, PolarityConfig(seed=seed))
+            if not dec.accepted:
+                key = dec.reasons[0].split(":")[0] if dec.reasons else "rejeitado"
+                audit["rejections"][key] = audit["rejections"].get(key, 0) + 1
+                continue
+            audit["groups_accepted"] += 1
+            order = sorted(range(len(sib)), key=lambda i: (-abs(dec.effects[i]), sib[i]))[: int(self.max_n)]
+            literals = []
+            for i in order:
+                lit = best_lit.get((sib[i], bool(dec.effects[i] > 0)))
+                if lit is not None:
+                    literals.append(lit)
+            if len(literals) < 2:
+                continue
+            literals = tuple(literals)
+            for m in range(1, len(literals) + 1):
+                test = MofNTest(int(m), literals)
+                sig = self._test_signature(test)
+                if sig in seen:
+                    continue
+                seen.add(sig)
+                mask = test.evaluate(X)
+                if mask.sum() < self.min_samples_leaf or (~mask).sum() < self.min_samples_leaf:
+                    continue
+                out.append((float(self._split_selection_score(y, mask, test)), test))
+        audit["candidates"] += len(out)
+        self.__dict__.setdefault("_conceptual_sigs_", set()).update(self._test_signature(t) for _s, t in out)
+        return out
+
     @staticmethod
     def _test_signature(test: Optional[MofNTest]):
         if test is None:
@@ -1664,6 +1735,11 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
         Xs, ys = (self._b2c_sem_X, self._b2c_sem_y) if (b2c and self._b2c_sem_X is not None) else (X, y)
         semantic_result = super()._best_mofn(Xs, ys)
         generated = self._ontology_guided_candidates(Xs, ys)
+        if self.conceptual_mofn:
+            conceptual = self._conceptual_mofn_candidates(Xs, ys)
+            if conceptual:
+                generated = sorted(list(generated) + conceptual,
+                                   key=lambda item: (-item[0], len(item[1].literals), item[1].m, self._test_signature(item[1])))
         self._semantic_candidates_last_ = len(generated)
         if generated:
             best_generated_score, best_generated_test = generated[0]
@@ -1741,6 +1817,10 @@ class TrepanReloadedClassifier(TrepanOriginalClassifier):
 
         final_test = final_result[0] if final_result is not None else None
         final_score = float(final_result[1]) if final_result is not None else None
+        if self.conceptual_mofn and final_test is not None:
+            cm_audit = getattr(self, "conceptual_mofn_audit_", None)
+            if cm_audit is not None and self._test_signature(final_test) in self.__dict__.get("_conceptual_sigs_", set()):
+                cm_audit["winners"] = cm_audit.get("winners", 0) + 1
         final_changed = self._test_signature(final_test) != self._test_signature(data_test)
 
         if proposed_semantic_test is not None:
