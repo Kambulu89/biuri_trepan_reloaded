@@ -170,7 +170,14 @@ def test_gate_d1_and_fallbacks(eligible_run):
     for a in ("o_soft_ll", "as_trepan"):
         assert bool(f.loc[a, "ll_applied"]) and int(f.loc[a, "ll_oracle_physical_rows"]) > 0
     assert f.loc["o_soft"].get("ll_applied") is not True                              # sem invólucro no O_soft
-    assert json.loads(f.loc["r_cm", "v34_conceptual_mofn_audit"])["nodes"] >= 0
+    # A auditoria conceitual vem do modelo FINAL: só existe quando a saída do braço é o Reloaded com conceptual_mofn
+    # (em fallback a saída é O_soft/O_soft+LL, sem auditoria). A decisão da porta pode diferir entre plataformas
+    # (o treino do MLP não é bit-idêntico Linux/Windows), por isso o teste não pode presumir aceitação.
+    for a in ("r_cm", "r_cm_perm", "r_cm_rand", "as_trepan"):
+        if bool(f.loc[a, "v34_output_is_reloaded"]):
+            assert json.loads(f.loc[a, "v34_conceptual_mofn_audit"])["nodes"] >= 0, a
+        elif "v34_conceptual_mofn_audit" in f.columns:
+            assert not isinstance(f.loc[a, "v34_conceptual_mofn_audit"], str), a
 
 
 def test_fidelity_sample_rows_are_fit_fold_rows(eligible_run):
