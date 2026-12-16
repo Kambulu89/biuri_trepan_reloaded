@@ -268,12 +268,16 @@ class MetricsVisualizer(QWidget):
             'Trepan-Original',
             'C4.5-Nativo',
             'Trepan-Reloaded',
+            'O_soft+LL',        # só no modo AS-TREPAN v3.4.2 (experimental)
+            'AS-TREPAN',
         ]
         precision_colors = {
             'MLP Original': '#000000',
             'Trepan-Original': '#808080',
             'C4.5-Nativo': '#FFFFFF',
-            'Trepan-Reloaded': '#FFFF00'
+            'Trepan-Reloaded': '#FFFF00',
+            'O_soft+LL': '#9DC3E6',
+            'AS-TREPAN': '#F4A261',
         }
         
         precision_models = []
@@ -301,10 +305,12 @@ class MetricsVisualizer(QWidget):
         fidelity_values = []
         fidelity_colors = []
         
-        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded']
+        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN']
         fidelity_color_map = {
             'Trepan-Original': '#808080',
-            'Trepan-Reloaded': '#FFFF00'
+            'Trepan-Reloaded': '#FFFF00',
+            'O_soft+LL': '#9DC3E6',
+            'AS-TREPAN': '#F4A261',
         }
         
         for model_name in fidelity_order:

@@ -76,3 +76,31 @@ class BenchmarkWorker(QThread):
             logger.exception("Falha no modo SCIENTIFIC / BENCHMARK")
             self.failed_detail.emit(str(exc), traceback.format_exc())
             self.failed.emit(str(exc))
+
+
+class ASTrepanWorker(QThread):
+    """Worker do modo AS-TREPAN v3.4.2 (experimental): chama ``core.as_trepan.run_as_trepan`` através da aplicação (nada é reimplementado)."""
+    progress = pyqtSignal(str, int, str)
+    finished_ok = pyqtSignal(dict)
+    failed = pyqtSignal(str)
+    failed_detail = pyqtSignal(str, str)
+
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
+
+    def request_cancel(self) -> None:           # o pipeline não é interrompível a meio; só impede a publicação
+        self._cancel_requested = True
+
+    def run(self) -> None:
+        self._cancel_requested = False
+        try:
+            outcome = self.app._execute_as_trepan_pipeline(progress_fn=lambda s, p, m: self.progress.emit(s, p, m))
+            if self._cancel_requested:
+                self.failed.emit("Treino cancelado pelo utilizador.")
+                return
+            self.finished_ok.emit({"success": True, "outcome": outcome})
+        except Exception as exc:
+            logger.exception("Falha no modo AS-TREPAN v3.4.2")
+            self.failed_detail.emit(str(exc), traceback.format_exc())
+            self.failed.emit(str(exc))

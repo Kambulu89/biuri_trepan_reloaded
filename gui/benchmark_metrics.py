@@ -4,7 +4,7 @@ A interface nunca recalcula (sem sklearn, sem predict/fit): o oráculo, o split 
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Sequence
 
 
 def _precision_block(m: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -29,3 +29,70 @@ def comparison_results_from_report(report: Mapping[str, Any], oracle_id: Optiona
     return {"precision": precision, "fidelity": fidelity,
             "model_info": {"n_test_samples": (report.get("manifest") or {}).get("test_rows"), "source": "scientific_benchmark_pipeline",
                            "oracle_id": oracle_id}}
+
+
+# ---------------------------------------------------------------- modo AS-TREPAN v3.4.2 (experimental)
+AS_TREPAN_DISPLAY = (("mlp", "mlp_original", "MLP Original"), ("trepan_original", "trepan_original", "Trepan-Original"),
+                     ("c45_j48", "c45", "C4.5-Nativo"), ("o_soft_ll", "o_soft_ll", "O_soft+LL"), ("as_trepan", "as_trepan", "AS-TREPAN"))
+_DECISIONS = {"reloaded": "aceite pela porta D1 (saída = AS-TREPAN)",
+              "fallback_gate": "rejeitado pela porta D1 (saída = O_soft+LL)",
+              "fallback_ineligible": "ontologia não alinhada com os dados, z < 2 (saída = O_soft+LL, sem porta)"}
+
+
+def comparison_results_from_as_trepan(metrics: Mapping[str, Mapping[str, Any]], oracle: str) -> Dict[str, Any]:
+    """Métricas JÁ calculadas por ``core.as_trepan.run_as_trepan`` -> ``comparison_results`` do separador de métricas (sem recálculo)."""
+    reference = f"MLP congelado ({oracle})"
+    precision: Dict[str, Any] = {}
+    fidelity: Dict[str, Any] = {}
+    for gui_key, arm, _label in AS_TREPAN_DISPLAY:
+        m = metrics.get(arm)
+        if not m:
+            continue
+        precision[gui_key] = {"accuracy": m.get("accuracy"), "balanced_accuracy": m.get("balanced_accuracy"),
+                              "precision_macro": m.get("precision_macro"), "recall_macro": m.get("recall_macro"), "f1_macro": m.get("macro_f1")}
+        if arm != "mlp_original" and m.get("fidelity") is not None:
+            fidelity[gui_key] = {"overall_fidelity": m["fidelity"], "fidelity_reference": reference, "feature_space": "original"}
+    n_test = next((m.get("n_test") for m in metrics.values() if m and m.get("n_test") is not None), None)
+    return {"precision": precision, "fidelity": fidelity,
+            "model_info": {"n_test_samples": n_test, "source": "as_trepan_v342_experimental", "oracle_builder": oracle}}
+
+
+def _pct(v) -> str:
+    return "N/D" if v is None else f"{100.0 * float(v):.1f}%"
+
+
+def as_trepan_summary_text(metrics: Mapping[str, Mapping[str, Any]], *, oracle: str, seed: int,
+                           skipped: Sequence[Mapping[str, Any]] = (), class_names: Sequence[str] = ()) -> str:
+    """Resumo textual (só reformata). A comparação ontológica justa é AS-TREPAN vs O_soft+LL (mesmas camadas não ontológicas)."""
+    lines = ["🧪 AS-TREPAN v3.4.2 (experimental) — core/as_trepan.py, o mesmo código da campanha DEV v3.4.2",
+             f"Oracle: {oracle} · seed {seed} · partição única holdout 75/25 · estado observed_only (não é evidência estatística)."]
+    if class_names:
+        lines.append(f"Classes: {', '.join(map(str, class_names))}")
+    lines.append("")
+    lines.append(f"{'Modelo':<16}{'Accuracy':>10}{'Precision':>11}{'Bal.Acc':>9}{'Macro-F1':>10}{'Fidelity':>12}{'Nós':>6}")
+    for _gui, arm, label in AS_TREPAN_DISPLAY:
+        m = metrics.get(arm)
+        if not m:
+            continue
+        fid = "—" if arm == "mlp_original" else _pct(m.get("fidelity"))
+        nodes = m.get("ll_node_count") if m.get("ll_node_count") is not None else m.get("node_count")
+        lines.append(f"{label:<16}{_pct(m.get('accuracy')):>10}{_pct(m.get('precision_macro')):>11}{_pct(m.get('balanced_accuracy')):>9}"
+                     f"{_pct(m.get('macro_f1')):>10}{fid:>12}{'' if nodes is None else int(nodes):>6}")
+    a = metrics.get("as_trepan") or {}
+    if a:
+        dec = a.get("v34_decision")
+        lines += ["", f"Decisão do AS-TREPAN: {_DECISIONS.get(dec, dec)}"]
+        if a.get("v34_z") is not None:
+            lines.append(f"  z(O, D) = {float(a['v34_z']):.3f} (elegível se ≥ 2)" +
+                         (f" · LCB da porta = {float(a['v34_gate_lcb']):+.4f} (aceita se > 0)" if a.get("v34_gate_lcb") is not None else ""))
+        if a.get("ll_linear_leaves") is not None:
+            lines.append(f"  Folhas lineares: {int(a['ll_linear_leaves'])} ({int(a.get('ll_linear_params') or 0)} parâmetros)")
+        o = metrics.get("o_soft_ll") or {}
+        if o.get("accuracy") is not None and a.get("accuracy") is not None:
+            lines.append(f"  Parte ontológica (AS-TREPAN − O_soft+LL): Δaccuracy {100 * (a['accuracy'] - o['accuracy']):+.1f} pp, "
+                         f"Δfidelity {100 * ((a.get('fidelity') or 0) - (o.get('fidelity') or 0)):+.1f} pp")
+    if skipped:
+        lines += ["", "Braços não executados: " + "; ".join(f"{s.get('arm')}: {s.get('reason')}" for s in skipped)]
+    lines += ["", "Nota: ganhos de AS-TREPAN sobre o Original canónico incluem camadas NÃO ontológicas (O_soft, folhas lineares) que também "
+              "existem do lado O_soft+LL; só a diferença para O_soft+LL é atribuível à ontologia."]
+    return "\n".join(lines)

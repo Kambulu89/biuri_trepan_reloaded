@@ -17,6 +17,7 @@ from core.benchmark.semantic import GroupSemanticProvider
 from core.benchmark.synthetic import make_synthetic
 from core.trepan_reloaded_historical import TrepanReloadedClassifier
 from validation.benchmark import run_v34 as V
+import core.as_trepan as AT
 
 warnings.filterwarnings("ignore")
 
@@ -117,14 +118,14 @@ def _run(monkeypatch, eligible: bool, arms=None, record=None):
         out["eligible"] = eligible
         return out
 
-    monkeypatch.setattr(V, "alignment_eligibility", forced)
+    monkeypatch.setattr(AT, "alignment_eligibility", forced)
     if record is not None:
         real_fs = V.fidelity_sample
 
         def rec(Xf, n_val, seed, k):
             record.append(np.asarray(Xf).copy())
             return real_fs(Xf, n_val, seed, k)
-        monkeypatch.setattr(V, "fidelity_sample", rec)
+        monkeypatch.setattr(AT, "fidelity_sample", rec)
     ds, groups = _data()
     r = V.V34Runner(CFG)
     if arms is not None:
