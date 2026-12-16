@@ -197,6 +197,17 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "mode.interactive": "INTERACTIVE / EXPLORATORY", "mode.benchmark": "SCIENTIFIC / BENCHMARK",
         "mode.interactive.tip": "Modo normal (MLP com Optuna, cache, interação). Resultados exploratórios: não são benchmark científico.",
         "mode.benchmark.tip": "Pipeline científico único: split -> MLP -> FrozenOracle -> oracle_id -> tuning (CV 5×3) -> Original e Reloaded -> avaliação.",
+        "mode.as_trepan.tip": "AS-TREPAN v3.4.2 (experimental): o MESMO código da campanha DEV v3.4.2 (core/as_trepan.py). Split único -> MLP congelado (Oracle) -> "
+                              "tuning estrutural (CV 5×3, só Original) -> Original, O_soft+LL e AS-TREPAN (P3 z≥2 + porta D1 K=5 contra O_soft+LL) -> "
+                              "avaliação. Exige ontologia OWL e features numéricas sem ausentes. Resultados observed_only (uma seed).",
+        "oracle.label": "Oracle (MLP)",
+        "oracle.factory": "MLP de referência (factory)",
+        "oracle.factory_balanced": "MLP equilibrado (factory_balanced)",
+        "oracle.optimized": "MLP otimizado (pesquisa por CV interna)",
+        "oracle.tip": "O MESMO Oracle é congelado e consultado por TODOS os modelos (nunca só pelo Reloaded). factory_balanced: sobre-amostragem do "
+                      "treino até à classe maioritária quando o desequilíbrio do treino ≥ 3 (abaixo do limiar = factory). Otimizado: grelha de "
+                      "arquiteturas escolhida por CV interna (balanced accuracy, só treino). No modo interativo o MLP é o do Optuna.",
+        "oracle.interactive_tip": "O modo INTERACTIVE / EXPLORATORY treina o MLP com Optuna (seletor não aplicável).",
         "section.scientific": "Diagnóstico científico",
         "sci.oracle_id": "oracle_id", "sci.same_oracle": "Original e Reloaded com o mesmo oracle_id", "sci.seed": "Seed",
         "sci.cv_plan": "Plano de CV", "sci.selected": "Configuração escolhida", "sci.fidelity": "Fidelity média ± desvio (CV)",

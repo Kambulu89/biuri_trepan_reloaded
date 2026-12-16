@@ -1,0 +1,223 @@
+"""Modo AS-TREPAN v3.4.2 (experimental) e seletor do oráculo: núcleo (``core/as_trepan.py``) e GUI (offscreen).
+
+Só fixtures sintéticas genéricas. O executor da campanha (``validation/benchmark/run_v34.py``) usa a MESMA lógica do núcleo.
+"""
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+sys.path.insert(0, str(Path(__file__).parent))
+
+import core.as_trepan as AT  # noqa: E402
+import core.benchmark.runner as RB  # noqa: E402
+import core.scientific_benchmark_service as svc  # noqa: E402
+from core.benchmark.semantic import GroupSemanticProvider  # noqa: E402
+from core.execution_mode import ExecutionMode  # noqa: E402
+from gui.benchmark_metrics import as_trepan_summary_text, comparison_results_from_as_trepan  # noqa: E402
+from test_agnosticism_contract import fast_cfg  # noqa: E402
+
+
+# ==================================================================================================== núcleo
+def test_campaign_executor_uses_the_core_logic_and_the_same_config():
+    from validation.benchmark import run_v34 as V
+    for name in ("V34Runner", "v34_arms", "make_sparse_leaf", "CM", "LL_KW", "SOFT", "R_SOFT", "VERSION", "Z_MIN"):
+        assert getattr(V, name) is getattr(AT, name), name
+    for seed in (42, 7):
+        assert AT.as_trepan_config(seed).to_dict() == V.R.benchmark_config(seed).to_dict()
+    from validation.benchmark import manifest as mf
+    assert (AT.EVALUATION_SCHEME, AT.EVALUATION_TEST_SIZE) == (mf.EVALUATION["scheme"], mf.EVALUATION["test_size"])
+
+
+def test_oracle_builder_validates_and_restores_the_factory():
+    original = RB.fit_mlp
+    with pytest.raises(ValueError):
+        with AT.oracle_builder("outro"):
+            pass
+    for kind in AT.ORACLE_CHOICES:
+        with AT.oracle_builder(kind):
+            assert (RB.fit_mlp is original) == (kind != AT.ORACLE_FACTORY_BALANCED)
+        assert RB.fit_mlp is original
+
+
+def test_balanced_oracle_resamples_only_when_the_training_set_is_imbalanced():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(120, 3))
+    y_bal, y_imb = np.arange(120) % 2, (np.arange(120) % 10 == 0).astype(int)
+    with AT.oracle_builder(AT.ORACLE_FACTORY_BALANCED):
+        _, info_bal = RB.fit_mlp(X, y_bal, 1)
+        _, info_imb = RB.fit_mlp(X, y_imb, 1)
+    assert info_bal["resampling"]["applied"] is False
+    assert info_imb["resampling"]["applied"] is True and info_imb["resampling"]["class_counts_after"] == {"0": 108, "1": 108}
+
+
+def test_dataset_from_arrays_is_explicit_about_unsupported_inputs():
+    X = np.arange(12.0).reshape(6, 2)
+    ds, names = AT.dataset_from_arrays(X, ["b", "a", "b", "a", "b", "a"], ["x", "y"], "zz")
+    assert names == ["a", "b"] and list(ds.y) == [1, 0, 1, 0, 1, 0]
+    with pytest.raises(ValueError, match="numéricas"):
+        AT.dataset_from_arrays(np.array([["1", "verde"]] * 6, dtype=object), [0, 1] * 3, ["x", "y"])
+    Xn = X.copy(); Xn[0, 0] = np.nan
+    with pytest.raises(ValueError, match="falta"):
+        AT.dataset_from_arrays(Xn, [0, 1] * 3, ["x", "y"])
+    with pytest.raises(ValueError, match="duas classes"):
+        AT.dataset_from_arrays(X, [0] * 6, ["x", "y"])
+
+
+def _synthetic():
+    rng = np.random.default_rng(3)
+    Z = rng.normal(size=(200, 2))
+    X = np.column_stack([Z[:, 0] + 0.2 * rng.normal(size=200), Z[:, 0] + 0.2 * rng.normal(size=200), Z[:, 0] - 0.1 * rng.normal(size=200),
+                         Z[:, 1] + 0.2 * rng.normal(size=200), Z[:, 1] + 0.2 * rng.normal(size=200), Z[:, 1] + 0.1 * rng.normal(size=200)])
+    y = (Z[:, 0] + 0.7 * Z[:, 1] > 0).astype(int) + (Z[:, 0] > 1.0)
+    names = [f"s{i}" for i in range(6)]
+    return X, y, names, GroupSemanticProvider({"A": names[:3], "B": names[3:]})
+
+
+@pytest.fixture(scope="module")
+def core_outcome():
+    X, y, names, prov = _synthetic()
+    ds, cls = AT.dataset_from_arrays(X, y, names, "zq_sintetico")
+    return AT.run_as_trepan(ds, prov, seed=7, config=fast_cfg()), cls
+
+
+def test_run_as_trepan_runs_exactly_the_requested_arms_with_one_frozen_oracle(core_outcome):
+    out, _ = core_outcome
+    m = out.metrics()
+    assert set(m) == set(AT.GUI_ARM_IDS) and not out.result.skipped
+    assert m["as_trepan"]["v34_decision"] in ("reloaded", "fallback_gate", "fallback_ineligible")
+    assert len(set(out.frame["oracle_id"].dropna())) == 1                                    # um só oráculo congelado para todos
+    for arm in ("trepan_original", "o_soft_ll", "as_trepan"):
+        assert 0.0 <= m[arm]["fidelity"] <= 1.0 and 0.0 <= m[arm]["accuracy"] <= 1.0
+    if m["as_trepan"]["v34_decision"] != "reloaded":                                        # porta rejeitou ⇒ saída = O_soft+LL
+        assert np.array_equal(out.result.predictions["pred__as_trepan"], out.result.predictions["pred__o_soft_ll"])
+
+
+def test_run_as_trepan_rejects_unknown_choices():
+    X, y, names, prov = _synthetic()
+    ds, _ = AT.dataset_from_arrays(X, y, names)
+    with pytest.raises(ValueError):
+        AT.run_as_trepan(ds, prov, oracle="nao_existe", config=fast_cfg())
+    with pytest.raises(ValueError):
+        AT.run_as_trepan(ds, prov, arms=("braço_inventado",), config=fast_cfg())
+
+
+def test_presentation_only_reformats_the_runner_metrics(core_outcome):
+    out, cls = core_outcome
+    m = out.metrics()
+    comp = comparison_results_from_as_trepan(m, "factory")
+    assert set(comp["precision"]) == {"mlp", "trepan_original", "c45_j48", "o_soft_ll", "as_trepan"}
+    assert "mlp" not in comp["fidelity"] and comp["fidelity"]["as_trepan"]["overall_fidelity"] == m["as_trepan"]["fidelity"]
+    assert comp["precision"]["as_trepan"]["precision_macro"] == m["as_trepan"]["precision_macro"]
+    text = as_trepan_summary_text(m, oracle="factory", seed=7, class_names=cls)
+    assert "AS-TREPAN" in text and "O_soft+LL" in text and "observed_only" in text and "Decisão do AS-TREPAN" in text
+
+
+# ==================================================================================================== GUI
+@pytest.fixture(scope="module")
+def qapp():
+    pytest.importorskip("PyQt6")
+    from PyQt6.QtWidgets import QApplication
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture()
+def window(qapp):
+    from gui.biuri_app_complete import BiuriApp
+    w = BiuriApp()
+    yield w
+    w.close()
+
+
+@pytest.fixture(scope="module")
+def arff6(tmp_path_factory):
+    X, y, names, _ = _synthetic()
+    path = tmp_path_factory.mktemp("at") / "seis_sensores.arff"
+    labels = ["baixo", "medio", "alto"]
+    lines = ["@relation seis"] + [f"@attribute {n} numeric" for n in names] + ["@attribute class {baixo,medio,alto}", "@data"]
+    lines += [",".join(f"{v:.4f}" for v in row) + f",{labels[c]}" for row, c in zip(X, y)]
+    path.write_text("\n".join(lines))
+    return str(path)
+
+
+def _set_mode(w, mode):
+    w.execution_mode_combo.setCurrentIndex(w.execution_mode_combo.findData(mode))
+
+
+def test_oracle_selector_depends_on_the_mode_and_defaults_to_factory(window):
+    combo = window.oracle_builder_combo
+    assert window._get_execution_mode() is ExecutionMode.INTERACTIVE_EXPLORATORY
+    assert not combo.isEnabled() and window._selected_oracle_builder() == "factory"
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert combo.isEnabled() and [combo.itemData(i) for i in range(combo.count())] == ["factory", "factory_balanced"]
+    assert window._selected_oracle_builder() == "factory"
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    assert [combo.itemData(i) for i in range(combo.count())] == ["factory", "factory_balanced", "optimized"]
+    combo.setCurrentIndex(combo.findData("optimized"))
+    assert window._selected_oracle_builder() == "optimized"
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")                                  # «optimized» não existe aqui ⇒ volta à omissão
+    assert window._selected_oracle_builder() == "factory"
+
+
+def test_benchmark_mode_passes_the_selected_oracle_to_the_shared_service(window, arff6, monkeypatch):
+    seen = []
+    monkeypatch.setattr(svc, "run_scientific_benchmark", lambda df, **kw: seen.append(kw.get("oracle_builder")) or "ok")
+    window.load_data_from_file(arff6)
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    window._execute_benchmark_pipeline()
+    window.oracle_builder_combo.setCurrentIndex(window.oracle_builder_combo.findData("factory_balanced"))
+    window._execute_benchmark_pipeline()
+    assert seen == ["factory", "factory_balanced"]
+
+
+def test_as_trepan_mode_requires_an_ontology(window, arff6):
+    window.load_data_from_file(arff6)
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    window.loaded_ontology_path = None
+    with pytest.raises(ValueError, match="ontologia"):
+        window._execute_as_trepan_pipeline()
+
+
+def test_as_trepan_mode_end_to_end_in_the_gui(window, arff6, monkeypatch):
+    """Fluxo GUI completo com o runner REAL (config rápida e ontologia programática no lugar do OWL): 5 modelos nos 3 painéis, sem recálculo."""
+    real = AT.run_as_trepan
+    calls = {}
+
+    def fast(dataset, ontology=None, **kw):
+        calls.update(kw, ontology=ontology, n=len(dataset.y), names=list(dataset.feature_names))
+        return real(dataset, _synthetic()[3], config=fast_cfg(), **kw)
+
+    monkeypatch.setattr(AT, "run_as_trepan", fast)
+    window.load_data_from_file(arff6)
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    window.oracle_builder_combo.setCurrentIndex(window.oracle_builder_combo.findData("factory_balanced"))
+    window.loaded_ontology_path = "/caminho/ficticio.owl"
+    outcome = window._execute_as_trepan_pipeline()
+    assert calls["oracle"] == "factory_balanced" and calls["ontology"] == "/caminho/ficticio.owl" and calls["n"] == 200
+    assert calls["names"] == [f"s{i}" for i in range(6)] and outcome.class_names
+
+    class _Dlg:
+        def close(self):
+            pass
+    window._on_as_trepan_finished({"outcome": outcome}, _Dlg())
+    assert window.as_trepan_outcome is outcome and window.content_tabs.currentWidget() is window.metrics_tab
+    viz = window.metrics_widget.metrics_visualizer
+    assert {"MLP Original", "Trepan-Original", "C4.5-Nativo", "O_soft+LL", "AS-TREPAN"} <= set(viz.models_data)
+    assert viz.models_data["AS-TREPAN"]["fidelity_kind"] == "oracle" and viz.models_data["MLP Original"]["fidelity_kind"] is None
+    m = outcome.metrics()
+    assert viz.models_data["AS-TREPAN"]["precision"] == pytest.approx(100 * m["as_trepan"]["precision_macro"])
+    assert viz.models_data["O_soft+LL"]["balanced_accuracy"] == pytest.approx(100 * m["o_soft_ll"]["balanced_accuracy"])
+    canvas = viz._create_bar_chart(figsize=(9, 6))                                     # os 3 painéis desenham-se com os 5 modelos
+    labels = {t.get_text() for ax in canvas.figure.axes for t in ax.get_xticklabels()}
+    assert {"AS-TREPAN", "O_soft+LL", "C4.5"} <= labels
+    assert "AS-TREPAN v3.4.2" in window.statusBar().currentMessage()
+    monkeypatch.setattr(type(window), "_execute_metrics_comparison",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("recalculou na interface")))
+    window.compare_metrics()                                                           # mostra as mesmas métricas, sem recálculo
+    assert window.content_tabs.currentWidget() is window.metrics_tab
+    _set_mode(window, "INTERACTIVE_EXPLORATORY")
+    window._clear_benchmark_view()
+    assert window.as_trepan_outcome is None                                            # nunca passa para outro modo
