@@ -199,7 +199,7 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "mode.benchmark.tip": "Pipeline científico único: split -> MLP -> FrozenOracle -> oracle_id -> tuning (CV 5×3) -> Original e Reloaded -> avaliação.",
         "mode.as_trepan.tip": "AS-TREPAN v3.4.2 (experimental): o MESMO código da campanha DEV v3.4.2 (core/as_trepan.py). Split único -> MLP congelado (Oracle) -> "
                               "tuning estrutural (CV 5×3, só Original) -> Original, O_soft+LL e AS-TREPAN (P3 z≥2 + porta D1 K=5 contra O_soft+LL) -> "
-                              "avaliação. Exige ontologia OWL e features numéricas sem ausentes. Resultados observed_only (uma seed).",
+                              "avaliação. Exige ontologia OWL; dados mistos/categóricos/ausentes são codificados por dicionário (EC11). Resultados observed_only (uma seed).",
         "oracle.label": "Oracle (MLP)",
         "oracle.factory": "MLP de referência (factory)",
         "oracle.factory_balanced": "MLP equilibrado (factory_balanced)",

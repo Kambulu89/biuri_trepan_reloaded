@@ -275,24 +275,47 @@ def oracle_builder(kind: str):
         RB.fit_mlp = original
 
 
-def dataset_from_arrays(X, y, feature_names, name: str = "dataset"):
-    """``(Dataset, nomes das classes)`` a partir das matrizes carregadas na GUI. O runner exige features NUMÉRICAS e finitas (contrato de
-    entrada do benchmark): uma coluna de texto ou valores em falta dão um erro explícito (nunca se codifica/imputa às escondidas)."""
+def dataset_from_table(X, y, feature_names, name: str = "dataset", *, declared_types=None, dictionary=None):
+    """``(Dataset, nomes das classes, auditoria EC11 ou None)`` a partir das matrizes carregadas na GUI.
+
+    Features numéricas e finitas sem ``dictionary``: caminho direto, idêntico ao do benchmark (sem codificação). Caso contrário (texto/categorias,
+    valores em falta, ou dicionário explícito): codificação EC11 por dicionário (``core/ec11_encoding.py``) — o dicionário dado, ou o
+    declarado no ARFF (``declared_types``), ou, em último caso, inferido dos níveis observados (exploratório; fica registado na auditoria)."""
+    import pandas as pd
     from core.benchmark.runner import Dataset
+    from core.ec11_encoding import dictionary_from_frame, encode
     names = [str(n) for n in feature_names]
-    try:
-        Xf = np.asarray(X, dtype=float)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("O modo AS-TREPAN exige features numéricas: há colunas de texto/categóricas por codificar "
-                         "(codifique-as antes, p.ex. one-hot pelo dicionário de dados).") from exc
-    if Xf.ndim != 2 or Xf.shape[1] != len(names) or len(Xf) != len(y):
+    X_obj = np.asarray(X, dtype=object)
+    if X_obj.ndim != 2 or X_obj.shape[1] != len(names) or len(X_obj) != len(y):
         raise ValueError("Dados inconsistentes: X, y e nomes das features não têm dimensões compatíveis.")
-    if not np.isfinite(Xf).all():
-        raise ValueError("O modo AS-TREPAN exige dados sem valores em falta (NaN/Inf): impute-os de forma declarada antes.")
-    labels, codes = np.unique(np.asarray(y).astype(str), return_inverse=True)
+    y_arr = np.asarray(y, dtype=object)
+    y_missing = np.array([v is None or (isinstance(v, float) and not np.isfinite(v)) for v in y_arr])
+    if y_missing.any():
+        raise ValueError("O alvo tem valores em falta: retire essas linhas antes (o alvo nunca é imputado).")
+    labels, codes = np.unique(y_arr.astype(str), return_inverse=True)
     if len(labels) < 2:
         raise ValueError("O alvo precisa de pelo menos duas classes.")
-    return Dataset(str(name), Xf, codes, names, list(range(len(labels)))), [str(v) for v in labels]
+    class_names = [str(v) for v in labels]
+    if dictionary is None:
+        try:
+            Xf = np.asarray(X, dtype=float)
+            numeric_clean = bool(np.isfinite(Xf).all())
+        except (TypeError, ValueError):
+            numeric_clean = False
+        if numeric_clean:
+            return Dataset(str(name), Xf, codes, names, list(range(len(labels)))), class_names, None
+    frame = pd.DataFrame(X_obj, columns=names)
+    if dictionary is None:
+        dictionary = dictionary_from_frame(frame, target="__alvo__", declared_types=declared_types)
+    enc = encode(frame, dictionary)
+    info = {**enc.audit, "encoded_feature_names": list(enc.feature_names), "origins": enc.origins, "dictionary": dictionary.to_dict()}
+    return Dataset(str(name), enc.X, codes, enc.feature_names, list(range(len(labels)))), class_names, info
+
+
+def dataset_from_arrays(X, y, feature_names, name: str = "dataset"):
+    """``(Dataset, nomes das classes)``; ver ``dataset_from_table`` (dados mistos/ausentes passam pela codificação EC11)."""
+    ds, class_names, _info = dataset_from_table(X, y, feature_names, name)
+    return ds, class_names
 
 
 @dataclasses.dataclass
@@ -302,6 +325,7 @@ class ASTrepanOutcome:
     seed: int
     frame: Any                                     # pandas.DataFrame com uma linha por braço
     class_names: List[str] = dataclasses.field(default_factory=list)
+    encoding: Optional[Dict[str, Any]] = None       # auditoria EC11 quando os dados foram codificados por dicionário (None = numéricos diretos)
 
     def metrics(self) -> Dict[str, Dict[str, Any]]:
         """Métricas já calculadas pelo runner (nada é recalculado): accuracy, precision/BA/macro-F1 e fidelidade, por braço."""
@@ -343,4 +367,4 @@ __all__ = ["ETA0", "LAMBDA_CAP", "SCHEDULE", "GAMMA", "BASE_GROUPS", "SOFT", "R_
            "V34Runner", "FIDSAMPLE_FACTOR", "GATE_K", "Z_MIN", "alignment_eligibility", "fidelity_sample", "fold_record_d1", "gate_folds",
            "lcb_decision", "public_folds", "random_groups", "EVALUATION_SCHEME", "EVALUATION_TEST_SIZE", "GUI_ARM_IDS", "ORACLE_CHOICES",
            "ORACLE_FACTORY", "ORACLE_FACTORY_BALANCED", "ORACLE_OPTIMIZED", "OPTIMIZED_MLP_TRIALS", "as_trepan_config", "oracle_builder",
-           "ASTrepanOutcome", "run_as_trepan", "dataset_from_arrays"]
+           "ASTrepanOutcome", "run_as_trepan", "dataset_from_arrays", "dataset_from_table"]
