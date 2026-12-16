@@ -5,3 +5,4 @@ campanha inicio 2026-12-16T04:54:36+00:00 src=5ceae9d unidades=20 P=4
 digits 7 exit=0 wall_s=7755.659664035 fim_em=2026-12-16T07:03:52+00:00
 digits 2024 exit=0 wall_s=7784.540342084 fim_em=2026-12-16T07:04:21+00:00
 breast_cancer 123 exit=0 wall_s=767.170356481 fim_em=2026-12-16T07:17:10+00:00
+breast_cancer 7 exit=0 wall_s=1048.504003993 fim_em=2026-12-16T07:21:23+00:00
