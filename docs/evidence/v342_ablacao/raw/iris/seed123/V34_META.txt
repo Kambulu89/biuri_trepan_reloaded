@@ -1,0 +1,41 @@
+{
+ "dataset": "iris",
+ "seed": 123,
+ "seconds": 56.131857043999844,
+ "executor": "run_v34",
+ "version": "v3.4.2",
+ "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md + docs/v3_nextgen/EMENDA_V34_1.md + docs/v3_nextgen/EMENDA_V34_2.md",
+ "constants": {
+  "eta0": 1.0,
+  "n0": "S_min",
+  "lambda_cap": 0.4,
+  "schedule": "depth_decay",
+  "gamma": 0.7,
+  "gate_k": 5,
+  "z_min": 2.0,
+  "fidsample_factor": 5,
+  "ll": {
+   "k_max": 2,
+   "screen": 8,
+   "n_folds": 3,
+   "min_class_prob": 0.01,
+   "min_rows_per_param": 10,
+   "ridge": 0.0001,
+   "prune": true,
+   "min_real_rows_floor": 30,
+   "min_real_rows_per_class": 10,
+   "prune_to_constant": false
+  },
+  "conceptual_mofn_rule": "aligned",
+  "conceptual_mofn_thresholds": "per_sibling"
+ },
+ "manifest_used": "BENCHMARK_MANIFEST_v1.json",
+ "frozen_code_drift": [
+  "core/trepan_scientific_tuning.py",
+  "core/trepan_original.py",
+  "core/trepan_reloaded_historical.py",
+  "core/benchmark/runner.py",
+  "core/benchmark/semantic.py"
+ ],
+ "run_code_commit": "5ceae9d70a6a55770d4afd9649c4b33579e51f08"
+}
