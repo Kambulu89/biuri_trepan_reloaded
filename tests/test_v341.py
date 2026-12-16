@@ -159,7 +159,7 @@ def test_support_rule_does_not_touch_binary():
 
 
 def test_executor_constants():
-    assert V.VERSION == "v3.4.1" and V.CM == {"conceptual_mofn": True, "conceptual_mofn_rule": "aligned"}
+    assert V.CM["conceptual_mofn"] is True and V.CM["conceptual_mofn_rule"] == "aligned"   # v3.4.2 acrescenta E3/E4 (test_v342)
     ll = V.make_sparse_leaf()
     assert (ll.min_real_rows_floor, ll.min_real_rows_per_class) == (30, 10)
     _arms, extra, fb = V.v34_arms(V.R.benchmark_config(42))

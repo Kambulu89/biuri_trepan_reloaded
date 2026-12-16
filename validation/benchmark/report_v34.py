@@ -23,7 +23,7 @@ ARMS = ("mlp_original", "c45", "trepan_original", "reloaded_owl_full", "o_soft",
 LABEL = {"mlp_original": "MLP", "c45": "C4.5", "trepan_original": "Original", "reloaded_owl_full": "R_v2", "o_soft": "O_soft",
          "o_soft_ll": "O_soft+LL", "r": "R", "r_cm": "R+cm", "r_cm_perm": "R+cm perm", "r_cm_rand": "R+cm rand", "as_trepan": "AS-TREPAN"}
 GATED = ("r", "r_cm", "r_cm_perm", "r_cm_rand", "as_trepan")
-LL_COLS = ("ll_node_count", "ll_depth", "ll_linear_leaves", "ll_linear_params", "ll_linear_blocked_by_support")
+LL_COLS = ("ll_node_count", "ll_depth", "ll_linear_leaves", "ll_linear_params", "ll_linear_blocked_by_support", "ll_constant_prunes_blocked")
 TREES = tuple(a for a in ARMS if a != "mlp_original")
 CONTRASTS = [("o_soft", "trepan_original", "O_soft − Original"),
              ("o_soft_ll", "o_soft", "O_soft+LL − O_soft"),
@@ -91,7 +91,8 @@ def conceptual_audit(df: pd.DataFrame) -> pd.DataFrame:
         a = json.loads(r["cm_audit"])
         out.append({"dataset": r["dataset"], "arm": r["arm"], "nodes": a.get("nodes", 0), "groups_tested": a.get("groups_tested", 0),
                     "groups_accepted": a.get("groups_accepted", 0), "candidates": a.get("candidates", 0), "winners": a.get("winners", 0),
-                    "siblings_tested": a.get("siblings_tested", 0), "active_siblings": a.get("active_siblings", 0)})
+                    "siblings_tested": a.get("siblings_tested", 0), "active_siblings": a.get("active_siblings", 0),
+                    "literals_missing": a.get("literals_missing", 0), "families_lt2_literals": a.get("families_lt2_literals", 0)})
     if not out:
         return pd.DataFrame(columns=["dataset", "arm"])
     return pd.DataFrame(out).groupby(["dataset", "arm"]).sum().reset_index()

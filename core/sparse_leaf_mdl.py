@@ -17,7 +17,8 @@ Invólucro pós-ajuste de uma árvore TREPAN já treinada (Original ou Reloaded)
   ``K > 2`` classes no oráculo, uma folha/subárvore só pode receber modelo linear se o nó tiver ``≥ max(floor, per_class·K)`` linhas REAIS de
   treino (as consultas sintéticas não contam). Binário: sem alteração.
 * **Poda MDL de baixo para cima:** um nó interno cujos filhos são terminais passa a terminal se a melhor folha nas suas linhas custa
-  ``≤ Σ custo(filhos) + L(teste)``, ``L(teste) = 1 + log₂(n_lit) + Σ_lit (log₂ d + log₂ n + 1)``.
+  ``≤ Σ custo(filhos) + L(teste)``, ``L(teste) = 1 + log₂(n_lit) + Σ_lit (log₂ d + log₂ n + 1)``. Com ``prune_to_constant=False`` (emenda E4,
+  v3.4.2) a subárvore só é substituída se a melhor folha for LINEAR; nunca por uma folha constante (a árvore base mantém os seus testes).
 * **Previsão:** folha linear ⇒ argmax do softmax nas classes efetivas; folha da árvore não alterada ⇒ a distribuição original da folha
   (sem aceitações, as previsões são as da árvore base); nó podado para constante ⇒ argmax da média das probabilidades do oráculo.
 
@@ -116,7 +117,8 @@ class SparseLeafMDL:
 
     def __init__(self, k_max: int = 2, screen: int = 8, n_folds: int = 3, min_class_prob: float = 0.01,
                  min_rows_per_param: int = 10, ridge: float = 1e-4, prune: bool = True,
-                 min_real_rows_floor: Optional[int] = None, min_real_rows_per_class: Optional[int] = None):
+                 min_real_rows_floor: Optional[int] = None, min_real_rows_per_class: Optional[int] = None,
+                 prune_to_constant: bool = True):
         if not (1 <= int(k_max) <= 2):
             raise ValueError("k_max ∈ {1, 2} (pré-registo v3.4).")
         if int(n_folds) < 2 or int(screen) < int(k_max) or not (0.0 <= float(min_class_prob) < 1.0):
@@ -128,6 +130,7 @@ class SparseLeafMDL:
             raise ValueError("min_real_rows_floor e min_real_rows_per_class definem-se em conjunto.")
         self.min_real_rows_floor = None if min_real_rows_floor is None else int(min_real_rows_floor)
         self.min_real_rows_per_class = None if min_real_rows_per_class is None else int(min_real_rows_per_class)
+        self.prune_to_constant = bool(prune_to_constant)
 
     # ------------------------------------------------------------------ dados
     @staticmethod
@@ -244,7 +247,7 @@ class SparseLeafMDL:
         self.terminal_: Dict[int, Dict[str, Any]] = {}      # node_id -> {"kind": base|constant|linear, ...}
         Xr = np.asarray(tree.root_.real_X, dtype=float)
         min_real = self.min_real_rows(len(self.classes_))
-        self.audit_: Dict[str, Any] = {"pool_rows": int(len(X)), "real_rows": int(len(Xr)), "leaves_linear": 0, "nodes_pruned": 0,
+        self.audit_: Dict[str, Any] = {"pool_rows": int(len(X)), "real_rows": int(len(Xr)), "leaves_linear": 0, "nodes_pruned": 0, "constant_prunes_blocked": 0,
                                        "min_real_rows": int(min_real), "linear_blocked_by_support": 0, "leaf_decisions": []}
         self._cost: Dict[int, float] = {}
 
@@ -278,7 +281,7 @@ class SparseLeafMDL:
             if not (self.prune and t_ok and f_ok and len(idx)):
                 return False
             ch = leaf(idx, ridx)
-            if ch.mdl_bits <= sub:
+            if ch.mdl_bits <= sub and (ch.kind == "linear" or self.prune_to_constant):
                 for c in (node.true_child, node.false_child):
                     if self.terminal_.get(c.node_id, {}).get("kind") == "linear":
                         self.audit_["leaves_linear"] -= 1
@@ -289,6 +292,8 @@ class SparseLeafMDL:
                 self.audit_["nodes_pruned"] += 1
                 self._cost[node.node_id] = ch.mdl_bits
                 return True
+            if ch.mdl_bits <= sub:                  # só chega aqui com prune_to_constant=False e melhor folha constante
+                self.audit_["constant_prunes_blocked"] += 1
             return False
 
         rec(tree.root_, np.arange(len(X)), np.arange(len(Xr)))
