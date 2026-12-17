@@ -231,13 +231,35 @@ def test_as_trepan_runs_on_a_mixed_dataset_with_missing_values(tmp_path):
     assert m["as_trepan"]["v34_decision"] in ("reloaded", "fallback_gate", "fallback_ineligible")
 
 
-def test_attribute_level_groups_expand_to_every_encoded_column():
-    """Uma ontologia por atributo só reconhece colunas com o mesmo nome; a expansão pelas origens cobre one-hot e indicadores de falta."""
+def test_attribute_level_groups_expand_to_the_encoded_value_columns():
+    """Ontologia por atributo (Doc. 9) → colunas codificadas pelas origens; os indicadores de falta ficam fora por omissão."""
     from core.ec11_encoding import expand_groups_to_encoded
     enc = encode(_frame(), _dict())
-    g = expand_groups_to_encoded({"Perfil": ["idade", "ativo"], "Aspeto": ["cor", "nivel"]}, enc.origins)
-    assert g == {"Perfil": ["idade", "idade__missing", "ativo"],
-                 "Aspeto": ["cor__azul", "cor__verde", "cor__vermelho", "cor__missing", "nivel"]}
-    assert sorted(c for v in g.values() for c in v) == sorted(enc.feature_names)
+    audit = {}
+    g = expand_groups_to_encoded({"Perfil": ["idade", "ativo"], "Aspeto": ["cor", "nivel"]}, enc.origins, audit=audit)
+    assert g == {"Perfil": ["idade", "ativo"], "Aspeto": ["cor__azul", "cor__verde", "cor__vermelho", "nivel"]}
+    assert not any(c.endswith("__missing") for v in g.values() for c in v) and audit["rejected_groups"] == {}
     with pytest.raises(ValueError, match="sem colunas"):
-        expand_groups_to_encoded({"X": ["inexistente"]}, enc.origins)
+        expand_groups_to_encoded({"X": ["inexistente", "idade"]}, enc.origins)
+
+
+def test_missing_indicators_only_enter_when_the_ontology_declares_absence():
+    from core.ec11_encoding import expand_groups_to_encoded
+    enc = encode(_frame(), _dict())
+    g = expand_groups_to_encoded({"Perfil": ["idade", "ativo"], "Aspeto": ["cor", "nivel"]}, enc.origins, include_missing_indicators=True)
+    assert g == {"Perfil": ["idade", "idade__missing", "ativo"], "Aspeto": ["cor__azul", "cor__verde", "cor__vermelho", "cor__missing", "nivel"]}
+    assert sorted(c for v in g.values() for c in v) == sorted(enc.feature_names)
+    roles = {o["name"]: o["role"] for o in enc.origins}
+    assert roles["idade__missing"] == roles["cor__missing"] == "missing_indicator" and roles["cor__azul"] == "value"
+
+
+def test_a_group_needs_two_distinct_original_attributes():
+    """Um único atributo categórico explodido em várias colunas one-hot não é um grupo semântico (nem repetido no grupo)."""
+    from core.ec11_encoding import expand_groups_to_encoded
+    enc = encode(_frame(), _dict())
+    audit = {}
+    g = expand_groups_to_encoded({"SoCor": ["cor"], "CorRepetida": ["cor", "cor"], "Valido": ["cor", "nivel"]}, enc.origins, audit=audit)
+    assert g == {"Valido": ["cor__azul", "cor__verde", "cor__vermelho", "nivel"]}
+    assert set(audit["rejected_groups"]) == {"SoCor", "CorRepetida"} and audit["min_attributes"] == 2
+    with pytest.raises(ValueError):
+        expand_groups_to_encoded({"G": ["cor", "nivel"]}, enc.origins, min_attributes=0)

@@ -122,7 +122,13 @@ class DataDictionary:
 
     def origins(self) -> List[Dict[str, str]]:
         """Para cada coluna codificada: o atributo de origem (para mapear grupos/ontologia ao atributo, não ao nível)."""
-        return [{"name": n, "source_column": f.name, "kind": f.kind} for f in self.features for n in f.output_names()]
+        out = []
+        for f in self.features:
+            names = f.output_names()
+            for k, n in enumerate(names):
+                role = "missing_indicator" if (f.missing and k == len(names) - 1) else "value"
+                out.append({"name": n, "source_column": f.name, "kind": f.kind, "role": role})
+        return out
 
 
 @dataclass
@@ -256,17 +262,45 @@ def dictionary_from_frame(frame: pd.DataFrame, target: str, declared_types: Opti
     return DataDictionary(tuple(feats), str(target), (), (), tuple(na_tokens), source)
 
 
-def expand_groups_to_encoded(groups: Mapping[str, Sequence[str]], origins: Sequence[Mapping[str, str]]) -> Dict[str, List[str]]:
-    """Grupos definidos por ATRIBUTO de origem (como no dicionário de dados/ontologia) → grupos sobre as COLUNAS codificadas (one-hot e
-    indicadores de falta herdam o grupo do seu atributo). Determinístico e genérico; atributos desconhecidos são um erro explícito."""
+MIN_GROUP_ATTRIBUTES = 2
+
+
+def expand_groups_to_encoded(groups: Mapping[str, Sequence[str]], origins: Sequence[Mapping[str, str]], *,
+                             include_missing_indicators: bool = False, min_attributes: int = MIN_GROUP_ATTRIBUTES,
+                             audit: Optional[Dict[str, Any]] = None) -> Dict[str, List[str]]:
+    """Grupos definidos por ATRIBUTO de domínio (protocolo do Doc. 9: a ontologia descreve atributos, não a codificação técnica) → grupos sobre
+    as COLUNAS codificadas. Determinístico e genérico:
+
+    * os valores codificados de um atributo (one-hot, binário, ordinal, numérico) herdam o grupo do atributo;
+    * as colunas técnicas ``<atributo>__missing`` ficam FORA por omissão (a ausência de registo não é uma propriedade do conceito); só entram
+      com ``include_missing_indicators=True``, quando a ontologia declara explicitamente um conceito de ausência;
+    * um grupo só é válido se juntar pelo menos ``min_attributes`` (2) atributos ORIGINAIS distintos — um único atributo categórico «explodido» em
+      várias colunas one-hot não é um grupo semântico. Grupos inválidos são omitidos e registados em ``audit["rejected_groups"]``;
+    * um atributo sem colunas codificadas é um erro explícito.
+    """
+    if int(min_attributes) < 1:
+        raise ValueError("min_attributes tem de ser ≥ 1.")
     by_source: Dict[str, List[str]] = {}
     for o in origins:
+        if o.get("role", "value") == "missing_indicator" and not include_missing_indicators:
+            by_source.setdefault(str(o["source_column"]), [])
+            continue
         by_source.setdefault(str(o["source_column"]), []).append(str(o["name"]))
-    unknown = sorted({a for members in groups.values() for a in members} - set(by_source))
+    unknown = sorted({str(a) for members in groups.values() for a in members} - set(by_source))
     if unknown:
         raise ValueError(f"atributos dos grupos sem colunas codificadas: {unknown[:10]}")
-    return {g: [c for a in members for c in by_source[str(a)]] for g, members in groups.items()}
+    out: Dict[str, List[str]] = {}
+    rejected: Dict[str, str] = {}
+    for g, members in groups.items():
+        attrs = list(dict.fromkeys(str(a) for a in members))
+        if len(attrs) < int(min_attributes):
+            rejected[str(g)] = f"junta {len(attrs)} atributo(s) original(is) distinto(s) (mínimo {int(min_attributes)})"
+            continue
+        out[str(g)] = [c for a in attrs for c in by_source[a]]
+    if audit is not None:
+        audit.update(rejected_groups=rejected, include_missing_indicators=bool(include_missing_indicators), min_attributes=int(min_attributes))
+    return out
 
 
 __all__ = ["KINDS", "DEFAULT_NA_TOKENS", "SOURCES", "token", "FeatureSpec", "DataDictionary", "Encoded", "encode", "encode_target",
-           "deduplicate", "dictionary_from_frame", "expand_groups_to_encoded"]
+           "deduplicate", "dictionary_from_frame", "expand_groups_to_encoded", "MIN_GROUP_ATTRIBUTES"]
