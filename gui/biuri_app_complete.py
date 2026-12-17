@@ -4194,7 +4194,7 @@ Asegúrese de que:
     def _execute_as_trepan_pipeline(self, progress_fn=None):
         """AS-TREPAN v3.4.2: chama ``core.as_trepan.run_as_trepan`` (o código da campanha) com os dados, a ontologia e o oráculo escolhidos.
         A GUI não reimplementa nenhum passo; só entrega os dados carregados e apresenta as métricas devolvidas."""
-        from core.as_trepan import dataset_from_arrays, run_as_trepan
+        from core.as_trepan import dataset_from_table, run_as_trepan
         if not self._has_loaded_data():
             raise ValueError("Carregue os dados primeiro.")
         owl = getattr(self, 'loaded_ontology_path', None)
@@ -4202,11 +4202,16 @@ Asegúrese de que:
             raise ValueError("O modo AS-TREPAN exige uma ontologia OWL carregada.")
         X, y = self._get_original_xy()
         name = (getattr(self, 'arff_meta', None) or {}).get('file_name') or 'dataset'
-        dataset, class_names = dataset_from_arrays(X, y, self._get_original_feature_names(), str(name))
+        names = self._get_original_feature_names()
+        declared = {str(a.get('name')): a.get('type') for a in ((getattr(self, 'arff_meta', None) or {}).get('attributes') or [])
+                    if isinstance(a, dict) and str(a.get('name')) in names}
+        # Mistos/categóricos/ausentes: codificação EC11 pelo dicionário (tipos declarados no ARFF; senão inferidos — exploratório).
+        dataset, class_names, encoding = dataset_from_table(X, y, names, str(name), declared_types=declared or None)
         if progress_fn:
             progress_fn("init", 5, "AS-TREPAN v3.4.2: split -> MLP congelado -> tuning -> Original, O_soft+LL, AS-TREPAN")
         outcome = run_as_trepan(dataset, str(owl), seed=int(getattr(self, 'benchmark_seed', 42)), oracle=self._selected_oracle_builder())
         outcome.class_names = class_names
+        outcome.encoding = encoding
         if progress_fn:
             progress_fn("done", 100, "AS-TREPAN v3.4.2 concluído")
         return outcome
@@ -4228,7 +4233,8 @@ Asegúrese de que:
         from gui.benchmark_metrics import as_trepan_summary_text
         self.show_results(as_trepan_summary_text(outcome.metrics(), oracle=outcome.oracle, seed=outcome.seed,
                                                  skipped=list(outcome.result.skipped or []),
-                                                 class_names=list(getattr(outcome, 'class_names', []) or [])))
+                                                 class_names=list(getattr(outcome, 'class_names', []) or []),
+                                                 encoding=getattr(outcome, 'encoding', None)))
         self._show_as_trepan_metrics()
 
     def _show_as_trepan_metrics(self):

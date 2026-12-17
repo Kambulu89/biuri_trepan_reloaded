@@ -54,17 +54,22 @@ def test_balanced_oracle_resamples_only_when_the_training_set_is_imbalanced():
     assert info_imb["resampling"]["applied"] is True and info_imb["resampling"]["class_counts_after"] == {"0": 108, "1": 108}
 
 
-def test_dataset_from_arrays_is_explicit_about_unsupported_inputs():
+def test_dataset_from_arrays_numeric_path_is_direct_and_mixed_data_is_encoded():
     X = np.arange(12.0).reshape(6, 2)
     ds, names = AT.dataset_from_arrays(X, ["b", "a", "b", "a", "b", "a"], ["x", "y"], "zz")
-    assert names == ["a", "b"] and list(ds.y) == [1, 0, 1, 0, 1, 0]
-    with pytest.raises(ValueError, match="numéricas"):
-        AT.dataset_from_arrays(np.array([["1", "verde"]] * 6, dtype=object), [0, 1] * 3, ["x", "y"])
-    Xn = X.copy(); Xn[0, 0] = np.nan
-    with pytest.raises(ValueError, match="falta"):
-        AT.dataset_from_arrays(Xn, [0, 1] * 3, ["x", "y"])
+    assert names == ["a", "b"] and list(ds.y) == [1, 0, 1, 0, 1, 0] and np.array_equal(ds.X, X) and ds.feature_names == ["x", "y"]
+    _ds, _n, info = AT.dataset_from_table(X, [0, 1] * 3, ["x", "y"])
+    assert info is None                                                              # numéricos limpos: sem codificação
+    mixed = np.array([[1.0, "verde"], [2.0, "azul"], [np.nan, "verde"], [4.0, None], [5.0, "azul"], [6.0, "verde"]], dtype=object)
+    ds2, _, info2 = AT.dataset_from_table(mixed, [0, 1] * 3, ["x", "cor"])
+    assert ds2.feature_names == ["x", "x__missing", "cor", "cor__missing"]                      # 2 níveis observados ⇒ binária (azul=0, verde=1)
+    assert info2["dictionary_source"] == "inferred_from_data" and info2["missing_per_attribute"] == {"x": 1, "cor": 1}
+    assert np.isfinite(ds2.X).all() and ds2.X[2, :2].tolist() == [0.0, 1.0] and ds2.X[3, 2:].tolist() == [0.0, 1.0]
+    assert ds2.X[0, 2:].tolist() == [1.0, 0.0] and ds2.X[1, 2:].tolist() == [0.0, 0.0]
     with pytest.raises(ValueError, match="duas classes"):
         AT.dataset_from_arrays(X, [0] * 6, ["x", "y"])
+    with pytest.raises(ValueError, match="alvo"):
+        AT.dataset_from_arrays(X, [0, 1, None, 1, 0, 1], ["x", "y"])
 
 
 def _synthetic():
@@ -221,3 +226,40 @@ def test_as_trepan_mode_end_to_end_in_the_gui(window, arff6, monkeypatch):
     _set_mode(window, "INTERACTIVE_EXPLORATORY")
     window._clear_benchmark_view()
     assert window.as_trepan_outcome is None                                            # nunca passa para outro modo
+
+
+def test_as_trepan_mode_handles_a_mixed_arff_with_missing_values(window, tmp_path, monkeypatch):
+    """ARFF com numérico, nominais declarados e '?' ⇒ codificação EC11 pelas declarações do ARFF; o runner recebe uma matriz finita."""
+    rng = np.random.default_rng(5)
+    path = tmp_path / "misto.arff"
+    lines = ["@relation misto", "@attribute idade numeric", "@attribute cor {azul,verde,vermelho}", "@attribute nivel {baixo,medio,alto}",
+             "@attribute class {sim,nao}", "@data"]
+    for i in range(160):
+        idade = "?" if i % 9 == 0 else f"{20 + rng.integers(0, 50)}"
+        cor = "?" if i % 7 == 0 else ["azul", "verde", "vermelho"][i % 3]
+        lines.append(f"{idade},{cor},{['baixo', 'medio', 'alto'][(i // 3) % 3]},{'sim' if (i % 3 == 0) or (i % 5 == 0) else 'nao'}")
+    path.write_text("\n".join(lines))
+    real = AT.run_as_trepan
+    seen = {}
+
+    def fast(dataset, ontology=None, **kw):
+        seen.update(names=list(dataset.feature_names), finite=bool(np.isfinite(dataset.X).all()))
+        prov = GroupSemanticProvider({"Pessoa": [n for n in dataset.feature_names if n.startswith("idade")],
+                                      "Aspeto": [n for n in dataset.feature_names if n.startswith(("cor", "nivel"))]})
+        return real(dataset, prov, config=fast_cfg(), **kw)
+
+    monkeypatch.setattr(AT, "run_as_trepan", fast)
+    window.load_data_from_file(str(path))
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    window.loaded_ontology_path = "/caminho/ficticio.owl"
+    outcome = window._execute_as_trepan_pipeline()
+    assert seen["finite"] and seen["names"] == ["idade", "idade__missing", "cor__azul", "cor__verde", "cor__vermelho", "cor__missing",
+                                                "nivel__baixo", "nivel__medio", "nivel__alto"]
+    assert outcome.encoding["dictionary_source"] == "declared_arff" and set(outcome.encoding["missing_per_attribute"]) == {"idade", "cor"}
+
+    class _Dlg:
+        def close(self):
+            pass
+    window._on_as_trepan_finished({"outcome": outcome}, _Dlg())
+    text = window.results_text.toPlainText()
+    assert "Codificação EC11" in text and "declared_arff" in text and "AS-TREPAN" in text

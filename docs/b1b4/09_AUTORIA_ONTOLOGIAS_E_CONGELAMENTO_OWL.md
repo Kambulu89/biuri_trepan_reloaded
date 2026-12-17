@@ -54,3 +54,27 @@ Relatório separado por dataset: **(a)** validade (OWL 2 DL, reasoner, gate, ant
 
 ## 8. Agnosticismo
 O gate e o processamento OWL continuam a funcionar com ontologias e datasets desconhecidos; nenhuma regra do pipeline depende do `dataset_id`/`ontology_id`. As ontologias vivem em `docs/` (e `validation/`), nunca em `core/`.
+
+## 9. Ontologias por atributo de domínio e colunas codificadas (decisão de 2026-12-17, antes de qualquer resultado CONFIRM)
+**Decisão:** as ontologias confirmatórias descrevem **atributos de domínio**, isto é, as colunas originais do dicionário de dados (p.ex.
+`cor`, `idade`). Não descrevem as colunas técnicas da codificação EC11 (`cor__azul`, `idade__missing`). A ontologia fica assim fiel ao
+conhecimento do domínio e independente da forma como os dados são codificados.
+
+**Motivo (verificado):** com o HermiT e o quality gate atuais, uma ontologia escrita por atributo só reconhece as colunas com o mesmo nome.
+As colunas one-hot e os indicadores de falta ficam sem grupo. O matcher do núcleo **não** é alterado, porque isso mudaria o comportamento
+semântico do Reloaded.
+
+**Ligação aos dados:** `core/ec11_encoding.expand_groups_to_encoded(groups, origins)` leva os grupos por atributo para as colunas codificadas,
+usando as origens (`source_column`, `role`) que a codificação EC11 regista para cada coluna. Regras, iguais para qualquer dataset:
+1. Os valores codificados de um atributo (one-hot, binário, ordinal, numérico) herdam o grupo do atributo.
+2. **Indicadores de falta fora por omissão.** As colunas `<atributo>__missing` (`role = "missing_indicator"`) **não** entram nos grupos
+   conceptuais: a ausência de um registo é um indicador de qualidade/registo, não uma propriedade do conceito. Só entram
+   (`include_missing_indicators=True`) se a ontologia declarar **explicitamente** um conceito de ausência. Essa declaração fica na folha de
+   conhecimento, com fonte, como qualquer outro axioma.
+3. **Grupo válido = pelo menos 2 atributos originais distintos** (`MIN_GROUP_ATTRIBUTES = 2`). Um único atributo categórico «explodido» em
+   várias colunas one-hot (ou repetido no mesmo grupo) não é um grupo semântico. Estes grupos são omitidos e registados em
+   `audit["rejected_groups"]`, sem erro. Um grupo assim omitido é um **resultado** da validação, não motivo para reeditar a ontologia
+   (regra 5 do §3).
+4. Um atributo nomeado num grupo que não existe nos dados codificados é um **erro de autoria** (ronda de correção, §3).
+
+Os grupos expandidos, e os grupos rejeitados com o motivo, entram no `validation_report.json` do dataset (§6) antes do congelamento.

@@ -25,8 +25,10 @@ No modo SCIENTIFIC / BENCHMARK, o seletor oferece `factory` (omissão, igual ao 
 ao serviço científico. No modo interativo o seletor fica inativo, porque o MLP é o do Optuna.
 
 ## Limites (declarados)
-- Features **numéricas e sem ausentes**, como no contrato de entrada do benchmark. Colunas de texto ou NaN dão um erro explícito; a
-  codificação EC11 pelo dicionário de dados é trabalho da fase confirmatória (carregador).
+- Dados mistos, categóricos ou com ausentes passam pela codificação EC11 por dicionário (`core/ec11_encoding.py`). O dicionário vem dos
+  tipos declarados no ARFF (`{a,b,c}`) ou, num CSV, dos níveis observados (uso exploratório, assinalado `inferred_from_data` no resumo).
+  As faltas recebem um valor constante mais um indicador; não há estatísticas aprendidas. Dados numéricos limpos seguem o caminho direto,
+  inalterado.
 - Uma partição holdout 75/25 com seed 42 → `observed_only`. Não é evidência estatística: a campanha de 20 unidades é que é.
 - Só a diferença **AS-TREPAN − O_soft+LL** é atribuível à ontologia (as camadas O_soft e folhas lineares existem dos dois lados).
 - Não há visualização das árvores neste modo: o runner devolve métricas, não objetos de árvore. Os modelos de outros modos são descartados
