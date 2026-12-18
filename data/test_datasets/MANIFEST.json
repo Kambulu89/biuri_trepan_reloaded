@@ -1,0 +1,161 @@
+{
+ "generator": "python -m validation.benchmark.export_test_datasets",
+ "datasets": {
+  "iris": {
+   "csv": "data/test_datasets/iris/iris.csv",
+   "csv_sha256": "dfbd65e193d531368aeb5fa8194e581cc9fb111300f8f89674da07c376ab419e",
+   "rows": 150,
+   "attributes": 4,
+   "class_counts": {
+    "setosa": 50,
+    "versicolor": 50,
+    "virginica": 50
+   },
+   "kind": "real_offline",
+   "origin": "sklearn.datasets.load_iris (UCI Iris, Fisher 1936)",
+   "role": "DEV (validação/regressão)",
+   "owl": "data/test_datasets/iris/iris.owl",
+   "owl_sha256": "fe73a34613393191cb3355a371be90d4aa3beed4d8239c4dd7a54a9f22c415f1",
+   "owl_source": "validation/benchmark/ontologies/iris.owl"
+  },
+  "wine": {
+   "csv": "data/test_datasets/wine/wine.csv",
+   "csv_sha256": "a58a82783d9f0df396aaca72d41e547a16b5c77459829bfe31b21930c7722ba6",
+   "rows": 178,
+   "attributes": 13,
+   "class_counts": {
+    "class_0": 59,
+    "class_1": 71,
+    "class_2": 48
+   },
+   "kind": "real_offline",
+   "origin": "sklearn.datasets.load_wine (UCI Wine)",
+   "role": "DEV (validação/regressão)",
+   "owl": "data/test_datasets/wine/wine.owl",
+   "owl_sha256": "23381ea2d15f80270979d27c049565bd60839fe71d41ae3089b4796a20475640",
+   "owl_source": "validation/benchmark/ontologies/wine.owl"
+  },
+  "breast_cancer": {
+   "csv": "data/test_datasets/breast_cancer/breast_cancer.csv",
+   "csv_sha256": "44f48d3ff0ce854934567861386508b4ddff973a8cbdc2fea72a1aea29327d4a",
+   "rows": 569,
+   "attributes": 30,
+   "class_counts": {
+    "benign": 357,
+    "malignant": 212
+   },
+   "kind": "real_offline",
+   "origin": "sklearn.datasets.load_breast_cancer (UCI WDBC)",
+   "role": "DEV (validação/regressão)",
+   "owl": "data/test_datasets/breast_cancer/breast_cancer.owl",
+   "owl_sha256": "cd79f1f009b4fd1535becf0802bab871c3e0bdff13812041b4c7e348f99cbc17",
+   "owl_source": "validation/benchmark/ontologies/breast_cancer.owl"
+  },
+  "digits": {
+   "csv": "data/test_datasets/digits/digits.csv",
+   "csv_sha256": "38992d69e56ad492331c72733857cc2a22ecde587a4246ea76f594acf29e04de",
+   "rows": 1797,
+   "attributes": 64,
+   "class_counts": {
+    "0": 178,
+    "1": 182,
+    "2": 177,
+    "3": 183,
+    "4": 181,
+    "5": 182,
+    "6": 181,
+    "7": 179,
+    "8": 174,
+    "9": 180
+   },
+   "kind": "real_offline",
+   "origin": "sklearn.datasets.load_digits (UCI Optical Recognition of Handwritten Digits, 8x8)",
+   "role": "DEV (validação/regressão)",
+   "owl": "data/test_datasets/digits/digits.owl",
+   "owl_sha256": "6142046aff2e52ead9bc746d4868420af8f271da5ecb3a395e19411a4f28ef74",
+   "owl_source": "validation/benchmark/ontologies/digits.owl"
+  },
+  "synthetic_binary": {
+   "csv": "data/test_datasets/synthetic_binary/synthetic_binary.csv",
+   "csv_sha256": "da377cdc4c7c5129be81d1a57bc7ce707bcd12484871b177af0e68f3b4009392",
+   "rows": 260,
+   "attributes": 9,
+   "class_counts": {
+    "class_0": 128,
+    "class_1": 132
+   },
+   "kind": "synthetic_controlled",
+   "origin": "core.benchmark.synthetic.make_synthetic(seed=9)",
+   "role": "DEV (validação/regressão)",
+   "owl": "data/test_datasets/synthetic_binary/synthetic_binary.owl",
+   "owl_sha256": "43e2650bc6701e973784a387cbc98b52c0ee746f0ad72e3ff9e9cc579d395e0d",
+   "owl_source": "validation/benchmark/ontologies/synthetic_binary.owl"
+  },
+  "synthetic_3class": {
+   "csv": "data/test_datasets/synthetic_3class/synthetic_3class.csv",
+   "csv_sha256": "c64c0af4f0b0642450f04f8d1a88accb85f54ee89b9fd7d22da9a633b078508a",
+   "rows": 260,
+   "attributes": 12,
+   "class_counts": {
+    "class_0": 85,
+    "class_1": 87,
+    "class_2": 88
+   },
+   "kind": "synthetic_controlled",
+   "origin": "core.benchmark.synthetic.make_synthetic(seed=10)",
+   "role": "DEV (validação/regressão)",
+   "owl": "data/test_datasets/synthetic_3class/synthetic_3class.owl",
+   "owl_sha256": "ca94db2aa39361ea1833e94009b64676a3645793828be7cdc5b69db603e138ac",
+   "owl_source": "validation/benchmark/ontologies/synthetic_3class.owl"
+  },
+  "german_credit": {
+   "csv": "data/test_datasets/german_credit/german_credit.csv",
+   "csv_sha256": "ca13994fa311d8e63aa8970d8094d7a7d3373923e37968d67ac5bc3ccc0a66ca",
+   "rows": 1000,
+   "attributes": 20,
+   "class_counts": {
+    "bad": 300,
+    "good": 700
+   },
+   "kind": "real_offline",
+   "origin": "UCI Statlog (German Credit Data), ficheiro local do repositório",
+   "role": "DEV categórico (EC1: exposto ⇒ inelegível para o confirmatório)",
+   "note": "a ontologia descreve as colunas one-hot <atributo>__<nível> (a GUI gera-as pela codificação EC11)",
+   "owl": "data/test_datasets/german_credit/german_credit.owl",
+   "owl_sha256": "7fdc41808d4169b2fcf81eaebb8e6fc536f2de185efc240634b7ccbbb99bbe1a",
+   "owl_source": "validation/benchmark/ontologies/german_credit.owl"
+  },
+  "synthetic_imbalanced_mixed": {
+   "csv": "data/test_datasets/synthetic_imbalanced_mixed/synthetic_imbalanced_mixed.csv",
+   "csv_sha256": "c2385c8f3b954c6961de5d7d8a38ea493158870c46ced78126edf6d369349563",
+   "rows": 1200,
+   "attributes": 48,
+   "class_counts": {
+    "maioritaria": 957,
+    "minoritaria": 243
+   },
+   "kind": "synthetic_diagnostic",
+   "origin": "make_classification(seed=42, n=1200, 4,4:1, class_sep=1.5) + 8 nominais",
+   "role": "diagnóstico da poda MDL em desequilíbrio (PROPOSTA_V343_DESEQUILIBRIO.md)",
+   "note": "ontologia sintética gerada por atributo (expandida às colunas EC11 pelo nome)",
+   "owl": "data/test_datasets/synthetic_imbalanced_mixed/synthetic_imbalanced_mixed.owl",
+   "owl_sha256": "336e88c0bc30d525f9fc5fbb25b69e341728d5c941490a11eb01439bfa2f6284",
+   "owl_source": "data/test_datasets/synthetic_imbalanced_mixed/synthetic_imbalanced_mixed.owl"
+  },
+  "synthetic_mixed_missing": {
+   "csv": "data/test_datasets/synthetic_mixed_missing/synthetic_mixed_missing.csv",
+   "csv_sha256": "69280236ee05297d432d186ee6ab626a42bf3b31b5ab633587c3b90fe2569f28",
+   "rows": 160,
+   "attributes": 3,
+   "class_counts": {
+    "nao": 85,
+    "sim": 75
+   },
+   "kind": "synthetic_test",
+   "origin": "tests/test_gui_as_trepan.py (seed=5)",
+   "role": "teste EC11 (faltas + nominais)",
+   "arff": "data/test_datasets/synthetic_mixed_missing/synthetic_mixed_missing.arff",
+   "arff_sha256": "5190092456ce45b8192ddb00cda008441df0e000f3efaa711d18e2ef245b7def"
+  }
+ }
+}
