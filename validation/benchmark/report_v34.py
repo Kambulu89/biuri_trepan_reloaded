@@ -23,7 +23,8 @@ ARMS = ("mlp_original", "c45", "trepan_original", "reloaded_owl_full", "o_soft",
 LABEL = {"mlp_original": "MLP", "c45": "C4.5", "trepan_original": "Original", "reloaded_owl_full": "R_v2", "o_soft": "O_soft",
          "o_soft_ll": "O_soft+LL", "r": "R", "r_cm": "R+cm", "r_cm_perm": "R+cm perm", "r_cm_rand": "R+cm rand", "as_trepan": "AS-TREPAN"}
 GATED = ("r", "r_cm", "r_cm_perm", "r_cm_rand", "as_trepan")
-LL_COLS = ("ll_node_count", "ll_depth", "ll_linear_leaves", "ll_linear_params", "ll_linear_blocked_by_support", "ll_constant_prunes_blocked")
+LL_COLS = ("ll_node_count", "ll_depth", "ll_linear_leaves", "ll_linear_params", "ll_linear_blocked_by_support", "ll_constant_prunes_blocked",
+           "ll_imbalance_ratio_oracle_train", "ll_linear_disabled_by_imbalance")
 TREES = tuple(a for a in ARMS if a != "mlp_original")
 CONTRASTS = [("o_soft", "trepan_original", "O_soft − Original"),
              ("o_soft_ll", "o_soft", "O_soft+LL − O_soft"),
