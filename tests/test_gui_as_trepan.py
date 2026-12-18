@@ -345,3 +345,64 @@ def test_gui_draws_the_as_trepan_trees(window, arff6, monkeypatch):
     assert any(lbl.startswith("O_soft+LL") for lbl in labels) and any(lbl.startswith("AS-TREPAN (") for lbl in labels)
     for idx in range(len(labels)):
         viz.tree_combo.setCurrentIndex(idx)                                             # cada árvore desenha sem erro
+
+
+def test_sidebar_tree_buttons_are_enabled_after_as_trepan_training(window, arff6, monkeypatch, tmp_path):
+    """Barra lateral: «Visualizar árvore» e «Exportar árvore» ativam-se quando o treino AS-TREPAN termina (fluxo de lançamento real,
+    worker síncrono); o clique abre as 4 árvores avaliadas; as ações que precisam do MLP interativo ficam desativadas com motivo."""
+    import gui.biuri_app_complete as APP
+    from PyQt6.QtCore import QObject, pyqtSignal
+    from gui.strings import tr
+    real = AT.run_as_trepan
+    monkeypatch.setattr(AT, "run_as_trepan", lambda dataset, ontology=None, **kw: real(dataset, _synthetic()[3], config=fast_cfg(), **kw))
+    window.load_data_from_file(arff6)
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    window.loaded_ontology_path = "/caminho/ficticio.owl"
+    assert not window.btn_visualize_tree.isEnabled() and not window.btn_export_tree.isEnabled()   # antes do treino
+    busy_seen = {}
+
+    class _SyncWorker(QObject):
+        progress = pyqtSignal(str, int, str)
+        finished_ok = pyqtSignal(object)
+        failed = pyqtSignal(str)
+        failed_detail = pyqtSignal(str)
+
+        def __init__(self, app):
+            super().__init__()
+            self.app = app
+
+        def request_cancel(self):
+            pass
+
+        def isRunning(self):
+            return False
+
+        def start(self):
+            busy_seen["busy"] = self.app.audit.sm.busy and not self.app.btn_visualize_tree.isEnabled()
+            self.finished_ok.emit({"outcome": self.app._execute_as_trepan_pipeline()})
+
+    monkeypatch.setattr(APP, "ASTrepanWorker", _SyncWorker)
+    window._launch_as_trepan_worker()
+    assert busy_seen["busy"]                                                            # durante o treino: ocupado, botões bloqueados
+    outcome = window.as_trepan_outcome
+    assert outcome is not None and set(outcome.models) >= {"trepan_original", "o_soft_ll", "as_trepan", "c45"}
+    assert window.btn_visualize_tree.isEnabled() and window.btn_export_tree.isEnabled()
+    assert window.btn_compare_metrics.isEnabled()
+    for btn in (window.btn_generate_explanation, window.btn_natural_explanations, window.btn_generate_counterfactuals,
+                window.btn_improve_surrogate, window.btn_export_results):
+        assert not btn.isEnabled() and btn.toolTip() == tr("action.disabled.as_trepan")
+
+    window.btn_visualize_tree.click()                                                   # o botão abre diretamente as 4 árvores
+    assert window.content_tabs.currentWidget() is window.visualization_tab
+    viz = window.tree_widget
+    trees = [t for _, t in viz.tree_options]
+    assert trees[0] is outcome.models["trepan_original"] and trees[-1] is outcome.models["c45"]
+    assert outcome.models["o_soft_ll"] in trees and outcome.models["as_trepan"] in trees and len(trees) == 4
+
+    idx = next(i for i, (lbl, _) in enumerate(viz.tree_options) if lbl.startswith("AS-TREPAN ("))
+    viz.tree_combo.setCurrentIndex(idx)
+    target = tmp_path / "arvore.png"
+    monkeypatch.setattr(APP.QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(target), "")))
+    assert window._as_trepan_tree_to_export()[1] is outcome.models["as_trepan"]       # exporta a árvore escolhida na visualização
+    window.btn_export_tree.click()
+    assert target.exists() and target.stat().st_size > 0

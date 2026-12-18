@@ -24,6 +24,9 @@ BUTTON_ATTRS = {
     "export_tree": "btn_export_tree",
 }
 
+# ações que precisam do MLP/pipeline interativo e que o modo AS-TREPAN não produz (ficam desativadas com o motivo).
+AS_TREPAN_UNSUPPORTED = ("explain", "natural", "counterfactual", "improve", "export_results")
+
 PROGRESS_KEYS = {
     "init": "progress.preparing", "mlp": "progress.training_mlp", "onto_gate": "progress.ontology",
     "onto": "progress.ontology", "mlp_residual": "progress.training_onto", "trepan_original": "progress.building_original",
@@ -69,6 +72,10 @@ class AuditController:
         """Ativa/desativa os botões conforme o estado real; o tooltip explica porque está desativado."""
         out = {}
         actions = self.sm.available_actions(has_trees=self._has_trees())
+        if getattr(self.app, "as_trepan_outcome", None) is not None and not self.sm.busy:
+            # Modo AS-TREPAN: o runner devolve árvores e métricas, mas não o MLP interativo de que estas ações dependem.
+            for action in AS_TREPAN_UNSUPPORTED:
+                actions[action] = (False, tr("action.disabled.as_trepan"))
         for action, attr in BUTTON_ATTRS.items():
             ok, why = actions.get(action, (True, ""))
             out[action] = ok
@@ -131,6 +138,19 @@ class AuditController:
             self._transition(S.TREES_BUILT)
         self._publish(final=True)
         return self.result
+
+    def on_as_trepan_finished(self) -> None:
+        """Fim do modo AS-TREPAN: as árvores avaliadas pelo runner existem; os botões passam a refleti-lo.
+        Não monta nem recalcula nenhum resultado (as métricas são as devolvidas pelo runner)."""
+        self.sm.end()
+        if self.sm.state == S.ERROR:
+            self.sm.recover()
+        if self.sm.state == S.NO_DATA:
+            self._transition(S.DATA_LOADED)
+        targets = (S.MODEL_TRAINED, S.TREES_BUILT, S.RESULTS_READY) if self._has_trees() else (S.MODEL_TRAINED,)
+        for target in targets:
+            self._transition(target)
+        self.apply_buttons()
 
     def on_benchmark_finished(self, result: ExperimentResult) -> ExperimentResult:
         """Publica um resultado SCIENTIFIC / BENCHMARK já montado pelo serviço científico (nada é recalculado na GUI)."""

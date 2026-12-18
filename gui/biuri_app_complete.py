@@ -4189,6 +4189,8 @@ Asegúrese de que:
             return
         self._training_started_for_current_state()
         self._pending_failure_detail = None
+        if self.audit is not None:
+            self.audit.on_training_started()
         dlg = QProgressDialog(progress_text("init"), tr("progress.cancel"), 0, 0, self)
         dlg.setWindowTitle(tr("progress.title.training"))
         dlg.setWindowModality(Qt.WindowModality.WindowModal)
@@ -4254,6 +4256,8 @@ Asegúrese de que:
                                                  encoding=getattr(outcome, 'encoding', None),
                                                  class_counts=dict(getattr(outcome.result, 'class_counts', {}) or {})))
         self._show_as_trepan_metrics()
+        if self.audit is not None:
+            self.audit.on_as_trepan_finished()      # «Visualizar árvore» / «Exportar árvore» passam a ativos
 
     def _as_trepan_tree_labels(self):
         outcome = self.as_trepan_outcome
@@ -4285,6 +4289,44 @@ Asegúrese de que:
         layout.addWidget(self.tree_widget)
         self.content_tabs.setCurrentWidget(self.visualization_tab)
         self._set_status(title)
+
+    def _as_trepan_tree_to_export(self):
+        """(rótulo, árvore): a árvore escolhida na visualização AS-TREPAN; sem visualização aberta, a árvore final do AS-TREPAN."""
+        viz = getattr(self, 'tree_widget', None)
+        options = list(getattr(viz, 'tree_options', None) or []) if viz is not None else []
+        models = dict(getattr(self.as_trepan_outcome, 'models', {}) or {})
+        known = {id(t) for t in models.values() if t is not None}
+        if options and all(id(t) in known for _, t in options):
+            combo = getattr(viz, 'tree_combo', None)
+            idx = combo.currentIndex() if combo is not None else 0
+            return options[max(0, min(idx, len(options) - 1))]
+        return self._as_trepan_tree_labels()[1], models.get('as_trepan')
+
+    def _export_as_trepan_tree(self):
+        """Exporta (PNG/SVG/PDF) uma das árvores EXATAS avaliadas no modo AS-TREPAN, com os nomes do próprio resultado."""
+        outcome = self.as_trepan_outcome
+        label, tree = self._as_trepan_tree_to_export()
+        if tree is None:
+            QMessageBox.information(self, tr("export.tree_title"), tr("export.no_tree"))
+            return
+        path, _selected = QFileDialog.getSaveFileName(self, tr("export.tree_title"), "arvore_as_trepan.png", tr("export.tree_filter"))
+        if not path:
+            return
+        try:
+            from gui.pyqt_tree_controls import export_tree_png
+            fmt = os.path.splitext(path)[1].lstrip(".").lower() or "png"
+            if fmt not in ("png", "svg", "pdf"):
+                fmt = "png"
+            saved = export_tree_png(tree, list(getattr(outcome, 'feature_names', []) or []),
+                                    list(getattr(outcome, 'class_names', []) or []), os.path.splitext(path)[0], fmt=fmt,
+                                    title=f"{label} · Oracle {outcome.oracle} · seed {outcome.seed}")
+            self._set_status(tr("export.tree_done", path=saved))
+        except Exception as exc:
+            if self.audit is not None:
+                self._show_structured_error(self.audit.on_failure(exc, what_key="error.export", where_key="export.tree_title",
+                                                                  action_key="error.action.generic"))
+            else:
+                QMessageBox.critical(self, tr("error.title"), str(exc))
 
     def _show_as_trepan_metrics(self):
         """Métricas já calculadas pelo runner (mesmo oráculo congelado, teste usado uma só vez); a interface só as apresenta."""
@@ -5937,6 +5979,9 @@ Use la pestaña Métricas para el detalle visual de fidelidad y precisión.
     def export_tree(self):
         """Exporta a árvore como imagem (PNG/SVG/PDF). Ação distinta de "Exportar resultados"."""
         if not self._require_current_models('exportar a árvore'):
+            return
+        if getattr(self, 'as_trepan_outcome', None) is not None:
+            self._export_as_trepan_tree()
             return
         tree = self.trepan_reloaded_tree if self.trepan_reloaded_tree is not None else self.trepan_original_tree
         if tree is None:
