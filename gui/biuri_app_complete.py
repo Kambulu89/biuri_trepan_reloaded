@@ -413,7 +413,7 @@ class TreeVisualizationWidget(QWidget):
                  trepan_original_improved_tree=None,
                  trepan_reloaded_improved_tree=None,
                  dataset_name="dataset", feature_names_reloaded=None,
-                 primary_tree_label="Árvore principal"):
+                 primary_tree_label="Árvore principal", extra_trees=None):
         super().__init__()
         self.tree_model = tree_model  # Árvore padrão (para compatibilidade)
         self.feature_names = feature_names or []
@@ -428,6 +428,8 @@ class TreeVisualizationWidget(QWidget):
         self.c45_tree = c45_tree
         self.trepan_original_improved_tree = trepan_original_improved_tree
         self.trepan_reloaded_improved_tree = trepan_reloaded_improved_tree
+        # Árvores adicionais com rótulo explícito [(rótulo, árvore), ...] (p.ex. O_soft+LL e AS-TREPAN no modo AS-TREPAN v3.4.2)
+        self.extra_trees = [(str(lbl), t) for lbl, t in (extra_trees or []) if t is not None]
         
         self.setup_ui()
         
@@ -444,6 +446,7 @@ class TreeVisualizationWidget(QWidget):
             self.c45_tree,
             self.trepan_original_improved_tree,
             self.trepan_reloaded_improved_tree,
+            *[t for _, t in getattr(self, 'extra_trees', [])],
         )):
             self.create_interactive_tree_visualization(layout)
         else:
@@ -531,6 +534,11 @@ class TreeVisualizationWidget(QWidget):
                     self.trepan_reloaded_improved_tree,
                 ))
             
+            for extra_label, extra_tree in getattr(self, 'extra_trees', []):
+                tree_options.append((extra_label, extra_tree))
+                if not default_tree:
+                    default_tree = extra_tree
+
             if self.c45_tree:
                 tree_options.append(("C4.5", self.c45_tree))
                 if not default_tree:
@@ -4053,6 +4061,12 @@ Asegúrese de que:
         combo.blockSignals(False)
         combo.setEnabled(bool(options))
         combo.setToolTip(tr("oracle.tip") if options else tr("oracle.interactive_tip"))
+        # No modo AS-TREPAN a configuração é a da campanha v3.4.2: a v3.1 e a cache de modelos do modo interativo não têm efeito.
+        as_trepan = self._get_execution_mode() is ExecutionMode.AS_TREPAN_EXPERIMENTAL
+        for name in ('v31_checkbox', 'training_cache_checkbox'):
+            box = getattr(self, name, None)
+            if box is not None:
+                box.setEnabled(not as_trepan)
 
     def _selected_oracle_builder(self) -> str:
         combo = getattr(self, 'oracle_builder_combo', None)
@@ -4230,12 +4244,47 @@ Asegúrese de que:
         self._discard_trained_artifacts()
         self._stale_models_reason = None
         self.as_trepan_outcome = outcome
+        models = dict(getattr(outcome, 'models', {}) or {})
+        self.trepan_original_tree = models.get('trepan_original')         # as árvores EXATAS avaliadas pelo runner (nada é retreinado)
+        self.c45_tree = models.get('c45')
         from gui.benchmark_metrics import as_trepan_summary_text
         self.show_results(as_trepan_summary_text(outcome.metrics(), oracle=outcome.oracle, seed=outcome.seed,
                                                  skipped=list(outcome.result.skipped or []),
                                                  class_names=list(getattr(outcome, 'class_names', []) or []),
-                                                 encoding=getattr(outcome, 'encoding', None)))
+                                                 encoding=getattr(outcome, 'encoding', None),
+                                                 class_counts=dict(getattr(outcome.result, 'class_counts', {}) or {})))
         self._show_as_trepan_metrics()
+
+    def _as_trepan_tree_labels(self):
+        outcome = self.as_trepan_outcome
+        dec = (outcome.metrics().get('as_trepan') or {}).get('v34_decision')
+        suffix = {"reloaded": "aceite pela porta D1", "fallback_gate": "porta rejeitou ⇒ = O_soft+LL",
+                  "fallback_ineligible": "z < 2 ⇒ = O_soft+LL"}.get(dec, dec or "?")
+        return "O_soft+LL (folhas lineares MDL)", f"AS-TREPAN ({suffix})"
+
+    def _visualize_as_trepan_trees(self):
+        """Árvores EXATAS avaliadas no modo AS-TREPAN: Original, O_soft+LL, AS-TREPAN (folhas lineares com equações) e C4.5."""
+        outcome = self.as_trepan_outcome
+        models = dict(getattr(outcome, 'models', {}) or {})
+        lbl_ll, lbl_as = self._as_trepan_tree_labels()
+        names = list(getattr(outcome, 'feature_names', []) or [])
+        title = f"AS-TREPAN v3.4.2 (experimental) · Oracle {outcome.oracle} · seed {outcome.seed}"
+        viz = TreeVisualizationWidget(
+            tree_model=models.get('trepan_original'), feature_names=names, feature_names_reloaded=names,
+            class_names=list(getattr(outcome, 'class_names', []) or []),
+            trepan_original_tree=models.get('trepan_original'), trepan_reloaded_tree=None, c45_tree=models.get('c45'),
+            trepan_original_improved_tree=None, trepan_reloaded_improved_tree=None,
+            dataset_name=title, primary_tree_label=title,
+            extra_trees=[(lbl_ll, models.get('o_soft_ll')), (lbl_as, models.get('as_trepan'))],
+        )
+        self.tree_widget = viz
+        layout = self.visualization_tab.layout()
+        if layout:
+            for i in reversed(range(layout.count())):
+                layout.itemAt(i).widget().setParent(None)
+        layout.addWidget(self.tree_widget)
+        self.content_tabs.setCurrentWidget(self.visualization_tab)
+        self._set_status(title)
 
     def _show_as_trepan_metrics(self):
         """Métricas já calculadas pelo runner (mesmo oráculo congelado, teste usado uma só vez); a interface só as apresenta."""
@@ -5189,6 +5238,9 @@ o Comparar Métricas para medir cuánto el árbol copia al MLP.
             return
         if getattr(self, 'benchmark_view', None) is not None:
             self._visualize_benchmark_tree()
+            return
+        if getattr(self, 'as_trepan_outcome', None) is not None:
+            self._visualize_as_trepan_trees()
             return
         if not self.mlp_model:
             QMessageBox.warning(self, "Advertencia", "¡Entrene un modelo primero!")

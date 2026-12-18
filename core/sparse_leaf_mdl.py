@@ -112,6 +112,30 @@ class LeafChoice:
     mdl_linear: Dict[int, float] = field(default_factory=dict)
 
 
+def linear_leaf_equations(choice: "LeafChoice", feature_names, class_labels) -> Dict[str, Any]:
+    """Equações EXATAS de uma folha linear nas unidades ORIGINAIS das features (só leitura; nada é reajustado).
+
+    Softmax com classe de referência ``r`` (a última classe efetiva, logit 0): para cada outra classe ``c``,
+    ``logit_c(x) = b_c + Σ_j a_cj·x_j`` com ``a_cj = W[j, c] / sd_j`` e ``b_c = W[0, c] − Σ_j W[j, c]·mu_j / sd_j``;
+    ``P(c | x) = exp(logit_c) / (1 + Σ_c' exp(logit_c'))`` e ``P(r | x) = 1 / (1 + Σ_c' exp(logit_c'))``. Previsão = argmax."""
+    lin = choice.linear
+    if lin is None:
+        raise ValueError("a folha não é linear.")
+    names = [str(n) for n in feature_names]
+    labels = [str(class_labels[int(i)]) if int(i) < len(class_labels) else str(int(i)) for i in choice.classes_idx]
+    feats = [names[j] if j < len(names) else f"x{j}" for j in lin.feats]
+    ref = labels[-1]
+    logits = []
+    for c in range(lin.W.shape[1]):
+        a = [float(lin.W[1 + k, c] / lin.sd[k]) for k in range(len(feats))]
+        b = float(lin.W[0, c] - sum(lin.W[1 + k, c] * lin.mu[k] / lin.sd[k] for k in range(len(feats))))
+        terms = " ".join(f"{'+' if v >= 0 else '−'} {abs(v):.4g}·{f}" for v, f in zip(a, feats))
+        logits.append({"class": labels[c], "intercept": b, "coefficients": dict(zip(feats, a)),
+                       "text": f"logit({labels[c]} vs {ref}) = {b:.4g} {terms}".strip()})
+    return {"reference_class": ref, "classes": labels, "features": feats, "n_params": int(choice.n_params), "logits": logits,
+            "rule": "P(c|x) = exp(logit_c) / (1 + Σ exp(logit)); P(referência|x) = 1 / (1 + Σ exp(logit)); prevê-se a classe de maior P."}
+
+
 class SparseLeafMDL:
     """Invólucro AS-TREPAN: ``SparseLeafMDL(...).fit(tree, oracle)`` e depois ``predict(X)``."""
 

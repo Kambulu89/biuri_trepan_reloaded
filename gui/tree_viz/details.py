@@ -27,6 +27,17 @@ def mofn_block(node: VizNode, indent: str = "") -> List[str]:
     return lines
 
 
+def linear_leaf_block(node: VizNode, indent: str = "") -> List[str]:
+    eq = node.metadata.get("linear_leaf")
+    if not eq:
+        return []
+    lines = [f"{indent}{tr('linear_leaf')}", f"{indent}{'-' * len(tr('linear_leaf'))}",
+             f"{indent}{tr('linear_reference')}: {eq['reference_class']}"]
+    lines += [f"{indent}  {lg['text']}" for lg in eq["logits"]]
+    lines += [f"{indent}{eq['rule']}", f"{indent}{tr('linear_rule_note')}"]
+    return lines
+
+
 def node_details_text(model: TreeVisualizationModel, node_id: int) -> str:
     n = model.nodes[node_id]
     L: List[str] = [tr("node_details"), "=" * len(tr("node_details")),
@@ -46,9 +57,13 @@ def node_details_text(model: TreeVisualizationModel, node_id: int) -> str:
                 L.append(f"{tr('threshold')}: {full_threshold(n.threshold_full)}  (display: {n.threshold_display})")
             for e in n.edges:
                 L.append(f"  → {e.full_label}   [{e.samples} {tr('samples').lower()}]")
-    L += ["", tr("prediction"), "-" * len(tr("prediction")),
-          f"{tr('dominant_class')}: {n.class_prediction}", f"{tr('class_distribution')}:"] + _dist_lines(n)
-    L += [f"{tr('confidence')}: {n.confidence:.4f}", f"{tr('entropy')}: {n.uncertainty:.4f}", tr("uncertainty_def")]
+    if n.metadata.get("linear_leaf"):
+        # a previsão de uma folha linear depende de x: a distribuição da folha base da árvore não a descreve (não se mostra)
+        L += [""] + linear_leaf_block(n)
+    else:
+        L += ["", tr("prediction"), "-" * len(tr("prediction")),
+              f"{tr('dominant_class')}: {n.class_prediction}", f"{tr('class_distribution')}:"] + _dist_lines(n)
+        L += [f"{tr('confidence')}: {n.confidence:.4f}", f"{tr('entropy')}: {n.uncertainty:.4f}", tr("uncertainty_def")]
     md = n.metadata
     trepan_keys = [k for k in ("real_samples", "synthetic_samples", "effective_samples", "queries_used") if k in md]
     if trepan_keys or "stop_reason" in md:
@@ -111,13 +126,25 @@ def rule_path_text(model: TreeVisualizationModel, node_id: int) -> str:
     for i, block in enumerate(conds):
         out.append(f"{tr('if') if i == 0 else tr('and')} {block[0]}")
         out += block[1:]
-    if n.is_leaf:
+    if n.is_leaf and n.metadata.get("linear_leaf"):
+        eq = n.metadata["linear_leaf"]
+        out.append(f"{tr('then_linear')}   ({n.samples} {tr('samples').lower()})")
+        out += [f"    {lg['text']}" for lg in eq["logits"]]
+        out.append(f"    {tr('linear_reference')}: {eq['reference_class']}")
+    elif n.is_leaf:
         out.append(f"{tr('then')} {n.class_prediction}   ({n.samples} {tr('samples').lower()})")
     return "\n".join(out)
 
 
 def node_tooltip(model: TreeVisualizationModel, node_id: int) -> str:
     n = model.nodes[node_id]
+    if n.is_leaf and n.metadata.get("linear_leaf"):
+        eq = n.metadata["linear_leaf"]
+        L = [f"{tr('leaf')} {n.node_id} — {tr('linear_leaf')}"] + [lg["text"] for lg in eq["logits"]]
+        L.append(f"{tr('linear_reference')}: {eq['reference_class']}")
+        if n.samples is not None:
+            L.append(f"{tr('samples')}: {n.samples}")
+        return "\n".join(L)
     if n.is_leaf:
         L = [f"{tr('leaf')} {n.node_id}", f"Prediction: {n.class_prediction}"]
         if n.samples is not None:

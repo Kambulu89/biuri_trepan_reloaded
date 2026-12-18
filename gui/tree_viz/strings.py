@@ -38,6 +38,9 @@ _TEXT = {
         "selected_tree": "Árbol seleccionado",
         "search": "Buscar feature/nodo", "no_results": "Sin resultados",
         "provenance": "Procedencia", "family": "Familia ontológica",
+        "linear_leaf": "HOJA LINEAL MDL (AS-TREPAN v3.4-b)", "linear_short": "LIN",
+        "then_linear": "ENTONCES modelo lineal (softmax)", "linear_reference": "Clase de referencia (logit 0)",
+        "linear_rule_note": "Unidades originales de las features; predicción = clase de mayor probabilidad.",
     },
     "pt": {
         "leaf": "Folha", "internal": "Nó interno", "node": "Nó", "edge": "Ramo",
@@ -69,6 +72,9 @@ _TEXT = {
         "selected_tree": "Árvore seleccionada",
         "search": "Procurar feature/nó", "no_results": "Sem resultados",
         "provenance": "Proveniência", "family": "Família ontológica",
+        "linear_leaf": "FOLHA LINEAR MDL (AS-TREPAN v3.4-b)", "linear_short": "LIN",
+        "then_linear": "ENTÃO modelo linear (softmax)", "linear_reference": "Classe de referência (logit 0)",
+        "linear_rule_note": "Unidades originais das features; previsão = classe de maior probabilidade.",
     },
 }
 
