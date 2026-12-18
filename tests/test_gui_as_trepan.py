@@ -159,8 +159,10 @@ def test_oracle_selector_depends_on_the_mode_and_defaults_to_factory(window):
     _set_mode(window, "SCIENTIFIC_BENCHMARK")
     assert combo.isEnabled() and [combo.itemData(i) for i in range(combo.count())] == ["factory", "factory_balanced"]
     assert window._selected_oracle_builder() == "factory"
+    assert window.v31_checkbox.isEnabled() and window.training_cache_checkbox.isEnabled()
     _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
     assert [combo.itemData(i) for i in range(combo.count())] == ["factory", "factory_balanced", "optimized"]
+    assert not window.v31_checkbox.isEnabled() and not window.training_cache_checkbox.isEnabled()   # sem efeito neste modo
     combo.setCurrentIndex(combo.findData("optimized"))
     assert window._selected_oracle_builder() == "optimized"
     _set_mode(window, "SCIENTIFIC_BENCHMARK")                                  # «optimized» não existe aqui ⇒ volta à omissão
@@ -263,3 +265,83 @@ def test_as_trepan_mode_handles_a_mixed_arff_with_missing_values(window, tmp_pat
     window._on_as_trepan_finished({"outcome": outcome}, _Dlg())
     text = window.results_text.toPlainText()
     assert "Codificação EC11" in text and "declared_arff" in text and "AS-TREPAN" in text
+
+
+# ==================================================================================================== árvores do modo AS-TREPAN
+def test_captured_models_are_exactly_the_evaluated_ones(core_outcome):
+    out, _ = core_outcome
+    assert {"trepan_original", "c45", "o_soft_ll", "as_trepan"} <= set(out.models) and "mlp_original" not in out.models
+    assert out.models["o_soft_ll"].__dict__.get("sparse_leaf_") is not None
+
+
+def test_capture_does_not_change_any_result():
+    X, y, names, prov = _synthetic()
+    ds, _ = AT.dataset_from_arrays(X, y, names, "zq")
+    out = AT.run_as_trepan(ds, prov, seed=7, config=fast_cfg())
+    r = AT.V34Runner(fast_cfg())
+    r.arms = [a for a in r.arms if a.arm_id in AT.GUI_ARM_IDS]
+    ref = r.run(ds, prov)
+    from validation.benchmark import equivalence as eq
+    assert not eq.compare_frames(out.frame, ref.frame())
+    assert np.array_equal(out.result.predictions.filter(like="pred__").to_numpy(), ref.predictions.filter(like="pred__").to_numpy())
+    test_idx = out.result.predictions["test_row_index"].to_numpy()
+    for arm in ("trepan_original", "c45", "o_soft_ll", "as_trepan"):                      # o modelo capturado reproduz o avaliado
+        assert np.array_equal(np.asarray(out.models[arm].predict(ds.X[test_idx])), out.result.predictions[f"pred__{arm}"].to_numpy())
+
+
+def test_linear_leaves_are_drawn_with_exact_equations():
+    from core.sparse_leaf_mdl import SparseLeafMDL
+    from core.scientific_experiment_contract import FrozenOracle
+    from core.trepan_original import TrepanOriginalClassifier
+    from gui.tree_viz.details import node_details_text, rule_path_text
+    from gui.tree_viz.model import build_visualization_model
+    from sklearn.neural_network import MLPClassifier
+    X, y, names, _ = _synthetic()
+    mlp = MLPClassifier((16,), max_iter=800, random_state=0).fit(X, y)
+    fo = FrozenOracle(mlp, X[:40])
+    with fo.scope("t"):
+        tree = TrepanOriginalClassifier(random_state=0, max_queries=3000).fit(X, oracle=fo)
+    with fo.scope("ll"):
+        sl = SparseLeafMDL().fit(tree, fo)
+    lin_ids = [nid for nid, t in sl.terminal_.items() if t["kind"] == "linear"]
+    assert lin_ids, "o fixture tem de produzir pelo menos uma folha linear"
+    tree.sparse_leaf_ = sl
+    model = build_visualization_model(tree, names, ["baixo", "medio", "alto"])
+    assert model.source_kind == "trepan_sparse_leaf" and model.node_count == sl.complexity()["ll_node_count"]
+    assert {nid for nid, n in model.nodes.items() if n.is_leaf} == set(sl.terminal_)
+    for nid in lin_ids:
+        n = model.nodes[nid]
+        eq = n.metadata["linear_leaf"]
+        ch = sl.terminal_[nid]["choice"]
+        # as equações em unidades originais reproduzem EXATAMENTE as probabilidades do modelo linear
+        Z = np.column_stack([sum(lg["coefficients"][f] * X[:, names.index(f)] for f in eq["features"]) + lg["intercept"] for lg in eq["logits"]])
+        E = np.exp(np.column_stack([Z, np.zeros(len(X))]))
+        assert np.allclose(E / E.sum(1, keepdims=True), ch.linear.proba(X), atol=1e-9)
+        assert "logit(" in node_details_text(model, nid) and "logit(" in rule_path_text(model, nid)
+        assert n.display_lines()[0] == "LIN"
+    del tree.sparse_leaf_
+    plain = build_visualization_model(tree, names, ["baixo", "medio", "alto"])
+    assert plain.source_kind == "trepan" and plain.node_count == tree.node_count_                 # sem invólucro: árvore base intacta
+
+
+def test_gui_draws_the_as_trepan_trees(window, arff6, monkeypatch):
+    real = AT.run_as_trepan
+    monkeypatch.setattr(AT, "run_as_trepan", lambda dataset, ontology=None, **kw: real(dataset, _synthetic()[3], config=fast_cfg(), **kw))
+    window.load_data_from_file(arff6)
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    window.loaded_ontology_path = "/caminho/ficticio.owl"
+    outcome = window._execute_as_trepan_pipeline()
+
+    class _Dlg:
+        def close(self):
+            pass
+    window._on_as_trepan_finished({"outcome": outcome}, _Dlg())
+    assert window.trepan_original_tree is outcome.models["trepan_original"] and window.c45_tree is outcome.models["c45"]
+    assert "Desequilíbrio das classes" in window.results_text.toPlainText()
+    window.visualize_tree()
+    viz = window.tree_widget
+    labels = [lbl for lbl, _ in viz.tree_options]
+    assert labels[0] == "Trepan-Original" and labels[-1] == "C4.5"
+    assert any(lbl.startswith("O_soft+LL") for lbl in labels) and any(lbl.startswith("AS-TREPAN (") for lbl in labels)
+    for idx in range(len(labels)):
+        viz.tree_combo.setCurrentIndex(idx)                                             # cada árvore desenha sem erro

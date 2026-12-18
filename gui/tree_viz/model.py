@@ -90,7 +90,10 @@ class VizNode:
 
     # ---- texto desenhado dentro do círculo (compacto) ------------------------------------
     def display_lines(self, show_uncertainty: bool = False, scientific: bool = False, show_id: bool = False) -> List[str]:
-        if self.is_leaf:
+        if self.is_leaf and self.metadata.get("linear_leaf"):
+            eq = self.metadata["linear_leaf"]
+            lines = [tr("linear_short"), f"k={len(eq['features'])}"]
+        elif self.is_leaf:
             lines = [short_class_name(self.class_prediction or "?", 9)]
         elif self.split_type == "m_of_n":
             lines = ["m-of-n", f"{self.m}/{self.n}"]
@@ -296,7 +299,7 @@ def build_visualization_model(tree, feature_names=None, class_names=None, algori
         model = _from_sklearn_like(tree, feature_names, class_names, algorithm or "Tree")
     else:
         raise TreeVisualizationError("UNSUPPORTED_TREE", f"tipo de árvore não suportado: {type(tree).__name__}")
-    model.logical_node_count = logical
+    model.logical_node_count = logical if model.source_kind != "trepan_sparse_leaf" else len(model.nodes)
     validate_model(model)
     return model
 
@@ -334,6 +337,11 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
     sem_rows = _semantic_rows(tree)
     nodes: Dict[int, VizNode] = {}
     seen_obj: set = set()
+    # AS-TREPAN v3.4-b: invólucro SparseLeafMDL (poda MDL + folhas lineares). Desenha-se a árvore EFETIVAMENTE avaliada: os nós terminais do
+    # invólucro são folhas (subárvores podadas não aparecem) e as folhas lineares levam as equações exatas.
+    sparse = tree.__dict__.get("sparse_leaf_") if hasattr(tree, "__dict__") else None
+    terminals = dict(getattr(sparse, "terminal_", {}) or {}) if sparse is not None else {}
+    sparse_labels = [_label_for(c, class_names) for c in getattr(sparse, "classes_", [])] if sparse is not None else []
 
     def pred_label(prediction) -> str:
         return _label_for(prediction, class_names)
@@ -362,7 +370,21 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
             meta["stop_detail"] = _jsonable(getattr(src, "stop_detail", {}))
         v.metadata = meta
         nodes[nid] = v
-        if src.is_leaf:
+        term = terminals.get(nid)
+        if term is not None and not src.is_leaf:
+            v.is_leaf = True
+            v.metadata["pruned_by_mdl"] = True
+        if term is not None and term.get("kind") == "linear":
+            from core.sparse_leaf_mdl import linear_leaf_equations
+            eq = linear_leaf_equations(term["choice"], feature_names, sparse_labels)
+            v.metadata["linear_leaf"] = eq
+            v.class_prediction = f"linear ({' / '.join(eq['classes'])})"
+        elif term is not None and term.get("kind") == "constant":
+            ch = term["choice"]
+            q = np.asarray(ch.const_q, dtype=float)
+            v.class_distribution = {sparse_labels[int(i)]: float(p) for i, p in zip(ch.classes_idx, q)}
+            v.class_prediction = sparse_labels[int(ch.classes_idx[int(np.argmax(q))])]
+        if v.is_leaf:
             return v
         test = src.test
         lits = list(test.literals)
@@ -423,7 +445,8 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
         return v
 
     root_v = build(tree.root_, None)
-    return TreeVisualizationModel(nodes, root_v.node_id, algorithm, class_names, feature_names, len(nodes), "trepan")
+    source = "trepan_sparse_leaf" if sparse is not None else "trepan"
+    return TreeVisualizationModel(nodes, root_v.node_id, algorithm, class_names, feature_names, len(nodes), source)
 
 
 def _from_c45(tree, feature_names, class_names, algorithm) -> TreeVisualizationModel:

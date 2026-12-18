@@ -63,12 +63,18 @@ def _pct(v) -> str:
 
 def as_trepan_summary_text(metrics: Mapping[str, Mapping[str, Any]], *, oracle: str, seed: int,
                            skipped: Sequence[Mapping[str, Any]] = (), class_names: Sequence[str] = (),
-                           encoding: Optional[Mapping[str, Any]] = None) -> str:
+                           encoding: Optional[Mapping[str, Any]] = None, class_counts: Optional[Mapping[str, int]] = None) -> str:
     """Resumo textual (só reformata). A comparação ontológica justa é AS-TREPAN vs O_soft+LL (mesmas camadas não ontológicas)."""
     lines = ["🧪 AS-TREPAN v3.4.2 (experimental) — core/as_trepan.py, o mesmo código da campanha DEV v3.4.2",
              f"Oracle: {oracle} · seed {seed} · partição única holdout 75/25 · estado observed_only (não é evidência estatística)."]
     if class_names:
         lines.append(f"Classes: {', '.join(map(str, class_names))}")
+    counts = [int(v) for v in (class_counts or {}).values() if int(v) > 0]
+    if len(counts) >= 2:
+        ratio = max(counts) / min(counts)
+        note = (" — desequilibrado (≥ 3:1): o Oracle factory_balanced sobre-amostra o treino do MLP; é o MESMO Oracle para todos os modelos "
+                "(no confirmatório o Oracle é fixado antes dos resultados)") if ratio >= 3.0 else ""
+        lines.append(f"Desequilíbrio das classes: {ratio:.1f}:1 (maioritária/minoritária){note}.")
     if encoding:
         miss = encoding.get("missing_per_attribute") or {}
         lines.append(f"Codificação EC11 por dicionário ({encoding.get('dictionary_source')}): "

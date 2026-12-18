@@ -325,6 +325,8 @@ class ASTrepanOutcome:
     seed: int
     frame: Any                                     # pandas.DataFrame com uma linha por braço
     class_names: List[str] = dataclasses.field(default_factory=list)
+    models: Dict[str, Any] = dataclasses.field(default_factory=dict)   # braço -> modelo final avaliado (árvores para a GUI; só leitura)
+    feature_names: List[str] = dataclasses.field(default_factory=list)
     encoding: Optional[Dict[str, Any]] = None       # auditoria EC11 quando os dados foram codificados por dicionário (None = numéricos diretos)
 
     def metrics(self) -> Dict[str, Dict[str, Any]]:
@@ -344,6 +346,37 @@ class ASTrepanOutcome:
         return out
 
 
+class _CapturingRunner(V34Runner):
+    """Igual ao ``V34Runner``; além disso guarda (só referência, nada é alterado) o modelo FINAL de cada braço — o último ajustado na sua
+    execução, depois das dobras da porta — para a GUI desenhar exatamente as árvores avaliadas. Só usado por ``run_as_trepan``."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.final_models: Dict[str, Any] = {}
+
+    def _run_arm(self, spec, *args, **kwargs):
+        fitted: List[Any] = []
+        originals = (RB.TrepanOriginalClassifier, RB.TrepanReloadedClassifier, RB.C45Classifier)
+
+        def spy(cls):
+            class Capture(cls):
+                def fit(self, *fa, **fk):
+                    out = super().fit(*fa, **fk)
+                    fitted.append(self)
+                    return out
+            Capture.__name__, Capture.__qualname__ = cls.__name__, cls.__qualname__
+            return Capture
+
+        RB.TrepanOriginalClassifier, RB.TrepanReloadedClassifier, RB.C45Classifier = (spy(c) for c in originals)
+        try:
+            row, pred = super()._run_arm(spec, *args, **kwargs)
+        finally:
+            RB.TrepanOriginalClassifier, RB.TrepanReloadedClassifier, RB.C45Classifier = originals
+        if fitted:
+            self.final_models[spec.arm_id] = fitted[-1]
+        return row, pred
+
+
 def run_as_trepan(dataset, ontology=None, *, seed: int = 42, oracle: str = ORACLE_FACTORY,
                   arms: Sequence[str] = GUI_ARM_IDS, config: Optional[BenchmarkConfig] = None) -> ASTrepanOutcome:
     """Executa o AS-TREPAN v3.4.2 (e os seus termos de comparação) sobre ``dataset`` (``core.benchmark.runner.Dataset``) e ``ontology``
@@ -352,7 +385,7 @@ def run_as_trepan(dataset, ontology=None, *, seed: int = 42, oracle: str = ORACL
     cfg = config if config is not None else as_trepan_config(seed)
     if oracle == ORACLE_OPTIMIZED:
         cfg = dataclasses.replace(cfg, mlp_trials=OPTIMIZED_MLP_TRIALS)
-    runner = V34Runner(cfg)
+    runner = _CapturingRunner(cfg)
     wanted = set(arms)
     unknown = wanted - {a.arm_id for a in runner.arms}
     if unknown:
@@ -360,7 +393,8 @@ def run_as_trepan(dataset, ontology=None, *, seed: int = 42, oracle: str = ORACL
     runner.arms = [a for a in runner.arms if a.arm_id in wanted]
     with oracle_builder(oracle):
         result = runner.run(dataset, ontology)
-    return ASTrepanOutcome(result=result, oracle=oracle, seed=int(seed), frame=result.frame())
+    return ASTrepanOutcome(result=result, oracle=oracle, seed=int(seed), frame=result.frame(), models=dict(runner.final_models),
+                           feature_names=list(dataset.feature_names))
 
 
 __all__ = ["ETA0", "LAMBDA_CAP", "SCHEDULE", "GAMMA", "BASE_GROUPS", "SOFT", "R_SOFT", "CM", "VERSION", "LL_KW", "make_sparse_leaf", "v34_arms",
