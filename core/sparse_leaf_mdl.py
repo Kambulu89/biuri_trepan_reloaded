@@ -19,6 +19,9 @@ Invólucro pós-ajuste de uma árvore TREPAN já treinada (Original ou Reloaded)
 * **Poda MDL de baixo para cima:** um nó interno cujos filhos são terminais passa a terminal se a melhor folha nas suas linhas custa
   ``≤ Σ custo(filhos) + L(teste)``, ``L(teste) = 1 + log₂(n_lit) + Σ_lit (log₂ d + log₂ n + 1)``. Com ``prune_to_constant=False`` (emenda E4,
   v3.4.2) a subárvore só é substituída se a melhor folha for LINEAR; nunca por uma folha constante (a árvore base mantém os seus testes).
+* **Desequilíbrio (E5, v3.4.3, desligado por omissão):** com ``disable_linear_if_imbalance = r*``, se a razão maioritária/minoritária das
+  classes PREVISTAS pelo oráculo nas linhas reais de treino for ``≥ r*``, nenhuma folha fica linear e nada é podado (árvore base intacta).
+  Calculada com as probabilidades já pedidas para o pool (sem consultas novas, sem rótulos reais). Abaixo de ``r*``: exatamente a v3.4.2.
 * **Previsão:** folha linear ⇒ argmax do softmax nas classes efetivas; folha da árvore não alterada ⇒ a distribuição original da folha
   (sem aceitações, as previsões são as da árvore base); nó podado para constante ⇒ argmax da média das probabilidades do oráculo.
 
@@ -142,7 +145,7 @@ class SparseLeafMDL:
     def __init__(self, k_max: int = 2, screen: int = 8, n_folds: int = 3, min_class_prob: float = 0.01,
                  min_rows_per_param: int = 10, ridge: float = 1e-4, prune: bool = True,
                  min_real_rows_floor: Optional[int] = None, min_real_rows_per_class: Optional[int] = None,
-                 prune_to_constant: bool = True):
+                 prune_to_constant: bool = True, disable_linear_if_imbalance: Optional[float] = None):
         if not (1 <= int(k_max) <= 2):
             raise ValueError("k_max ∈ {1, 2} (pré-registo v3.4).")
         if int(n_folds) < 2 or int(screen) < int(k_max) or not (0.0 <= float(min_class_prob) < 1.0):
@@ -155,6 +158,24 @@ class SparseLeafMDL:
         self.min_real_rows_floor = None if min_real_rows_floor is None else int(min_real_rows_floor)
         self.min_real_rows_per_class = None if min_real_rows_per_class is None else int(min_real_rows_per_class)
         self.prune_to_constant = bool(prune_to_constant)
+        if disable_linear_if_imbalance is not None and not float(disable_linear_if_imbalance) >= 1.0:
+            raise ValueError("disable_linear_if_imbalance tem de ser None ou ≥ 1.")
+        self.disable_linear_if_imbalance = None if disable_linear_if_imbalance is None else float(disable_linear_if_imbalance)
+
+    @staticmethod
+    def oracle_imbalance_ratio(X_pool: np.ndarray, P_pool: np.ndarray, X_real: np.ndarray) -> float:
+        """E5 (v3.4.3): razão maioritária/minoritária das classes PREVISTAS pelo oráculo (argmax) nas linhas reais de treino, contadas tal como
+        aparecem. Usa só as probabilidades já pedidas para o pool (as linhas reais fazem parte dele): nenhuma consulta nova, nenhum rótulo real.
+        Só contam as classes previstas ≥ 1 vez; uma única classe prevista ⇒ 1."""
+        if len(X_real) == 0:
+            return 1.0
+        Xp = np.ascontiguousarray(X_pool, dtype=np.float64)
+        index = {Xp[i].tobytes(): i for i in range(len(Xp))}
+        Xr = np.ascontiguousarray(X_real, dtype=np.float64)
+        rows = np.fromiter((index[Xr[i].tobytes()] for i in range(len(Xr))), dtype=int, count=len(Xr))
+        counts = np.bincount(np.argmax(P_pool[rows], axis=1), minlength=P_pool.shape[1])
+        present = counts[counts > 0]
+        return float(present.max() / present.min()) if len(present) >= 2 else 1.0
 
     # ------------------------------------------------------------------ dados
     @staticmethod
@@ -271,11 +292,17 @@ class SparseLeafMDL:
         self.terminal_: Dict[int, Dict[str, Any]] = {}      # node_id -> {"kind": base|constant|linear, ...}
         Xr = np.asarray(tree.root_.real_X, dtype=float)
         min_real = self.min_real_rows(len(self.classes_))
+        ratio = self.oracle_imbalance_ratio(X, P, Xr)
+        disabled = self.disable_linear_if_imbalance is not None and ratio >= self.disable_linear_if_imbalance
         self.audit_: Dict[str, Any] = {"pool_rows": int(len(X)), "real_rows": int(len(Xr)), "leaves_linear": 0, "nodes_pruned": 0, "constant_prunes_blocked": 0,
-                                       "min_real_rows": int(min_real), "linear_blocked_by_support": 0, "leaf_decisions": []}
+                                       "min_real_rows": int(min_real), "linear_blocked_by_support": 0, "leaf_decisions": [],
+                                       "imbalance_ratio_oracle_train": float(ratio), "linear_disabled_by_imbalance": bool(disabled)}
         self._cost: Dict[int, float] = {}
+        prune = self.prune and not disabled            # E5: sem lineares nem poda ⇒ a árvore base fica intacta
 
         def leaf(idx, ridx) -> LeafChoice:
+            if disabled:
+                return self._leaf(X[idx], P[idx], allow_linear=False)
             ok = len(ridx) >= min_real
             if not ok:
                 self.audit_["linear_blocked_by_support"] += 1
@@ -302,7 +329,7 @@ class SparseLeafMDL:
             sub = self._cost[node.true_child.node_id] + self._cost[node.false_child.node_id] \
                 + 1 + _log2(len(node.test.literals)) + sum(_log2(self.n_features_) + _log2(len(idx)) + 1 for _ in node.test.literals)
             self._cost[node.node_id] = sub
-            if not (self.prune and t_ok and f_ok and len(idx)):
+            if not (prune and t_ok and f_ok and len(idx)):
                 return False
             ch = leaf(idx, ridx)
             if ch.mdl_bits <= sub and (ch.kind == "linear" or self.prune_to_constant):

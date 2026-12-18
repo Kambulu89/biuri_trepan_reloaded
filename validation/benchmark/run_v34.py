@@ -1,9 +1,10 @@
-"""Executor da ablação v3.4.2 (pré-registo ``docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md`` + emendas ``EMENDA_V34_1.md`` e ``EMENDA_V34_2.md``).
+"""Executor da ablação v3.4.3 (pré-registo ``docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md`` + emendas ``EMENDA_V34_1.md``, ``EMENDA_V34_2.md`` e ``EMENDA_V34_3.md``).
 
 v3.4.1 (emenda, decidida após o piloto DEV da seed 42; o código v3.4 original é o commit a8336bb): m-of-n conceituais com polaridade
 ALINHADA (``conceptual_mofn_rule="aligned"``) e suporte real mínimo ``max(30, 10·K)`` para folhas lineares em multiclasse. Emenda v3.4.2:
 E3 thresholds dos literais conceituais calculados por irmão (``conceptual_mofn_thresholds="per_sibling"``); E4 poda MDL nunca para folha
-constante (``prune_to_constant=False``, aplica-se a O_soft+LL e AS-TREPAN por igual).
+constante (``prune_to_constant=False``, aplica-se a O_soft+LL e AS-TREPAN por igual). Emenda v3.4.3: E5 sem folhas lineares quando o
+desequilíbrio previsto pelo Oracle nas linhas reais de treino é ≥ 3:1 (``disable_linear_if_imbalance=3``; idem nos dois lados).
 
 Braços (η₀ = 1,0 e n₀ = S_min no ganho híbrido; sem fronteira — D2):
   base A/B/C/E inalterados (MLP, C4.5, TREPAN Original canónico, Reloaded v2);
@@ -55,7 +56,7 @@ def run_unit(dataset_id: str, seed: int, out: Path) -> Path:
         raise SystemExit(f"Braços não executados em {dataset_id}/{seed}: {result.skipped}")
     write_unit(result, out, manifest_sha256=verification["manifest_sha256"], labels=list(range(len(classes))))
     meta = {"dataset": dataset_id, "seed": seed, "seconds": time.perf_counter() - t0, "executor": "run_v34", "version": VERSION,
-            "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md + docs/v3_nextgen/EMENDA_V34_1.md + docs/v3_nextgen/EMENDA_V34_2.md",
+            "preregistration": "docs/v3_nextgen/PREREGISTO_ABLACAO_V34.md + docs/v3_nextgen/EMENDA_V34_1.md + docs/v3_nextgen/EMENDA_V34_2.md + docs/v3_nextgen/EMENDA_V34_3.md",
             "constants": {"eta0": ETA0, "n0": "S_min", "lambda_cap": LAMBDA_CAP, "schedule": SCHEDULE, "gamma": GAMMA, "gate_k": GATE_K,
                           "z_min": Z_MIN, "fidsample_factor": FIDSAMPLE_FACTOR, "ll": make_sparse_leaf().__dict__,
                           "conceptual_mofn_rule": CM["conceptual_mofn_rule"],

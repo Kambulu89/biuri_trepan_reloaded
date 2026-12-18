@@ -47,8 +47,10 @@ BASE_GROUPS = ("A", "B", "C", "E")
 SOFT = {"hybrid_gain_eta0": ETA0, "hybrid_gain_n0": None}
 R_SOFT = dict(SOFT, semantic_lambda_schedule=SCHEDULE, semantic_lambda_gamma=GAMMA)
 CM = {"conceptual_mofn": True, "conceptual_mofn_rule": "aligned", "conceptual_mofn_thresholds": "per_sibling"}
-VERSION = "v3.4.2"
-LL_KW = {"min_real_rows_floor": 30, "min_real_rows_per_class": 10, "prune_to_constant": False}
+VERSION = "v3.4.3"
+IMBALANCE_THRESHOLD = 3.0              # E5 (EMENDA_V34_3): o mesmo limiar global do Oracle factory_balanced (core/mlp_balanced)
+LL_KW = {"min_real_rows_floor": 30, "min_real_rows_per_class": 10, "prune_to_constant": False,
+         "disable_linear_if_imbalance": IMBALANCE_THRESHOLD}
 
 
 def make_sparse_leaf() -> SparseLeafMDL:
@@ -144,7 +146,9 @@ class V34Runner(BenchmarkRunner):
                            ll_pool_rows=a["pool_rows"], ll_oracle_logical_rows=a["oracle_cache"]["logical_rows"],
                            ll_oracle_physical_rows=a["oracle_cache"]["physical_rows"], ll_real_rows=a["real_rows"],
                            ll_min_real_rows=a["min_real_rows"], ll_linear_blocked_by_support=a["linear_blocked_by_support"],
-                           ll_constant_prunes_blocked=a.get("constant_prunes_blocked", 0))
+                           ll_constant_prunes_blocked=a.get("constant_prunes_blocked", 0),
+                           ll_imbalance_ratio_oracle_train=a.get("imbalance_ratio_oracle_train"),
+                           ll_linear_disabled_by_imbalance=a.get("linear_disabled_by_imbalance"))
             cm = getattr(tree, "conceptual_mofn_audit_", None)
             if cm is not None:
                 row["v34_conceptual_mofn_audit"] = json.dumps(cm)
@@ -398,7 +402,7 @@ def run_as_trepan(dataset, ontology=None, *, seed: int = 42, oracle: str = ORACL
 
 
 __all__ = ["ETA0", "LAMBDA_CAP", "SCHEDULE", "GAMMA", "BASE_GROUPS", "SOFT", "R_SOFT", "CM", "VERSION", "LL_KW", "make_sparse_leaf", "v34_arms",
-           "V34Runner", "FIDSAMPLE_FACTOR", "GATE_K", "Z_MIN", "alignment_eligibility", "fidelity_sample", "fold_record_d1", "gate_folds",
+           "V34Runner", "IMBALANCE_THRESHOLD", "FIDSAMPLE_FACTOR", "GATE_K", "Z_MIN", "alignment_eligibility", "fidelity_sample", "fold_record_d1", "gate_folds",
            "lcb_decision", "public_folds", "random_groups", "EVALUATION_SCHEME", "EVALUATION_TEST_SIZE", "GUI_ARM_IDS", "ORACLE_CHOICES",
            "ORACLE_FACTORY", "ORACLE_FACTORY_BALANCED", "ORACLE_OPTIMIZED", "OPTIMIZED_MLP_TRIALS", "as_trepan_config", "oracle_builder",
            "ASTrepanOutcome", "run_as_trepan", "dataset_from_arrays", "dataset_from_table"]
