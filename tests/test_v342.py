@@ -123,7 +123,7 @@ def test_support_blocks_all_and_no_constant_prune_reproduces_base_tree():
 
 # ---------------------------------------------------------------- executor
 def test_executor_constants_v342():
-    assert V.VERSION == "v3.4.2"
+    assert V.VERSION in ("v3.4.2", "v3.4.3")                     # v3.4.3 acrescenta só E5 (test_v343)
     assert V.CM == {"conceptual_mofn": True, "conceptual_mofn_rule": "aligned", "conceptual_mofn_thresholds": "per_sibling"}
     ll = V.make_sparse_leaf()
     assert (ll.min_real_rows_floor, ll.min_real_rows_per_class, ll.prune_to_constant) == (30, 10, False)
