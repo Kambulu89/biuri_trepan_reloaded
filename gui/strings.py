@@ -55,6 +55,7 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "action.disabled.need_model": "Treine o modelo primeiro.",
         "action.disabled.need_trees": "Construa as árvores primeiro (treine o modelo).",
         "action.disabled.need_results": "Ainda não há resultados para exportar.",
+        "action.disabled.as_trepan": "Indisponível no modo AS-TREPAN (usa o MLP interativo); use Visualizar árvore, Comparar métricas ou Exportar árvore.",
         "action.disabled.busy": "Aguarde: há uma operação em curso.",
         # --- secções
         "section.experiment": "Experiência", "section.dataset": "Dataset", "section.ontology": "Ontologia",
