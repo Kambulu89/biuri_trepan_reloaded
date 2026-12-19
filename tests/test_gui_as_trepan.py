@@ -39,7 +39,7 @@ def test_oracle_builder_validates_and_restores_the_factory():
             pass
     for kind in AT.ORACLE_CHOICES:
         with AT.oracle_builder(kind):
-            assert (RB.fit_mlp is original) == (kind != AT.ORACLE_FACTORY_BALANCED)
+            assert (RB.fit_mlp is original) == (kind in (AT.ORACLE_FACTORY, AT.ORACLE_OPTIMIZED))
         assert RB.fit_mlp is original
 
 
@@ -161,7 +161,8 @@ def test_oracle_selector_depends_on_the_mode_and_defaults_to_factory(window):
     assert window._selected_oracle_builder() == "factory"
     assert window.v31_checkbox.isEnabled() and window.training_cache_checkbox.isEnabled()
     _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
-    assert [combo.itemData(i) for i in range(combo.count())] == ["factory", "factory_balanced", "optimized"]
+    assert [combo.itemData(i) for i in range(combo.count())] == ["factory", "factory_balanced", "optimized",
+                                                                  "factory_balanced_calibrated", "optimized_acc"]
     assert not window.v31_checkbox.isEnabled() and not window.training_cache_checkbox.isEnabled()   # sem efeito neste modo
     combo.setCurrentIndex(combo.findData("optimized"))
     assert window._selected_oracle_builder() == "optimized"

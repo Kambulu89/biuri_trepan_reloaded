@@ -205,6 +205,8 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "oracle.factory": "MLP de referência (factory)",
         "oracle.factory_balanced": "MLP equilibrado (factory_balanced)",
         "oracle.optimized": "MLP otimizado (pesquisa por CV interna)",
+        "oracle.factory_balanced_calibrated": "MLP equilibrado + prior corrigido (O1, pré-registado)",
+        "oracle.optimized_acc": "MLP otimizado por accuracy, lbfgs incluído (O2, pré-registado)",
         "oracle.tip": "O MESMO Oracle é congelado e consultado por TODOS os modelos (nunca só pelo Reloaded). factory_balanced: sobre-amostragem do "
                       "treino até à classe maioritária quando o desequilíbrio do treino ≥ 3 (abaixo do limiar = factory). Otimizado: grelha de "
                       "arquiteturas escolhida por CV interna (balanced accuracy, só treino). No modo interativo o MLP é o do Optuna.",

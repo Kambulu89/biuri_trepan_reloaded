@@ -239,7 +239,9 @@ GUI_ARM_IDS = ("mlp_original", "c45", "trepan_original", "o_soft_ll", "as_trepan
 ORACLE_FACTORY = "factory"
 ORACLE_FACTORY_BALANCED = "factory_balanced"
 ORACLE_OPTIMIZED = "optimized"
-ORACLE_CHOICES = (ORACLE_FACTORY, ORACLE_FACTORY_BALANCED, ORACLE_OPTIMIZED)
+ORACLE_FACTORY_BALANCED_CALIBRATED = "factory_balanced_calibrated"   # O1 (PREREGISTO_ORACULO_CALIBRADO.md)
+ORACLE_OPTIMIZED_ACC = "optimized_acc"                               # O2 (PREREGISTO_ORACULO_CALIBRADO.md)
+ORACLE_CHOICES = (ORACLE_FACTORY, ORACLE_FACTORY_BALANCED, ORACLE_OPTIMIZED, ORACLE_FACTORY_BALANCED_CALIBRATED, ORACLE_OPTIMIZED_ACC)
 OPTIMIZED_MLP_TRIALS = 12              # toda a grelha de ``core.benchmark.runner.fit_mlp`` (pesquisa por CV interna, só treino)
 
 
@@ -256,10 +258,22 @@ def oracle_builder(kind: str):
     ``factory``           MLP de referência (``fit_mlp`` sem pesquisa) — exatamente o oráculo da campanha;
     ``factory_balanced``  o mesmo MLP treinado com sobre-amostragem do treino até à maioritária quando o desequilíbrio do TREINO ≥ 3
                           (``core.mlp_balanced``; abaixo do limiar = ``factory``);
-    ``optimized``         MLP escolhido por pesquisa na grelha de ``fit_mlp`` com CV interna (balanced accuracy, só treino).
+    ``optimized``         MLP escolhido por pesquisa na grelha de ``fit_mlp`` com CV interna (balanced accuracy, só treino);
+    ``factory_balanced_calibrated``  O1: = ``factory`` abaixo do limiar; acima, perfil pelo n original + sobre-amostragem + correção de prior;
+    ``optimized_acc``     O2: grelha pré-registada (``lbfgs`` incluído, ``alpha`` até 1) selecionada pela ACCURACY em CV interna (só treino).
+    O1/O2: ``core/mlp_calibrated.py``, pré-registo ``docs/v3_nextgen/PREREGISTO_ORACULO_CALIBRADO.md``.
     """
     if kind not in ORACLE_CHOICES:
         raise ValueError(f"oráculo desconhecido: {kind!r} (opções: {ORACLE_CHOICES})")
+    if kind in (ORACLE_FACTORY_BALANCED_CALIBRATED, ORACLE_OPTIMIZED_ACC):
+        from core.mlp_calibrated import fit_mlp_balanced_calibrated, fit_mlp_optimized_acc
+        original = RB.fit_mlp
+        RB.fit_mlp = fit_mlp_balanced_calibrated if kind == ORACLE_FACTORY_BALANCED_CALIBRATED else fit_mlp_optimized_acc
+        try:
+            yield
+        finally:
+            RB.fit_mlp = original
+        return
     if kind != ORACLE_FACTORY_BALANCED:
         yield
         return
@@ -404,5 +418,5 @@ def run_as_trepan(dataset, ontology=None, *, seed: int = 42, oracle: str = ORACL
 __all__ = ["ETA0", "LAMBDA_CAP", "SCHEDULE", "GAMMA", "BASE_GROUPS", "SOFT", "R_SOFT", "CM", "VERSION", "LL_KW", "make_sparse_leaf", "v34_arms",
            "V34Runner", "IMBALANCE_THRESHOLD", "FIDSAMPLE_FACTOR", "GATE_K", "Z_MIN", "alignment_eligibility", "fidelity_sample", "fold_record_d1", "gate_folds",
            "lcb_decision", "public_folds", "random_groups", "EVALUATION_SCHEME", "EVALUATION_TEST_SIZE", "GUI_ARM_IDS", "ORACLE_CHOICES",
-           "ORACLE_FACTORY", "ORACLE_FACTORY_BALANCED", "ORACLE_OPTIMIZED", "OPTIMIZED_MLP_TRIALS", "as_trepan_config", "oracle_builder",
+           "ORACLE_FACTORY", "ORACLE_FACTORY_BALANCED", "ORACLE_OPTIMIZED", "ORACLE_FACTORY_BALANCED_CALIBRATED", "ORACLE_OPTIMIZED_ACC", "OPTIMIZED_MLP_TRIALS", "as_trepan_config", "oracle_builder",
            "ASTrepanOutcome", "run_as_trepan", "dataset_from_arrays", "dataset_from_table"]

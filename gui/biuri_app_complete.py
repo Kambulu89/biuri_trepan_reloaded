@@ -4041,7 +4041,8 @@ Asegúrese de que:
         return ExecutionMode(combo.currentData() or DEFAULT_MODE.value)
 
     _ORACLES_BY_MODE = {"SCIENTIFIC_BENCHMARK": ("factory", "factory_balanced"),
-                        "AS_TREPAN_EXPERIMENTAL": ("factory", "factory_balanced", "optimized")}
+                        "AS_TREPAN_EXPERIMENTAL": ("factory", "factory_balanced", "optimized",
+                                                   "factory_balanced_calibrated", "optimized_acc")}
 
     def _refresh_oracle_selector(self):
         """Opções do oráculo conforme o modo; a primeira (factory) é sempre a omissão. No modo interativo o seletor fica inativo (Optuna)."""
