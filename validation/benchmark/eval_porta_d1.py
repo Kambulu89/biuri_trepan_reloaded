@@ -111,7 +111,9 @@ def _make_runner(cfg):
         def _run_arm(self, spec, *args, **kw):
             if spec.arm_id != "porta_d1":
                 return super()._run_arm(spec, *args, **kw)
-            return self._porta(spec, list(args), kw)
+            args, extra = list(args[:19]), list(args[19:])        # o runner pode passar fo/fe/... por posição
+            kw = dict(zip(("fo", "fe", "oracle_train_pred", "structural"), extra), **kw)
+            return self._porta(spec, args, kw)
 
         # ---- uma porta completa (todas as medidas) sobre as linhas ``idx`` do treino
         def _gates(self, args, kw, idx, tag):
