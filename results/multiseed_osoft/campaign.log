@@ -1,0 +1,20 @@
+80 unidades; pré-registo sha256 74a19523da82662570d6910c7d079bf7bd168f1d0400247fe8a795a1f9d8691c
+06:56:09 digits seed123 ok 1555
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/ms_results/validation/benchmark/eval_multiseed_osoft.py", line 241, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/ms_results/validation/benchmark/eval_multiseed_osoft.py", line 235, in main
+    run_all(Path(a.out), a.jobs)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ms_results/validation/benchmark/eval_multiseed_osoft.py", line 110, in run_all
+    name, seed, secs, status = f.result()
+                               ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
