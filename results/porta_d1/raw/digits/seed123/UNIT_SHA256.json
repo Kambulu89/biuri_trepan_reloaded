@@ -1,0 +1,17 @@
+{
+ "as_trepan.json": "a2293b546004b01baf4ac84235ad4bba7836fd6c8feb3ba708d4f7094d40d532",
+ "c45.json": "22ee0a11e24fe20f83bfc819ce1eea0a62f6635d7a678b35bce190e2d8ef8f50",
+ "mlp_original.json": "a8ddf9efd84ad88195d52d5441296cd0c7f98964a364ebecbd0c6ac9170929d5",
+ "o05.json": "27f5bb943c77bd67a43083641e381d81481a2d70b5cec356105209e7798d33b9",
+ "o05_ll.json": "3ead6a344a811cd06c4de699ffe12270ff7ca282fee7dc8158e9ac1a1e1a63f1",
+ "o_soft_ll.json": "43a67a295743a4e098b2127e05f089cd058b07e27f7374fb474b37388f16da49",
+ "porta_d1.json": "c8bb61ff0b06b09f77adb12392ebac83c430215cfdb74134dd19ac9adedee569",
+ "r_o05.json": "598cb11784382936aa11bc936fa2a38dfdff4d3fb3c58e366d9161c9ae0edd8a",
+ "r_o05_perm.json": "22bcad8942ea2e45963c7637b1e0bf2704e0396a6cf69222e624838f8885671f",
+ "r_o05_rand.json": "fee1f584022567c7a8d8eaa3dff0d7ce942212e92fa7ec2558bc5f4b6d1133c6",
+ "r_to.json": "9cbe9a7915fedec9ca4c6f8b15b3004ef09350e73ede0dbda7ff19070f88b7f3",
+ "r_to_perm.json": "b02ac7dee5690a48cfa4db8c0b763187fcd7d4e39ac187b7d6bda0c91f839dab",
+ "r_to_rand.json": "f789cc48c9fe2889ef01dcf5fe1dc396ff585f4a47b1ac238dc156acdafa8e00",
+ "split.json": "72d6a572eec569d3f02c644dfe4b8742c868077f0122c846fc81b82da04936df",
+ "trepan_original.json": "70cfe89729dbb8a0514cadf5858cf80f6ba24a368ba42de48147450e797ed274"
+}
