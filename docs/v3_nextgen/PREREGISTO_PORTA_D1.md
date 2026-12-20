@@ -216,3 +216,27 @@ Pontos que o texto acima deixava em aberto, decididos ao escrever o executor e o
    e de Δfid_H.
 7. **Linha do braço `porta_d1`.** O braço `porta_d1` é só o registo das portas: a sua linha de métricas é a do TO reajustado, e fica fora
    de todas as análises.
+
+## 10. Emenda pré-campanha — oráculo aninhado em T₁ (aprovada pelo utilizador em 2026-12-20, antes da campanha)
+**Motivo.** Encontrado no teste rápido do iris s42 (diretório de depuração; não conta como unidade da campanha):
+- em H, a fidelidade realizada era **exatamente** a accuracy em todos os braços;
+- na MV acontecia o mesmo;
+- causa: o FrozenOracle foi treinado com essas linhas e reproduz-lhes os rótulos.
+
+Sem esta emenda, a P1 de fidelidade no estrato real mediria accuracy.
+
+**Alteração:**
+- **O oráculo aninhado.** Em cada execução treina-se um segundo MLP **só em T₁**, com a mesma receita (Oracle O2, `optimized_acc`) e a
+  mesma seed, e congela-se (`freeze_oracle`, builder `porta_d1_nested_t1`).
+- **O que o usa.** Serve **apenas** a porta aninhada (rótulos de `S_k`, MV e ML; professor das árvores nas dobras de T₁) e os ajustes
+  T₁ → H. A fidelidade realizada em H mede-se contra ele, em linhas que nunca viu, como no teste.
+- **O que não muda.** Todas as saídas, a porta no treino completo, as métricas de teste e a fidelidade reportada continuam a usar o
+  FrozenOracle intacto (contrato do oráculo inalterado).
+- **Registo.** Ficam registados os dois `oracle_id` e a accuracy do oráculo aninhado em H.
+
+**Limitação registada.** O orçamento estrutural (o tuning ontology-blind, CV 5×3) vem do treino completo, como em todos os braços, e não
+se repete em T₁ (custo). Os hiperparâmetros estruturais viram as linhas de H. Esses hiperparâmetros não dependem da ontologia nem do
+candidato.
+
+**Testes rápidos.** O iris s42 e o sintético s201 repetem-se com esta versão. As corridas de depuração anteriores ficam arquivadas como
+smoke e não contam.

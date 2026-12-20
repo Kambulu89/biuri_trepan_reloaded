@@ -183,8 +183,20 @@ def _make_runner(cfg):
             t1, h = np.sort(t1), np.sort(h)
             # não-fuga (§2/§3): T₁ e H disjuntos; as dobras da porta aninhada são posições DENTRO de T₁
             assert not (set(t1.tolist()) & set(h.tolist())), "T₁ e H não são disjuntos"
-            nested = self._gates(args, kw, t1, "t1")
-            nested["holdout"] = self._holdout(args, kw, t1, h, nested["eligible"])
+            # §10: oráculo ANINHADO — a mesma receita (``RB.fit_mlp`` já substituído pelo ``oracle_builder`` da campanha), a mesma seed,
+            # treinado SÓ em T₁; serve apenas a porta aninhada e os ajustes T₁→H (árvores, rótulos de S_k/ML e fidelidade em H).
+            import core.benchmark.runner as RB
+            from core.scientific_experiment_contract import freeze_oracle
+            Xtr = np.asarray(args[1])
+            mlp_t1, info_t1 = RB.fit_mlp(Xtr[t1], ytr[t1], seed, self.cfg.mlp_trials, self.cfg.inner_cv_splits)
+            fo_t1 = freeze_oracle(mlp_t1, Xtr[t1], builder="porta_d1_nested_t1")
+            kw_t1 = dict(kw, fo=fo_t1)
+            nested = self._gates(args, kw_t1, t1, "t1")
+            nested["holdout"] = self._holdout(args, kw_t1, t1, h, nested["eligible"])
+            with fo_t1.scope("porta_d1::nested_oracle_on_H"):
+                h_oracle_acc = float(np.mean(np.asarray(fo_t1.predict(Xtr[h])) == ytr[h]))
+            nested["nested_oracle"] = {"oracle_id": fo_t1.oracle_id, "frozen_oracle_id": kw["fo"].oracle_id,
+                                       "acc_on_H": h_oracle_acc, "info": {k: v for k, v in info_t1.items() if isinstance(v, (int, float, str, bool))}}
             full = self._gates(args, kw, idx, "full")
             rec = {"t1_stratified": strat, "t1_size": int(len(t1)), "h_size": int(len(h)), "nested": nested, "full": full,
                    "leak_check": "ok: H ∩ T₁ = ∅; ML/S_k/sd só de dobras de T₁ (aninhada) ou do treino (completa); teste nunca usado"}
