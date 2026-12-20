@@ -1,99 +1,180 @@
-# Pré-registo — Diagnóstico multi-seed: `O_soft` vs `O_soft+LL` vs Trepan-Original (Oracle O2)
+# Pré-registo — Multi-seed η₀ ∈ {0; 0,5; 1} × LL, e proposta AS-TREPAN com seleção interna e porta contra o Original
 
-Estado: **proposto em 2026-12-20, ANTES de qualquer corrida multi-seed.** Fica fixado quando o utilizador o aprovar; até lá nada corre.
-Natureza: **diagnóstico DEV (`observed_only`)**. Não altera `core/`, `gui/`, baselines, tuning congelado (η₀, porta D1, P3, LL) nem Oracles.
-Serve só para decidir **qual** componente (se algum) será objeto de uma emenda pré-registada posterior.
+Estado: **proposta de 2026-12-20, para revisão; ainda não aprovada.** Antes da aprovação nada corre e nada se implementa.
 
-## Transparência — o que já foi visto
-Brutos exploratórios em `results/diag_osoft_o2/` (script `diag_osoft.py`; sha256 `synth.jsonl` b10ac322…, `real.jsonl` 90ae3485…).
-O script re-executa `core.as_trepan.run_as_trepan` com o braço `o_soft` acrescentado. As 9 unidades sintéticas reproduzem exatamente
-`results/oracles_o1o2/secondary.jsonl`.
+Tem duas partes, avaliadas na mesma corrida:
+- **Parte A** é um diagnóstico.
+- **Parte B** é uma proposta de algoritmo, implementada como braço novo. Os braços existentes ficam iguais byte a byte.
 
-- **Sintéticos, O2, seed 101** (9 configurações com TO > C4.5):
-  - Δfid(`O_soft+LL` − TO) = −2,0 pp, decomposto em −1,6 pp do `O_soft` e −0,4 pp das LL.
-  - A E5 desligou as LL em todos os r4:1 e r9:1.
-- **Reais, O2, seeds 42 e 7:**
-  - wine, breast_cancer e digits foram sempre elegíveis (z ≥ 3,4).
-  - A porta D1 rejeitou o AS-TREPAN em 5 de 6 unidades.
-- **Efeito de seleção observado** (60 execuções do `secondary.jsonl`), Δ = `O_soft+LL` − TO:
+Tudo é DEV (`observed_only`) e nada aqui é confirmatório. Se a Parte B passar, a confirmação será feita noutro pré-registo, com datasets nunca vistos.
 
-  | Subconjunto | Unidades | Δacc | Δfid |
-  |---|---|---|---|
-  | TO > C4.5 | 32 | −0,9 pp | −0,8 pp |
-  | TO ≤ C4.5 | 28 | +1,3 pp | +2,7 pp |
-  | total | 60 | +0,1 pp | +0,8 pp |
+## 0. Transparência — o que já foi visto (e motivou este documento)
+Evidência arquivada em `results/diag_osoft_o2/` (ramo `docs/preregisto-multiseed-osoft`):
+- `synth.jsonl` (sha256 b10ac322…) e `real.jsonl` (90ae3485…);
+- os scripts `diag_osoft.py` e `wine_ll_cf.py`;
+- a saída `wine_ll_cf_output.txt`.
 
-  Com uma partição por unidade, filtrar por TO > C4.5 favorece partições boas para o TO.
+**1. Sintéticos com O2, seed 101** (9 configurações com TO > C4.5).
+- Δfid(`O_soft+LL` − TO) = −2,0 pp, decomposto em −1,6 pp do `O_soft` (η₀ = 1) e −0,4 pp das LL.
+- A E5 desligou as LL em todos os r4:1 e r9:1.
 
-**Consequência:**
-- A hipótese «o `O_soft` perde fidelidade para o TO» **foi gerada nestes dados**. Por isso testa-se com réplicas novas e reporta-se sempre também
-  **sem** as unidades já vistas.
-- Já vistas: seed 101 nos sintéticos; seeds 42 e 7 em wine, breast_cancer e digits.
+**2. Efeito de seleção** (60 execuções O1/O2 secundárias), Δ = `O_soft+LL` − TO:
 
-## Desenho (fixo)
-**Execução e braços.** `run_as_trepan(dataset, ontologia, seed, oracle="optimized_acc", arms=…)`, com:
-- a configuração do modo AS-TREPAN (`as_trepan_config`: holdout 25 % estratificado, tuning estrutural congelado);
-- os braços `mlp_original`, `c45`, `trepan_original`, `o_soft`, `o_soft_ll`, `as_trepan`.
+| Subconjunto | Unidades | Δacc | Δfid |
+|---|---|---|---|
+| TO > C4.5 | 32 | −0,9 pp | −0,8 pp |
+| TO ≤ C4.5 | 28 | +1,3 pp | +2,7 pp |
+| total | 60 | +0,1 pp | +0,8 pp |
 
-Script novo só em `validation/benchmark/` (`eval_multiseed_osoft.py`). Retomável, um registo jsonl por execução, com as mesmas colunas do diagnóstico
-exploratório:
-- accuracy, BA, macro-F1, precision macro, fidelidade, nós;
-- da auditoria LL: razão prevista, `linear_disabled_by_imbalance`, folhas lineares, nós podados;
-- da porta: decisão, z, LCB.
+**3. Reais com O2, seeds 42 e 7.**
+- wine, breast_cancer e digits foram sempre elegíveis (z ≥ 3,4).
+- A porta D1 rejeitou o AS-TREPAN em 5 de 6 unidades.
+- digits s7: `O_soft` 86,9 contra TO 83,8 em accuracy.
 
-**Unidades (inferência = configuração/dataset; seeds = réplicas):**
+**4. Campanha v3.4.2 com o Oracle factory** (`docs/evidence/v342_ablacao`, 5 master seeds). Média sobre seeds, em pp:
 
-| Bloco | Unidades | Seeds | Execuções | Ontologia |
-|---|---|---|---|---|
-| Sintético | as **12** configurações de `eval_oracles_o1o2`: n {400, 1200} × razão {1, 4, 9} × K {2, 3} | 101–105 (a geração dos dados e a partição usam a seed) | 60 | programática de `eval_oracles_o1o2` (8 grupos de 5 features) |
-| Real DEV | iris, wine, breast_cancer, digits | master seeds 42, 7, 123, 2024, 11 | 20 | OWL do registo (`validation/benchmark/datasets.py`) |
+| Dataset | `O_soft` − TO (acc / fid) | LL − `O_soft` (acc / fid) |
+|---|---|---|
+| iris | +1,05 / −1,05 | −0,53 / −1,58 |
+| wine | +1,78 / +1,33 | +0,89 / +0,89 |
+| breast_cancer | +0,28 / +0,56 | −0,14 / −0,14 |
+| digits | +1,56 / +1,33 | −0,09 / −0,09 |
 
-- **Nenhuma configuração ou dataset é filtrado por TO > C4.5.** Todas as execuções entram.
-- Custo estimado, a partir do exploratório: cerca de 5–7 h com 3–4 processos. O digits leva cerca de 45 min por execução.
+- No wine, a seed 42 é a pior: −4,4 / −4,4.
+- Nas 3 seeds do wine com TO > C4.5, a média de `O_soft` − TO é −2,2 / −0,7.
 
-## Quantidades (por execução; depois média por unidade sobre as seeds)
-- `D_S` = m(`o_soft`) − m(`trepan_original`): o efeito do ganho híbrido η₀ = 1.
-- `D_LL` = m(`o_soft_ll`) − m(`o_soft`): o efeito das folhas lineares.
-  - Reportado em separado nas execuções com LL ativas (`linear_disabled_by_imbalance = False`) e nas desligadas.
-  - Nas desligadas espera-se 0 por construção; um valor ≠ 0 é um defeito a investigar.
-- `D_AS` = m(`as_trepan`) − m(`o_soft_ll`), em geral e só nas execuções aceites pela porta.
-- m ∈ {accuracy, fidelidade}. Ambas são sempre reportadas, separadas.
-- BA, macro-F1 e precision são complementares.
+**5. wine s42 com o Oracle factory_balanced** (igual ao factory, porque r_train < 3), contrafactual sobre a **mesma** árvore `O_soft`:
 
-## Análises e regras de decisão (fixas)
-**Estatística.** Média sobre unidades, com IC 95 % bootstrap percentil sobre unidades (10 000 reamostragens, semente 0) e contagem de sinais.
-- Sintético (12 unidades) e real (4 unidades) reportam-se em separado.
-- Cada análise reporta-se com **todas** as seeds e **sem** as unidades já vistas (seed 101 sintética; 42 e 7 reais).
+| Variante | acc | fid | Folhas lineares |
+|---|---|---|---|
+| v3.4.3 | 93,3 | 88,9 | 1 (35 bloqueadas por suporte) |
+| sem a regra de suporte E2 da v3.4.1 (≥ max(30, 10·K) linhas reais) | 95,6 | 91,1 | 15 (13 nós podados) |
+| TO | 97,8 | 93,3 | — |
 
-**H1 — o `O_soft` perde estruturalmente para o TO.**
-- Suportada se, no bloco sintético, o limite superior do IC de `D_S(fid)` for < 0 **e** a média real de `D_S(fid)` for < 0.
-- O mesmo critério aplica-se em separado à accuracy.
-- Também se reporta `D_S` por razão (1, 4, 9).
+- A regra que reduz as folhas lineares é a **E2 da v3.4.1** (suporte real mínimo), não a E4.
+- Mesmo sem ela, o `O_soft+LL` fica abaixo do TO.
 
-**H2 — as LL prejudicam.** Suportada se o limite superior do IC de `D_LL(fid)` for < 0, calculado nas execuções com LL ativas e agregado por
-unidade (só unidades com ≥ 1 execução ativa).
+**Já vistas:**
+- sintéticos: seed 101;
+- reais com O2: seeds 42 e 7;
+- reais com factory: todas as seeds da campanha v3.4.2.
 
-**H3 — efeito de seleção.**
-- Calcula-se `Δ(O_soft+LL − TO)` nas execuções com TO > C4.5 (accuracy da mesma execução) e em todas.
-- **Artefacto dominante** se a média incondicional tiver IC que inclui ou está acima de 0 enquanto a condicional é < 0.
+Todas as análises reportam-se também **sem** as unidades já vistas com O2.
 
-**H4 — porta D1.** Taxas de elegibilidade (z ≥ 2) e de aceitação entre as elegíveis. Nas aceites, `D_AS` e `as_trepan − trepan_original`.
+## 1. Unidades, Oracle e execução (fixo)
+- **Oracle:** O2 (`optimized_acc`), o mesmo MLP congelado consultado por todos os braços.
+- **Execução:** a do modo AS-TREPAN (`as_trepan_config`: holdout 25 % estratificado, tuning estrutural congelado). Partição e geração usam a seed.
 
-**Hierarquia.** Estado de `core/hierarchy_contract.evaluate_global` por execução, com AS-TREPAN como R. Contagens sobre **todas** as execuções.
+**Sintético** (`eval_oracles_o1o2.make_unit`, ontologia programática de 8 grupos de 5 features):
+- n {400, 1200} × razão **{1:1, 4:1}** × K {2, 3} = **8 configurações** × seeds 101–105 = **40 execuções**;
+- regime: 1:1 = equilibrado; 4:1 = desequilibrado.
 
-**Consequência pré-registada** (só define o tema da emenda seguinte; o desenho concreto será outro pré-registo):
+**Real DEV** (OWL do registo):
 
-| Resultado | Emenda seguinte |
+| Dataset | Seeds | Execuções |
+|---|---|---|
+| wine | master seeds 42, 7, 123, 2024, 11 | 5 |
+| breast_cancer | master seeds 42, 7, 123, 2024, 11 | 5 |
+| digits | só 42, 7, 123 (custo, cerca de 45–90 min por execução) | 3 |
+
+**Regras gerais:**
+- Inferência por unidade (configuração ou dataset); as seeds são réplicas.
+- **Nenhuma execução é filtrada por TO > C4.5.**
+- **Custo estimado:** 4–6 h com 4 processos. Mede-se na primeira execução de cada bloco.
+- **Se o custo passar o dobro da estimativa, paro e reporto.** Nunca troco a configuração científica para poupar tempo.
+
+## 2. Braços
+
+| Braço | Definição | Novo? |
+|---|---|---|
+| `mlp_original`, `c45`, `trepan_original` | baselines congelados; o TO é exatamente η₀ = 0 (`_soft_context` devolve `None`; teste `tests/test_v31_hybrid_gain.py`) | não |
+| `o_soft05`, `o_soft05_ll` | Original + ganho híbrido η₀ = 0,5 (n₀ = S_min), sem e com LL (`LL_KW` atual) | só parâmetros |
+| `o_soft`, `o_soft_ll` | η₀ = 1,0 (v3.4.3), sem e com LL | não |
+| `as_trepan` | AS-TREPAN v3.4.3 atual (porta D1 contra `o_soft_ll`) | não |
+| `o_sel` | seleção interna §3 **sem** candidatos ontológicos | sim |
+| `as_sel` | seleção interna §3 **com** candidatos ontológicos (a proposta) | sim |
+
+## 3. Parte B — `as_sel`: seleção interna com porta contra o Original
+Usa só o treino; o teste nunca entra.
+
+1. **Candidatos.** `c = (η₀, LL, ontologia)` com η₀ ∈ {0, 1}, LL ∈ {não, sim} e ontologia ∈ {não, sim}. A referência é
+   `c₀ = (0, não, não)`, exatamente o Trepan-Original.
+   - Os candidatos com ontologia usam `R_SOFT + CM` com o η₀ do candidato. Só entram se a ontologia for efetiva **e** P3 der z ≥ 2.
+   - Caso contrário, `as_sel` ≡ `o_sel` (estados S0–S2 do contrato EQ).
+   - `m` = número de candidatos ≠ `c₀`: 7 com ontologia, 3 sem.
+2. **Dobras.** As mesmas K = 5 dobras estratificadas da porta D1 (`gate_folds`, semente da unidade), iguais para todos os candidatos. Cada dobra:
+   - ajusta todos os candidatos na parte de ajuste; as LL são um invólucro pós-ajuste da mesma árvore e não exigem nova árvore;
+   - mede `Δacc_c,k` nas linhas reais de validação;
+   - mede `Δfid_c,k` na amostra `S_k` do Oracle sorteada só da dobra de ajuste (`fidelity_sample`, como em D1), sempre contra `c₀`.
+3. **Porta D2** (nova; a D1 existente não muda). Um candidato `c` é aceite sse:
+   - `média(Δacc + Δfid) − t(1 − 0,05/m; K − 1)·EP > 0`, ou seja, a LCB de D1 com correção de Bonferroni pelos m candidatos;
+   - **e** `média(Δacc) ≥ 0`;
+   - **e** `média(Δfid) ≥ 0`, isto é, não pior em média em nenhuma das duas métricas.
+4. **Escolha.** Entre os aceites, o de maior `média(Δacc + Δfid)`. Em empate, o mais simples: menos mecanismos ativos, pela ordem ontologia, LL, η₀.
+   **Se nenhum for aceite, o resultado é exatamente o Trepan-Original (`c₀`).**
+5. **Modelo final.** O candidato escolhido, reajustado a todo o treino. Todas as consultas ao Oracle ficam contabilizadas
+   (`oracle_accounting_`, âmbitos `sel::…`).
+
+**Natureza científica (CLAUDE.md §2b):**
+- A seleção de η₀ e das LL **não é ontológica**. Por isso existe o `o_sel`, o mesmo procedimento sem candidatos ontológicos.
+- **Nível 1** (ganho da ontologia): `as_sel` contra `o_sel`, com os mesmos dados, Oracle, dobras e orçamento.
+- **Nível 2** (cadeia completa): `as_sel` contra o TO e o C4.5 congelados.
+- `as_sel` **não** reivindica ganho ontológico quando escolhe um candidato sem ontologia.
+
+**Garantia (só esta):** quando nenhum candidato passa a porta, `as_sel` ≡ TO. Previsões, fidelidade e accuracy são idênticas. Não há garantia de
+que um candidato aceite não perca no teste; isso é o que a Parte B mede.
+
+**Implementação (só depois de aprovado):**
+- Braços novos `o_sel` e `as_sel` em `core/as_trepan.py`, fora de `GUI_ARM_IDS`. A GUI só muda num passo posterior, se a Parte B passar.
+- Testes obrigatórios:
+  - os braços existentes ficam idênticos byte a byte (brutos DEV seed 42);
+  - sem ontologia, `as_sel` ≡ `o_sel`;
+  - com todos os candidatos rejeitados, `as_sel` ≡ TO;
+  - a seleção usa só o treino;
+  - o verificador de agnosticismo passa.
+
+## 4. Quantidades e análises (fixas)
+**Quantidades** (por execução; m ∈ {accuracy, fidelidade}, sempre separadas; BA, macro-F1 e precision são complementares):
+- `D_S(η₀)` = m(`o_soft{η₀}`) − m(TO), para η₀ ∈ {0,5; 1};
+- `D_LL(η₀)` = m(`…_ll`) − m(sem LL), separado entre LL ativas e desligadas por E5 (nas desligadas tem de dar 0);
+- `D_SEL` = m(`as_sel`) − m(TO) e `D_V343` = m(`as_trepan`) − m(TO);
+- `D_ONT` = m(`as_sel`) − m(`o_sel`).
+
+**Estatística.**
+- Média por unidade sobre as seeds; depois média sobre unidades, com IC 95 % bootstrap percentil sobre unidades (10 000 reamostragens, semente 0) e contagem de sinais.
+- Reporta-se por bloco: sintético 1:1 (4 unidades), sintético 4:1 (4 unidades) e real (3 unidades).
+- Cada bloco aparece com todas as seeds e sem as já vistas.
+
+**Parte A (diagnóstico):**
+
+| Hipótese | Suportada quando |
 |---|---|
-| H1 suportada | ganho híbrido (η₀/n₀) — não ontológico, aplicado aos dois lados |
-| H2 suportada | LL (folhas lineares) — idem |
-| H1 e H2 não suportadas, H3 artefacto dominante | não se mexe no `O_soft` nem nas LL; o foco passa à potência da porta D1 (K, amostra de fidelidade) e ao mecanismo ontológico |
+| **A1** — o ganho híbrido degrada o TO num regime | o limite superior do IC de `D_S(1)(fid)` é < 0 nesse bloco (e o mesmo para a accuracy) |
+| **A2** — reduzir para 0,5 ajuda | `D_S(0,5) − D_S(1)` tem média > 0 em fidelidade **e** accuracy no bloco 4:1 e no real, sem baixar a média do digits abaixo de 0 |
+| **A3** — as LL prejudicam | o limite superior do IC de `D_LL(fid)` é < 0, nas execuções com LL ativas |
+| **A4** — efeito de seleção | `Δ(o_soft_ll − TO)` condicionado a TO > C4.5 na mesma execução, comparado com o incondicional; artefacto dominante se o IC incondicional incluir ou estiver acima de 0 e o condicional for < 0 |
 
-Mais de uma pode verificar-se; a ordem de ataque segue a magnitude de `D_S` e `D_LL`.
+**Parte B (critérios da proposta):**
 
-## O que fica proibido
-- Mudar seeds, configurações, datasets, métricas ou regras depois de começar a correr.
-- Repetir execuções para mudar um resultado.
+| Critério | Condição |
+|---|---|
+| **B1** — não-degradação | média de `D_SEL` ≥ 0 em accuracy **e** fidelidade em cada bloco (1:1, 4:1, real), e proporção de execuções com `D_SEL` < 0 em alguma métrica **menor** do que a de `D_V343` |
+| **B2** — mantém ganhos | média de `D_SEL` no digits > 0 em accuracy e em fidelidade |
+| **B3** — hierarquia | estados de `core/hierarchy_contract.evaluate_global` (R = `as_sel` e R = `as_trepan`) sobre **todas** as execuções; reportam-se e não são critério |
+
+Também se reportam:
+- a frequência com que cada candidato é escolhido;
+- a frequência de recuo para `c₀`;
+- `D_ONT` (Nível 1).
+
+**A Parte B passa sse B1 e B2 se verificarem.** Nesse caso propõe-se um manifesto AS-TREPAN v3.5 e um pré-registo confirmatório em datasets
+novos (UCI), nunca DEV. Se falhar, reporta-se e o AS-TREPAN v3.4.3 fica como está.
+
+## 5. O que fica proibido
+- Mudar unidades, seeds, braços, candidatos, α, K, métricas ou critérios depois de começar.
+- Repetir execuções para mudar resultados.
 - Excluir unidades.
-- Alterar o núcleo neste passo.
-- Apresentar o resultado como confirmatório ou como ganho ontológico.
+- Usar o teste na seleção.
+- Dar ao Reloaded um mecanismo não ontológico que não exista no `o_sel`.
+- Alterar baselines, Oracles ou braços existentes.
+- Apresentar resultados DEV como confirmatórios.
