@@ -192,3 +192,27 @@ sintético r1:1; sintético r4:1. Accuracy e fidelidade sempre separadas. O núm
 - Tocar nas unidades UCI.
 - Alterar baselines, Oracles, o AS-TREPAN congelado, `core/` ou `gui/` nesta fase.
 - Apresentar DEV como confirmatório.
+
+## 9. Esclarecimentos de implementação (fixados antes de qualquer execução)
+Pontos que o texto acima deixava em aberto, decididos ao escrever o executor e o relatório (`eval_porta_d1.py`, `report_porta_d1.py`),
+**antes** dos testes rápidos:
+1. **Candidatos R não elegíveis.** Quando z < 2, R(TO) e R(O05) não se ajustam nas dobras da porta e contam como não aceites. Na AS, m
+   continua a ser 4 (o mais conservador). Na trilha R, a saída é a base.
+2. **Ajustes em H.** Em T₁/H, R(·) e os quatro controlos ajustam-se **sempre**, independentemente da elegibilidade, porque a P3 mede o
+   mecanismo e não a porta.
+3. **Decisões calculadas no relatório.** O executor regista só contagens exatas (acertos por dobra, por candidato e por medida; acertos
+   em H). As decisões calculam-se no relatório com aritmética de frações.
+4. **Pares do viés (P1).** Todos os pares avaliados na porta aninhada:
+   - trilha R: R(TO) − TO e R(O05) − O05;
+   - AS: cada um dos 4 candidatos − TO.
+
+   Média por execução, depois por unidade. A regra da medida usa o conjunto «todos»; R e AS também se reportam em separado.
+5. **Discriminação (P2).** Usa as decisões da trilha R (um teste por base), agregando os pares do estrato entre execuções:
+   - média de Δ_H (acc + fid) das aceites menos a das rejeitadas;
+   - a Spearman usa todos os pares do estrato;
+   - se um estrato não tiver aceites ou não tiver rejeitadas, a discriminação fica indefinida e essa medida falha a condição «> 0 em
+     todos os estratos».
+6. **Regra do α.** «Média sobre os três estratos de (Δacc_H + Δfid_H)» = média, sobre os estratos, da soma das médias por unidade de Δacc_H
+   e de Δfid_H.
+7. **Linha do braço `porta_d1`.** O braço `porta_d1` é só o registo das portas: a sua linha de métricas é a do TO reajustado, e fica fora
+   de todas as análises.
