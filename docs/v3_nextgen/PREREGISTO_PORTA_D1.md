@@ -1,7 +1,12 @@
 # Pré-registo — Porta D1 corrigida, bases η₀ ∈ {0; 0,5} e atribuição ontológica (diagnóstico DEV)
 
-Estado: **PROPOSTA v2 para revisão. Não aprovada, nada implementado nem executado.** Substitui a proposta v1 (commit 4d696f9), que fica no
-histórico. Segue o foco definido pelo utilizador em 2026-12-20.
+Estado: **APROVADO pelo utilizador em 2026-12-20** (v2, commit b5b8d77), com D-a, D-b, D-c e D-e tal como estavam e com três ajustes
+fixados neste commit **antes de qualquer implementação ou execução**:
+- D-d passa a Holm-Bonferroni com α ∈ {0,05; 0,10}, escolhido em H (§1, §5);
+- garantia explícita de não-fuga na ML (§2);
+- execução faseada (§6).
+
+Substitui a proposta v1 (commit 4d696f9), que fica no histórico.
 
 Âmbito:
 - Tudo é DEV (`observed_only`). As unidades reais já foram vistas e nada aqui é confirmatório.
@@ -46,12 +51,30 @@ controlo positivo.
 **Trilha AS — AS-TREPAN, sistema com mecanismos não ontológicos (Nível 2).**
 - Menu: {TO, O05, O05+LL, R(TO), R(O05)}.
 - O LL entra só como **candidato** (`O05+LL`), nunca imposto. A regra E5 mantém-se.
-- Seleção por CV interna contra o TO. Um candidato é aceite se:
-  - o LCB de (Δacc + Δfid) > 0, com t de Bonferroni para os 4 candidatos não-TO;
-  - **e** a média de Δacc ≥ 0;
-  - **e** a média de Δfid ≥ 0.
-- Entre os aceites, ganha o de maior LCB. Se nenhum for aceite, a saída é o **TO**.
-- Controlo não ontológico `o_sel`: o mesmo procedimento com o menu {TO, O05, O05+LL}.
+- Seleção por CV interna contra o TO, com **Holm-Bonferroni** sobre os m = 4 candidatos não-TO:
+  - para cada candidato c, sobre Δ_k = (acc + fid)_c − (acc + fid)_TO nas K = 5 dobras: média, variância amostral e
+    t_c = média / (sd/√K); com variância 0 e média > 0, t_c = +∞;
+  - ordenam-se os candidatos por t_c decrescente (empate: a ordem do menu);
+  - o i-ésimo (i = 1…4) passa se média > 0 **e** média² > c_i²·var/K (aritmética exata, como `lcb_decision`), com
+    c_i = t(1 − α/(m − i + 1); 4);
+  - o procedimento para no primeiro que falha.
+- Valores críticos fixos (unilaterais, g.l. = 4; tabela própria, independente da versão do scipy):
+
+  | α | c₁ (α/4) | c₂ (α/3) | c₃ (α/2) | c₄ (α) |
+  |---|---|---|---|---|
+  | 0,05 | 3,495 | 3,186 | 2,776 | 2,132 |
+  | 0,10 | 2,776 | 2,501 | 2,132 | 1,533 |
+
+  - No candidato mais forte (c₁), o Holm coincide com o Bonferroni: só alivia o 2.º e seguintes.
+  - O alívio real na decisão está em α = 0,10, com c₁ = 2,776 em vez de 3,495 (a porta D1 atual, com um único teste, usa 2,132).
+- Aceite = passa o Holm **e** média de Δacc ≥ 0 **e** média de Δfid ≥ 0.
+- Entre os aceites, ganha o de maior t_c. Se nenhum for aceite, a saída é o **TO**.
+- Registam-se as duas decisões, α = 0,05 e α = 0,10. O α da emenda escolhe-se pela regra da §5, só com H.
+- O α = 0,10 tem precedente numa porta anterior do projeto (`docs/RELOADED_EVOLUIDO_FASES_1_2.md`, bootstrap unilateral). Não existe
+  `BENCHMARK_MANIFEST_v2` no repositório: só v1.
+- A trilha R (um único teste por base) mantém a regra congelada: t(0,95; 4) = 2,132.
+- Controlo não ontológico `o_sel`: o mesmo procedimento com o menu {TO, O05, O05+LL}, ou seja, Holm com m = 2, c₁ = t(1 − α/2; 4) e
+  c₂ = t(1 − α; 4), com os mesmos dois α.
 - O AS só se atribui à ontologia pela diferença AS − `o_sel`.
 
 **Continuidade.** O `as_trepan` v3.4.3 congelado (porta D1, recuo `O_soft(1)+LL`) corre como G0, para comparação.
@@ -67,6 +90,21 @@ ficam registados: a saída de cada trilha é a função determinística da decis
 | **ML** | perturbações locais das linhas de validação: 5 por linha, x + N(0, (0,2·sd_j)²), com sd_j das linhas de ajuste da dobra | perto da variedade e fora do treino do oráculo; features discretas ou binárias não se perturbam |
 
 Δacc mede-se sempre nas linhas reais de validação. Cada trilha regista a decisão com M0, MV e ML.
+
+**ML — não-fuga (fixado):**
+- **Origem dos pontos.** Os pontos perturbados geram-se **só** a partir das linhas `val_fold` da dobra, e sd_j calcula-se **só** nas
+  linhas `train_fold` da mesma dobra.
+- **Porta da calibração.** Corre dentro de T₁: dobras, `val_fold` e `train_fold` são subconjuntos de T₁. A reserva H e o teste nunca
+  entram na geração, no sd_j nem no ajuste.
+- **Porta da saída descritiva no teste.** Corre no treino completo. O teste continua fora, e esta porta não alimenta nenhuma escolha.
+- **Teste automático.** O executor verifica que os índices usados na geração ⊂ `val_fold`, que os do sd_j ⊂ `train_fold`, e que ambos
+  são disjuntos de H e do teste.
+- **Semente.** `SeedSequence([seed, 0xD1, k, 0x4D4C])`.
+- **Features discretas.** O critério é o próprio do `FeatureDistributionModel`, aplicado às linhas `train_fold`.
+  - **Binárias** (2 valores) ficam intactas.
+  - **Discretas numéricas com ≥ 3 valores** são perturbadas como contínuas e arredondadas ao valor mais próximo observado em
+    `train_fold`. Sem isto, no digits (píxeis inteiros 0–16, todos discretos por esse critério) a ML seria igual à MV.
+  - Limitação registada: uma feature categórica codificada com ≥ 3 inteiros seria tratada como ordinal.
 
 ## 3. Calibração sem teste (aninhada)
 - Em cada execução, o treino divide-se em T₁ (75 %, estratificado, seed derivada) e H (25 %).
@@ -103,6 +141,14 @@ sintético r1:1; sintético r4:1. Accuracy e fidelidade sempre separadas. O núm
 **Regra fixada para escolher a medida da emenda (só com H):**
 - Escolhe-se a medida com menor \|viés\| médio de fidelidade sobre os três estratos, entre as que têm discriminação > 0 em todos.
 - Em empate, ganha MV.
+
+**Regra fixada para escolher o α da AS (só com H, depois de fixada a medida):**
+- Para cada α ∈ {0,05; 0,10}, calcula-se o ganho realizado em H da saída da AS contra o TO, separadamente em acc e em fid, por estrato.
+- Escolhe-se α = 0,10 só se:
+  - a média sobre os três estratos de (Δacc_H + Δfid_H) for maior do que com α = 0,05;
+  - **e**, com α = 0,10, as médias de Δacc_H e de Δfid_H forem ≥ 0 em todos os estratos.
+- Caso contrário, fica α = 0,05.
+- Registam-se sempre as taxas de aceitação com os dois α.
 - Se nenhuma discriminar, a porta não se altera.
 
 | Resultado | Emenda seguinte |
@@ -113,19 +159,29 @@ sintético r1:1; sintético r4:1. Accuracy e fidelidade sempre separadas. O núm
 | P5 não suportada, mas a AS supera o TO | o ganho do sistema é não ontológico (η₀, LL) e reporta-se assim, sem o atribuir à ontologia |
 
 ## 6. Execução e custo
-- **Executor:** `validation/benchmark/eval_porta_d1.py`, com smoke prévio em iris s42 (inclui confirmar que R(TO) corre e que a saída da
-  trilha R com rejeição ≡ TO).
-- **Brutos:** `raw_store.write_unit` com `UNIT_SHA256.json`, retoma, commit automático por unidade no ramo `results/porta-d1`, ambiente
-  numérico de `validation.benchmark.run`, um processo por unidade, no máximo 1 digits.
+- **Executor:** `validation/benchmark/eval_porta_d1.py`.
+- **Ordem fixada:**
+  1. **Merges** dos PRs #65 e #66 com a CI toda verde.
+  2. **Testes rápidos**, que contam como unidades da campanha se nada mudar no executor; se mudar, repetem-se e as primeiras ficam
+     arquivadas como smoke. São três:
+     - iris s42: R(η₀ = 0) corre, a saída da trilha R com rejeição ≡ TO, e o teste automático de não-fuga passa;
+     - 1 unidade sintética estruturada (n1200_r1_k2 s201): elegibilidade e funcionamento das três medidas;
+     - digits s42: tempo e memória reais, para reestimar o custo.
+  3. **Campanha completa:**
+     - `ProcessPoolExecutor(max_workers=4, max_tasks_per_child=1)` desde o arranque, no máximo 1 digits em simultâneo;
+     - `raw_store.write_unit` com `UNIT_SHA256.json` e retoma;
+     - commit e push automáticos por unidade concluída no ramo `results/porta-d1`;
+     - ambiente numérico de `validation.benchmark.run`.
 - **Custo estimado:** ≈ 4× por execução face à multi-seed (5 candidatos × 5 dobras, em T₁ e no treino completo), ≈ 12–16 h com 4 processos.
   Paro e reporto se passar 2×.
 
-## 7. Decisões para o utilizador (antes de implementar)
-- **D-a.** Calibração aninhada T₁/H. Recomendo: sim.
-- **D-b.** Trilha R com recuo para a base, e AS com recuo TO. Recomendo: sim.
-- **D-c.** h = 0,2 na medida ML. Recomendo: sim.
-- **D-d.** Bonferroni sobre os 4 candidatos não-TO na AS. Recomendo: sim.
-- **D-e.** Gerador do controlo positivo como na §4. Recomendo: sim.
+## 7. Decisões (fechadas em 2026-12-20)
+- **D-a.** Calibração aninhada T₁/H. **Aprovada.**
+- **D-b.** Trilha R com recuo para a base, e AS com recuo TO. **Aprovada.**
+- **D-c.** h = 0,2 na medida ML. **Aprovada**, com a regra de não-fuga e de features discretas da §2.
+- **D-d.** **Ajustada pelo utilizador:** Holm-Bonferroni na AS (m = 4; m = 2 no `o_sel`), α ∈ {0,05; 0,10} registados, α da emenda
+  escolhido em H pela regra da §5.
+- **D-e.** Gerador do controlo positivo como na §4. **Aprovada.**
 
 ## 8. Proibido
 - Mudar unidades, seeds, braços, menus, medidas, K, α, métricas ou critérios depois de começar.
