@@ -18,3 +18,38 @@ Traceback (most recent call last):
   File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
     raise self._exception
 concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+=== retoma 07:06:57 após OOM (4 digits em paralelo) ===
+retoma: 79 unidades por fazer (jobs=4, digits simultâneos ≤ 2)
+07:07:21 iris seed7 ok 24
+07:07:22 iris seed42 ok 24
+07:07:43 iris seed123 ok 22
+07:07:48 iris seed2024 ok 26
+07:08:08 iris seed11 ok 25
+07:09:59 wine seed42 ok 131
+07:10:47 wine seed7 ok 159
+07:13:04 wine seed2024 ok 137
+07:13:38 wine seed123 ok 219
+07:15:13 wine seed11 ok 129
+07:17:38 breast_cancer seed42 ok 240
+07:21:30 breast_cancer seed123 ok 232
+07:23:23 breast_cancer seed7 ok 489
+07:29:22 breast_cancer seed11 ok 359
+07:31:35 breast_cancer seed2024 ok 605
+07:35:18 ms_n1200_r1_k2 seed101 ok 356
+07:35:46 ms_n1200_r1_k2 seed102 ok 250
+07:40:00 ms_n1200_r1_k2 seed104 ok 255
+07:41:37 ms_n1200_r1_k2 seed103 ok 379
+07:44:40 ms_n1200_r1_k2 seed105 ok 280
+07:46:51 ms_n1200_r1_k3 seed101 ok 314
+07:48:11 digits seed7 ok 2473
+07:50:24 ms_n1200_r1_k3 seed102 ok 344
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/567187452409/scratchpad/ms_driver.py", line 26, in <module>
+    name, seed, secs, status = f.result()
+                               ~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
