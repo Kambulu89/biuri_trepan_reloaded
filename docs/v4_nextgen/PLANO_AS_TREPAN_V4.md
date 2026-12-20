@@ -99,6 +99,14 @@ Ramo: `docs/plano-as-trepan-v4`, a partir da `main` @ f346b81.
   por omissão.
 
 ### Fase 4.3 — ancoragem e explicações
+**Contexto: exigência do orientador para a defesa (não vem do CLAUDE.md).**
+- Ordem pedida em accuracy: `MLP ≥ TR > TO > C4.5`. O extrator fiel ao MLP não deve ultrapassar o próprio MLP.
+- O modo padrão do AS-TREPAN v4 é destilação pura, fiel ao oráculo e sem `y_real`, o que é coerente com esta exigência e com o CLAUDE.md §2b.
+- A ancoragem em `y_real` (6) fica isolada como experimento separado.
+- `MLP ≥ TR` reporta-se em cada unidade como **verificação descritiva**. Não é uma restrição imposta ao algoritmo nem um critério de
+  seleção.
+- Um TR acima do MLP numa unidade reporta-se e investiga-se. Não se corrige.
+
 **(6) AS-ancorado.**
 - Modo separado com β₀ ∈ {0; 0,25; 0,5}, escolhido só por validação interna. β₀ = 0 ≡ desligado.
 - Reportado fora da hierarquia de fidelidade. Nunca substitui o AS-TREPAN nem o Reloaded nas comparações U1–U5.
