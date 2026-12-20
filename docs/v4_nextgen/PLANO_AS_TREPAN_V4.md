@@ -1,6 +1,6 @@
 # Plano AS-TREPAN v4 — arquitetura e plano incremental (proposta para revisão)
 
-Estado: **PROPOSTA. Nada implementado.** A codificação da Fase 4.1 só começa depois de fechada a campanha `porta-d1`
+Estado: **APROVADO pelo utilizador em 2026-12-20 (V4-a, V4-b e V4-c tal como propostos). Nada implementado.** A codificação da Fase 4.1 só começa depois de fechada a campanha `porta-d1`
 (`docs/v3_nextgen/PREREGISTO_PORTA_D1.md`) e de incorporada a sua conclusão sobre M0, MV e ML (§4).
 Ramo: `docs/plano-as-trepan-v4`, a partir da `main` @ f346b81.
 
@@ -137,7 +137,7 @@ Cada PR leva a suíte, o verificador de agnosticismo, os testes de equivalência
 - **Atribuição.** 1a, 2, 3a, 4 e 5a são não ontológicos. Sem a base equivalente e o `o_sel`, qualquer ganho seria indevidamente
   atribuído à ontologia.
 
-## 7. Decisões para o utilizador
+## 7. Decisões (aprovadas em 2026-12-20)
 - **V4-a.** A classificação da §1, sobretudo: 5a como não ontológico; 5b e 6 como experimentos separados.
 - **V4-b.** Arquitetura em módulo novo (`core/as_trepan_v4.py`), mantendo `core/as_trepan.py` intocado.
 - **V4-c.** Ordem 1a → 2 → 3/1b dentro da Fase 4.1, dependente do resultado da `porta-d1`.
