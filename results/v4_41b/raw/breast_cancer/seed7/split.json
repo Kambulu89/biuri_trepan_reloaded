@@ -1,0 +1,334 @@
+{
+ "dataset": "breast_cancer",
+ "master_seed": 7,
+ "splits": [
+  {
+   "split_id": "seed7",
+   "seed": 7,
+   "repeat": 0,
+   "fold": 0,
+   "split_hash": "c92f80585f11ebe25bc3b1c16073025bebe4ca2fed83225d67e039a2a900a8f6",
+   "n_train": 426,
+   "n_test": 143,
+   "scheme": "holdout",
+   "stratified": true
+  }
+ ],
+ "semantic_report": [
+  {
+   "split_id": "seed7",
+   "provider": "owl_real",
+   "semantic_available": true,
+   "ontology_valid": true,
+   "reason": "",
+   "n_derived_features": 53,
+   "semantic_time": 1.420307347000005,
+   "reasoner_time": 0.9006945909999899,
+   "info": {
+    "ontology_quality": "VALID_DOMAIN_ONTOLOGY",
+    "reasoner": "hermit",
+    "ontology_hash": "cd79f1f009b4fd1535becf0802bab871c3e0bdff13812041b4c7e348f99cbc17",
+    "n_ontology_graph_nodes": 41,
+    "mapped_feature_count": 30,
+    "unmapped_feature_count": 0,
+    "reasoning_applied": true,
+    "reasoner_consistent": true,
+    "feature_coverage": 1.0
+   },
+   "real_structure_signature": "ea7510ed48652ec9",
+   "shuffled_structure_signature": "36712ee3831fe97c",
+   "mlp_enrichment_accepted": false,
+   "oracle_gate": {
+    "gate_margin": 0.01,
+    "available": false,
+    "accepted": false,
+    "reason": "semântica indisponível"
+   },
+   "trepan_semantics_available": true,
+   "selected_oracle": "mlp_original",
+   "structural_protocol": {
+    "structural_tuning_ontology_blind": true,
+    "enabled": true,
+    "semantic_inputs_given_to_tuning": false,
+    "test_used": false,
+    "tuning_oracle_id": "afb64c93767af018",
+    "source": "scientific_tuning_frozen",
+    "selected": {
+     "min_sample": 1000,
+     "max_queries": 255001,
+     "max_nodes": 63,
+     "max_depth": 31,
+     "max_n": 3,
+     "beam_width": 2,
+     "min_samples_leaf": 2,
+     "max_features_per_node": 12,
+     "purity_epsilon": 0.05
+    },
+    "structure_selected": {
+     "purity_epsilon": 0.05,
+     "max_nodes": 63
+    },
+    "tuning_status": "non_discriminative_grid",
+    "status_reason": "all_candidates_statistically_equivalent",
+    "selection_basis": "parsimony_tiebreak_among_indistinguishable",
+    "selected_config_full_cv": "purity_epsilon=0.05, max_nodes=63",
+    "initial_node_grid": [
+     31,
+     63
+    ],
+    "final_node_grid": [
+     31,
+     63
+    ],
+    "expansion_stop_reason": "validation_plateau",
+    "fraction_at_node_cap": 1.0,
+    "cv_plan": {
+     "scheme": "RepeatedStratifiedKFold (conjunto de treino apenas)",
+     "folds": 3,
+     "repeats": 5,
+     "seeds": [
+      7,
+      1016,
+      2025,
+      3034,
+      4043
+     ],
+     "n_splits": 15,
+     "test_set_used": false
+    },
+    "test_used_for_selection": false,
+    "tuning_time_s": 372.526176704,
+    "engineering_profile": {
+     "fold_preparation": 0.0032921920000035243,
+     "candidate_construction": 0.0012925679999398199,
+     "tree_fit_total": 370.8999225490004,
+     "synthetic_generation": 146.820822394,
+     "oracle_prediction": 6.330611407999243,
+     "local_model_fit": 57.9549130210014,
+     "split_search": 143.03861920400408,
+     "tree_construction_other": 16.754956521995666,
+     "metric_computation": 1.298613820000412,
+     "bootstrap_selection": 0.24797280500001762,
+     "memo_copy": 0.0012962889999243998,
+     "fits_executed": 150,
+     "fits_reused": 15,
+     "fits_resumed": 0,
+     "total_instrumented": 372.4523902230007
+    },
+    "candidate_count": 6,
+    "number_cv_fits": 90,
+    "number_capacity_fits": 75,
+    "oof_fidelity_mean": 0.9178403755868544
+   },
+   "preprocessing": {
+    "representation": "numeric_matrix_as_loaded",
+    "imputation": "none",
+    "encoding": "none",
+    "feature_selection": "none",
+    "scaling": "estimator_internal_pipeline_fit_on_train_only",
+    "semantic_enrichment": "provider_fit_on_train_only",
+    "fit_partition": "train",
+    "test_used_in_fit": false,
+    "n_fit_rows": 426,
+    "n_features": 30,
+    "feature_names_hash": "3d17e44c19d3b0fe941f5e416b5bc696535890ba4d4afa4cd065219c33c7e366",
+    "train_index_hash": "695516c6cc130f936670c59d1f16fb327006e72f81fe9810d69cc47008221a21",
+    "train_matrix_hash": "ebd1b3aa890ba40d60f36d2cfb92a3f30e8f4251b4feca293b17c80290ca07ed",
+    "scientific_preprocessing_id": "dde5fb206be82885",
+    "preprocessing_id": "768c876f760242f4"
+   },
+   "negative_control": {
+    "shuffle_seed": 7926,
+    "original_ontology_hash": "cd79f1f009b4fd1535becf0802bab871c3e0bdff13812041b4c7e348f99cbc17",
+    "shuffled_ontology_hash": "d9626674ceb684eaa2d43d123afb200935a7c7a2156d366379370e0a9d97998b",
+    "counts_before": {
+     "n_semantic_classes": 3,
+     "n_grouped_features": 33,
+     "n_relations": 435,
+     "relatedness_sum": 309.91488,
+     "n_semantic_features": 53,
+     "n_nonunit_weights": 53
+    },
+    "counts_after": {
+     "n_semantic_classes": 3,
+     "n_grouped_features": 33,
+     "n_relations": 435,
+     "relatedness_sum": 309.91488,
+     "n_semantic_features": 53,
+     "n_nonunit_weights": 53
+    },
+    "n_ontology_graph_nodes": 41
+   },
+   "oracle_contract": {
+    "oracle_id_original": "afb64c93767af018",
+    "oracle_id_ontological": null,
+    "shared_oracle_arms": [
+     "o_gmm",
+     "o_gmm_p",
+     "o_gmm_pr",
+     "trepan_original",
+     "v41b"
+    ],
+    "single_oracle_for_shared_arms": true,
+    "unchanged_after": true,
+    "queries_per_scope": {
+     "structural_tuning": 4362246,
+     "trepan_original": 31798,
+     "o_gmm": 30137,
+     "o_gmm_p": 61822,
+     "o_gmm_pr": 77374,
+     "v41b": 31798
+    }
+   },
+   "protocol_audit": {
+    "run_id": "breast_cancer:seed7",
+    "protocol": "train/internal-validation/acceptance-holdout/locked-external-test",
+    "events": [
+     {
+      "phase": "selection",
+      "role": "train",
+      "operation": "fit_all_models_on_train",
+      "details": {
+       "split_hash": "c92f80585f11ebe25bc3b1c16073025bebe4ca2fed83225d67e039a2a900a8f6"
+      }
+     },
+     {
+      "phase": "selection",
+      "role": "validation",
+      "operation": "oracle_gate_inner_cv_on_train_only",
+      "details": {
+       "folds": 3
+      }
+     },
+     {
+      "phase": "final_evaluation",
+      "role": "test",
+      "operation": "final_metrics_all_arms_once",
+      "details": {
+       "n_test": 143
+      }
+     }
+    ],
+    "test_used_for_selection": false,
+    "test_used_for_feature_selection": false,
+    "test_used_for_oracle_selection": false,
+    "test_used_for_hyperparameter_selection": false,
+    "test_used_for_counterfactual_selection": false,
+    "test_used_for_tree_selection": false,
+    "locked_test_used": true,
+    "final_test_evaluated": true,
+    "final_evaluation_recorded": true,
+    "valid": true
+   },
+   "tuning_execution_count": 1,
+   "timing": {
+    "preprocessing_time": 8.783499998799016e-05,
+    "ontology_total_time": 2.348232703000008,
+    "ontology_shuffled_build_time": 0.0006059930000219538,
+    "mlp_training_time": 36.23550716099999,
+    "oracle_freeze_time": 0.0024165949999996883,
+    "oracle_gate_time": 7.1640000101069745e-06,
+    "tuning_time": 372.52739491299997,
+    "mlp_arm_time": 0.013312451000047076,
+    "metrics_time": 301.688719331,
+    "c45_time": 0.6498193410000113,
+    "original_time": 2.3587810169999557,
+    "o_gmm_time": 11.486739120000038,
+    "o_gmm_p_time": 76.95488653999996,
+    "o_gmm_pr_time": 223.61227415700012,
+    "v41b_time": 303.4568361519998,
+    "total_time": 1029.650413154,
+    "ontology_mapping_time": 1.420307347000005,
+    "reasoning_time": 0.9006945909999899
+   },
+   "work": {
+    "n_samples": 569,
+    "n_train": 426,
+    "n_test": 143,
+    "n_features_raw": 30,
+    "n_features_processed": 83,
+    "n_classes": 2,
+    "number_cv_fits": 165,
+    "number_trepan_fits": 170,
+    "candidate_count": 6,
+    "oracle_query_samples_per_scope": {
+     "structural_tuning": 4362246,
+     "trepan_original": 31798,
+     "o_gmm": 30137,
+     "o_gmm_p": 61822,
+     "o_gmm_pr": 77374,
+     "v41b": 31798
+    },
+    "oracle_predict_calls_per_scope": {
+     "structural_tuning": 4389,
+     "trepan_original": 34,
+     "o_gmm": 33,
+     "o_gmm_p": 69,
+     "o_gmm_pr": 86,
+     "v41b": 34
+    },
+    "oracle_queries_per_scope": {
+     "structural_tuning": 4362246,
+     "trepan_original": 31798,
+     "o_gmm": 30137,
+     "o_gmm_p": 61822,
+     "o_gmm_pr": 77374,
+     "v41b": 31798
+    },
+    "oracle_calls_per_scope": {
+     "structural_tuning": 4389,
+     "trepan_original": 34,
+     "o_gmm": 33,
+     "o_gmm_p": 69,
+     "o_gmm_pr": 86,
+     "v41b": 34
+    },
+    "synthetic_queries_per_arm": {
+     "trepan_original": 31372,
+     "o_gmm": 29711,
+     "o_gmm_p": 29711,
+     "o_gmm_pr": 37134,
+     "v41b": 31372
+    },
+    "semantic_feature_count": 53,
+    "number_reasoner_calls": 1
+   }
+  }
+ ],
+ "skipped_arms": [],
+ "dataset_hash": "2b79da0e738606e89d9936ef2b406ff9152535e1d8e7c9fe6975cfdb47c050e7",
+ "ontology_hash": "cd79f1f009b4fd1535becf0802bab871c3e0bdff13812041b4c7e348f99cbc17",
+ "manifest": {
+  "experiment_id": "20261221T215241_breast_cancer_481ce18a",
+  "timestamp": "2026-12-21T21:52:41.872061+00:00",
+  "build_version": "benchmark-v1.0",
+  "git_commit": "e519f2fbf0ed898fe175554bbda6748ee212801a",
+  "dataset": "breast_cancer",
+  "dataset_hash": "2b79da0e738606e89d9936ef2b406ff9152535e1d8e7c9fe6975cfdb47c050e7",
+  "ontology_hash": "cd79f1f009b4fd1535becf0802bab871c3e0bdff13812041b4c7e348f99cbc17",
+  "config_hash": "481ce18a87cfcdb14ea162ed2c90af87b9668b2e1491da49bf092ad2a8a1826a",
+  "seeds": [
+   7
+  ],
+  "split_hash": "5735d1c96c01887a2807e3a42a563f2936db8ba26fb768f83dc3519d4877b79c",
+  "library_versions": {
+   "numpy": "1.26.4",
+   "scipy": "1.15.2",
+   "pandas": "2.2.3",
+   "sklearn": "1.6.1",
+   "owlready2": "unknown"
+  },
+  "python_version": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "scheme": "holdout",
+  "arms": [
+   "mlp_original",
+   "c45",
+   "trepan_original",
+   "o_gmm",
+   "o_gmm_p",
+   "o_gmm_pr",
+   "v41b"
+  ]
+ }
+}
