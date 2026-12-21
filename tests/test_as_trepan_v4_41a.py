@@ -32,7 +32,7 @@ KW = dict(min_sample=150, max_queries=2000, max_nodes=9, random_state=3)
 def test_options_defaults_are_off():
     o = AS4Options()
     assert o.sampler == "marginal" and o.is_default
-    assert o.to_dict()["version"] == "v4.1-a"
+    assert o.to_dict()["version"] == "v4.1-b"
 
 
 @pytest.mark.parametrize("bad", [dict(sampler="kde"), dict(manifold_min_rows=2), dict(gmm_max_components=0)])

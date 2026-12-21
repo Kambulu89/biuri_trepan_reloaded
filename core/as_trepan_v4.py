@@ -8,6 +8,10 @@
   (``_draw_membership_queries``): o modelo marginal que o TREPAN passaria ao sorteio é substituído por um ``ManifoldDistributionModel``
   ajustado às linhas reais do nó (se forem ≥ ``manifold_min_rows``) ou ao treino completo. As restantes decisões do TREPAN (modelo local,
   orçamento de consultas, fronteira, testes, paragem) ficam exatamente as do Original. A base ``O_manifold`` = Original + 1a.
+* 2 (trilha AS, NÃO ontológica; PR 4.1-b): ``validation_pruning`` — poda de custo-complexidade com α escolhido numa validação interna
+  (fração ``prune_val_fraction`` das linhas de treino, estratificada pelo rótulo do ORÁCULO; nunca rótulos reais) pela fidelidade ao
+  oráculo; ``refine_extra_nodes`` — refinamento do erro residual: orçamento extra de nós gasto pelo best-first do Original
+  (prioridade ``Reach·E``) e depois podado pela mesma validação. A árvore final cresce no treino completo e é podada com o α escolhido.
 
 Dataset-agnóstico: nenhum parâmetro depende da identidade, dimensão ou nº de classes do dataset.
 """
@@ -20,7 +24,7 @@ from typing import Dict, Optional
 import numpy as np
 
 SAMPLERS = ("marginal", "copula", "gmm")
-VERSION = "v4.1-a"
+VERSION = "v4.1-b"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -30,6 +34,9 @@ class AS4Options:
     sampler: str = "marginal"            # 1a: "marginal" (Original), "copula" (cópula gaussiana) ou "gmm" (mistura gaussiana local)
     manifold_min_rows: int = 20          # 1a: mínimo de linhas reais no nó para ajustar a variedade local (abaixo: variedade do treino completo)
     gmm_max_components: int = 5          # 1a: teto global de componentes do GMM (escolha por BIC em 1..teto)
+    validation_pruning: bool = False     # 2: poda de custo-complexidade com α escolhido em validação interna (fidelidade ao oráculo)
+    prune_val_fraction: float = 0.2      # 2: fração das linhas de treino reservada à validação interna da poda
+    refine_extra_nodes: int = 0          # 2: orçamento extra de nós para o refinamento do erro residual (exige validation_pruning)
 
     def __post_init__(self):
         if self.sampler not in SAMPLERS:
@@ -38,6 +45,12 @@ class AS4Options:
             raise ValueError("manifold_min_rows deve ser ≥ 3.")
         if int(self.gmm_max_components) < 1:
             raise ValueError("gmm_max_components deve ser ≥ 1.")
+        if not (0.0 < float(self.prune_val_fraction) < 0.5):
+            raise ValueError("prune_val_fraction deve estar em ]0; 0,5[.")
+        if int(self.refine_extra_nodes) < 0:
+            raise ValueError("refine_extra_nodes deve ser ≥ 0.")
+        if int(self.refine_extra_nodes) > 0 and not self.validation_pruning:
+            raise ValueError("refine_extra_nodes > 0 exige validation_pruning=True (o orçamento extra só é aceite se a validação o mantiver).")
 
     @property
     def is_default(self) -> bool:
@@ -93,18 +106,66 @@ class ManifoldSamplingMixin:
         return out
 
 
+class ValidationPruningMixin:
+    """2: cresce em (1 − f) das linhas, escolhe α na validação (fidelidade ao oráculo), recresce no treino completo e poda com esse α."""
+
+    _v4_options: AS4Options = AS4Options()
+
+    def fit(self, X, y=None, *, oracle=None, **kwargs):
+        from sklearn.model_selection import train_test_split
+        from core.v4.validation_pruning import choose_alpha, prune_at_alpha
+        opts = self._v4_options
+        X = np.asarray(X, dtype=float)
+        if oracle is None:
+            raise ValueError("validation_pruning exige o oráculo (a validação mede fidelidade ao oráculo, nunca rótulos reais).")
+        y_or = np.asarray(oracle.predict(X))
+        idx = np.arange(len(X))
+        rs = int(np.random.SeedSequence([int(self.random_state) & 0xFFFFFFFF, 0x41B]).generate_state(1)[0])
+        try:
+            fit_i, val_i = train_test_split(idx, test_size=float(opts.prune_val_fraction), stratify=y_or, random_state=rs)
+        except ValueError:
+            fit_i, val_i = train_test_split(idx, test_size=float(opts.prune_val_fraction), random_state=rs)
+        fit_i, val_i = np.sort(fit_i), np.sort(val_i)
+        base_nodes, base_queries = int(self.max_nodes), int(self.max_queries)
+        extra = int(opts.refine_extra_nodes)
+        try:
+            if extra:
+                self.max_nodes = base_nodes + extra                                   # orçamento do refinamento (o mesmo best-first)
+                self.max_queries = int(round(base_queries * (base_nodes + extra) / max(1, base_nodes)))
+            super().fit(X[fit_i], y=None if y is None else np.asarray(y)[fit_i], oracle=oracle, **kwargs)
+            q_cal = int(self.membership_queries_)
+            sel = choose_alpha(self, X[val_i], y_or[val_i])
+            nodes_cal = int(self._count_nodes(self.root_))
+            super().fit(X, y=y, oracle=oracle, **kwargs)
+            q_final = int(self.membership_queries_)
+            res = prune_at_alpha(self, sel["alpha"])
+        finally:
+            self.max_nodes, self.max_queries = base_nodes, base_queries
+        self.node_count_ = int(self._count_nodes(self.root_))
+        self.v4_pruning_audit_ = {"alpha": sel["alpha"], "n_alphas": len(sel["sequence_alphas"]), "val_rows": int(len(val_i)),
+                                  "fit_rows_calibration": int(len(fit_i)), "refine_extra_nodes": extra,
+                                  "calibration_tree_nodes": nodes_cal, "val_fidelity_unpruned": sel["val_fidelity_unpruned"],
+                                  "val_fidelity_chosen": sel["val_fidelity_chosen"], "nodes_before": res["nodes_before"],
+                                  "nodes_after": res["nodes_after"], "calibration_membership_queries": q_cal,
+                                  "final_membership_queries": q_final, "oracle_label_rows_validation": int(len(val_i)),
+                                  "uses_real_labels": False, "uses_test_data": False}
+        return self
+
+
 _SUBCLASS_CACHE: Dict[tuple, type] = {}
 
 
 def v4_tree_class(cls: type, opts: AS4Options) -> type:
     """Classe TREPAN com os mecanismos v4 ligados; com as omissões devolve a PRÓPRIA ``cls`` (identidade)."""
-    if opts.sampler == "marginal":
+    mixins = ((ValidationPruningMixin,) if opts.validation_pruning else ()) + \
+        ((ManifoldSamplingMixin,) if opts.sampler != "marginal" else ())
+    if not mixins:
         return cls
     key = (cls, opts)
     sub = _SUBCLASS_CACHE.get(key)
     if sub is None:
-        sub = type(cls.__name__, (ManifoldSamplingMixin, cls), {"_v4_options": opts, "__qualname__": cls.__qualname__,
-                                                                 "__module__": cls.__module__})
+        sub = type(cls.__name__, mixins + (cls,), {"_v4_options": opts, "__qualname__": cls.__qualname__,
+                                                   "__module__": cls.__module__})
         _SUBCLASS_CACHE[key] = sub
     return sub
 
