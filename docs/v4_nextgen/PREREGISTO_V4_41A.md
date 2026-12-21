@@ -1,6 +1,7 @@
-# Pré-registo DEV 4.1-a — amostragem na variedade (1a) — PROPOSTA para revisão
+# Pré-registo DEV 4.1-a — amostragem na variedade (1a)
 
-Estado: **proposta; nada executado em DEV.** Só código, testes unitários e de equivalência (PR 4.1-a). A campanha só corre depois de aprovado.
+Estado: **APROVADO pelo utilizador em 2026-12-21, com as três correções da revisão (C1–C3, já incorporadas abaixo) e D41-a a D41-c.**
+Código do mecanismo na `main` (PR #68, 056900d). Nada executado em DEV antes desta aprovação.
 Plano: `docs/v4_nextgen/PLANO_AS_TREPAN_V4.md` (§3 Fase 4.1, §4 pontos de decisão). Entrada: relatório final da `porta-d1`
 (`results/porta_d1/REPORT.md` + `COMPLEMENTO.md`, ramo `results/porta-d1`, 52e0a51).
 
@@ -29,8 +30,13 @@ Plano: `docs/v4_nextgen/PLANO_AS_TREPAN_V4.md` (§3 Fase 4.1, §4 pontos de deci
 - `core/as_trepan.py`, `core/trepan_original.py` e o Reloaded **não mudam** (o diff do PR só acrescenta ficheiros).
 
 ## 3. Braços e unidades (propostos)
-- Braços: `TO` (marginal), `O_cop` (TO + cópula), `O_gmm` (TO + GMM) e `O_sel41` (escolha interna entre os três em H, Holm com m = 2
-  contra TO, α = 0,05, mesmas regras e contagens exatas da `porta-d1`; recuo TO). Baselines MLP, C4.5 e FrozenOracle congelados.
+- Braços: `TO` (marginal), `O_cop` (TO + cópula), `O_gmm` (TO + GMM) e `O_sel41` (escolha interna, recuo TO). Baselines MLP, C4.5 e
+  FrozenOracle congelados.
+- **C1 — regra do `O_sel41` (só H):** as três árvores ajustam-se em T₁ (oráculo aninhado) e avaliam-se nas linhas de H. Para x ∈ {cop, gmm},
+  bootstrap emparelhado das linhas de H (2000 réplicas, semente fixa `SeedSequence([seed, 0x41A, 0xB0])`): Δfid_x e Δacc_x contra TO por
+  réplica; p_x = fração de réplicas com Δfid_x ≤ 0. Holm sobre {p_cop, p_gmm} com α = 0,05 (menor p contra 0,025, o outro contra 0,05).
+  Um candidato é aceite se passar o Holm **e** a média de Δacc_x em H for ≥ 0. Entre aceites, ganha o maior Δfid médio (empate: cópula,
+  o mais barato). Nenhum aceite ⇒ TO. A saída no teste é a árvore do braço escolhido ajustada no treino completo.
 - Unidades: as **mesmas 60 da `porta-d1`** (20 reais: 4 datasets DEV × 5 seeds; 40 sintéticas estruturadas). **UCI intocadas.**
 - Oráculo aninhado em T₁ para as decisões em H (como no §10 da `porta-d1`); teste externo só descritivo.
 
@@ -40,8 +46,8 @@ separadas; nós e tempo ao lado.
 
 | Hipótese | Suportada num estrato quando |
 |---|---|
-| **Q1** — a variedade aproxima as consultas dos dados | fidelidade do oráculo da própria árvore nas consultas (fid_Q) mais próxima da fid em H com O_cop/O_gmm do que com TO (\|fid_Q − fid_H\| menor; LCB da redução > 0) |
-| **Q2** — 1a melhora a árvore | em H: O_x − TO com LCB > 0 em fid **e** média de Δacc ≥ 0 (x = cop ou gmm, Holm m = 2) |
+| **Q1** — a variedade aproxima as consultas dos dados (**C2**) | razão de distância D = mediana da distância (padronizada com média/desvio de T₁) de cada consulta da árvore ajustada em T₁ à linha real mais próxima de T₁ ÷ mediana da mesma distância entre linhas reais de T₁ (excluindo a própria); até 2000 consultas por árvore, sorteadas com semente fixa. Suportada se D_x − D_TO tiver o limite superior do IC < 0 |
+| **Q2** — 1a melhora a árvore | em H, sobre unidades: O_x − TO com limite inferior do IC > 0 em fid **e** média de Δacc ≥ 0 (x = cop ou gmm; reporta-se cada x; braços fixos, sem escolha) |
 | **Q3** — a escolha interna não prejudica | O_sel41 − TO no teste (descritivo): médias de Δacc e Δfid ≥ 0 em todos os estratos |
 | **Q4** — custo | razão de tempo O_x / TO por unidade (reporta-se; não decide) |
 
@@ -56,6 +62,10 @@ separadas; nós e tempo ao lado.
   Custo medido só em tempo (uma árvore do Original, um dataset real DEV, sem métricas): marginal 0,4 s, cópula 1,3 s (≈ 3×),
   GMM 12,4 s (≈ 30×, ajustes por BIC em cada nó). Com muitas variáveis o GMM pode ficar caro; o teto global de tempo
   (`--max-wall-time-per-unit`) aplica-se sem mudar a configuração científica.
+  Medição posterior no digits (uma árvore, omissões, só tempo/RAM): marginal 0,6 s / 162 MB, cópula 0,9 s / 171 MB, GMM 5,5 s / 351 MB.
+- **C3 — custo do GMM antes da campanha:** corre-se primeiro **uma** unidade de digits completa (smoke, fora da contagem). Se o tempo
+  estimado da campanha passar 2× a estimativa (3–8 h ⇒ > 16 h) ou a RAM de um worker passar 4 GB, pára-se e reporta-se ao utilizador
+  **sem** mudar nenhum parâmetro. Nada de cortes por dataset (agnosticismo).
 - **D41-b.** Braços da §3 (sem AS v3.4.3 + 1a neste passo; entra na ablação cumulativa da Fase 4.1).
 - **D41-c.** Execução como a `porta-d1`: 4 workers, ≤ 1 digits em simultâneo, `max_tasks_per_child=1`, commit por unidade.
 

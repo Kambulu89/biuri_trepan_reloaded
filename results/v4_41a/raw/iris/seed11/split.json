@@ -1,0 +1,325 @@
+{
+ "dataset": "iris",
+ "master_seed": 11,
+ "splits": [
+  {
+   "split_id": "seed11",
+   "seed": 11,
+   "repeat": 0,
+   "fold": 0,
+   "split_hash": "b9be5faf1f81f8ca416ddbfbcaeffdda07a76df48fa0933019a681f5ff967d4f",
+   "n_train": 112,
+   "n_test": 38,
+   "scheme": "holdout",
+   "stratified": true
+  }
+ ],
+ "semantic_report": [
+  {
+   "split_id": "seed11",
+   "provider": "owl_real",
+   "semantic_available": true,
+   "ontology_valid": true,
+   "reason": "",
+   "n_derived_features": 2,
+   "semantic_time": 0.026775718999488163,
+   "reasoner_time": 0.6818935160004003,
+   "info": {
+    "ontology_quality": "VALID_DOMAIN_ONTOLOGY",
+    "reasoner": "hermit",
+    "ontology_hash": "fe73a34613393191cb3355a371be90d4aa3beed4d8239c4dd7a54a9f22c415f1",
+    "n_ontology_graph_nodes": 11,
+    "mapped_feature_count": 4,
+    "unmapped_feature_count": 0,
+    "reasoning_applied": true,
+    "reasoner_consistent": true,
+    "feature_coverage": 1.0
+   },
+   "real_structure_signature": "0972b6bfec3acb93",
+   "shuffled_structure_signature": "92c150fb27c4827d",
+   "mlp_enrichment_accepted": false,
+   "oracle_gate": {
+    "gate_margin": 0.01,
+    "available": false,
+    "accepted": false,
+    "reason": "semântica indisponível"
+   },
+   "trepan_semantics_available": true,
+   "selected_oracle": "mlp_original",
+   "structural_protocol": {
+    "structural_tuning_ontology_blind": true,
+    "enabled": true,
+    "semantic_inputs_given_to_tuning": false,
+    "test_used": false,
+    "tuning_oracle_id": "432522be9c60d969",
+    "source": "scientific_tuning_frozen",
+    "selected": {
+     "min_sample": 336,
+     "max_queries": 85681,
+     "max_nodes": 31,
+     "max_depth": 15,
+     "max_n": 3,
+     "beam_width": 2,
+     "min_samples_leaf": 2,
+     "max_features_per_node": 4,
+     "purity_epsilon": 0.01
+    },
+    "structure_selected": {
+     "purity_epsilon": 0.01,
+     "max_nodes": 31
+    },
+    "tuning_status": "non_discriminative_grid",
+    "status_reason": "all_candidates_statistically_equivalent",
+    "selection_basis": "parsimony_tiebreak_among_indistinguishable",
+    "selected_config_full_cv": "purity_epsilon=0.01, max_nodes=31",
+    "initial_node_grid": [
+     31,
+     63
+    ],
+    "final_node_grid": [
+     31,
+     63
+    ],
+    "expansion_stop_reason": "validation_plateau",
+    "fraction_at_node_cap": 1.0,
+    "cv_plan": {
+     "scheme": "RepeatedStratifiedKFold (conjunto de treino apenas)",
+     "folds": 3,
+     "repeats": 5,
+     "seeds": [
+      11,
+      1020,
+      2029,
+      3038,
+      4047
+     ],
+     "n_splits": 15,
+     "test_set_used": false
+    },
+    "test_used_for_selection": false,
+    "tuning_time_s": 18.96293346099992,
+    "engineering_profile": {
+     "fold_preparation": 0.001811209000152303,
+     "candidate_construction": 0.0006842700004199287,
+     "tree_fit_total": 18.562011232001623,
+     "synthetic_generation": 4.9988640010064955,
+     "oracle_prediction": 1.053429779988619,
+     "local_model_fit": 3.328121969001131,
+     "split_search": 6.615280928987431,
+     "tree_construction_other": 2.5663145530179463,
+     "metric_computation": 0.27986422299818514,
+     "bootstrap_selection": 0.0962330539996401,
+     "memo_copy": 0.00031232999890562496,
+     "fits_executed": 120,
+     "fits_reused": 15,
+     "fits_resumed": 0,
+     "total_instrumented": 18.940916317998926
+    },
+    "candidate_count": 6,
+    "number_cv_fits": 90,
+    "number_capacity_fits": 45,
+    "oof_fidelity_mean": 0.9465623518255099
+   },
+   "preprocessing": {
+    "representation": "numeric_matrix_as_loaded",
+    "imputation": "none",
+    "encoding": "none",
+    "feature_selection": "none",
+    "scaling": "estimator_internal_pipeline_fit_on_train_only",
+    "semantic_enrichment": "provider_fit_on_train_only",
+    "fit_partition": "train",
+    "test_used_in_fit": false,
+    "n_fit_rows": 112,
+    "n_features": 4,
+    "feature_names_hash": "8125418b9968fe58def85dca6142a3e99f5b21a7c1299eb87023c43aafb4b560",
+    "train_index_hash": "cd4e86387c58b1587f8b953f74cce375f6dc910d1b9f07610743375c36c0e849",
+    "train_matrix_hash": "1fc4734dc3a29b5d8521ed856a37280b987f05a000677ab47dd72c48a7a7344a",
+    "scientific_preprocessing_id": "f82705b13d274338",
+    "preprocessing_id": "08722cb2eafbae0a"
+   },
+   "negative_control": {
+    "shuffle_seed": 7930,
+    "original_ontology_hash": "fe73a34613393191cb3355a371be90d4aa3beed4d8239c4dd7a54a9f22c415f1",
+    "shuffled_ontology_hash": "10a717457487d48f3e61727c3cd5f1e6c61b78ec6695651dc92902622a082dcc",
+    "counts_before": {
+     "n_semantic_classes": 2,
+     "n_grouped_features": 6,
+     "n_relations": 6,
+     "relatedness_sum": 4.274687999999999,
+     "n_semantic_features": 2,
+     "n_nonunit_weights": 2
+    },
+    "counts_after": {
+     "n_semantic_classes": 2,
+     "n_grouped_features": 6,
+     "n_relations": 6,
+     "relatedness_sum": 4.274687999999999,
+     "n_semantic_features": 2,
+     "n_nonunit_weights": 2
+    },
+    "n_ontology_graph_nodes": 11
+   },
+   "oracle_contract": {
+    "oracle_id_original": "432522be9c60d969",
+    "oracle_id_ontological": null,
+    "shared_oracle_arms": [
+     "o_cop",
+     "o_gmm",
+     "trepan_original",
+     "v41a"
+    ],
+    "single_oracle_for_shared_arms": true,
+    "unchanged_after": true,
+    "queries_per_scope": {
+     "structural_tuning": 876680,
+     "trepan_original": 4678,
+     "o_cop": 4537,
+     "o_gmm": 4448,
+     "v41a": 4678
+    }
+   },
+   "protocol_audit": {
+    "run_id": "iris:seed11",
+    "protocol": "train/internal-validation/acceptance-holdout/locked-external-test",
+    "events": [
+     {
+      "phase": "selection",
+      "role": "train",
+      "operation": "fit_all_models_on_train",
+      "details": {
+       "split_hash": "b9be5faf1f81f8ca416ddbfbcaeffdda07a76df48fa0933019a681f5ff967d4f"
+      }
+     },
+     {
+      "phase": "selection",
+      "role": "validation",
+      "operation": "oracle_gate_inner_cv_on_train_only",
+      "details": {
+       "folds": 3
+      }
+     },
+     {
+      "phase": "final_evaluation",
+      "role": "test",
+      "operation": "final_metrics_all_arms_once",
+      "details": {
+       "n_test": 38
+      }
+     }
+    ],
+    "test_used_for_selection": false,
+    "test_used_for_feature_selection": false,
+    "test_used_for_oracle_selection": false,
+    "test_used_for_hyperparameter_selection": false,
+    "test_used_for_counterfactual_selection": false,
+    "test_used_for_tree_selection": false,
+    "locked_test_used": true,
+    "final_test_evaluated": true,
+    "final_evaluation_recorded": true,
+    "valid": true
+   },
+   "tuning_execution_count": 1,
+   "timing": {
+    "preprocessing_time": 4.229199976180098e-05,
+    "ontology_total_time": 0.7275327689999358,
+    "ontology_shuffled_build_time": 0.00022391399988919147,
+    "mlp_training_time": 4.213782634999916,
+    "oracle_freeze_time": 0.0011694559998431941,
+    "oracle_gate_time": 5.8820000958803575e-06,
+    "tuning_time": 18.963254636999864,
+    "mlp_arm_time": 0.00582212300014362,
+    "metrics_time": 3.8960151429996586,
+    "c45_time": 0.01332283700003245,
+    "original_time": 0.09687531000008676,
+    "o_cop_time": 0.1323594899999989,
+    "o_gmm_time": 0.4288595129996793,
+    "v41a_time": 3.953324154999791,
+    "total_time": 28.53782806700019,
+    "ontology_mapping_time": 0.026775718999488163,
+    "reasoning_time": 0.6818935160004003
+   },
+   "work": {
+    "n_samples": 150,
+    "n_train": 112,
+    "n_test": 38,
+    "n_features_raw": 4,
+    "n_features_processed": 6,
+    "n_classes": 3,
+    "number_cv_fits": 135,
+    "number_trepan_fits": 139,
+    "candidate_count": 6,
+    "oracle_query_samples_per_scope": {
+     "structural_tuning": 876680,
+     "trepan_original": 4678,
+     "o_cop": 4537,
+     "o_gmm": 4448,
+     "v41a": 4678
+    },
+    "oracle_predict_calls_per_scope": {
+     "structural_tuning": 2863,
+     "trepan_original": 16,
+     "o_cop": 16,
+     "o_gmm": 16,
+     "v41a": 16
+    },
+    "oracle_queries_per_scope": {
+     "structural_tuning": 876680,
+     "trepan_original": 4678,
+     "o_cop": 4537,
+     "o_gmm": 4448,
+     "v41a": 4678
+    },
+    "oracle_calls_per_scope": {
+     "structural_tuning": 2863,
+     "trepan_original": 16,
+     "o_cop": 16,
+     "o_gmm": 16,
+     "v41a": 16
+    },
+    "synthetic_queries_per_arm": {
+     "trepan_original": 4566,
+     "o_cop": 4425,
+     "o_gmm": 4336,
+     "v41a": 4566
+    },
+    "semantic_feature_count": 2,
+    "number_reasoner_calls": 1
+   }
+  }
+ ],
+ "skipped_arms": [],
+ "dataset_hash": "4eb1820d4de2d3c965591d45d582aa5cc243aeb640fd85e916b0e02700283016",
+ "ontology_hash": "fe73a34613393191cb3355a371be90d4aa3beed4d8239c4dd7a54a9f22c415f1",
+ "manifest": {
+  "experiment_id": "20261221T100627_iris_71e55f43",
+  "timestamp": "2026-12-21T10:06:27.124497+00:00",
+  "build_version": "benchmark-v1.0",
+  "git_commit": "94e218046e9ee44cca24a56bfa18ef1afc8a4032",
+  "dataset": "iris",
+  "dataset_hash": "4eb1820d4de2d3c965591d45d582aa5cc243aeb640fd85e916b0e02700283016",
+  "ontology_hash": "fe73a34613393191cb3355a371be90d4aa3beed4d8239c4dd7a54a9f22c415f1",
+  "config_hash": "71e55f434819614d6d4e65d7aa00dad7fdc4adf4d9c48f799b68d2f5287748fc",
+  "seeds": [
+   11
+  ],
+  "split_hash": "8237e5775be468d50c814555bb1e426ed6a3d119e9f9c5e2f00798641674adb8",
+  "library_versions": {
+   "numpy": "1.26.4",
+   "scipy": "1.15.2",
+   "pandas": "2.2.3",
+   "sklearn": "1.6.1",
+   "owlready2": "unknown"
+  },
+  "python_version": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "scheme": "holdout",
+  "arms": [
+   "mlp_original",
+   "c45",
+   "trepan_original",
+   "o_cop",
+   "o_gmm",
+   "v41a"
+  ]
+ }
+}
