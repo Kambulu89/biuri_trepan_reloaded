@@ -18,7 +18,7 @@ Consequência: **«features semânticas usadas» não mede benefício da ontolog
 **1.3 Defeitos dos controlos antigos.**
 | Controlo | O que se verificou | Correção |
 |---|---|---|
-| `r_to_perm` | Usa duas permutações independentes: uma para as colunas dos agregados, outra para os rótulos dos grupos. Um agregado tem em média ~12 % das suas colunas no grupo cujo rótulo recebe. Não é «uma ontologia errada», é uma ontologia incoerente | Permutação **acoplada** (`NamePermutedOwlProvider`, já existe) |
+| `r_to_perm` | Usa duas permutações independentes: uma para as colunas dos agregados, outra para os rótulos dos grupos. Um agregado tem em média ~13 % das suas colunas no grupo cujo rótulo recebe. Não é «uma ontologia errada», é uma ontologia incoerente | Permutação **acoplada** (`NamePermutedOwlProvider`, já existe) |
 | `r_to_perm` | Pode deixar pares certos juntos acima do acaso: retenção até 0,188, contra 0,103 esperados | Retenção ≤ acaso, garantida na construção (medido: máx. 0,100 em 30/30) |
 | `r_to_rand` | Só torna aleatórios os grupos do m-of-n. Os **8 agregados verdadeiros mantêm-se** | `DecoupledRandomOwlProvider` |
 
@@ -28,7 +28,7 @@ Consequência: **«features semânticas usadas» não mede benefício da ontolog
 | H (75 ou 225 linhas; árvore ajustada em 75 % do treino) | +0,87 [−2,45; +4,18] | +1,64 [−2,01; +5,30] |
 | Teste (100 ou 300 linhas; treino completo), **só descritivo** | +5,93 [+3,80; +8,07] | +5,28 [+3,44; +7,13] |
 
-- Potência: com o desenho antigo, um efeito real de 2 pp nas duas métricas seria detetado em ≈ 15 % das vezes.
+- Potência: com 20 execuções, um efeito real de 2 pp nas duas métricas seria detetado em 14–23 % (H de 75 ou 225 linhas), só neste contraste.
 - **O ruído não explica tudo.** A diferença entre H e teste (≈ 5 pp em acc) é ≈ 2,8 erros-padrão. H também treina com menos dados e com
   outro oráculo, e a única configuração negativa é a mais pequena (n=400, K=3). O efeito pode depender do tamanho do treino.
 - O resultado no teste foi visto depois da falha. Motiva este estudo, mas **não** o substitui nem conta como confirmação.
