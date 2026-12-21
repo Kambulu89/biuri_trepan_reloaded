@@ -1,6 +1,6 @@
-# Pré-registo DEV 4.1-b — poda por validação + refinamento do erro residual sobre O_gmm — PROPOSTA para revisão
+# Pré-registo DEV 4.1-b — poda por validação + refinamento do erro residual sobre O_gmm
 
-Estado: **proposta; nada executado em DEV** (só código, testes e uma unidade de medição de custo, fora da contagem).
+Estado: **APROVADO pelo utilizador em 2026-12-21 (D41b-a a D41b-c).** Antes da aprovação só correram código, testes e uma unidade de medição de custo (fora da contagem).
 Plano: `docs/v4_nextgen/PLANO_AS_TREPAN_V4.md` §3 (2). Entrada: 4.1-a (`results/v4_41a/REPORT.md`, `DECISAO.md`): base
 `O_manifold` = **TO + GMM**; `O_sel41` não adotado.
 
