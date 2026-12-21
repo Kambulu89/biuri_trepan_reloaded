@@ -41,7 +41,11 @@ Plano: `docs/v4_nextgen/PLANO_AS_TREPAN_V4.md` §3 (2). Entrada: 4.1-a (`results
 - **D41b-c.** Execução como a 4.1-a (4 workers, ≤ 1 digits, processo novo por unidade, commit por unidade).
 
 ## 5. Custo medido (uma unidade digits, fora da contagem)
-_A preencher com a medição antes da aprovação._
+Unidade digits s42 completa (executor desta campanha, `--jobs 1`, fora da contagem): **5070 s (≈ 85 min)**, RAM máxima do worker
+**1,1 GB**. Ajustes em T₁ dessa unidade (só tempo e nós, sem métricas): TO 10 s / 227 nós; O_gmm 269 s / 239; O_gmm+P 623 s
+(239 → 205 nós); O_gmm+P+R 699 s (253 → 219 nós). A 4.1-a levou ≈ 41 min na mesma unidade: a poda custa ≈ 2× (duas árvores por braço).
+**Estimativa da campanha:** 5 unidades digits em série ≈ 7 h; as restantes 55 correm em paralelo nos outros 3 workers ⇒ **≈ 7–9 h**
+(vs. ≈ 3 h da 4.1-a). Regra de paragem: > 2× a estimativa (> 18 h) ou RAM de um worker > 4 GB ⇒ parar e reportar sem mudar parâmetros.
 
 ## 6. Proibições
 Mudar parâmetros depois de ver resultados; usar o teste para escolher; usar rótulos reais na poda; tocar nas unidades UCI; atribuir 2
