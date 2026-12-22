@@ -1,6 +1,7 @@
 # Pré-registo P3-v2 — o mecanismo ontológico usa a ontologia certa?
 
-Estado: **PROPOSTA para revisão. Nada implementado, nada executado.** Congela-se por hash depois de aprovadas as decisões da §8.
+Estado: **APROVADO pelo utilizador em 2026-12-21 (P3v2-a a P3v2-e).** Antes do congelamento só correram testes e a medição de custo (seed 5999,
+fora da contagem). Hashes congelados em `docs/v4_nextgen/PREREGISTO_P3_V2.sha256`.
 Origem: P3 não suportada na `porta-d1` (`results/porta_d1/REPORT.md`). Essa conclusão **mantém-se**; a P3-v2 é um estudo novo, com dados novos.
 
 ## 1. O que se aprendeu com os brutos da `porta-d1` (exploratório, observed_only)
@@ -93,8 +94,9 @@ não invalida a P3-v2, mas impede afirmar que a ontologia supera a engenharia co
 - Mostra se o mecanismo funciona **quando a ontologia é a estrutura real**. Não mostra ganho em dados reais (P4), nem superioridade global.
 - Não se mudam parâmetros, seeds, configurações nem critérios depois de ver resultados. Sem análises intermédias. UCI intocadas.
 - Execução que falhe: repete-se igual; se voltar a falhar, reporta-se e conta como em falta, sem substituição.
-- **Custo:** por medir numa execução com seed 5999, fora da contagem. Referência grosseira: na 4.1-a, 3 a 8 min por unidade sintética com
-  4 processos, o que daria ≈ 1,5–3 h.
+- **Custo medido** (seed 5999, fora da contagem, 2 execuções em paralelo; só se leram tempos): n=400, r=1, K=2: 7,4 min de CPU; n=1200, r=1,
+  K=3: 10,3 min. Extrapolado às 80 execuções: **≈ 12 h de CPU, ≈ 3–4 h de relógio com 4 processos**. Lançar só com luz verde do utilizador,
+  depois de fechada e analisada a campanha 4.1-b.
 
 ## 8. Decisões para aprovar
 - **P3v2-a.** Contraste primário único contra a permutação **acoplada**, média de 3.
@@ -102,3 +104,14 @@ não invalida a P3-v2, mas impede afirmar que a ontologia supera a engenharia co
 - **P3v2-c.** Execução como unidade de inferência no sintético (80, em 8 estratos), em vez de 4 médias.
 - **P3v2-d.** Efeito mínimo de interesse de 2 pp e a tabela de consequências da §6.
 - **P3v2-e.** Substituir `r_to_rand` por `r_to_randc` e acrescentar `r_to_conv`.
+
+## 9. Esclarecimentos de implementação (fixados antes de qualquer execução contada)
+1. **Tamanho do treino.** O treino tem 0,75·n linhas (300 ou 900), o mesmo do ajuste completo da `porta-d1`, para as configurações
+   significarem o mesmo. As 5000 linhas de avaliação são geradas à parte.
+2. **Independência entre execuções.** No gerador da `porta-d1`, configurações com a mesma seed e o mesmo n partilhavam dados e pesos w.
+   Aqui a sequência aleatória depende da seed **e** da configuração, como a P3v2-c exige.
+3. **`r_to_conv`.** Os grupos descobertos por correlação no treino entram no **mesmo** mecanismo R que os da ontologia. É a versão mais
+   exigente do controlo: só a origem dos grupos muda.
+4. **Seeds dos controlos:** derivadas da seed e da configuração. Um controlo inválido faz falhar a execução, à vista.
+5. **Relatório.** Com menos de 80 execuções, `report_p3_v2` lista as que faltam e não calcula nenhum resultado.
+6. **Dependência restante.** Execuções com a mesma seed em configurações diferentes usam a mesma seed no MLP e nas árvores, mas dados diferentes.
