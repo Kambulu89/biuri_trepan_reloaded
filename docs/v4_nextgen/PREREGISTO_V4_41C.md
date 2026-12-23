@@ -201,3 +201,22 @@ Inconclusivo reporta-se assim. **Não se acrescentam sementes.**
 - **D41c-e.** 1b sem campanha em dados reais, porque as OWL existentes não têm restrições aplicáveis e não se criam agora.
 - **D41c-f.** Grelhas, sementes, três famílias a 5 % e a tabela de consequências da §7.
 - **D41c-g.** Limites de custo da §8.5.
+
+## 11. Esclarecimentos de implementação (fixados antes de qualquer execução contada)
+1. **Ordenação L1.** Regressões logísticas L1 um-contra-todos (`liblinear`, C = 0,1), variáveis padronizadas pelo treino completo; importância = Σ|w| sobre as
+   classes. Empate na soma: menos variáveis primeiro, depois ordem lexicográfica.
+2. **Escolha entre oblíquos.** Fica o de maior `N·IG − L(obl)`; só esse se compara com o teste do Original. Se o Original não encontrar teste, o nó não se divide.
+3. **Encolhimento da LDA:** `k/(N+k)`. **Pesos:** o maior vale 1 em módulo. Colunas constantes ou com valores não finitos ficam fora dos suportes.
+4. **Projeção.** Uma consulta corrigida que saia do caminho é sorteada de novo até 8 rondas (não o teto inteiro do Original, por custo); depois fica o sorteio
+   inicial, contado em `left_unprojected`. Nas variáveis discretas usa-se o valor observado admissível mais próximo. Classe definida só por
+   `subClassOf` (condição necessária) não restringe.
+5. **Controlo aleatório.** Numa ontologia que só particiona variáveis, «permutada» e «aleatória» têm quase a mesma lei. A diferença é que a permutada exige retenção de
+   pares ≤ acaso e a aleatória não. B3 traz por isso pouca informação além de B1 nessa parte.
+6. **Permutada de 1b.** Sem pontos fixos e sem conservar pares disjuntos. Como as variáveis têm escalas próprias, muitos axiomas permutados falham a cobertura
+   de 99 % ou nunca se ativam: o relatório mostra quantos ficaram ativos.
+7. **Restrições aprendidas (P3).** Num ensaio de geração (semente 8299, sem ajustar árvores) o controlo recuperou todos os intervalos e pares disjuntos declarados. Tal como
+   no P3-v2, é de esperar que iguale a ontologia; se igualar, diz-se.
+8. **Derivadas do MLP:** diferenças centrais de 0,1 desvios-padrão em `predict_proba`, nas linhas de treino; agrupamento de ligação média em 1 − |cosseno|, com tantos
+   grupos quantos os conceitos da OWL.
+9. **Nomes.** O quality gate rejeita nomes genéricos (`x00`). As variáveis de E1/E2 têm nomes fictícios de equipamento industrial; o gate não foi alterado.
+10. **E3.** Cada braço ajusta-se em T₁ (decisão, em H) e no treino completo (teste, só descritivo e para os estados da hierarquia).
