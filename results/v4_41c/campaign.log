@@ -170,3 +170,5 @@
 18:16:47 e2_n300_d24_interval seed8209 ok 243
 18:18:23 e2_n300_d24_interval seed8210 ok 235
 18:20:05 e2_n300_d24_disjoint seed8201 ok 303
+18:20:19 e2_n300_d24_disjoint seed8202 ok 281
+18:20:19 e2_n300_d24_disjoint seed8203 ok 212
