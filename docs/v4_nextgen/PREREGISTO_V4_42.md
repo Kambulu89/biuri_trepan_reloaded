@@ -1,6 +1,7 @@
 # Pré-registo DEV 4.2 — folhas v2 (4), conceitos do MLP (5a) e combinação acumulada sobre O_gmm + 3a/3b
 
-Estado: **PROPOSTA, por aprovar** (decisões D42-a a D42-h, §9). Os módulos estão escritos e testados, atrás de flags desligadas. **Nenhuma campanha
+Estado: **APROVADO pelo utilizador em 2026-12-23** (D42-a a D42-h, com F1 a 30 sementes por configuração; a proposta tinha 10). A mudança fez-se antes de
+qualquer execução, só com a variabilidade da 4.1-c. Os módulos estão escritos e testados, atrás de flags desligadas. **Nenhuma campanha
 correu** e nenhuma métrica de desempenho destes mecanismos foi lida. Os pilotos (semente 9001) só leram tempos, RAM e contagens de ativação.
 Plano: `PLANO_AS_TREPAN_V4.md`, Fase 4.2. Entrada: 4.1-c (3b suportada no sintético; 3a entra na base dos **dois** lados; 1b desligada).
 
@@ -58,7 +59,7 @@ evidência forte, o oráculo muda para **todas** as árvores e a fidelidade deix
 ## 3. Cenários (oráculo O2 congelado, igual para todos os braços de uma execução; avaliação sintética em 5000 linhas independentes)
 | | Conteúdo | Execuções |
 |---|---|---|
-| **F1** | gerador E1 da 4.1-c, sem alterações: n {300, 900} × K {2, 3} × correlação cruzada {não, sim}; sementes **8301–8310** | 80 |
+| **F1** | gerador E1 da 4.1-c, sem alterações: n {300, 900} × K {2, 3} × correlação cruzada {não, sim}; sementes **8301–8330** | 240 |
 | **F2-eq** | gerador da multi-seed (`make_unit`), r1:1: n {400, 1200} × K {2, 3, 6}; sementes **8401–8420** | 120 |
 | **F2-des** | o mesmo, r {4, 9}: n {400, 1200} × K {2, 3}; sementes **8401–8410** | 80 |
 | **F3** | iris, wine, breast_cancer, digits × 5 sementes; já observados, nunca confirmatórios | 20 |
@@ -105,9 +106,17 @@ em Δfidelidade.** Dentro de cada família, uma hipótese só se testa se a ante
 |---|---|---|---|---|---|
 | L1 | 3,6 / 2,9 | 120 | 0,65 | 0,9 | > 0,99 |
 | S1 | 4,5 / 4,8 (r1:1); 2,4 / 2,3 (r4 e r9) | 200 | 0,9 | > 0,99 | > 0,99 |
-| R2 | 4,2 / 1,6 | 80 | 0,5 | 0,7 | 0,9 |
+| R2 | 4,2 / 1,6 | 240 | 0,87 | 0,98 | > 0,99 |
 
-Em R2 o ponto fraco é a **fidelidade**: em B5 o efeito foi só +0,36 pp, com potência de cerca de 0,64. R2 pode ficar inconclusiva mesmo que a ontologia ajude.
+Em R2 o ponto fraco é a **fidelidade**: em B5 o efeito foi só +0,36 pp. Reamostrando os blocos de E1 da 4.1-c (240 execuções), a potência é:
+| Efeito face à 4.1-c | R2 | R1, R2 e R3 em cadeia |
+|---|---|---|
+| igual | 0,97 | 0,96 |
+| 25 % menor | 0,84 | 0,78 |
+| 50 % menor | 0,54 | 0,38 |
+
+Supõe que o efeito se mantém sobre a base completa e com duas origens de cortes, o que não foi medido. Na 4.1-c o ganho concentrou-se em n = 300 e foi quase
+nulo com n = 900 e K = 3; as configurações mantêm-se todas.
 
 **Descritivo:** efeito acumulado por passo; por configuração; nós, literais e parâmetros; folhas lineares, bloqueadas por suporte, rejeitadas pela guarda e
 corrigidas; origem dos cortes; z; consultas da 5a; `r3b` − `g3a`; `MLP ≥ Reloaded`; e as cinco condições da hierarquia conjunta sobre **todas** as unidades de F1 e F3.
@@ -143,7 +152,9 @@ Pilotos com a semente 9001 e a máquina partilhada. Só tempos, RAM e contagens,
 - **A v2 só difere da v1 com desequilíbrio ou com muitas classes.** Em digits o desbloqueio é parcial: 68 folhas continuam sem 30 linhas reais, e esse mínimo não
   se baixa. Espera-se que L3 venha sobretudo de F2-des e de K = 6.
 - RAM máxima observada: 0,5 GB. A 5a encontrou conceitos em F1 (6 grupos); em wine e em r1:1 a partição foi instável, e o braço ficou igual a `free`.
-- **Estimativa: 10 a 18 h com 4 processos.** Base: na 4.1-c, 338 s por execução sintética e 1,8 h por unidade digits, com o dobro das árvores em F3. O piloto da §8.3 corrige-a.
+- **Estimativa: 12 a 17 h com 4 processos** (F1 5,7–7 h; F2-eq 2,6–3,8 h; F2-des 1,9–2,5 h; F3 1,8–3,9 h), a partir dos tempos da 4.1-c e da multi-seed. O piloto da §8.3
+  corrige-a.
+- Execução: um processo novo por unidade, no máximo **uma unidade digits de cada vez**, e cada unidade concluída guardada num ramo de resultados.
 
 ## 8. Antes de lançar (por esta ordem)
 1. Executor e relatório `v4_42`, testados com dados fabricados **e** com um bruto real do piloto (na 4.1-c a forma inventada escondeu um erro).
@@ -152,11 +163,11 @@ Pilotos com a semente 9001 e a máquina partilhada. Só tempos, RAM e contagens,
    passar de 4 GB ou a estimativa total passar de 24 h com 4 processos.
 4. Congelar código e pré-registo por hash. **Lançar só com a tua ordem**, pela sequência F1, F2, F3.
 
-## 9. Decisões a aprovar
+## 9. Decisões aprovadas
 - **D42-a.** 5a como origem adicional (`free+mlp`), nunca em vez da OWL, e z só reportado (muda a regra «z < 2» do plano).
 - **D42-b.** Reloaded = `free+owl` contra base `free`, com permutada e MLP a pagar os mesmos bits.
 - **D42-c.** Folhas v2 como na §2.1, com a guarda no lugar da E5.
-- **D42-d.** Cenários e sementes da §3 (300 execuções; F2 com K = 6 para testar `K_ef`).
+- **D42-d.** Cenários e sementes da §3 (460 execuções; F2 com K = 6 para testar `K_ef`).
 - **D42-e.** Decidir folhas e `O_soft` pelo que acrescentam à combinação completa, e não pela ordem em que entram.
 - **D42-f.** Hipóteses, margem de 1 pp e consequências das §5 e §6.
 - **D42-g.** 5b fora desta campanha; se o quiseres medir, terá pré-registo próprio.
