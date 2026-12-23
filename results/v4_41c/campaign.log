@@ -107,3 +107,7 @@
 16:46:40 e2_n900_d12_interval seed8206 ok 325
 16:46:56 e2_n900_d12_interval seed8207 ok 338
 16:47:11 e2_n900_d12_interval seed8208 ok 351
+16:52:32 e2_n900_d12_interval seed8209 ok 365
+16:52:38 e2_n900_d12_interval seed8210 ok 357
+16:53:06 e2_n900_d12_disjoint seed8202 ok 353
+16:53:09 e2_n900_d12_disjoint seed8201 ok 372
