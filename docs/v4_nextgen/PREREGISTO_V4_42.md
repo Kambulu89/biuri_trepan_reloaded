@@ -64,6 +64,12 @@ evidência forte, o oráculo muda para **todas** as árvores e a fidelidade deix
 | **F2-des** | o mesmo, r {4, 9}: n {400, 1200} × K {2, 3}; sementes **8401–8410** | 80 |
 | **F3** | iris, wine, breast_cancer, digits × 5 sementes; já observados, nunca confirmatórios | 20 |
 
+**Precisões fixadas ao escrever o executor, antes de qualquer execução contada:**
+- **F3 decide-se em H, dentro do treino.** Todos os braços, baselines, oráculo e tuning treinam só em T₁ (75 % do treino) e avaliam-se em H, com a mesma divisão T₁/H da
+  4.1-c. O teste externo nunca é avaliado, porque F3 serve para decidir se um mecanismo entra. A hierarquia de F3 é, por isso, também em H.
+- **F2** é uma só amostra de n + 5000 linhas do gerador, baralhada; as primeiras n treinam. A sequência aleatória depende da semente e da configuração.
+- z calcula-se em F1 e F3, nas linhas de treino, e só se reporta.
+
 F2 não tem ontologia, por isso só responde às perguntas 1 e 2. **UCI intocadas.** E1 foi construído para ter conceitos que contam: a pergunta 4 responde-se **nesse cenário**.
 
 ## 4. Braços
