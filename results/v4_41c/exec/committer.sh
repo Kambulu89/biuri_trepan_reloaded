@@ -6,7 +6,7 @@ pass() {
   for j in results/v4_41c/raw/*/*/seed*.json; do [ -e "$j" ] && git add -- "$j" "${j%.json}.sha256"; done
   git diff --cached --quiet && return
   n=$(ls results/v4_41c/raw/*/*/seed*.json 2>/dev/null | wc -l)
-  git commit -q -m "4.1-c: $n/180 execuções concluídas
+  git commit -q -m "4.1-c: $n/180 execuções concluídas [skip ci]
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01TpZULtyr83TLmdCm5Bv7KA"
