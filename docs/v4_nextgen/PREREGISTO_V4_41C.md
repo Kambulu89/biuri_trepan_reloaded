@@ -220,3 +220,6 @@ Inconclusivo reporta-se assim. **Não se acrescentam sementes.**
    grupos quantos os conceitos da OWL.
 9. **Nomes.** O quality gate rejeita nomes genéricos (`x00`). As variáveis de E1/E2 têm nomes fictícios de equipamento industrial; o gate não foi alterado.
 10. **E3.** Cada braço ajusta-se em T₁ (decisão, em H) e no treino completo (teste, só descritivo e para os estados da hierarquia).
+11. **Consumidores (§8.3).** Recebem árvores v4 e tratam cortes oblíquos: `core/benchmark/structure.py`, `core/tree_build_report.py`,
+    `core/semantic_coherence.py` e `gui/tree_viz/model.py`. A contagem do pré-registo não incluía `counterfactuals/global_rules.py`: recusa-os com erro explícito, porque o
+    suporte a contrafactuais oblíquos não faz parte da 4.1-c. Os restantes leem árvores de outros algoritmos (C4.5, sklearn, Reloaded histórico, tuning do Original).

@@ -99,7 +99,7 @@ def _fake(root, study, gains):
 
 
 def test_report_refuses_partial_data_then_applies_the_fixed_order(tmp_path):
-    _fake(tmp_path, "e1", {"g_3b": 0.06, "g_3b_oracle": 0.06, "g_3a": 0.03})
+    _fake(tmp_path, "e1", {"g_3b": 0.06, "g_3b_oracle": 0.09, "g_3a": 0.03})
     first = next((tmp_path / "raw" / "e1").glob("*/seed*.json"))
     text = RP.report(tmp_path)
     assert "E3: INCOMPLETO, 0 de 20" in text and "Consequências" not in text
