@@ -99,3 +99,7 @@
 15:47:45 breast_cancer seed11 ok 313
 15:53:09 breast_cancer seed2024 ok 717
 16:36:10 digits seed11 ok 8304
+16:41:04 e2_n900_d12_interval seed8203 ok 291
+16:41:14 e2_n900_d12_interval seed8201 ok 301
+16:41:16 e2_n900_d12_interval seed8202 ok 304
+16:41:19 e2_n900_d12_interval seed8204 ok 307
