@@ -1,7 +1,8 @@
 # Pré-registo DEV 4.1-c — cortes oblíquos (3a, 3b) e projeção OWL (1b) sobre O_gmm
 
-Estado: **PROPOSTA, à espera de aprovação. Nenhum mecanismo foi codificado e nenhuma campanha correu.** Só se calibrou o gerador dos
-cenários (§3), com sementes fora da contagem.
+Estado: **APROVADO pelo utilizador em 2026-12-23 (D41c-a a D41c-g; em D41c-d mantém-se a campanha E2).** Na aprovação nenhum mecanismo estava
+codificado e nenhuma campanha tinha corrido. Só se calibrou o gerador dos cenários (§3), com sementes fora da contagem. As campanhas só se lançam com
+ordem explícita (§8.6).
 Plano: `PLANO_AS_TREPAN_V4.md` §3 (1) e (3). Entradas: 4.1-a (base `O_gmm`), 4.1-b (poda e refinamento desligados), P3-v2 (suportada:
 1b e 3b avançam, com a permutação acoplada como controlo obrigatório).
 
@@ -192,7 +193,7 @@ Inconclusivo reporta-se assim. **Não se acrescentam sementes.**
   escolhas; sem criar ou alterar ontologias dos datasets reais para dar trabalho a 1b.
 - Execução que falhe repete-se igual; se voltar a falhar, conta como em falta, sem substituição.
 
-## 10. Decisões para aprovar
+## 10. Decisões (aprovadas em 2026-12-23)
 - **D41c-a.** 3a e 3b como o mesmo algoritmo, com o mesmo teto (64), a mesma ordenação e a aceitação MDL da §2.1.
 - **D41c-b.** O controlo pelas derivadas do MLP (B4), e não o Spearman, decide se a ontologia acrescenta algo.
 - **D41c-c.** Semântica OWA e projeção com a menor alteração da §2.2.
