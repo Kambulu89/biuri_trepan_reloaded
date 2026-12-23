@@ -89,12 +89,12 @@ Ruído de rótulo de 5 %. A sequência aleatória depende da semente e da config
 - A classe resulta de uma **interação** entre três conceitos: K=2: se c₀>0 decide o sinal de c₁, senão o de c₂. K=3: classes 0/1 no primeiro ramo e 1/2
   no segundo. Os outros 5 conceitos são ruído.
 - Grelha: n ∈ {300, 900} × K ∈ {2, 3} × correlação cruzada ∈ {não, sim}. Com «sim», variáveis de conceitos **diferentes** têm ρ = 0,6, para o
-  Spearman apontar para grupos errados. 8 configurações × sementes 6001–6010 = **80 execuções**.
+  Spearman apontar para grupos errados. 8 configurações × sementes 8101–8110 = **80 execuções**.
 
 **E2 — restrições afirmadas na OWL.** Variáveis uniformes, com escala e posição próprias.
 - *Intervalo:* cada variável tem o seu intervalo declarado. *Disjunção:* pares de variáveis nunca ambos acima do limiar, declarados como
   classes disjuntas. Classe: `(x₀ > 0,2 xor x₂ > −0,2) ou x₄ > 0,6`, em unidades padronizadas ao intervalo [−1, 1].
-- Grelha: n ∈ {300, 900} × variáveis ∈ {12, 24} × axioma ∈ {intervalo, disjunção}. 8 × sementes 7001–7010 = **80 execuções**.
+- Grelha: n ∈ {300, 900} × variáveis ∈ {12, 24} × axioma ∈ {intervalo, disjunção}. 8 × sementes 8201–8210 = **80 execuções**.
 
 **E3 — dados reais DEV.** iris, wine, breast_cancer e digits × 5 sementes, com o mesmo T₁/H e oráculo aninhado da 4.1-b. Unidades já observadas:
 nunca confirmatórias. **UCI intocadas.**
@@ -175,10 +175,10 @@ Inconclusivo reporta-se assim. **Não se acrescentam sementes.**
    - 3b e 1b **sem ontologia, com ontologia rejeitada ou sem estrutura aplicável ≡ `O_gmm`** (S0–S2), incluindo 1b nas 4 OWL reais;
    - 3b com um só conceito que contém todas as variáveis ≡ 3a (prova de que só mudam os suportes).
 2. **Corretude:** testes do ajuste, da regra MDL à mão, da OWA (o não afirmado não restringe), e das projeções (nunca saem do caminho nem do intervalo).
-3. **Consumidores:** nove módulos do núcleo e quatro da GUI leem `literal.feature` ou `literal.threshold` e supõem uma variável por literal. Cada um que
-   possa receber uma árvore v4 é testado com um corte oblíquo (exportação, regras, explicações, imagem, serialização).
+3. **Consumidores:** uma pesquisa encontrou leituras de `.feature`/`.threshold` em 11 módulos do núcleo e 4 da GUI (a confirmar um a um); esse código
+   supõe uma variável por literal. Cada um que possa receber uma árvore v4 é testado com um corte oblíquo (exportação, regras, explicações, imagem, serialização).
 4. **Agnosticismo** e suíte completa; CI 6/6.
-5. **Custo:** 1 unidade digits (semente 42) com todos os braços de E3, e 1 execução de E1 (semente 6999) e de E2 (7999). **Só se leem tempo por braço e RAM
+5. **Custo:** 1 unidade digits (semente 42) com todos os braços de E3, e 1 execução de E1 (semente 8199) e de E2 (8299). **Só se leem tempo por braço e RAM
    máxima**, nunca métricas.
    - Referência da 4.1-b: 85 min e 1,1 GB numa unidade digits.
    - Paro e trago-te os números se um processo passar de **4 GB**, se a unidade digits passar de **3 h**, ou se a estimativa total passar de **24 h** com 4
