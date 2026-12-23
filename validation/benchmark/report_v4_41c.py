@@ -155,7 +155,7 @@ def report(root: Path) -> str:
         out += _by_config(data["e1"], "g_3b", "o_gmm", "+3b menos O_gmm por configuração")
         out += _by_config(data["e1"], "g_3b", "g_3b_oracle", "+3b menos grupos pelas derivadas do MLP, por configuração")
         out += _arms_table(data["e1"], "e1") + _hierarchy(data["e1"], "g_3b")
-        rec = lambda a: np.mean([r["controls"][a]["owl_groups_recovered"] for r in data["e1"]])
+        rec = lambda a: np.mean([r["controls"][a][a]["owl_groups_recovered"] for r in data["e1"]])
         sup = lambda a: [frozenset(s) for r in data["e1"] for s in r["trees"][a]["v4_oblique_audit"]["final_supports"]]
         inside = lambda a: (lambda v: f"{100 * np.mean([len({j // 3 for j in s}) == 1 for s in v]):.0f} %" if v else "–")(sup(a))
         out += [f"Conceitos recuperados (de 8): Spearman {rec('g_3b_spearman'):.1f}; derivadas do MLP {rec('g_3b_oracle'):.1f}. "

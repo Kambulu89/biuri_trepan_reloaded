@@ -91,7 +91,7 @@ def _fake(root, study, gains):
         if study == "e3":
             trees = {**trees, V.HOLDOUT: {"y_true": ys, "oracle_pred": ys, "predictions": preds}}
         rec = {"unit": V.cfg_name(st, cfg), "seed": seed, "y_true": ys, "oracle_pred": ys, "predictions": preds, "trees": trees,
-               "rows": {a: {"node_count": 9} for a in preds}, "controls": {a: {"owl_groups_recovered": 0} for a in ("g_3b_spearman", "g_3b_oracle")}}
+               "rows": {a: {"node_count": 9} for a in preds}, "controls": {a: {a: {"owl_groups_recovered": 0}} for a in ("g_3b_spearman", "g_3b_oracle")}}
         p = root / "raw" / study / rec["unit"] / f"seed{seed}.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(rec))
