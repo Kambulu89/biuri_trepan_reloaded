@@ -86,6 +86,9 @@ def split_coherence(test, groups: Sequence[Optional[str]], rho: np.ndarray, cohe
     """Coerência ``c(s)`` de uma divisão (``test``: MofNTest com ``literals`` de ``feature``/``greater``)."""
     cohesion = cohesion if cohesion is not None else group_cohesion(groups, rho)
     lits = list(test.literals)
+    if hasattr(lits[0], "features"):               # corte oblíquo (v4): como um m-of-n sobre as suas variáveis, com o sinal do peso
+        from types import SimpleNamespace
+        lits = [SimpleNamespace(feature=j, greater=(w > 0) == lits[0].greater) for j, w in zip(lits[0].features, lits[0].weights)]
     feats = [int(l.feature) for l in lits]
     if len(lits) >= 2:
         gs = {groups[f] for f in feats}

@@ -10,6 +10,8 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
+from core.v4.oblique_splits import literal_features, test_literal_count
+
 
 def _bin(feature: int, threshold: float, scale: Optional[np.ndarray]) -> List[Any]:
     """Assinatura (feature, intervalo do limiar em meios desvios-padrão da feature no treino): limiares próximos coincidem."""
@@ -17,13 +19,19 @@ def _bin(feature: int, threshold: float, scale: Optional[np.ndarray]) -> List[An
     return [int(feature), int(np.floor(float(threshold) / (0.5 * s)))]
 
 
+def _signature(literal, scale: Optional[np.ndarray]) -> tuple:
+    if hasattr(literal, "features"):                # corte oblíquo: variáveis, pesos em décimas e limiar em meios desvios-padrão
+        return (*literal_features(literal), *(int(round(10 * w)) for w in literal.weights), int(np.floor(literal.threshold / 0.5)))
+    return tuple(_bin(literal.feature, literal.threshold, scale))
+
+
 def trepan_structure(tree, feature_names: Sequence[str], feature_scale: Optional[np.ndarray] = None) -> Dict[str, Any]:
     nodes = list(tree.iter_nodes())
     root = tree.root_
     internal = [n for n in nodes if not n.is_leaf]
-    features = sorted({int(l.feature) for n in internal for l in n.test.literals})
-    root_features = [] if root.is_leaf else sorted({int(l.feature) for l in root.test.literals})
-    splits = sorted({tuple(_bin(l.feature, l.threshold, feature_scale)) for n in internal for l in n.test.literals})
+    features = sorted({j for n in internal for l in n.test.literals for j in literal_features(l)})
+    root_features = [] if root.is_leaf else sorted({j for l in root.test.literals for j in literal_features(l)})
+    splits = sorted({_signature(l, feature_scale) for n in internal for l in n.test.literals})
     # nº de literais ao longo do caminho de cada regra (um m-of-n com n literais conta n)
     lengths: List[int] = []
 
@@ -31,7 +39,7 @@ def trepan_structure(tree, feature_names: Sequence[str], feature_scale: Optional
         if node.is_leaf:
             lengths.append(acc)
             return
-        k = len(node.test.literals)
+        k = test_literal_count(node.test)
         walk(node.true_child, acc + k)
         walk(node.false_child, acc + k)
 

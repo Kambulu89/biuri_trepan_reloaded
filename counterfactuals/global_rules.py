@@ -129,6 +129,8 @@ def extract_global_rules(
 
     if hasattr(tree_model, 'root_') and hasattr(tree_model, 'iter_nodes'):
         def historical_condition(test, outcome: bool) -> RuleCondition:
+            if any(not hasattr(lit, 'feature') for lit in test.literals):
+                raise NotImplementedError('Regras globais e contrafactuais ainda não suportam cortes oblíquos (várias variáveis por literal).')
             literals = tuple(
                 (
                     int(lit.feature),
