@@ -13,6 +13,11 @@
   oráculo; ``refine_extra_nodes`` — refinamento do erro residual: orçamento extra de nós gasto pelo best-first do Original
   (prioridade ``Reach·E``) e depois podado pela mesma validação. A árvore final cresce no treino completo e é podada com o α escolhido.
 
+* 3 (PR 4.1-c): ``oblique ∈ {off, free, owl}`` — cortes oblíquos esparsos. ``free`` = 3a (trilha AS, NÃO ontológica); ``owl`` = 3b (trilha R,
+  só dentro do mesmo conceito-pai OWL). ``core/v4/oblique_splits.py``.
+* 1b (trilha R; PR 4.1-c): ``owl_projection`` — projeção das consultas que contradizem restrições AFIRMADAS na OWL. ``core/v4/owl_projection.py``.
+  3b e 1b recebem a estrutura em ``V4Semantics``; sem estrutura aplicável não são ligados (S0–S2 ≡ base).
+
 Dataset-agnóstico: nenhum parâmetro depende da identidade, dimensão ou nº de classes do dataset.
 """
 from __future__ import annotations
@@ -24,7 +29,8 @@ from typing import Dict, Optional
 import numpy as np
 
 SAMPLERS = ("marginal", "copula", "gmm")
-VERSION = "v4.1-b"
+OBLIQUE_MODES = ("off", "free", "owl")
+VERSION = "v4.1-c"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -37,6 +43,11 @@ class AS4Options:
     validation_pruning: bool = False     # 2: poda de custo-complexidade com α escolhido em validação interna (fidelidade ao oráculo)
     prune_val_fraction: float = 0.2      # 2: fração das linhas de treino reservada à validação interna da poda
     refine_extra_nodes: int = 0          # 2: orçamento extra de nós para o refinamento do erro residual (exige validation_pruning)
+    oblique: str = "off"                 # 3: "off", "free" (3a, não ontológico) ou "owl" (3b, dentro do conceito-pai OWL)
+    oblique_max_arity: int = 3           # 3: nº máximo de variáveis por corte oblíquo
+    oblique_max_candidates: int = 64     # 3: teto de suportes ajustados por nó (igual em 3a, 3b e controlos)
+    owl_projection: bool = False         # 1b: projeção OWL das consultas sob OWA
+    owl_min_coverage: float = 0.99       # 1b: fração do treino que tem de cumprir um axioma para ele se aplicar
 
     def __post_init__(self):
         if self.sampler not in SAMPLERS:
@@ -51,6 +62,15 @@ class AS4Options:
             raise ValueError("refine_extra_nodes deve ser ≥ 0.")
         if int(self.refine_extra_nodes) > 0 and not self.validation_pruning:
             raise ValueError("refine_extra_nodes > 0 exige validation_pruning=True (o orçamento extra só é aceite se a validação o mantiver).")
+
+        if self.oblique not in OBLIQUE_MODES:
+            raise ValueError(f"oblique deve ser um de {OBLIQUE_MODES}.")
+        if int(self.oblique_max_arity) < 2:
+            raise ValueError("oblique_max_arity deve ser ≥ 2.")
+        if int(self.oblique_max_candidates) < 1:
+            raise ValueError("oblique_max_candidates deve ser ≥ 1.")
+        if not (0.0 < float(self.owl_min_coverage) <= 1.0):
+            raise ValueError("owl_min_coverage deve estar em ]0; 1].")
 
     @property
     def is_default(self) -> bool:
@@ -155,23 +175,32 @@ class ValidationPruningMixin:
 _SUBCLASS_CACHE: Dict[tuple, type] = {}
 
 
-def v4_tree_class(cls: type, opts: AS4Options) -> type:
-    """Classe TREPAN com os mecanismos v4 ligados; com as omissões devolve a PRÓPRIA ``cls`` (identidade)."""
+def v4_tree_class(cls: type, opts: AS4Options, semantics=None) -> type:
+    """Classe TREPAN com os mecanismos v4 ligados; com as omissões devolve a PRÓPRIA ``cls`` (identidade).
+
+    ``semantics`` (``core.v4.semantics.V4Semantics``) só é usada por 3b e 1b. Sem grupos ou sem restrições, o mecanismo respetivo não entra."""
+    from core.v4.oblique_splits import ObliqueSplitMixin
+    from core.v4.owl_projection import OwlProjectionMixin
+    groups = tuple(g for g in semantics.groups if len(g) >= 2) if (semantics is not None and opts.oblique == "owl") else ()
+    constraints = semantics.constraints if (semantics is not None and opts.owl_projection) else None
     mixins = ((ValidationPruningMixin,) if opts.validation_pruning else ()) + \
+        ((OwlProjectionMixin,) if constraints else ()) + \
+        ((ObliqueSplitMixin,) if (opts.oblique == "free" or groups) else ()) + \
         ((ManifoldSamplingMixin,) if opts.sampler != "marginal" else ())
     if not mixins:
         return cls
-    key = (cls, opts)
+    key = (cls, opts, groups, constraints)
     sub = _SUBCLASS_CACHE.get(key)
     if sub is None:
-        sub = type(cls.__name__, mixins + (cls,), {"_v4_options": opts, "__qualname__": cls.__qualname__,
+        sub = type(cls.__name__, mixins + (cls,), {"_v4_options": opts, "_v4_groups": groups or None,
+                                                   **({"_v4_constraints": constraints} if constraints else {}), "__qualname__": cls.__qualname__,
                                                    "__module__": cls.__module__})
         _SUBCLASS_CACHE[key] = sub
     return sub
 
 
 @contextlib.contextmanager
-def v4_patched_trees(opts: Optional[AS4Options] = None):
+def v4_patched_trees(opts: Optional[AS4Options] = None, semantics=None):
     """Liga os mecanismos v4 às classes TREPAN usadas pelo executor (``core.benchmark.runner``). Omissões ⇒ não toca em nada."""
     import core.benchmark.runner as RB
     opts = opts or AS4Options()
@@ -179,7 +208,7 @@ def v4_patched_trees(opts: Optional[AS4Options] = None):
         yield
         return
     orig_o, orig_r = RB.TrepanOriginalClassifier, RB.TrepanReloadedClassifier
-    RB.TrepanOriginalClassifier, RB.TrepanReloadedClassifier = v4_tree_class(orig_o, opts), v4_tree_class(orig_r, opts)
+    RB.TrepanOriginalClassifier, RB.TrepanReloadedClassifier = v4_tree_class(orig_o, opts, semantics), v4_tree_class(orig_r, opts, semantics)
     try:
         yield
     finally:

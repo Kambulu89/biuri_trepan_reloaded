@@ -5,7 +5,7 @@ from scipy.stats import spearmanr
 from sklearn.linear_model import LogisticRegression
 
 import core.benchmark.runner as RB
-from core.as_trepan_v4 import AS4Options, ManifoldSamplingMixin, v4_patched_trees, v4_tree_class
+from core.as_trepan_v4 import VERSION, AS4Options, ManifoldSamplingMixin, v4_patched_trees, v4_tree_class
 from core.trepan_original import ConstraintSet, FeatureDistributionModel, Literal, MofNTest, TrepanOriginalClassifier
 from core.trepan_reloaded_historical import TrepanReloadedClassifier
 from core.v4.manifold_sampler import ManifoldDistributionModel
@@ -32,7 +32,7 @@ KW = dict(min_sample=150, max_queries=2000, max_nodes=9, random_state=3)
 def test_options_defaults_are_off():
     o = AS4Options()
     assert o.sampler == "marginal" and o.is_default
-    assert o.to_dict()["version"] == "v4.1-b"
+    assert o.to_dict()["version"] == VERSION
 
 
 @pytest.mark.parametrize("bad", [dict(sampler="kde"), dict(manifold_min_rows=2), dict(gmm_max_components=0)])

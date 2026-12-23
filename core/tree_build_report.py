@@ -32,11 +32,12 @@ def _jsonable(value: Any) -> Any:
 
 # ---------------------------------------------------------------- complexidade
 def trepan_complexity(tree) -> Dict[str, Any]:
+    from core.v4.oblique_splits import literal_features
     nodes = list(tree.iter_nodes())
     leaves = [n for n in nodes if n.is_leaf]
     internal = [n for n in nodes if not n.is_leaf]
     mofn = [n.test for n in internal if len(n.test.literals) > 1 or n.test.m > 1]
-    features = sorted({lit.feature for n in internal for lit in n.test.literals})
+    features = sorted({j for n in internal for lit in n.test.literals for j in literal_features(lit)})
     rule_lengths = [n.depth for n in leaves]
     return {
         "node_count": len(nodes),

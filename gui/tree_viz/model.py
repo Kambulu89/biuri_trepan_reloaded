@@ -262,7 +262,8 @@ def _signature_payload(tree) -> Any:
                  "dist": [repr(float(x)) for x in np.asarray(n.distribution).tolist()]}
             if not n.is_leaf:
                 d["m"] = int(n.test.m)
-                d["lits"] = [(int(l.feature), repr(float(l.threshold)), bool(l.greater)) for l in n.test.literals]
+                d["lits"] = [(l.expression() if hasattr(l, "expression") else int(l.feature), repr(float(l.threshold)), bool(l.greater))
+                             for l in n.test.literals]
                 d["f"] = walk(n.false_child); d["t"] = walk(n.true_child)
             return d
         return {"kind": "trepan", "classes": _jsonable(_classes_from_tree(tree)), "root": walk(root)}
@@ -392,7 +393,8 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
         conds = []
         for lit in lits:
             thr = _check_threshold(lit.threshold, nid)
-            fname = _feature_name(feature_names, int(lit.feature))
+            # corte oblíquo (v4): a «feature» mostrada é a combinação linear das variáveis
+            fname = lit.expression(feature_names) if hasattr(lit, "expression") else _feature_name(feature_names, int(lit.feature))
             op = ">" if lit.greater else "≤"
             conds.append({"feature_full": fname, "feature_display": make_display_feature_name(fname),
                           "op": op, "threshold_full": thr,
