@@ -1172,6 +1172,14 @@ class BiuriApp(DatasetSchemaMixin, QMainWindow):
         )
         self.v31_checkbox.setAccessibleName("Activar configuración experimental v3.1")
         train_cluster_layout.addWidget(self.v31_checkbox)
+        # 5c (v4): o mesmo que ``--semantic-enrichment`` na CLI; desligado por omissão e só ativo no modo SCIENTIFIC / BENCHMARK.
+        self.semantic_enrichment_checkbox = QCheckBox(tr("enrichment.label"))
+        self.semantic_enrichment_checkbox.setChecked(False)
+        self.semantic_enrichment_checkbox.setStyleSheet("font-size: 12px; font-weight: normal;")
+        self.semantic_enrichment_checkbox.setToolTip(tr("enrichment.tip"))
+        self.semantic_enrichment_checkbox.setAccessibleName(tr("enrichment.label"))
+        train_cluster_layout.addWidget(self.semantic_enrichment_checkbox)
+        self._refresh_oracle_selector()
         pipeline_layout.addWidget(train_cluster)
         pipeline_layout.addWidget(self.btn_generate_explanation)
 
@@ -4068,6 +4076,17 @@ Asegúrese de que:
             box = getattr(self, name, None)
             if box is not None:
                 box.setEnabled(not as_trepan)
+        box = getattr(self, 'semantic_enrichment_checkbox', None)
+        if box is not None:
+            box.setEnabled(self._get_execution_mode() is ExecutionMode.SCIENTIFIC_BENCHMARK)
+
+    def _semantic_enrichment_kwargs(self) -> dict:
+        """Argumentos extra do serviço científico; vazio se a opção estiver desligada ou o modo for outro (comportamento anterior)."""
+        box = getattr(self, 'semantic_enrichment_checkbox', None)
+        if box is None or not box.isChecked() or self._get_execution_mode() is not ExecutionMode.SCIENTIFIC_BENCHMARK:
+            return {}
+        from core.semantic_enrichment import EnrichmentConfig
+        return {"semantic_enrichment": EnrichmentConfig()}
 
     def _selected_oracle_builder(self) -> str:
         combo = getattr(self, 'oracle_builder_combo', None)
@@ -4091,7 +4110,7 @@ Asegúrese de que:
         return run_scientific_benchmark(
             df, target=str(target), seed=int(getattr(self, 'benchmark_seed', 42)),
             ontology=self.loaded_ontology, reasoner_report=self.ontology_reasoner_report or None,
-            oracle_builder=self._selected_oracle_builder(), progress_fn=progress_fn)
+            oracle_builder=self._selected_oracle_builder(), progress_fn=progress_fn, **self._semantic_enrichment_kwargs())
 
     def _clear_benchmark_view(self):
         """O modo interativo nunca herda árvores do benchmark (e vice-versa); o resultado AS-TREPAN também não passa entre modos."""

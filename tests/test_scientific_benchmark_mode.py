@@ -195,6 +195,25 @@ def test_gui_benchmark_mode_calls_the_shared_service_and_publishes_the_diagnosti
     assert window.benchmark_view is None and window.benchmark_outcome is None
 
 
+def test_gui_semantic_enrichment_is_off_by_default_and_only_active_in_benchmark_mode(window, arff, monkeypatch):
+    """5c (v4): igual a ``--semantic-enrichment`` da CLI; sem a opção, o serviço recebe exatamente os argumentos de antes."""
+    from core.semantic_enrichment import EnrichmentConfig
+    seen = []
+    monkeypatch.setattr(svc, "run_scientific_benchmark", lambda df, **kw: seen.append(kw))
+    box, combo = window.semantic_enrichment_checkbox, window.execution_mode_combo
+    assert not box.isChecked() and not box.isEnabled()
+    window.load_data_from_file(arff)
+    combo.setCurrentIndex(combo.findData("SCIENTIFIC_BENCHMARK"))
+    assert box.isEnabled() and box.toolTip()
+    window._execute_benchmark_pipeline()
+    assert "semantic_enrichment" not in seen[0]
+    box.setChecked(True)
+    window._execute_benchmark_pipeline()
+    assert seen[1]["semantic_enrichment"] == EnrichmentConfig()
+    combo.setCurrentIndex(combo.findData("INTERACTIVE_EXPLORATORY"))
+    assert not box.isEnabled() and window._semantic_enrichment_kwargs() == {}
+
+
 def test_gui_interactive_result_is_marked_exploratory_and_not_a_benchmark(window, arff):
     from gui.messages import derive_messages
     from gui.result_builder import build_experiment_result

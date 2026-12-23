@@ -211,6 +211,10 @@ _CATALOG: Dict[str, Dict[str, str]] = {
                       "treino até à classe maioritária quando o desequilíbrio do treino ≥ 3 (abaixo do limiar = factory). Otimizado: grelha de "
                       "arquiteturas escolhida por CV interna (balanced accuracy, só treino). No modo interativo o MLP é o do Optuna.",
         "oracle.interactive_tip": "O modo INTERACTIVE / EXPLORATORY treina o MLP com Optuna (seletor não aplicável).",
+        "enrichment.label": "Enriquecimento semântico (OWL)",
+        "enrichment.tip": "Desligado = comportamento anterior. Só no modo SCIENTIFIC / BENCHMARK e com ontologia aceite; é a opção --semantic-enrichment da CLI. "
+                          "Avalia features OWL só no treino. Se a evidência for forte, o Oracle passa a ser o MLP+OWL para TODAS as árvores: a Fidelity "
+                          "fica medida contra esse Oracle e não se compara com a de execuções sem esta opção.",
         "section.scientific": "Diagnóstico científico",
         "sci.oracle_id": "oracle_id", "sci.same_oracle": "Original e Reloaded com o mesmo oracle_id", "sci.seed": "Seed",
         "sci.cv_plan": "Plano de CV", "sci.selected": "Configuração escolhida", "sci.fidelity": "Fidelity média ± desvio (CV)",

@@ -18,6 +18,11 @@
 * 1b (trilha R; PR 4.1-c): ``owl_projection`` — projeção das consultas que contradizem restrições AFIRMADAS na OWL. ``core/v4/owl_projection.py``.
   3b e 1b recebem a estrutura em ``V4Semantics``; sem estrutura aplicável não são ligados (S0–S2 ≡ base).
 
+* 5a (trilha AS, NÃO ontológica; PR 4.2): ``oblique`` com ``mlp`` — suportes dentro dos conceitos descobertos no oráculo
+  (``core/v4/concept_discovery.py``). ``free+owl`` e ``free+mlp`` acrescentam uma origem à procura livre, que fica igual nos dois lados.
+* 4 (trilha AS; PR 4.2): ``sparse_leaf = "v2"`` — folhas lineares esparsas v2 (``core/v4/sparse_leaf_v2.py``).
+* O_soft não é uma flag v4: é o ``hybrid_gain_eta0`` do Original, e os cortes oblíquos usam o mesmo critério.
+
 Dataset-agnóstico: nenhum parâmetro depende da identidade, dimensão ou nº de classes do dataset.
 """
 from __future__ import annotations
@@ -29,8 +34,9 @@ from typing import Dict, Optional
 import numpy as np
 
 SAMPLERS = ("marginal", "copula", "gmm")
-OBLIQUE_MODES = ("off", "free", "owl")
-VERSION = "v4.1-c"
+OBLIQUE_MODES = ("off", "free", "owl", "mlp", "free+owl", "free+mlp")
+LEAF_MODES = ("off", "v2")
+VERSION = "v4.2"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -43,11 +49,15 @@ class AS4Options:
     validation_pruning: bool = False     # 2: poda de custo-complexidade com α escolhido em validação interna (fidelidade ao oráculo)
     prune_val_fraction: float = 0.2      # 2: fração das linhas de treino reservada à validação interna da poda
     refine_extra_nodes: int = 0          # 2: orçamento extra de nós para o refinamento do erro residual (exige validation_pruning)
-    oblique: str = "off"                 # 3: "off", "free" (3a, não ontológico) ou "owl" (3b, dentro do conceito-pai OWL)
+    oblique: str = "off"                 # 3: origens dos suportes: "free" (3a), "owl" (3b), "mlp" (5a), "free+owl", "free+mlp"
     oblique_max_arity: int = 3           # 3: nº máximo de variáveis por corte oblíquo
     oblique_max_candidates: int = 64     # 3: teto de suportes ajustados por nó (igual em 3a, 3b e controlos)
     owl_projection: bool = False         # 1b: projeção OWL das consultas sob OWA
     owl_min_coverage: float = 0.99       # 1b: fração do treino que tem de cumprir um axioma para ele se aplicar
+    sparse_leaf: str = "off"             # 4: "off" ou "v2" (folhas lineares esparsas v2)
+    leaf_min_class_support: int = 5      # 4: linhas reais para uma classe contar em K_efetivo
+    leaf_prior_correction: bool = True   # 4: correção de prior dos interceptos
+    leaf_guard_ratio: float = 3.0        # 4: desequilíbrio a partir do qual a guarda atua
 
     def __post_init__(self):
         if self.sampler not in SAMPLERS:
@@ -71,6 +81,10 @@ class AS4Options:
             raise ValueError("oblique_max_candidates deve ser ≥ 1.")
         if not (0.0 < float(self.owl_min_coverage) <= 1.0):
             raise ValueError("owl_min_coverage deve estar em ]0; 1].")
+        if self.sparse_leaf not in LEAF_MODES:
+            raise ValueError(f"sparse_leaf deve ser um de {LEAF_MODES}.")
+        if int(self.leaf_min_class_support) < 1 or not float(self.leaf_guard_ratio) >= 1.0:
+            raise ValueError("leaf_min_class_support e leaf_guard_ratio devem ser ≥ 1.")
 
     @property
     def is_default(self) -> bool:
@@ -181,11 +195,17 @@ def v4_tree_class(cls: type, opts: AS4Options, semantics=None) -> type:
     ``semantics`` (``core.v4.semantics.V4Semantics``) só é usada por 3b e 1b. Sem grupos ou sem restrições, o mecanismo respetivo não entra."""
     from core.v4.oblique_splits import ObliqueSplitMixin
     from core.v4.owl_projection import OwlProjectionMixin
-    groups = tuple(g for g in semantics.groups if len(g) >= 2) if (semantics is not None and opts.oblique == "owl") else ()
+    from core.v4.sparse_leaf_v2 import SparseLeafV2Mixin
+    origins = opts.oblique.split("+")
+    groups = tuple(g for g in semantics.groups if len(g) >= 2) if (semantics is not None and "owl" in origins) else ()
+    if "owl" in origins and not groups and len(origins) > 1:            # S0–S2: sem estrutura OWL fica exatamente a procura livre
+        opts = dataclasses.replace(opts, oblique="free")
+        origins = ["free"]
     constraints = semantics.constraints if (semantics is not None and opts.owl_projection) else None
-    mixins = ((ValidationPruningMixin,) if opts.validation_pruning else ()) + \
+    mixins = ((SparseLeafV2Mixin,) if opts.sparse_leaf == "v2" else ()) + \
+        ((ValidationPruningMixin,) if opts.validation_pruning else ()) + \
         ((OwlProjectionMixin,) if constraints else ()) + \
-        ((ObliqueSplitMixin,) if (opts.oblique == "free" or groups) else ()) + \
+        ((ObliqueSplitMixin,) if ("free" in origins or "mlp" in origins or groups) else ()) + \
         ((ManifoldSamplingMixin,) if opts.sampler != "marginal" else ())
     if not mixins:
         return cls
