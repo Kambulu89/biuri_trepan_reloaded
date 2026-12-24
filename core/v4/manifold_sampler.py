@@ -143,19 +143,43 @@ class ManifoldDistributionModel:
                     pos = u * (len(s) - 1)
                     out[:, j] = np.interp(pos, np.arange(len(s)), s) + self._rng.normal(0.0, spec.bandwidth, size=n)
             return out
-        comp = self._rng.choice(len(self._w), size=n, p=self._w)
-        E = self._rng.standard_normal((n, d))
-        S = self._means[comp] + np.einsum("nij,nj->ni", self._chols[comp], E)
-        out = S * self._sd + self._mu
-        for j in np.flatnonzero(self.discrete_):
-            obs = self._observed[j]
-            pos = np.clip(obs.searchsorted(out[:, j]), 1, len(obs) - 1) if len(obs) > 1 else np.zeros(n, dtype=int)
+        comp, E = self._gmm_noise(n)
+        return self._gmm_columns(comp, E, np.arange(d))
+
+    def _gmm_noise(self, n: int):
+        return self._rng.choice(len(self._w), size=n, p=self._w), self._rng.standard_normal((n, self.n_features_in_))
+
+    def _gmm_columns(self, comp: np.ndarray, E: np.ndarray, cols: np.ndarray) -> np.ndarray:
+        """Só as colunas ``cols`` das linhas (``comp``, ``E``): componente a componente, sem copiar uma matriz d×d por linha."""
+        out = np.empty((len(comp), len(cols)), dtype=float)
+        for k in range(len(self._w)):
+            rows = np.flatnonzero(comp == k)
+            if len(rows):
+                out[rows] = self._means[k][cols] + np.einsum("ij,nj->ni", self._chols[k][cols], E[rows])
+        out = out * self._sd[cols] + self._mu[cols]
+        for c in np.flatnonzero(self.discrete_[cols]):
+            obs, v = self._observed[cols[c]], out[:, c]
             if len(obs) > 1:
+                pos = np.clip(obs.searchsorted(v), 1, len(obs) - 1)
                 left, right = obs[pos - 1], obs[pos]
-                out[:, j] = np.where(np.abs(out[:, j] - left) <= np.abs(right - out[:, j]), left, right)
+                out[:, c] = np.where(np.abs(v - left) <= np.abs(right - v), left, right)
             else:
-                out[:, j] = obs[0]
+                out[:, c] = obs[0]
         return out
+
+    def _draw_accepted(self, n: int, constraints: ConstraintSet) -> np.ndarray:
+        """As linhas aceites de ``_draw_unconstrained(n)``, com os mesmos valores e o mesmo fluxo aleatório. No GMM, as linhas testam-se só com
+        as variáveis do caminho e as restantes colunas calculam-se apenas nas aceites."""
+        if self.kind != "gmm" or not constraints.clauses:
+            batch = self._draw_unconstrained(n)
+            return batch[constraints.accepts(batch)]
+        from core.v4.oblique_splits import literal_features
+        cols = np.unique([j for test, _ in constraints.clauses for lit in test.literals for j in literal_features(lit)]).astype(int)
+        comp, E = self._gmm_noise(n)
+        probe = np.full((n, self.n_features_in_), np.nan)            # uma variável fora de ``cols`` seria NaN e nunca passaria por válida
+        probe[:, cols] = self._gmm_columns(comp, E, cols)
+        keep = np.flatnonzero(constraints.accepts(probe))
+        return self._gmm_columns(comp[keep], E[keep], np.arange(self.n_features_in_))
 
     def draw(self, n: int, constraints: Optional[ConstraintSet] = None) -> np.ndarray:
         if n <= 0:
@@ -166,10 +190,10 @@ class ManifoldDistributionModel:
             for _ in range(rounds):
                 if remaining <= 0:
                     break
-                batch = self._draw_unconstrained(max(batch_min, remaining * factor))
-                keep = batch[constraints.accepts(batch)]
-                self.n_drawn_ = getattr(self, "n_drawn_", 0) + len(batch)
-                self.n_rejected_ = getattr(self, "n_rejected_", 0) + (len(batch) - len(keep))
+                size = max(batch_min, remaining * factor)
+                keep = self._draw_accepted(size, constraints)
+                self.n_drawn_ = getattr(self, "n_drawn_", 0) + size
+                self.n_rejected_ = getattr(self, "n_rejected_", 0) + (size - len(keep))
                 if len(keep):
                     take = keep[:remaining]
                     accepted.append(take)

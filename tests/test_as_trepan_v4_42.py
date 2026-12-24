@@ -206,3 +206,37 @@ def test_hybrid_teacher_is_a_separate_experiment():
     assert rec["state"] == STATE and 0 <= rec["fidelity_to_own_teacher"] <= 1
     with pytest.raises(ValueError):
         separate_record(tree, frozen, X, y)
+
+
+def test_gmm_sampler_shortcut_is_bitwise_identical_to_the_direct_formula():
+    """O sorteio por componentes, com as colunas do caminho primeiro, devolve os bytes da fórmula direta, com as mesmas contagens."""
+    from core.trepan_original import ConstraintSet, Literal, MofNTest
+    from core.v4.manifold_sampler import ManifoldDistributionModel
+    from core.v4.oblique_splits import ObliqueLiteral, ObliqueTest
+
+    class Direct(ManifoldDistributionModel):
+        def _draw_accepted(self, n, constraints):
+            comp, E = self._gmm_noise(n)
+            out = (self._means[comp] + np.einsum("nij,nj->ni", self._chols[comp], E)) * self._sd + self._mu
+            for j in np.flatnonzero(self.discrete_):
+                obs = self._observed[j]
+                if len(obs) > 1:
+                    pos = np.clip(obs.searchsorted(out[:, j]), 1, len(obs) - 1)
+                    left, right = obs[pos - 1], obs[pos]
+                    out[:, j] = np.where(np.abs(out[:, j] - left) <= np.abs(right - out[:, j]), left, right)
+                else:
+                    out[:, j] = obs[0]
+            return out[constraints.accepts(out)]
+
+    rng = np.random.default_rng(3)
+    for d in (2, 5, 17):
+        X = np.vstack([rng.normal(size=(150, d)), rng.normal(3, 0.5, size=(150, d))]) * rng.uniform(0.1, 20, d)
+        X[:, 0] = np.round(X[:, 0] / X[:, 0].std())
+        axial = MofNTest(1, (Literal(0, 0.0, True),))
+        mofn = MofNTest(1, (Literal(0, 1.0, True), Literal(1, float(np.median(X[:, 1])), False)))
+        oblique = ObliqueTest(1, (ObliqueLiteral((0, d - 1), (1.0, -0.5), (0.0, 0.0), (1.0, float(X[:, -1].std())), 0.0),))
+        for clauses in ([], [(axial, True)], [(axial, False), (mofn, True)], [(mofn, True), (oblique, True)]):
+            a, b = Direct("gmm", 7).fit(X), ManifoldDistributionModel("gmm", 7).fit(X)
+            for n in (1, 40, 400):
+                assert a.draw(n, ConstraintSet(list(clauses))).tobytes() == b.draw(n, ConstraintSet(list(clauses))).tobytes()
+            assert (a.n_drawn_, a.n_rejected_) == (b.n_drawn_, b.n_rejected_)
