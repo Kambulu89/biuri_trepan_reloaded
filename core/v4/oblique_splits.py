@@ -1,8 +1,10 @@
 """3a/3b (v4): cortes oblíquos esparsos ``Σ w_j·z(x_j) > t`` com 2–3 variáveis (docs/v4_nextgen/PREREGISTO_V4_41C.md §2.1).
 
-Um só algoritmo; os dois modos só diferem nos SUPORTES ADMISSÍVEIS:
+Um só algoritmo; os modos só diferem nos SUPORTES ADMISSÍVEIS:
 * ``free`` (3a, trilha AS, NÃO ontológica): todos os pares e trios;
-* ``owl``  (3b, trilha R): só pares e trios dentro do mesmo conceito-pai OWL.
+* ``owl``  (3b, trilha R): só pares e trios dentro do mesmo conceito-pai OWL;
+* ``mlp``  (5a, trilha AS, NÃO ontológica): só dentro dos conceitos descobertos no oráculo (``core/v4/concept_discovery.py``).
+Combinam-se com «+» (4.2).
 
 O Original corre primeiro, sem alterações; o corte oblíquo só substitui o seu melhor teste se o ganho de informação for maior e compensar os
 bits extra (MDL). Rótulos: sempre os do oráculo. Dataset-agnóstico: todas as constantes são globais.
@@ -16,7 +18,7 @@ from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
-from core.trepan_original import MofNTest, _information_gain
+from core.trepan_original import MofNTest, TrepanOriginalClassifier
 
 N_THRESHOLDS = 24            # o mesmo teto de limiares por candidato do Original
 L1_C = 0.1                   # regularização da ordenação L1 (global)
@@ -165,7 +167,11 @@ def original_bits(test: MofNTest, n_features: int) -> float:
 
 
 class ObliqueSplitMixin:
-    """Liga 3a/3b no gancho ``_best_mofn_search`` do Original. ``_v4_groups``: ``None`` = 3a; tuplo de grupos = 3b."""
+    """Liga os cortes oblíquos no gancho ``_best_mofn_search`` do Original.
+
+    ``oblique`` junta com «+» uma ou mais origens de suportes: ``free`` (3a), ``owl`` (3b, ``_v4_groups``) e ``mlp`` (5a, grupos descobertos no
+    oráculo durante o ajuste; NÃO ontológicos). Com várias origens, cada uma tem o seu teto de candidatos e o código paga
+    ``log2(nº de origens)`` para dizer qual usou: ``free+owl`` acrescenta a OWL à procura livre sem lhe tirar nada. Uma origem sem grupos não conta."""
 
     _v4_groups = None
 
@@ -175,26 +181,51 @@ class ObliqueSplitMixin:
             self._v4_center, sd = A.mean(axis=0), A.std(axis=0)
         self._v4_usable = np.isfinite(A).all(axis=0) & (sd > 1e-12)
         self._v4_scale = np.where(self._v4_usable, sd, 1.0)
-        self._v4_supports = admissible_supports(A.shape[1], self._v4_groups, self._v4_options.oblique_max_arity)
-        self._v4_n_admissible = int(sum(len(s) for s in self._v4_supports))
-        self.v4_oblique_audit_ = {"mode": self._v4_options.oblique, "admissible_supports": self._v4_n_admissible, "nodes_searched": 0,
-                                  "candidates_fitted": 0, "accepted": 0, "rejected_gain": 0, "rejected_mdl": 0, "uses_real_labels": False}
+        concepts = None
+        self._v4_pools = []
+        for origin in self._v4_options.oblique.split("+"):
+            groups = None if origin == "free" else self._v4_groups
+            if origin == "mlp":
+                from core.v4.concept_discovery import discover_concepts
+                concepts = discover_concepts(kwargs.get("oracle"), A, random_state=int(self.random_state))
+                groups = concepts.groups
+            if origin != "free" and not groups:
+                continue
+            supports = admissible_supports(A.shape[1], groups, self._v4_options.oblique_max_arity)
+            if supports:
+                self._v4_pools.append((origin, supports, int(sum(map(len, supports)))))
+        self._v4_origin = {}
+        self.v4_oblique_audit_ = {"mode": self._v4_options.oblique, "admissible_supports": sum(n for _, _, n in self._v4_pools),
+                                  "nodes_searched": 0, "candidates_fitted": 0, "accepted": 0, "rejected_gain": 0, "rejected_mdl": 0,
+                                  "uses_real_labels": False}
+        if concepts is not None:
+            self.v4_concepts_audit_ = {"groups": [list(g) for g in concepts.groups], "stability": concepts.stability,
+                                       "silhouette": concepts.silhouette, "oracle_rows": concepts.oracle_rows, "reason": concepts.reason,
+                                       "source": concepts.source, "ontological": False}
         out = super().fit(X, *args, **kwargs)
-        self.__dict__.pop("_v4_supports", None)
-        self.v4_oblique_audit_["final_supports"] = [list(t.literals[0].features) for _, t in self.iter_splits() if isinstance(t, ObliqueTest)]
+        final = [t.literals[0] for _, t in self.iter_splits() if isinstance(t, ObliqueTest)]
+        self.v4_oblique_audit_["final_supports"] = [list(l.features) for l in final]
+        if len(self._v4_pools) > 1:
+            self.v4_oblique_audit_["final_origins"] = [self._v4_origin[l] for l in final]
+        for name in ("_v4_pools", "_v4_origin"):
+            self.__dict__.pop(name, None)
         return out
+
+    def _v4_gain(self, y, mask) -> float:
+        """O critério do Original (ganho de informação; ganho híbrido se ``hybrid_gain_eta0 > 0``), sem termos semânticos."""
+        return float(TrepanOriginalClassifier._split_selection_score(self, y, mask))
 
     def _best_mofn_search(self, X, y):
         best = super()._best_mofn_search(X, y)
-        if best is None or not self._v4_n_admissible:
+        if best is None or not self._v4_pools:
             return best
         found = self._v4_best_oblique(np.asarray(X, dtype=float), y)
         a = self.v4_oblique_audit_
         a["nodes_searched"] += 1
         if found is None:
             return best
-        test, gain, bits = found
-        base = _information_gain(y, self._mofn_mask(best[0], X), self.classes_)
+        test, gain, bits, origin = found
+        base = self._v4_gain(y, self._mofn_mask(best[0], X))
         if gain <= base + 1e-12:
             a["rejected_gain"] += 1
             return best
@@ -202,38 +233,43 @@ class ObliqueSplitMixin:
             a["rejected_mdl"] += 1
             return best
         a["accepted"] += 1
+        self._v4_origin[test.literals[0]] = origin
         return test, float(gain)
 
     def _v4_best_oblique(self, X, y):
-        """Entre os suportes ajustados, o de maior ``N·IG − L``."""
+        """Entre os suportes ajustados, o de maior ``N·ganho − L``."""
         n = len(y)
         usable = self._v4_usable & np.isfinite(X).all(axis=0)
         Z = np.where(usable, (X - self._v4_center) / self._v4_scale, 0.0)
-        supports = ordered_supports(self._v4_supports, l1_importance(Z, y, usable), usable, self._v4_options.oblique_max_candidates)
-        if not supports:
-            return None
+        importance = l1_importance(Z, y, usable)
         within, between = class_scatter(Z, y)
-        best, best_value = None, -np.inf
-        for s in supports:
-            w = lda_direction(within, between, s, n)
-            if w is None:
-                continue
-            self.v4_oblique_audit_["candidates_fitted"] += 1
-            probe = ObliqueLiteral(s, w, tuple(float(self._v4_center[j]) for j in s), tuple(float(self._v4_scale[j]) for j in s), 0.0)
-            v = probe.project(X)
-            order = np.argsort(v, kind="stable")
-            thresholds = self._boundary_thresholds(v[order], y[order])
-            if len(thresholds) > N_THRESHOLDS:
-                thresholds = [thresholds[i] for i in np.unique(np.linspace(0, len(thresholds) - 1, N_THRESHOLDS).round().astype(int))]
-            bits = oblique_bits(self._v4_n_admissible, len(s), n)
-            for t in thresholds:
-                mask = v > t
-                n_true = int(np.count_nonzero(mask))
-                if n_true < self.min_samples_leaf or n - n_true < self.min_samples_leaf:
-                    continue
-                gain = _information_gain(y, mask, self.classes_)
-                value = n * gain - bits
-                if value > best_value + 1e-9:
-                    best_value = value
-                    best = (ObliqueTest(1, (ObliqueLiteral(s, w, probe.centers, probe.scales, float(t)),)), gain, bits)
-        return best
+        fitted, best, best_value = {}, None, -np.inf
+        for origin, admissible, n_admissible in self._v4_pools:
+            for s in ordered_supports(admissible, importance, usable, self._v4_options.oblique_max_candidates):
+                if s not in fitted:
+                    fitted[s] = self._v4_fit_support(X, y, s, lda_direction(within, between, s, n))
+                bits = oblique_bits(n_admissible, len(s), n) + float(np.log2(len(self._v4_pools)))
+                for literal, gain in fitted[s]:
+                    value = n * gain - bits
+                    if value > best_value + 1e-9:
+                        best_value, best = value, (literal, gain, bits, origin)
+        return None if best is None else (ObliqueTest(1, (best[0],)), *best[1:])
+
+    def _v4_fit_support(self, X, y, s, w) -> list:
+        """[(literal, ganho)] por limiar admissível do suporte ``s`` com direção ``w``."""
+        if w is None:
+            return []
+        self.v4_oblique_audit_["candidates_fitted"] += 1
+        probe = ObliqueLiteral(s, w, tuple(float(self._v4_center[j]) for j in s), tuple(float(self._v4_scale[j]) for j in s), 0.0)
+        v = probe.project(X)
+        order = np.argsort(v, kind="stable")
+        thresholds = self._boundary_thresholds(v[order], y[order])
+        if len(thresholds) > N_THRESHOLDS:
+            thresholds = [thresholds[i] for i in np.unique(np.linspace(0, len(thresholds) - 1, N_THRESHOLDS).round().astype(int))]
+        out = []
+        for t in thresholds:
+            mask = v > t
+            n_true = int(np.count_nonzero(mask))
+            if n_true >= self.min_samples_leaf and len(y) - n_true >= self.min_samples_leaf:
+                out.append((ObliqueLiteral(s, w, probe.centers, probe.scales, float(t)), self._v4_gain(y, mask)))
+        return out
