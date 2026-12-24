@@ -97,8 +97,14 @@ def test_queue_reports_failures_and_stops_at_the_memory_limit(tmp_path):
     assert "9.0 GB" in stop and not (tmp_path / "wine_2").exists() and any("PARAGEM" in x for x in lines)
 
 
+def test_peak_memory_is_measured_on_every_platform():
+    before = V.peak_rss_gb()
+    block = np.ones(40_000_000)                                         # 0,3 GB
+    assert 0.02 < before < 60 and V.peak_rss_gb() >= max(before, block.nbytes / 1024 ** 3)
+
+
 def _git(cwd, *a):
-    return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", *a], cwd=cwd, capture_output=True, encoding="utf-8", check=True).stdout
 
 
 def test_committer_makes_one_commit_per_finished_unit_and_pushes(tmp_path):

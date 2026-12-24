@@ -15,8 +15,8 @@ import argparse
 import dataclasses
 import hashlib
 import json
-import resource
 import subprocess
+import sys
 import time
 import warnings
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -210,6 +210,27 @@ def unit_dir(out, study, name, seed) -> Path:
     return Path(out) / "raw" / study / name / f"seed{seed}"
 
 
+def peak_rss_gb() -> float:
+    """Pico de RAM deste processo, em GB."""
+    if sys.platform != "win32":
+        import resource
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 ** 3 if sys.platform == "darwin" else 1024 ** 2)
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):                # PROCESS_MEMORY_COUNTERS
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
+            (f, ctypes.c_size_t) for f in ("PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                                           "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+    c = Counters(cb=ctypes.sizeof(Counters))
+    if not k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return c.PeakWorkingSetSize / 1024 ** 3
+
+
 def run_unit(args):
     """(segundos ou None se já existia, pico de RAM em GB)."""
     study, cfg, seed, out, cost_only = args
@@ -222,7 +243,7 @@ def run_unit(args):
     t0 = time.perf_counter()
     result, runner, owl, owl_file = fit_unit(study, cfg, seed)
     secs = time.perf_counter() - t0
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576
+    rss = peak_rss_gb()
     rows = {r["arm"]: r for r in result.rows}
     if cost_only:                                    # nenhuma métrica é escrita
         payload = {"study": study, "unit": name, "seed": seed, "seconds": secs, "max_rss_gb": rss, "mlp_seconds": rows["mlp_original"].get("mlp_training_time"),
@@ -255,7 +276,7 @@ def write_unit(udir: Path, payload) -> None:
     for name, data in (("result.json", body), ("UNIT_SHA256.json", json.dumps({"result.json": hashlib.sha256(body).hexdigest()}).encode())):
         tmp = udir / (name + ".tmp")
         tmp.write_bytes(data)
-        tmp.rename(udir / name)
+        tmp.replace(udir / name)
         (udir / name).chmod(0o444)
 
 
@@ -273,7 +294,7 @@ class Committer:
         cwd = self.out
         while not cwd.exists():
             cwd = cwd.parent
-        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
 
     def commit(self) -> str:
         done = 0
@@ -282,7 +303,7 @@ class Committer:
                 d = str(idx.parent)
                 if not self._git("status", "--porcelain", "--", d).stdout.strip():
                     continue
-                unit = str(idx.parent.relative_to(self.out / "raw"))
+                unit = idx.parent.relative_to(self.out / "raw").as_posix()
                 self._git("add", "--", d)
                 msg = f"4.2 DEV: unidade {unit} (concluída)" + (f"\n\n{self.trailer}" if self.trailer else "")
                 r = self._git("commit", "-q", "-m", msg, "--", d)
