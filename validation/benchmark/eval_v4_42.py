@@ -329,7 +329,7 @@ def pick(todo, running, heavy_first: bool):
     return next((t for t in todo if not (is_heavy(t) and busy)), None)
 
 
-def run_queue(todo, out, jobs, cost_only=False, committer=None, heavy_first=False, worker=run_unit, log=print):
+def run_queue(todo, out, jobs, cost_only=False, committer=None, heavy_first=False, worker=run_unit, log=print, max_hours=MAX_HOURS):
     todo, running, failed, stop, t0 = list(todo), {}, [], None, time.time()
     with ProcessPoolExecutor(max_workers=jobs, max_tasks_per_child=1) as ex:
         while todo or running:
@@ -353,8 +353,8 @@ def run_queue(todo, out, jobs, cost_only=False, committer=None, heavy_first=Fals
                 log(f"{label} " + ("já existia" if secs is None else f"ok {secs:.0f}s {rss:.2f}GB") + (f" | {committer.commit()}" if committer else ""), flush=True)
                 if rss > MAX_RSS_GB:
                     stop = f"uma unidade usou {rss:.1f} GB (limite {MAX_RSS_GB:g})"
-            if not stop and time.time() - t0 > MAX_HOURS * 3600:
-                stop = f"passaram {MAX_HOURS:g} h"
+            if not stop and time.time() - t0 > max_hours * 3600:
+                stop = f"passaram {max_hours:g} h"
             if stop and todo:
                 log(f"PARAGEM: {stop}; {len(todo)} unidades por lançar", flush=True)
                 todo = []
@@ -371,6 +371,7 @@ def main(argv=None):
     ap.add_argument("--branch", default=None, help="ramo results/* onde cada unidade concluída fica num commit")
     ap.add_argument("--trailer", default="", help="linhas finais das mensagens de commit")
     ap.add_argument("--heavy-first", action="store_true", help="ocupa desde o início uma vaga com as unidades pesadas")
+    ap.add_argument("--max-hours", type=float, default=MAX_HOURS, help="deixa de lançar unidades ao fim deste tempo; as já lançadas acabam")
     a = ap.parse_args(argv)
     if a.stage == "report":
         from validation.benchmark.report_v4_42 import report
@@ -378,7 +379,7 @@ def main(argv=None):
         return
     todo = list(COST_TASKS) if a.stage == "cost" else [t for s in STUDIES if s in a.study for t in tasks(s)]
     committer = Committer(Path(a.out), a.branch, a.trailer.replace("\\n", "\n")) if a.branch and a.stage == "run" else None
-    failed, stop = run_queue(todo, a.out, a.jobs, a.stage == "cost", committer, a.heavy_first)
+    failed, stop = run_queue(todo, a.out, a.jobs, a.stage == "cost", committer, a.heavy_first, max_hours=a.max_hours)
     raise SystemExit(1 if failed or stop else 0)
 
 

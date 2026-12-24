@@ -95,6 +95,8 @@ def test_queue_reports_failures_and_stops_at_the_memory_limit(tmp_path):
     assert failed == [("f3", "iris", 13)] and stop is None and any("FALHOU" in x for x in lines)
     failed, stop = V.run_queue([("f3", "wine", s) for s in (99, 1, 2)], tmp_path, 1, worker=_mark, log=_logger(lines))
     assert "9.0 GB" in stop and not (tmp_path / "wine_2").exists() and any("PARAGEM" in x for x in lines)
+    failed, stop = V.run_queue([("f3", "breast_cancer", s) for s in (1, 2)], tmp_path, 1, worker=_mark, log=_logger(lines), max_hours=0)
+    assert "0 h" in stop and not failed and (tmp_path / "breast_cancer_1").exists() and not (tmp_path / "breast_cancer_2").exists()
 
 
 def test_peak_memory_is_measured_on_every_platform():
