@@ -1,6 +1,6 @@
 # Pré-registo DEV 4.2 — folhas v2 (4), conceitos do MLP (5a) e combinação acumulada sobre O_gmm + 3a/3b
 
-Estado: **APROVADO pelo utilizador em 2026-12-23** (D42-a a D42-h, com F1 a 30 sementes por configuração; a proposta tinha 10). A mudança fez-se antes de
+Estado: **APROVADO pelo utilizador em 2026-12-23** e **congelado por hash em 2026-12-24** (`PREREGISTO_V4_42.sha256`; D42-a a D42-h, com F1 a 30 sementes por configuração; a proposta tinha 10). A mudança fez-se antes de
 qualquer execução, só com a variabilidade da 4.1-c. Os módulos estão escritos e testados, atrás de flags desligadas. **Nenhuma campanha
 correu** e nenhuma métrica de desempenho destes mecanismos foi lida. Os pilotos (semente 9001) só leram tempos, RAM e contagens de ativação.
 Plano: `PLANO_AS_TREPAN_V4.md`, Fase 4.2. Entrada: 4.1-c (3b suportada no sintético; 3a entra na base dos **dois** lados; 1b desligada).
@@ -158,8 +158,30 @@ Pilotos com a semente 9001 e a máquina partilhada. Só tempos, RAM e contagens,
 - **A v2 só difere da v1 com desequilíbrio ou com muitas classes.** Em digits o desbloqueio é parcial: 68 folhas continuam sem 30 linhas reais, e esse mínimo não
   se baixa. Espera-se que L3 venha sobretudo de F2-des e de K = 6.
 - RAM máxima observada: 0,5 GB. A 5a encontrou conceitos em F1 (6 grupos); em wine e em r1:1 a partição foi instável, e o braço ficou igual a `free`.
-- **Estimativa: 12 a 17 h com 4 processos** (F1 5,7–7 h; F2-eq 2,6–3,8 h; F2-des 1,9–2,5 h; F3 1,8–3,9 h), a partir dos tempos da 4.1-c e da multi-seed. O piloto da §8.3
-  corrige-a.
+- A estimativa inicial, 12 a 17 h, vinha dos tempos da 4.1-c. O piloto abaixo substitui-a.
+
+**Piloto de custo com todos os braços** (executor da campanha, semente 9001, só tempo e RAM; até 4 processos em paralelo):
+
+| Unidade | Tempo | MLP | Árvores v4 | RAM |
+|---|---|---|---|---|
+| F1 (300, K 2, c0) | 1014 s | 115 s | 397 s | 0,27 GB |
+| F1 (300, K 3, c0) | 952 s | 168 s | 338 s | 0,29 GB |
+| F1 (900, K 3, c1), duas medições | 1204 e 906 s | 338 e 255 s | 337 e 281 s | 0,28 GB |
+| F2 (400, 1:1, K 2) | 1093 s | 123 s | 295 s | 0,53 GB |
+| F2 (400, 4:1, K 3) | 1015 s | 148 s | 146 s | 0,35 GB |
+| F2 (1200, 9:1, K 3) | 1198 s | 264 s | 359 s | 0,53 GB |
+| F2 (1200, 1:1, K 6), duas medições | 3303 e 2876 s | 548 e 498 s | 546 e 476 s | 0,49 GB |
+| iris | 86 s | 13 s | 11 s | 0,16 GB |
+| digits, amostrador antigo → atual | 12 374 → **8001 s** | 452 → 553 s | 8591 → 3668 s | 1,75 → 1,44 GB |
+
+- **A máquina está cerca de 3 a 5 vezes mais lenta por unidade do que na 4.1-c**, em parte porque há mais braços. O resto do tempo é o tuning do Original e o C4.5, que estão congelados.
+- O amostrador GMM calculava uma matriz d×d por linha candidata. Agora agrupa por componente e só completa as linhas aceites, com os mesmos bytes e o mesmo
+  fluxo aleatório: 0 diferenças em 160 sorteios e em 5 unidades da 4.1-c refeitas (565 campos, incluindo digits).
+- **Estimativa revista: ~160 h de processo, ou seja, ~40 h com 4 processos** (36 a 44 h). F1 ~70 h, F2 ~77 h, F3 ~13 h, das quais 11 h são as 5 unidades digits. As
+  configurações não medidas estimam-se pela razão entre este piloto e as campanhas anteriores; F2 com n = 400 e K = 6 é a mais incerta.
+- Pela ordem F1, F2, F3, os digits ficam sozinhos no fim (um de cada vez): ~48 h. Com `--heavy-first`, que lhes dá uma vaga desde o início, ficam ~40 h.
+- **O limite de 24 h da §8.3 é ultrapassado; o de 4 GB não.** Como a §8.3 manda, a campanha não se lança sem nova decisão do utilizador. O limite de horas é uma
+  opção do executor (`--max-hours`, 24 por omissão). Nenhuma das opções muda unidades, sementes, braços ou critérios.
 - Execução: um processo novo por unidade, no máximo **uma unidade digits de cada vez**, e cada unidade concluída guardada num ramo de resultados.
 
 ## 8. Antes de lançar (por esta ordem)
