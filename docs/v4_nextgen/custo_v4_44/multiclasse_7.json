@@ -1,0 +1,9 @@
+{
+ "shape": "multiclasse_7",
+ "seconds": 1676.675043941,
+ "max_rss_gb": 0.24558639526367188,
+ "mlp_seconds": 1382.57167155,
+ "arm_seconds": {
+  "base_v4": 42.187675853999735
+ }
+}

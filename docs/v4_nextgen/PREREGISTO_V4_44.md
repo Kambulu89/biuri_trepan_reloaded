@@ -1,6 +1,6 @@
 # Pré-registo 4.4 — confirmação em 12 datasets da UCI (RASCUNHO)
 
-Estado: **RASCUNHO, não congelado.** Os datasets foram descarregados e inspecionados sem treinar modelos (§2); nenhuma unidade confirmatória correu. As decisões D44-a a D44-e estão tomadas (§9); faltam D44-f, ontologias, piloto de custo e congelamento (§8). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
+Estado: **RASCUNHO, não congelado.** Os datasets foram descarregados e inspecionados sem treinar modelos (§2); nenhuma unidade confirmatória correu. As decisões D44-a a D44-e estão tomadas (§9); faltam D44-f, ontologias e congelamento (§8). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
 
 ## 1. O que se afirma e o que não se afirma
 | Nível | Afirmação | Natureza |
@@ -120,7 +120,17 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 2. **Ontologias, só para S:** 12 ficheiros OWL, escritos sem ver resultados e congelados por hash (Doc. 9).
 3. **Feito em 2026-12-25.** Executor e relatório (`validation/benchmark/{eval,report}_v4_44.py`), testados com dados fabricados. Equivalência `base_v4` ≡ `g3a_l`: previsões, oráculo, baselines e
    tamanho da árvore iguais aos brutos da 4.2 em 6 de 6 unidades de F3 (iris, wine e breast_cancer, sementes 42 e 7). A repetir no código congelado.
-4. Piloto de **custo** em dados sintéticos com a forma dos maiores datasets (semente 9001, só tempo e RAM). Ainda não há estimativa de horas para a v4 com 3750 linhas de treino.
+4. **Feito em 2026-12-25.** Piloto de **custo**, família P, 4 processos em paralelo, dados sintéticos com a forma dos maiores datasets (semente 9001, só tempo e RAM; `docs/v4_nextgen/custo_v4_44/`):
+
+   | Forma | Unidade | MLP | Árvore v4 | RAM |
+   |---|---|---|---|---|
+   | 5000 linhas, 110 binárias, K = 2 | 1546 s | 1116 s | 35 s | 0,55 GB |
+   | 5000, 10 numéricas + 28 binárias, K = 2, 5:1 | 1245 s | 742 s | 24 s | 0,43 GB |
+   | 5000, 16 numéricas, K = 7 | 1677 s | 1383 s | 42 s | 0,25 GB |
+   | 4600, 57 numéricas, K = 2 | 1325 s | 723 s | 27 s | 0,42 GB |
+
+   Estimativa para as 120 unidades de P com 4 processos: **cerca de 10 h; 14 h se todas custassem como a mais cara**. Incerteza: em dados reais as árvores podem crescer mais (na 4.2, digits demorou
+   8001 s, com mais braços). S repete os baselines e junta cinco braços: custo da mesma ordem, não medido. Fica abaixo dos limites (24 h, 4 GB), por isso mantêm-se 10 sementes e 5000 linhas (D44-e).
 5. Congelar por hash código, datasets, ontologias e este documento. **Lançar só com a tua ordem.**
 
 ## 9. Decisões (D44-a, c, d, e aprovadas pelo utilizador em 2026-12-25, como recomendado; não autorizam o lançamento)
