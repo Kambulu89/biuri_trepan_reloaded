@@ -202,7 +202,7 @@ _CATALOG: Dict[str, Dict[str, str]] = {
                               "tuning estrutural (CV 5×3, só Original) -> Original, O_soft+LL e AS-TREPAN (P3 z≥2 + porta D1 K=5 contra O_soft+LL) -> "
                               "avaliação. Exige ontologia OWL; dados mistos/categóricos/ausentes são codificados por dicionário (EC11). Resultados observed_only (uma seed).",
         "mode.v4.tip": "Trepan-Reloaded (v4): a base decidida na Fase 4.2 (consultas GMM + cortes oblíquos + folhas lineares v2) ao lado de MLP, C4.5 e "
-                       "Trepan-Original, com o mesmo Oracle congelado. O nome é um rótulo: a base não usa a ontologia. A parte ontológica mede-se com a opção "
+                       "TREPAN Original, com o mesmo Oracle congelado. O nome é um rótulo: a base não usa a ontologia. A parte ontológica mede-se com a opção "
                        "«Cortes com OWL». Resultados observed_only (uma seed).",
         "v4.owl_oblique.label": "Cortes com OWL (3b)",
         "v4.owl_oblique.tip": "Acrescenta uma árvore com cortes oblíquos dentro do mesmo conceito OWL, comparada com a base v4. Na Fase 4.2 perdeu fidelidade nos "
