@@ -30,3 +30,17 @@ A base v4 que sai destas regras é `O_gmm` + 3a + folhas v2, sem `O_soft`: é o 
 ## Diferença resolvida no recálculo
 Na hierarquia de F3 o recálculo conta 2 TRADEOFF e o relatório 1 TRADEOFF e 1 NOT_SATISFIED. É wine 123, em que a fidelidade de `R` empata com a do Original: o contrato
 (`core/hierarchy_contract.py`) só chama TRADEOFF a uma descida. O relatório está certo.
+
+## F3 em números absolutos: a base escolhida (`g3a_l`) e os baselines
+Accuracy (média ± desvio-padrão de 5 sementes) / fidelidade ao MLP, em %, medidas em H (dentro do treino; o teste externo não foi avaliado). Descritivo.
+
+| Dataset | MLP | C4.5 | TREPAN Original | `g3a_l` |
+|---|---|---|---|---|
+| iris | 95,00 ± 1,96 / 100 | 95,00 ± 1,96 / 94,29 | 91,43 ± 4,07 / 96,43 | 95,00 ± 3,19 / 98,57 |
+| wine | 97,06 ± 2,08 / 100 | 83,53 ± 4,46 / 83,53 | 90,59 ± 3,83 / 90,59 | 91,76 ± 2,46 / 91,18 |
+| breast_cancer | 96,82 ± 1,82 / 100 | 96,07 ± 1,39 / 95,51 | 94,95 ± 2,25 / 93,64 | 97,57 ± 1,70 / 97,76 |
+| digits | 97,80 ± 0,54 / 100 | 83,26 ± 0,71 / 82,85 | 80,77 ± 2,21 / 80,83 | 85,82 ± 1,38 / 85,64 |
+| média | 96,67 / 100 | 89,47 / 89,04 | 89,44 / 90,37 | 92,54 / 93,29 |
+
+Em média, `g3a_l` supera o Original nas duas métricas nos 4 datasets, e o C4.5 também, exceto em iris, onde empata em accuracy. O Original só supera o C4.5 em accuracy
+em wine, por isso a cadeia completa das cinco condições não se cumpre nos outros três. `g3a_l` não usa a ontologia: nenhum destes ganhos se lhe atribui.
