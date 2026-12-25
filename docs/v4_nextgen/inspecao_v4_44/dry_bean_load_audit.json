@@ -1,0 +1,49 @@
+{
+ "dataset_id": "dry_bean",
+ "source": {
+  "uci_id": 602,
+  "name": "Dry Bean",
+  "doi": "10.24432/C50S4B",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/602/dry+bean+dataset",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/dry_bean_dataset.zip",
+   "sha256": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f",
+   "sha256_declared": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f",
+   "verified": true,
+   "member": "DryBeanDataset/Dry_Bean_Dataset.arff",
+   "rows": 13611
+  }
+ ],
+ "rows_raw": 13611,
+ "rows_target_missing_removed": 0,
+ "rows_final": 13543,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 68,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 13543,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 16,
+  "n_encoded_columns": 16
+ },
+ "class_counts": {
+  "SEKER": 2027,
+  "BARBUNYA": 1322,
+  "BOMBAY": 522,
+  "CALI": 1630,
+  "HOROZ": 1860,
+  "SIRA": 2636,
+  "DERMASON": 3546
+ },
+ "dictionary_sha256": "9c30432e6004cbf0a5e9f3f7bdbb7f7e9c18089fbaf0cafbf11d5eb369a47896"
+}

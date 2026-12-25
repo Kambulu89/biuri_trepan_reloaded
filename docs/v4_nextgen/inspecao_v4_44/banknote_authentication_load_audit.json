@@ -1,0 +1,44 @@
+{
+ "dataset_id": "banknote_authentication",
+ "source": {
+  "uci_id": 267,
+  "name": "Banknote Authentication",
+  "doi": "10.24432/C55P57",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/267/banknote+authentication",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/banknote_authentication.zip",
+   "sha256": "1e2acd9a2085fadf3d8145c12d3d22af853320d52294a6590c2eaf75fdc05227",
+   "sha256_declared": "1e2acd9a2085fadf3d8145c12d3d22af853320d52294a6590c2eaf75fdc05227",
+   "verified": true,
+   "member": "data_banknote_authentication.txt",
+   "rows": 1372
+  }
+ ],
+ "rows_raw": 1372,
+ "rows_target_missing_removed": 0,
+ "rows_final": 1348,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 24,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 1348,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 4,
+  "n_encoded_columns": 4
+ },
+ "class_counts": {
+  "0": 738,
+  "1": 610
+ },
+ "dictionary_sha256": "50767c09e3d69658ced0cd30fb1b030d0aac0c9b06cce86c9c48a72fb10047fb"
+}

@@ -1,0 +1,319 @@
+{
+ "dataset_id": "phishing_websites",
+ "source": {
+  "uci_id": 327,
+  "name": "Phishing Websites",
+  "doi": "10.24432/C51W2X",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/327/phishing+websites",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/phishing_websites.zip",
+   "member": "Training Dataset.arff",
+   "sha256": "514f582cb44cba17251baf1d59f64cddff16efa2b644d091ce8d2a1e8d492940"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "skip_rows": 36,
+  "columns": [
+   "having_IP_Address",
+   "URL_Length",
+   "Shortining_Service",
+   "having_At_Symbol",
+   "double_slash_redirecting",
+   "Prefix_Suffix",
+   "having_Sub_Domain",
+   "SSLfinal_State",
+   "Domain_registeration_length",
+   "Favicon",
+   "port",
+   "HTTPS_token",
+   "Request_URL",
+   "URL_of_Anchor",
+   "Links_in_tags",
+   "SFH",
+   "Submitting_to_email",
+   "Abnormal_URL",
+   "Redirect",
+   "on_mouseover",
+   "RightClick",
+   "popUpWidnow",
+   "Iframe",
+   "age_of_domain",
+   "DNSRecord",
+   "web_traffic",
+   "Page_Rank",
+   "Google_Index",
+   "Links_pointing_to_page",
+   "Statistical_report",
+   "Result"
+  ]
+ },
+ "target": {
+  "name": "Result",
+  "classes": [
+   "-1",
+   "1"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "having_IP_Address",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "URL_Length",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Shortining_Service",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "having_At_Symbol",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "double_slash_redirecting",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Prefix_Suffix",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "having_Sub_Domain",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "SSLfinal_State",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Domain_registeration_length",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Favicon",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "port",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "HTTPS_token",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Request_URL",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "URL_of_Anchor",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Links_in_tags",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "SFH",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Submitting_to_email",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Abnormal_URL",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Redirect",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "on_mouseover",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "RightClick",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "popUpWidnow",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Iframe",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "age_of_domain",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "DNSRecord",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "web_traffic",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Page_Rank",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Google_Index",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  },
+  {
+   "name": "Links_pointing_to_page",
+   "kind": "ordinal",
+   "levels": [
+    "-1",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Statistical_report",
+   "kind": "binary",
+   "levels": [
+    "-1",
+    "1"
+   ]
+  }
+ ],
+ "notes": [
+  "Três níveis: -1 phishing, 0 suspeito, 1 legítimo (documentação do pacote); tratam-se como ordinais."
+ ]
+}

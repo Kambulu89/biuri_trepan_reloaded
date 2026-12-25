@@ -35,7 +35,7 @@ OWL_DIR = ROOT / "validation" / "benchmark" / "ontologies"
 FAMILIES = ("p", "s")
 # Lista da §2; só muda na inspeção, por EC, pela ordem fixa das reservas, e antes do congelamento.
 DATASETS = ("car_evaluation", "banknote_authentication", "spambase", "statlog_vehicle_silhouettes", "online_shoppers_purchasing_intention", "dry_bean",
-            "steel_plates_faults", "mushroom", "bank_marketing", "rice_cammeo_osmancik", "phishing_websites", "magic_gamma_telescope")
+            "steel_plates_faults", "image_segmentation", "bank_marketing", "rice_cammeo_osmancik", "phishing_websites", "magic_gamma_telescope")
 SEEDS = tuple(confirm_seeds())
 MAX_ROWS, MIN_PER_CLASS = 5000, 30
 N_PERM = 3

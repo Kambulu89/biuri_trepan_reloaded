@@ -7,7 +7,7 @@ Acrescentar um dataset confirmatório = acrescentar DADOS + METADADOS (nunca có
       "source": {"uci_id": 0, "doi": "...", "license": "CC BY 4.0", "url": "...", "downloaded": "AAAA-MM-DD"},
       "files": [{"path": "raw/<ficheiro>.zip", "member": "<ficheiro dentro do zip>", "sha256": "<do ficheiro em raw/>"}],
       "format": {"delimiter": ",", "header": false, "columns": ["a1", "...", "classe"], "encoding": "utf-8", "skip_rows": 0},
-      "target": {"name": "classe", "classes": ["...", "..."]},
+      "target": {"name": "classe", "classes": ["...", "..."]},          # opcional "indicators": {"coluna 0/1": "classe", ...}
       "drop": [{"name": "duration", "reason": "EC5: fuga documentada"}, {"name": "id", "reason": "identificador"}],
       "na_tokens": ["?", ""],
       "features": [{"name": "a1", "kind": "numeric"}, {"name": "a2", "kind": "nominal", "levels": ["x", "y"], "missing": true}, ...]
@@ -73,8 +73,10 @@ def _read_bytes(dataset_dir: Path, entry: Dict[str, Any], *, verify: bool) -> Tu
         member = entry.get("member")
         if not member:
             raise ValueError(f"{path.name}: ZIP sem 'member' declarado no dicionário.")
-        with zipfile.ZipFile(path) as zf:
-            data = zf.read(member)
+        data = path.read_bytes()
+        for name in [member] if isinstance(member, str) else member:             # lista: um ZIP dentro de outro
+            with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                data = zf.read(name)
         info["member"] = member
         return data, info
     return path.read_bytes(), info
@@ -86,9 +88,11 @@ def read_raw_frame(dataset_dir: Path, meta: Dict[str, Any], *, verify: bool = Tr
     frames, infos = [], []
     for entry in meta["files"]:
         data, info = _read_bytes(dataset_dir, entry, verify=verify)
+        if int(fmt.get("skip_rows", 0)):                     # linhas físicas: uma aspa num comentário do cabeçalho não pode juntar linhas
+            data = b"".join(data.splitlines(keepends=True)[int(fmt["skip_rows"]):])
         frame = pd.read_csv(io.BytesIO(data), sep=fmt.get("delimiter", ","), header=0 if fmt.get("header", False) else None,
                             names=None if fmt.get("header", False) else fmt.get("columns"), dtype=str, keep_default_na=False,
-                            skiprows=int(fmt.get("skip_rows", 0)), encoding=fmt.get("encoding", "utf-8"),
+                            encoding=fmt.get("encoding", "utf-8"),
                             skipinitialspace=bool(fmt.get("skip_initial_space", True)), engine="python")
         if fmt.get("header", False) and fmt.get("columns"):
             if list(frame.columns) != list(fmt["columns"]):
@@ -99,6 +103,16 @@ def read_raw_frame(dataset_dir: Path, meta: Dict[str, Any], *, verify: bool = Tr
     return frame, infos
 
 
+def _join_indicator_target(frame: pd.DataFrame, target: Dict[str, Any]) -> pd.DataFrame:
+    """Alvo publicado como uma coluna 0/1 por classe (``target.indicators``: coluna → classe): exatamente um 1 por linha, senão erro."""
+    cols = list(target["indicators"])
+    bits = frame[cols].apply(lambda c: c.map(lambda v: str(v).strip()))
+    if not bits.isin(["0", "1"]).all(axis=None) or not ((bits == "1").sum(axis=1) == 1).all():
+        raise ValueError("alvo por indicadores: cada linha tem de ter exatamente uma classe a 1.")
+    names = np.array([target["indicators"][c] for c in cols])
+    return frame.drop(columns=cols).assign(**{target["name"]: names[(bits == "1").to_numpy().argmax(axis=1)]})
+
+
 def load_confirm(dataset_id: str, root: Path = CONFIRM_DIR, *, verify: bool = True) -> Dict[str, Any]:
     """Carrega um dataset CONFIRM. Devolve X, y, nomes, alvo, classes, origens das colunas e a auditoria (ficheiros, EC5, EC6, EC7, EC11)."""
     dataset_dir = Path(root) / dataset_id
@@ -107,6 +121,8 @@ def load_confirm(dataset_id: str, root: Path = CONFIRM_DIR, *, verify: bool = Tr
         raise ValueError(f"dictionary.json declara dataset_id={meta.get('dataset_id')!r} mas está em {dataset_dir.name!r}.")
     dictionary = DataDictionary.from_dict(meta)
     frame, files = read_raw_frame(dataset_dir, meta, verify=verify)
+    if meta["target"].get("indicators"):
+        frame = _join_indicator_target(frame, meta["target"])
     declared = {f.name for f in dictionary.features} | set(dictionary.drop) | {dictionary.target}
     undeclared = [c for c in frame.columns if c not in declared]
     if undeclared:

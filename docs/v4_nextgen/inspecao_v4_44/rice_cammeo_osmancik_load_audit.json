@@ -1,0 +1,44 @@
+{
+ "dataset_id": "rice_cammeo_osmancik",
+ "source": {
+  "uci_id": 545,
+  "name": "Rice (Cammeo and Osmancik)",
+  "doi": "10.24432/C5MW4Z",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/545/rice+cammeo+and+osmancik",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/rice_cammeo_and_osmancik.zip",
+   "sha256": "fe94e42046b829de21b92b0ffb6a22774fde021328cae799faa802a14e8dbed9",
+   "sha256_declared": "fe94e42046b829de21b92b0ffb6a22774fde021328cae799faa802a14e8dbed9",
+   "verified": true,
+   "member": "Rice_Cammeo_Osmancik.arff",
+   "rows": 3810
+  }
+ ],
+ "rows_raw": 3810,
+ "rows_target_missing_removed": 0,
+ "rows_final": 3810,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 3810,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 7,
+  "n_encoded_columns": 7
+ },
+ "class_counts": {
+  "Cammeo": 1630,
+  "Osmancik": 2180
+ },
+ "dictionary_sha256": "a9888f8c8f2ba879feaad7fa7cf4dad6288edb2a79dbb1d67d3683c9a999e44a"
+}

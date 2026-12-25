@@ -1,0 +1,120 @@
+{
+ "dataset_id": "contraceptive_method_choice",
+ "source": {
+  "uci_id": 30,
+  "name": "Contraceptive Method Choice",
+  "doi": "10.24432/C59W2D",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/30/contraceptive+method+choice",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/contraceptive_method_choice.zip",
+   "member": "cmc.data",
+   "sha256": "ca2e59780133ce0040cbe3939243ee71419fd2d1c72ae1edb5c90c0977d55785"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "wife_age",
+   "wife_edu",
+   "husband_edu",
+   "num_children",
+   "wife_religion",
+   "wife_working",
+   "husband_occupation",
+   "standard_of_living_index",
+   "media_exposure",
+   "contraceptive_method"
+  ]
+ },
+ "target": {
+  "name": "contraceptive_method",
+  "classes": [
+   "1",
+   "2",
+   "3"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "wife_age",
+   "kind": "numeric"
+  },
+  {
+   "name": "wife_edu",
+   "kind": "ordinal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "name": "husband_edu",
+   "kind": "ordinal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "name": "num_children",
+   "kind": "numeric"
+  },
+  {
+   "name": "wife_religion",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "wife_working",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "husband_occupation",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "name": "standard_of_living_index",
+   "kind": "ordinal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "name": "media_exposure",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  }
+ ],
+ "notes": []
+}

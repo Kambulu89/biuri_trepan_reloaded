@@ -1,0 +1,44 @@
+{
+ "dataset_id": "magic_gamma_telescope",
+ "source": {
+  "uci_id": 159,
+  "name": "MAGIC Gamma Telescope",
+  "doi": "10.24432/C52C8B",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/magic_gamma_telescope.zip",
+   "sha256": "252e0a78333c108d0ea54537b61154aa781e95a15675e65ddf9b76993617191d",
+   "sha256_declared": "252e0a78333c108d0ea54537b61154aa781e95a15675e65ddf9b76993617191d",
+   "verified": true,
+   "member": "magic04.data",
+   "rows": 19020
+  }
+ ],
+ "rows_raw": 19020,
+ "rows_target_missing_removed": 0,
+ "rows_final": 18905,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 115,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 18905,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 10,
+  "n_encoded_columns": 10
+ },
+ "class_counts": {
+  "g": 12332,
+  "h": 6573
+ },
+ "dictionary_sha256": "2e59e4f1fed7507f74b687137779b90726b5b2ddf914cf444a3d64c8f4b1c26b"
+}

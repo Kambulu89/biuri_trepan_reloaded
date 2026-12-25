@@ -1,0 +1,58 @@
+{
+ "dataset_id": "banknote_authentication",
+ "source": {
+  "uci_id": 267,
+  "name": "Banknote Authentication",
+  "doi": "10.24432/C55P57",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/267/banknote+authentication",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/banknote_authentication.zip",
+   "member": "data_banknote_authentication.txt",
+   "sha256": "1e2acd9a2085fadf3d8145c12d3d22af853320d52294a6590c2eaf75fdc05227"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "variance",
+   "skewness",
+   "curtosis",
+   "entropy",
+   "class"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "0",
+   "1"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "variance",
+   "kind": "numeric"
+  },
+  {
+   "name": "skewness",
+   "kind": "numeric"
+  },
+  {
+   "name": "curtosis",
+   "kind": "numeric"
+  },
+  {
+   "name": "entropy",
+   "kind": "numeric"
+  }
+ ],
+ "notes": []
+}

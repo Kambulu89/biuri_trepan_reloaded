@@ -1,0 +1,206 @@
+{
+ "dataset_id": "online_shoppers_purchasing_intention",
+ "source": {
+  "uci_id": 468,
+  "name": "Online Shoppers Purchasing Intention Dataset",
+  "doi": "10.24432/C5F88Q",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/online_shoppers_purchasing_intention_dataset.zip",
+   "member": "online_shoppers_intention.csv",
+   "sha256": "2972e6184d3ad7beaaa831d9fc2b059dc3ee29df69d1ec593c466a5cd8485d14"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": true,
+  "encoding": "utf-8",
+  "columns": [
+   "Administrative",
+   "Administrative_Duration",
+   "Informational",
+   "Informational_Duration",
+   "ProductRelated",
+   "ProductRelated_Duration",
+   "BounceRates",
+   "ExitRates",
+   "PageValues",
+   "SpecialDay",
+   "Month",
+   "OperatingSystems",
+   "Browser",
+   "Region",
+   "TrafficType",
+   "VisitorType",
+   "Weekend",
+   "Revenue"
+  ]
+ },
+ "target": {
+  "name": "Revenue",
+  "classes": [
+   "FALSE",
+   "TRUE"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "Administrative",
+   "kind": "numeric"
+  },
+  {
+   "name": "Administrative_Duration",
+   "kind": "numeric"
+  },
+  {
+   "name": "Informational",
+   "kind": "numeric"
+  },
+  {
+   "name": "Informational_Duration",
+   "kind": "numeric"
+  },
+  {
+   "name": "ProductRelated",
+   "kind": "numeric"
+  },
+  {
+   "name": "ProductRelated_Duration",
+   "kind": "numeric"
+  },
+  {
+   "name": "BounceRates",
+   "kind": "numeric"
+  },
+  {
+   "name": "ExitRates",
+   "kind": "numeric"
+  },
+  {
+   "name": "PageValues",
+   "kind": "numeric"
+  },
+  {
+   "name": "SpecialDay",
+   "kind": "numeric"
+  },
+  {
+   "name": "Month",
+   "kind": "nominal",
+   "levels": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "June",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+   ]
+  },
+  {
+   "name": "OperatingSystems",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ]
+  },
+  {
+   "name": "Browser",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ]
+  },
+  {
+   "name": "Region",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  },
+  {
+   "name": "TrafficType",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20"
+   ]
+  },
+  {
+   "name": "VisitorType",
+   "kind": "nominal",
+   "levels": [
+    "New_Visitor",
+    "Returning_Visitor",
+    "Other"
+   ]
+  },
+  {
+   "name": "Weekend",
+   "kind": "binary",
+   "levels": [
+    "FALSE",
+    "TRUE"
+   ]
+  }
+ ],
+ "notes": [
+  "OperatingSystems, Browser, Region e TrafficType são códigos categóricos sem vocabulário publicado: declaram-se os inteiros de 1 ao maior código do ficheiro, sem olhar para o alvo."
+ ]
+}

@@ -14,7 +14,7 @@ from validation.confirm import loader as L
 def test_design_matches_the_preregistration():
     assert len(V.DATASETS) == len(set(V.DATASETS)) == 12 and len(set(V.SEEDS)) == 10
     assert all(len(V.tasks(f)) == 120 for f in V.FAMILIES)
-    assert not {"occupancy_detection", "statlog_german_credit"} & set(V.DATASETS)
+    assert not {"occupancy_detection", "statlog_german_credit", "mushroom"} & set(V.DATASETS)
     text = V.PREREG.read_text(encoding="utf-8")
     assert all(f"`{d}`" in text for d in V.DATASETS)
     assert V.COST_SEED not in V.SEEDS
