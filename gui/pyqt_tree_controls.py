@@ -42,6 +42,12 @@ def export_sklearn_tree_png(tree_model, feature_names, class_names, output_base)
     return export_tree_png(tree_model, feature_names, class_names, output_base)
 
 
+GROUP_STYLE = (
+    "QGroupBox { margin-top: 24px; padding-top: 4px; font-weight: bold; } "
+    "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 8px; top: 2px; padding: 2px 4px; border: none; }"
+)
+
+
 class TreeControlsWidget(QWidget):
     
     
@@ -57,6 +63,8 @@ class TreeControlsWidget(QWidget):
         w = self.tree_widget
         layout = QVBoxLayout()
         layout.setSpacing(8)
+        # A moldura que contém este painel tem uma folha de estilos: sem margem própria, o título fica cortado pela borda do grupo.
+        self.setStyleSheet(GROUP_STYLE)
 
         title = QLabel("🎛️ Controles del Árbol")
         title.setFont(QFont("Arial", 14, QFont.Weight.Bold))
@@ -109,14 +117,16 @@ class TreeControlsWidget(QWidget):
 
         nav_group = QGroupBox("Navegación")
         nl = QVBoxLayout()
-        row4 = QHBoxLayout()
+        row4, row5 = QHBoxLayout(), QHBoxLayout()
         hp = QPushButton("🛤️ Resaltar Camino"); hp.setCheckable(True); hp.setChecked(True)
         hp.setToolTip("Resalta el camino raíz → nodo seleccionado"); hp.toggled.connect(lambda _: w.toggle_highlight_path())
         col = QPushButton("➕/➖ Colapsar"); col.setToolTip("Colapsar/expandir el subárbol seleccionado (solo visual; doble clic también)")
         col.clicked.connect(lambda: w.toggle_collapse())
         ex = QPushButton("Expandir todo"); ex.clicked.connect(w.expand_all)
-        row4.addWidget(hp); row4.addWidget(col); row4.addWidget(ex)
+        row4.addWidget(hp)
+        row5.addWidget(col); row5.addWidget(ex)
         nl.addLayout(row4)
+        nl.addLayout(row5)
         from PyQt6.QtWidgets import QLineEdit
         self.search_edit = QLineEdit(); self.search_edit.setPlaceholderText(tr("search"))
         self.search_edit.returnPressed.connect(self._search)

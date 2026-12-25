@@ -1,6 +1,8 @@
-"""Contrafactuais globais sobre árvores sklearn e TREPAN histórico.
+"""Contrafactuais globais sobre árvores sklearn e TREPAN (axiais, m-of-n, cortes oblíquos e folhas lineares).
 
 Uma única implementação serve C4.5-Nativo, TREPAN Original e TREPAN Reloaded sem converter regras m-of-n para CART.
+Os cortes oblíquos ``Σ w·z(x) ≤ t`` ficam como uma só condição sobre várias variáveis. Uma folha linear dá uma regra por classe: o caminho
+mais as desigualdades lineares que fazem essa classe ganhar. As regras são sempre as da árvore avaliada (com a poda das folhas lineares).
 As regras são extraídas sem alterar a árvore e todas as métricas são calculadas
 exclusivamente sobre o dataset presente na sessão activa.
 """
@@ -22,8 +24,49 @@ class RuleCondition:
     m: int = 0
     literals: Tuple[Tuple[int, str, str, float], ...] = ()
     negated: bool = False
+    terms: Tuple[Tuple[int, str, float, float, float], ...] = ()      # oblíquo: (variável, nome, peso, centro, escala)
+
+    def linear_form(self) -> Tuple[List[Tuple[int, float]], float]:
+        """``Σ a_j·x_j`` comparado com o limiar devolvido, nas unidades originais (condições simples e oblíquas)."""
+        if self.kind == 'oblique':
+            return ([(j, w / s) for j, _n, w, _c, s in self.terms],
+                    float(self.threshold + sum(w * c / s for _j, _n, w, c, s in self.terms)))
+        return [(int(self.feature_index), 1.0)], float(self.threshold)
+
+    def _oblique_text(self) -> str:
+        coefs, limit = self.linear_form()
+        op = self.operator
+        if len(coefs) == 1:
+            slope = coefs[0][1]
+            if slope < 0:
+                op = {'<=': '>=', '>': '<'}[op]
+            return f"{self.terms[0][1]} {op} {limit / slope:.6g}"
+        body = ''.join(
+            (('-' if a < 0 else '') if i == 0 else (' - ' if a < 0 else ' + ')) + f"{abs(a):.4g}·{term[1]}"
+            for i, ((_j, a), term) in enumerate(zip(coefs, self.terms))
+        )
+        return f"{body} {op} {limit:.6g}"
+
+    def crossed(self, vector: np.ndarray, scale: np.ndarray) -> np.ndarray:
+        """Condição oblíqua: o ponto mais próximo (em unidades de ``scale``) que já a cumpre; ``vector`` se já a cumprir."""
+        if self.matches(vector):
+            return vector
+        coefs, limit = self.linear_form()
+        index = np.array([j for j, _a in coefs])
+        slope = np.array([a for _j, a in coefs]) * np.asarray(scale, dtype=float)[index]
+        gap = limit - sum(a * vector[j] for j, a in coefs)
+        norm = float(np.linalg.norm(slope))
+        output = np.array(vector, dtype=float, copy=True)
+        for margin in (1e-9, 1e-6, 1e-3):
+            step = gap / norm + (margin if self.operator == '>' else -margin)
+            output[index] = vector[index] + np.asarray(scale, dtype=float)[index] * slope / norm * step
+            if self.matches(output):
+                break
+        return output
 
     def text(self) -> str:
+        if self.kind == 'oblique':
+            return self._oblique_text()
         if self.kind == 'm_of_n':
             body = '; '.join(
                 f"{name} {op} {threshold:.6g}"
@@ -41,7 +84,12 @@ class RuleCondition:
                 votes += int(value > threshold) if op == '>' else int(value <= threshold)
             result = votes >= int(self.m)
             return (not result) if self.negated else result
-        value = row[self.feature_index]
+        if self.kind == 'oblique':                       # a mesma ordem de contas do literal da árvore
+            value = 0.0
+            for j, _name, w, c, s in self.terms:
+                value = value + w * ((row[j] - c) / s)
+        else:
+            value = row[self.feature_index]
         if self.operator == '<=':
             return bool(value <= self.threshold)
         if self.operator == '>':
@@ -51,11 +99,15 @@ class RuleCondition:
     def signature(self) -> tuple:
         if self.kind == 'm_of_n':
             return ('m_of_n', int(self.m), bool(self.negated), tuple(self.literals))
+        if self.kind == 'oblique':
+            return ('oblique', self.operator, round(float(self.threshold), 12), self.terms)
         return ('literal', int(self.feature_index), self.operator, round(float(self.threshold), 12))
 
     def group_key(self) -> tuple:
         if self.kind == 'm_of_n':
             return ('m_of_n', tuple(item[0] for item in self.literals))
+        if self.kind == 'oblique':
+            return ('oblique', self.terms)
         return ('literal', int(self.feature_index))
 
 
@@ -67,6 +119,7 @@ class GlobalRule:
     predicted_class_name: str
     support: float
     confidence: float
+    leaf_id: Optional[int] = None                        # nó terminal da árvore (para mostrar o caminho)
 
     def text(self) -> str:
         premise = " E ".join(item.text() for item in self.conditions) or "VERDADEIRO"
@@ -86,6 +139,7 @@ class GlobalRuleCounterfactual:
     factual_rule: GlobalRule
     counterfactual_rule: GlobalRule
     changes: List[ConditionChange]
+    example: Optional[Dict[str, Any]] = None             # caso real que faz a transição com as restrições pedidas
 
     @property
     def n_changes(self) -> int:
@@ -114,6 +168,65 @@ def _scalar(value: Any) -> Any:
     return value.item() if isinstance(value, np.generic) else value
 
 
+def _oblique_condition(terms: Sequence[tuple], operator: str, threshold: float) -> RuleCondition:
+    terms = tuple((int(j), str(n), float(w), float(c), float(s)) for j, n, w, c, s in terms)
+    return RuleCondition(
+        feature_index=-1, feature=f"Σ({', '.join(t[1] for t in terms)})", operator=operator,
+        threshold=float(threshold), kind='oblique', terms=terms,
+    )
+
+
+def _linear_leaf_conditions(choice: Any, names: Sequence[str]) -> List[Tuple[int, List[RuleCondition]]]:
+    """(posição da classe na folha, desigualdades que a fazem ganhar a todas as outras). Omite classes que nunca ganham."""
+    linear = choice.linear
+    k = len(choice.classes_idx)
+    weights = np.column_stack([linear.W, np.zeros(len(linear.W))])           # a última classe é a referência (logit 0)
+    name = lambda j: names[j] if j < len(names) else f'feature_{j}'
+    output = []
+    for own in range(k):
+        conditions, possible = [], True
+        for other in range(k):
+            if other == own:
+                continue
+            first, second = min(own, other), max(own, other)
+            diff = weights[:, second] - weights[:, first]                    # > 0: ganha a segunda; empate: a primeira (argmax)
+            terms = [(int(j), name(int(j)), w, mu, sd)
+                     for j, w, mu, sd in zip(linear.feats, diff[1:], linear.mu, linear.sd) if w != 0.0]
+            wins = '>' if own == second else '<='
+            if terms:
+                conditions.append(_oblique_condition(terms, wins, -diff[0]))
+            elif (diff[0] > 0.0) != (wins == '>'):
+                possible = False
+        if possible:
+            output.append((own, conditions))
+    return output
+
+
+def _terminal_rules(tree_model: Any, node: Any, names: Sequence[str]) -> Optional[List[Tuple[Any, float, float, List[RuleCondition]]]]:
+    """(classe, suporte, confiança, condições extra) de um nó terminal da árvore avaliada; ``None`` se o nó não for terminal."""
+    sparse = getattr(tree_model, '__dict__', {}).get('sparse_leaf_')
+    terminal = None if sparse is None else sparse.terminal_.get(node.node_id)
+    if sparse is None and not node.is_leaf or sparse is not None and terminal is None:
+        return None
+    if terminal is None or terminal['kind'] == 'base':
+        distribution = np.asarray(node.distribution, dtype=float)
+        return [(_scalar(node.prediction), float(node.reach), float(distribution.max()) if distribution.size else 0.0, [])]
+    choice = terminal['choice']
+    classes = np.asarray(sparse.classes_)[choice.classes_idx]
+    if terminal['kind'] == 'constant':
+        best = int(np.argmax(choice.const_q))
+        return [(_scalar(classes[best]), float(node.reach), float(choice.const_q[best]), [])]
+    real = np.asarray(node.real_X, dtype=float)
+    probability = choice.linear.proba(real) if len(real) else np.zeros((0, len(classes)))
+    winner = probability.argmax(axis=1)
+    output = []
+    for own, conditions in _linear_leaf_conditions(choice, names):
+        rows = winner == own                                                 # casos reais de treino do lado desta classe
+        output.append((_scalar(classes[own]), float(node.reach) * (float(rows.mean()) if len(rows) else 0.0),
+                       float(probability[rows, own].mean()) if rows.any() else 0.0, conditions))
+    return output
+
+
 def extract_global_rules(
     model: Any,
     feature_names: Sequence[str],
@@ -129,8 +242,15 @@ def extract_global_rules(
 
     if hasattr(tree_model, 'root_') and hasattr(tree_model, 'iter_nodes'):
         def historical_condition(test, outcome: bool) -> RuleCondition:
-            if any(not hasattr(lit, 'feature') for lit in test.literals):
-                raise NotImplementedError('Regras globais e contrafactuais ainda não suportam cortes oblíquos (várias variáveis por literal).')
+            if any(hasattr(lit, 'weights') for lit in test.literals):
+                if len(test.literals) != 1:
+                    raise NotImplementedError('Não há regras m-of-n com literais oblíquos nas árvores deste projeto.')
+                lit = test.literals[0] if outcome else test.literals[0].negate()
+                return _oblique_condition(
+                    [(j, names[j] if j < len(names) else f'feature_{j}', w, c, s)
+                     for j, w, c, s in zip(lit.features, lit.weights, lit.centers, lit.scales)],
+                    '>' if lit.greater else '<=', lit.threshold,
+                )
             literals = tuple(
                 (
                     int(lit.feature),
@@ -147,19 +267,18 @@ def extract_global_rules(
             )
 
         def walk_h(node, conditions: List[RuleCondition]) -> None:
-            if node.is_leaf:
-                predicted = _scalar(node.prediction)
-                distribution = np.asarray(node.distribution, dtype=float)
-                confidence = float(distribution.max()) if distribution.size else 0.0
-                class_name = str(labels.get(predicted, predicted))
-                rules.append(GlobalRule(
-                    rule_id=f'R{len(rules) + 1}',
-                    conditions=list(conditions),
-                    predicted_class=predicted,
-                    predicted_class_name=class_name,
-                    support=float(node.reach),
-                    confidence=confidence,
-                ))
+            terminal = _terminal_rules(tree_model, node, names)
+            if terminal is not None:
+                for predicted, support, confidence, extra in terminal:
+                    rules.append(GlobalRule(
+                        rule_id=f'R{len(rules) + 1}',
+                        conditions=list(conditions) + extra,
+                        predicted_class=predicted,
+                        predicted_class_name=str(labels.get(predicted, predicted)),
+                        support=support,
+                        confidence=confidence,
+                        leaf_id=int(node.node_id),
+                    ))
                 return
             walk_h(node.false_child, conditions + [historical_condition(node.test, False)])
             walk_h(node.true_child, conditions + [historical_condition(node.test, True)])
@@ -242,9 +361,12 @@ def _condition_differences(
 
 
 def generate_global_counterfactuals(
-    rules: Sequence[GlobalRule], max_per_rule: int = 5,
+    rules: Sequence[GlobalRule], max_per_rule: int = 5, transition=None,
 ) -> List[GlobalRuleCounterfactual]:
-    """Selecciona as transições simbólicas mínimas para classes diferentes."""
+    """Selecciona as transições simbólicas mínimas para classes diferentes.
+
+    ``transition(factual, destino)`` devolve um caso real que faz a transição com as restrições pedidas; ``None`` exclui-a.
+    """
     output: List[GlobalRuleCounterfactual] = []
     limit = max(1, int(max_per_rule))
     for factual in rules:
@@ -263,7 +385,17 @@ def generate_global_counterfactuals(
             -item.counterfactual_rule.support,
             item.counterfactual_rule.rule_id,
         ))
-        output.extend(candidates[:limit])
+        if transition is None:
+            output.extend(candidates[:limit])
+            continue
+        kept = 0
+        for item in candidates:
+            if kept >= limit:
+                break
+            item.example = transition(item.factual_rule, item.counterfactual_rule)
+            if item.example is not None:
+                output.append(item)
+                kept += 1
     return output
 
 
@@ -279,6 +411,7 @@ def _rule_dict(rule: GlobalRule) -> Dict[str, Any]:
 
 def _cf_dict(item: GlobalRuleCounterfactual) -> Dict[str, Any]:
     return {
+        **({} if item.example is None else {"example": item.example}),
         "factual_rule_id": item.factual_rule.rule_id,
         "counterfactual_rule_id": item.counterfactual_rule.rule_id,
         "factual_class": item.factual_rule.predicted_class,
@@ -306,6 +439,7 @@ def analyse_global_rules(
     fragile_n_changes_threshold: int = 10,
     model_name: str = "árvore",
     dataset_name: str = "dataset_carregado",
+    transition=None,
 ) -> Dict[str, Any]:
     """Executa extracção, contrafactuais e métricas sobre o dataset carregado."""
     tree_model = unwrap_tree(model)
@@ -313,7 +447,7 @@ def analyse_global_rules(
     if values.ndim != 2 or values.shape[1] != len(feature_names):
         raise ValueError("Dataset, árvore e nomes de features estão desalinhados.")
     rules = extract_global_rules(tree_model, feature_names, class_labels)
-    raw_counterfactuals = generate_global_counterfactuals(rules, max_per_rule=max_per_rule)
+    raw_counterfactuals = generate_global_counterfactuals(rules, max_per_rule=max_per_rule, transition=transition)
     counterfactuals = list(raw_counterfactuals)
     if remove_fragile:
         counterfactuals = [

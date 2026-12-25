@@ -19,10 +19,11 @@ from gui.tree_viz.model import (
     TreeVisualizationError, TreeVisualizationModel, VizEdge, VizNode,
     build_visualization_model, tree_signature,
 )
-from gui.tree_viz.render import QtTextMeasure, RenderOptions, draw_legend, draw_scene, export_tree
+from gui.tree_viz.render import QtTextMeasure, RenderOptions, draw_legend, draw_scene, legend_size, export_tree
 from gui.tree_viz.strings import tr
 
 MIN_ZOOM, MAX_ZOOM = 0.08, 6.0
+LEGEND_PX, LEGEND_MARGIN = 11.0, 10.0
 
 
 class TreeNode:
@@ -129,6 +130,8 @@ class InteractiveTreeWidget(QWidget):
         self.selected_id = None
         self.selected_edge = None
         self.highlight_path = True
+        self.factual_ids, self.counterfactual_ids = set(), set()      # comparação de dois caminhos
+        self.legend_pos = (LEGEND_MARGIN, LEGEND_MARGIN)
         self.hovered_node = None
         self.dragging = False
         self._press_pos = None
@@ -227,6 +230,7 @@ class InteractiveTreeWidget(QWidget):
             feature_names if feature_names is not None else self.feature_names, tree_model)
         self._export_class_names = self._class_names_for_tree(tree_model, self.class_names)
         self.collapsed.clear(); self.selected_id = None; self.selected_edge = None
+        self.factual_ids, self.counterfactual_ids = set(), set()
         self.hovered_node = None; self.min_samples_threshold = None; self.max_depth_display = None
         self._rebuild_model()
         self._relayout()
@@ -238,25 +242,53 @@ class InteractiveTreeWidget(QWidget):
     def _world_bbox(self):
         return self.layout.bbox if self.layout else (0, 0, 1, 1)
 
+    def _legend_size(self):
+        size = legend_size(self.model, class_color_map(self.model.class_labels()), LEGEND_PX, bool(self.factual_ids or self.counterfactual_ids))
+        return size.width(), size.height()
+
+    def _place_legend(self) -> int:
+        """Põe a legenda no canto que tapa menos (a raiz nunca, se houver outro). Devolve o nº de nós e rótulos tapados."""
+        w, h = self._legend_size()
+        right, bottom = max(LEGEND_MARGIN, self.width() - w - LEGEND_MARGIN), max(LEGEND_MARGIN, self.height() - h - LEGEND_MARGIN)
+        boxes = [((sh.cx - sh.rx, sh.cy - sh.ry, sh.cx + sh.rx, sh.cy + sh.ry), 1000 if nid == self.model.root_id else 1)
+                 for nid, sh in self.layout.nodes.items()] + [(e.label_rect, 1) for e in self.layout.edges]
+        z, best = self.zoom_factor, None
+        for x, y in ((LEGEND_MARGIN, LEGEND_MARGIN), (right, LEGEND_MARGIN), (LEGEND_MARGIN, bottom), (right, bottom)):
+            hidden = sum(weight for (x0, y0, x1, y1), weight in boxes
+                         if x0 * z + self.offset_x < x + w and x1 * z + self.offset_x > x and y0 * z + self.offset_y < y + h and y1 * z + self.offset_y > y)
+            if best is None or hidden < best[0]:
+                best = (hidden, (x, y))
+        self.legend_pos = best[1]
+        return best[0]
+
     def fit_tree_to_view(self, legible: bool = False, margin: float = 28.0):
-        """Ajusta a bounding box REAL ao viewport (sem constantes fixas). legible=True aplica piso de legibilidade."""
+        """Ajusta a árvore à vista sem a legenda por cima: canto livre ou, se não houver, uma faixa à esquerda para a legenda."""
         if self.layout is None or self.width() < 10 or self.height() < 10:
             return
+        self._fit(legible, margin, 0.0)
+        if self.show_legend and self._place_legend():
+            before = (self.zoom_factor, self.offset_x, self.offset_y, self.legend_pos)
+            self._fit(legible, margin, self._legend_size()[0] + LEGEND_MARGIN)
+            if self._place_legend() or self.zoom_factor < 0.6 * before[0]:      # não compensa: fica o canto que tapa menos
+                self.zoom_factor, self.offset_x, self.offset_y, self.legend_pos = before
+        self.view_changed.emit(); self.update()
+
+    def _fit(self, legible: bool, margin: float, left: float):
+        """Ajusta a bounding box REAL ao viewport (sem constantes fixas). legible=True aplica piso de legibilidade."""
         x0, y0, x1, y1 = self._world_bbox()
         bw, bh = max(1.0, x1 - x0), max(1.0, y1 - y0)
-        zoom = min((self.width() - 2 * margin) / bw, (self.height() - 2 * margin) / bh)
+        zoom = min(max(1.0, self.width() - left - 2 * margin) / bw, (self.height() - 2 * margin) / bh)
         zoom = min(zoom, self.layout.params.initial_zoom_cap)
         floor_applied = False
         if legible and zoom < self.layout.params.min_legible_zoom:
             zoom, floor_applied = self.layout.params.min_legible_zoom, True
         self.zoom_factor = max(MIN_ZOOM, min(MAX_ZOOM, zoom))
         cx = (x0 + x1) / 2
-        self.offset_x = self.width() / 2 - cx * self.zoom_factor
+        self.offset_x = (left + self.width()) / 2 - cx * self.zoom_factor
         if floor_applied:  # árvore grande: topo da árvore visível, resto por pan
             self.offset_y = margin - y0 * self.zoom_factor
         else:
             self.offset_y = self.height() / 2 - (y0 + y1) / 2 * self.zoom_factor
-        self.view_changed.emit(); self.update()
 
     def initial_view(self):
         self.fit_tree_to_view(legible=True)
@@ -386,6 +418,17 @@ class InteractiveTreeWidget(QWidget):
             return self.model.edge(*self.selected_edge)
         return self.model.nodes.get(self.selected_id) if self.selected_id is not None else None
 
+    def compare_paths(self, factual_leaf, counterfactual_leaf):
+        """Destaca o caminho da instância e o do contrafactual (só visual)."""
+        if self.model is None:
+            return
+        known = [n for n in (factual_leaf, counterfactual_leaf) if n in self.model.nodes]
+        for n in known:
+            self._reveal(n)
+        ids = lambda n: set(self.model.path_to(n)) if n in self.model.nodes else set()
+        self.factual_ids, self.counterfactual_ids = ids(factual_leaf), ids(counterfactual_leaf)
+        self.initial_view()
+
     def path_ids(self):
         if not self.highlight_path or self.model is None:
             return set()
@@ -441,14 +484,15 @@ class InteractiveTreeWidget(QWidget):
             return
         colors = class_color_map(self.model.class_labels())
         opts = RenderOptions(self.show_uncertainty, self.scientific_view, self.show_node_ids, self.show_semantic,
-                             self.selected_id, self.selected_edge, self.path_ids(), self.hovered_node)
+                             self.selected_id, self.selected_edge, self.path_ids(), self.hovered_node,
+                             self.factual_ids, self.counterfactual_ids)
         painter.save()
         painter.translate(self.offset_x, self.offset_y)
         painter.scale(self.zoom_factor, self.zoom_factor)
         draw_scene(painter, self.model, self.layout, opts, colors)
         painter.restore()
         if self.show_legend:
-            draw_legend(painter, self.model, colors, 10, 10, 11.0)
+            draw_legend(painter, self.model, colors, *self.legend_pos, LEGEND_PX, bool(self.factual_ids or self.counterfactual_ids))
         notice = self.hidden_notice()
         if notice:
             painter.setPen(QPen(QColor("#8A3B00")))

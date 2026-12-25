@@ -4,10 +4,12 @@ O nome é visual. Os textos dizem sempre o que é ontológico (só a opção 3b,
 """
 from __future__ import annotations
 
+from html import escape
 from typing import Any, Dict, List, Mapping
 
 import numpy as np
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTabWidget,
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTabWidget,
                              QVBoxLayout, QWidget)
 
 from core.execution_mode import ExecutionMode
@@ -125,35 +127,51 @@ def explainable_trees(outcome) -> Dict[str, Any]:
     return {label: models[arm] for arm, label in TREE_NAMES.items() if models.get(arm) is not None}
 
 
-def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
-    """7b: gera com o núcleo e devolve a estrutura que o painel já sabe mostrar."""
-    from core.v4.natural_explanations import class_label
-    from core.v4.owl_counterfactuals import METHOD, METHOD_LABEL, blocks_from_encoding, missing_indicators, owl_counterfactuals
-    ctx, names, classes = outcome.context, list(outcome.feature_names), list(outcome.class_names)
+def _requested(outcome, options: Mapping[str, Any]):
+    """(árvores, árvore pedida, colunas que o utilizador fixou), validadas."""
+    names = list(outcome.feature_names)
     trees = explainable_trees(outcome)
     target = options.get("target_model")
     if target not in trees:
         raise ValueError("Escolha uma das árvores TREPAN deste resultado.")
-    index = int(options.get("instance_index") or 0)
     asked = [t.strip() for t in str(options.get("immutable") or "").split(",") if t.strip()]
     source = {str(n): str(o.get("source_column")) for n, o in zip((outcome.encoding or {}).get("encoded_feature_names") or [],
                                                                  (outcome.encoding or {}).get("origins") or [])}
     unknown = [a for a in asked if a not in names and a not in source.values()]
     if unknown:
         raise ValueError(f"Variáveis imutáveis desconhecidas: {', '.join(unknown)}")
-    extra = [j for j, n in enumerate(names) if n in asked or source.get(n) in asked]
-    r = owl_counterfactuals(trees[target], ctx.X_train, outcome.dataset_X[index], feature_names=names,
-                            semantics=ctx.semantics if options.get("validate_ontology", True) else None, extra_immutable=extra,
-                            desired=options.get("desired_class"), blocks=blocks_from_encoding(outcome.encoding, names),
-                            missing=missing_indicators(outcome.encoding, names), oracle=ctx.oracle,
-                            max_results=int(options.get("total_cfs") or 5))
+    return trees, target, [j for j, n in enumerate(names) if n in asked or source.get(n) in asked]
+
+
+def _path(factual, target, changes) -> Dict[str, Any]:
+    return {"changes": changes, "factual_leaf": factual.leaf_id, "counterfactual_leaf": target.leaf_id, "factual_rule": factual.text(), "counterfactual_rule": target.text()}
+
+
+def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
+    """7b: gera com o núcleo e devolve a estrutura que o painel já sabe mostrar."""
+    from core.v4.natural_explanations import class_label
+    from core.v4.owl_counterfactuals import METHOD, METHOD_LABEL, blocks_from_encoding, missing_indicators, owl_counterfactuals
+    from counterfactuals import rule_paths as RP
+    from counterfactuals.global_rules import extract_global_rules
+    ctx, names, classes = outcome.context, list(outcome.feature_names), list(outcome.class_names)
+    trees, target, extra = _requested(outcome, options)
+    index, by_path = int(options.get("instance_index") or 0), options.get("method", RP.METHOD) == RP.METHOD
+    method, label_ = (RP.METHOD, RP.METHOD_LABEL) if by_path else (METHOD, METHOD_LABEL)
+    r = (RP.tree_path_counterfactuals if by_path else owl_counterfactuals)(
+        trees[target], ctx.X_train, outcome.dataset_X[index], feature_names=names,
+        semantics=ctx.semantics if options.get("validate_ontology", True) else None, extra_immutable=extra,
+        desired=options.get("desired_class"), blocks=blocks_from_encoding(outcome.encoding, names),
+        missing=missing_indicators(outcome.encoding, names), oracle=ctx.oracle, max_results=int(options.get("total_cfs") or 5))
+    rules = extract_global_rules(trees[target], names, dict(enumerate(classes)))
+    factual_rule = RP.rule_of(rules, outcome.dataset_X[index])
+    rule_after = [RP.rule_of(rules, c["x"]) for c in r["candidates"]]
     a, factual = r["audit"], class_label(r["prediction"], classes)
     used = bool(a["owl_axioms_applied"] or a["owl_immutable"])
     status = "restrições OWL cumpridas" if used else "sem restrições OWL aplicáveis"
     cands = []
-    for c in r["candidates"]:
+    for c, rule in zip(r["candidates"], rule_after):
         label = class_label(c["prediction"], classes)
-        cands.append({"method": METHOD_LABEL, "prediction": label, "changes": c["changes"], "ontology_validation": {"status": status},
+        cands.append({"method": label_, "factual_rule": factual_rule.text(), "rule": rule.text(), "prediction": label, "changes": c["changes"], "ontology_validation": {"status": status},
                       "oracle_prediction": class_label(c["oracle_prediction"], classes),
                       "metrics": {"validity": 1.0, "proximity": c["distance"], "sparsity": len(c["changed"]), "plausibility": c["plausibility"]}})
     mean = lambda k: float(np.mean([c["metrics"][k] for c in cands])) if cands else None
@@ -168,11 +186,37 @@ def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any
     text.append("OWL: " + (f"{a['owl_axioms_applied']} restrições afirmadas aplicadas; " if ctx.semantics.source == "owl" else f"não usada ({ctx.semantics.reason or 'desligada'}); ")
                 + f"imutáveis: {', '.join(a['immutable']) or 'nenhum'}.")
     text.append("Descreve o comportamento da árvore; não é uma relação causal.")
-    return {"model_explained": target, "target_model": target, "method": METHOD, "method_label": METHOD_LABEL, "status": "SUCCESS" if cands else "NO_COUNTERFACTUAL",
+    return {"model_explained": target, "target_model": target, "method": method, "method_label": label_, "status": "SUCCESS" if cands else "NO_COUNTERFACTUAL",
             "message": "" if cands else "Nenhuma alteração plausível respeita as restrições.", "instance_index": index, "desired_class": options.get("desired_class"),
+            "tree_paths": [_path(factual_rule, rule, c["changes"]) for rule, c in zip(rule_after, r["candidates"])], "_runtime_tree_model": trees[target], "feature_names": names, "class_names": classes,
             "narrative": "\n".join(text), "candidates": cands, "best_candidate": cands[0] if cands else None, "audit": a,
             "rejected": [{"changes": c["changes"], "reason": c["contract"]["reason"]} for c in r["rejected"]],
             "aggregate_metrics": {k: mean(k) for k in ("validity", "proximity", "sparsity", "plausibility")} if cands else {"validity": 0.0}}
+
+
+def global_rules_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
+    """Regras da árvore avaliada (cortes oblíquos e folhas lineares incluídos) e transições possíveis com os imutáveis e a OWL."""
+    from core.v4.owl_counterfactuals import blocks_from_encoding, missing_indicators
+    from counterfactuals import rule_paths as RP
+    from counterfactuals.global_rules import analyse_global_rules
+    ctx, names, classes = outcome.context, list(outcome.feature_names), list(outcome.class_names)
+    trees, target, extra = _requested(outcome, options)
+    sem = ctx.semantics if options.get("validate_ontology", True) else None
+    search = RP.PathSearch(ctx.X_train, immutable=sorted({*(sem.immutable if sem is not None else ()), *extra}), blocks=blocks_from_encoding(outcome.encoding, names),
+                           state_columns=missing_indicators(outcome.encoding, names), constraints=sem.constraints if sem is not None else None)
+    r = analyse_global_rules(trees[target], ctx.oracle, outcome.dataset_X, names, class_labels=dict(enumerate(classes)), model_name=target,
+                             max_per_rule=int(options.get("global_max_per_rule") or 5), remove_fragile=bool(options.get("global_remove_fragile", True)),
+                             fragile_n_changes_threshold=int(options.get("global_fragile_n_changes_threshold") or 10),
+                             transition=RP.rule_transition(trees[target], search, names))
+    leaf = {q["rule_id"]: q for q in r["factual_rules"]}
+    r["tree_paths"] = [{"factual_leaf": leaf[c["factual_rule_id"]]["leaf_id"], "counterfactual_leaf": leaf[c["counterfactual_rule_id"]]["leaf_id"],
+                        "factual_rule": c["factual_rule"], "counterfactual_rule": c["counterfactual_rule"],
+                        "changes": c["example"]["changes"]} for c in r["counterfactual_rules"]]
+    r.update(_runtime_tree_model=trees[target], class_names=classes, immutable=[names[j] for j in sorted(search.frozen)])
+    r["narrative"] += (" Só se listam transições que pelo menos um caso de treino consegue fazer com as restrições; a coluna «Alterações» mostra esse caso. "
+                       f"Imutáveis: {', '.join(r['immutable']) or 'nenhum'}. Regras da própria árvore, não uma relação causal.\n\n"
+                       + "\n".join(f"{q['rule_id']} (suporte {_pct(q['support'])}): {q['text']}" for q in r["factual_rules"]))
+    return r
 
 
 class NaturalExplanationDialog(QDialog):
@@ -305,15 +349,65 @@ class ReloadedV4ModeMixin:
         self.counterfactual_tab.configure(n_instances=len(o.dataset_X) if ready else 0, class_labels=dict(enumerate(o.class_names)) if ready else {},
                                           available_models=names, dataset_name=(self.arff_meta or {}).get("file_name", "dataset carregado"), plausible_only=True)
 
-    def _run_as_counterfactual(self, options=None) -> None:
+    def _run_as_counterfactual(self, options=None) -> dict:
         self.content_tabs.setCurrentWidget(self.counterfactual_tab)
         try:
             result = counterfactual_payload(self.as_trepan_outcome, options or self.counterfactual_tab.options())
         except ValueError as exc:
             QMessageBox.warning(self, "Contrafactuais", str(exc))
-            return
+            return {}
         self.counterfactual_tab.display_result(result)
         self._set_status(f"Contrafactuais de {result['target_model']}: {len(result['candidates'])} candidatos")
+        return result
+
+    def _run_as_global_rules(self, options) -> None:
+        self.content_tabs.setCurrentWidget(self.counterfactual_tab)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            result = global_rules_payload(self.as_trepan_outcome, options)
+        except ValueError as exc:
+            result = str(exc)
+        finally:
+            QApplication.restoreOverrideCursor()
+        if isinstance(result, str):
+            QMessageBox.warning(self, "Contrafactuais", result)
+            return
+        self.counterfactual_tab.display_result(result)
+        self._set_status(f"Regras de {result['target_model']}: {len(result['factual_rules'])} regras, {len(result['counterfactual_rules'])} transições")
+
+    def _show_as_counterfactual_tree(self, options) -> None:
+        """«Construir árvore CF» nestes modos: não se treina outra árvore; mostra-se a avaliada com os dois caminhos."""
+        result = self._run_as_counterfactual(options)
+        if result.get("tree_paths"):
+            self._visualize_as_paths(result)
+
+    def _visualize_as_paths(self, result) -> None:
+        from gui.biuri_app_complete import TreeVisualizationWidget
+        row = min(int(result.get("selected_row") or 0), len(result["tree_paths"]) - 1)
+        path, name = result["tree_paths"][row], str(result["target_model"])
+        viz = TreeVisualizationWidget(tree_model=result["_runtime_tree_model"], feature_names=result["feature_names"], class_names=result["class_names"],
+                                      dataset_name=(self.arff_meta or {}).get("file_name", "dataset"), primary_tree_label=name)
+        viz.tree_widget.compare_paths(path["factual_leaf"], path["counterfactual_leaf"])
+        same = path["factual_leaf"] == path["counterfactual_leaf"]
+        moved = "; ".join(f"{q['feature']}: {q['original']:.4g} → {q['counterfactual']:.4g}" for q in path["changes"])
+        header = QLabel(f"<b>{escape(name)}: caminho contrafactual {row + 1} de {len(result['tree_paths'])}</b><br>"
+                        f"<b>Alteração:</b> {escape(moved)}<br><b>Antes:</b> {escape(path['factual_rule'])}<br><b>Depois:</b> {escape(path['counterfactual_rule'])}"
+                        + ("<br><i>Os dois caminhos acabam na mesma folha linear: muda o lado da equação dessa folha.</i>" if same else ""))
+        header.setTextFormat(Qt.TextFormat.RichText)
+        header.setWordWrap(True)
+        header.setObjectName("cf_paths_header")
+        header.setContentsMargins(10, 8, 10, 4)
+        header.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout = self.visualization_tab.layout()
+        for i in reversed(range(layout.count())):
+            widget = layout.itemAt(i).widget()
+            if widget is not None:
+                widget.setParent(None)
+        layout.addWidget(header)
+        layout.addWidget(viz, 1)
+        self.tree_widget = viz
+        self.content_tabs.setCurrentWidget(self.visualization_tab)
+        self._set_status(f"{name}: caminho contrafactual na aba Visualização.")
 
     def _show_as_natural_explanations(self) -> None:
         self.natural_dialog = NaturalExplanationDialog(self.as_trepan_outcome, self)
