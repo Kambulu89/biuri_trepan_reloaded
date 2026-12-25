@@ -15,6 +15,15 @@
 
 Os botões «Contrafactuais» e «Explicações naturais» funcionam neste modo e no AS-TREPAN v3.4.3.
 
+### Separador «Contrafactuais»
+Tudo corre sobre a árvore escolhida, com os seus cortes `Σ` e folhas `LIN`; nunca sobre outro modelo.
+- **Gerar contrafactual:** «Caminho da árvore + OWL» calcula a menor alteração que leva a instância a uma regra de outra classe. «Fronteira plausível + OWL» parte de
+  casos de treino vizinhos. Ambos mostram a regra da instância e a do contrafactual, e respeitam os imutáveis (os que escreves e os da OWL) e os axiomas afirmados.
+- **Regras globais:** lista as regras da árvore. Uma folha linear dá uma regra por classe. Só aparecem transições que pelo menos um caso de treino consegue fazer com as
+  restrições; a coluna «Alterações» mostra esse caso.
+- **Construir / Visualizar árvore CF:** mostra a própria árvore com o caminho da instância (verde) e o contrafactual (rosa tracejado) da linha escolhida na tabela.
+- «Avaliar transferência» continua desligado nestes modos: compara modelos do modo interativo.
+
 ## O que se pode afirmar
 - A base v4 (GMM + cortes oblíquos + folhas v2) **não usa a ontologia**. O nome é um rótulo visual. O ganho dela não é um ganho ontológico.
 - Parte ontológica = `v4 + OWL − base v4`, sempre reportada à parte.
