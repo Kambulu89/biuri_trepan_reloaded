@@ -76,6 +76,12 @@ Por dataset, a média das 10 sementes da diferença emparelhada. Entre datasets,
 | **S3** | `v4_owl` − `base_v4`, só se S2 passar | idem |
 
 Só S1, S2 e S3 juntas permitem falar em ganho da ontologia em dados reais. A família S tem o seu próprio 5 % e o relatório di-lo. Empates por dataset ficam na análise como diferença zero.
+
+**Precisões fixadas ao escrever o executor, antes de abrir qualquer dado:** os zeros entram na ordenação e não somam (Pratt), com postos médios nos empates e enumeração completa; o limite
+inferior de S1 é o da t unilateral sobre os 12 datasets; a subamostra usa o índice da linha na tabela já limpa. Se a ontologia não agrupar atributos, `v4_owl` e as permutadas são a própria
+base e contam como diferença zero. Só se calcula um resultado com as 120 unidades completas; se alguma falhar, paro e trago-te a falha sem ler métricas. Uma família só corre e só se reporta com
+o congelamento intacto, o que mantém P fechada até o decidires (D44-d).
+
 Também se reporta, sem decidir: IC bootstrap sobre datasets, nº de datasets ganhos, balanced accuracy, precision, macro-F1, recall, nós e literais, cada dataset em separado.
 
 ## 6. Potência
@@ -110,7 +116,8 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 ## 8. Antes de lançar (por esta ordem)
 1. Tu descarregas os ficheiros; eu escrevo os `dictionary.json` e corro a inspeção documental. As substituições fixam-se aqui.
 2. **Ontologias, só para S:** 12 ficheiros OWL, escritos sem ver resultados e congelados por hash (Doc. 9).
-3. Executor e relatório `v4_44`, testados com dados fabricados. Equivalência: `base_v4` ≡ `g3a_l` da 4.2.
+3. **Feito em 2026-12-25.** Executor e relatório (`validation/benchmark/{eval,report}_v4_44.py`), testados com dados fabricados. Equivalência `base_v4` ≡ `g3a_l`: previsões, oráculo, baselines e
+   tamanho da árvore iguais aos brutos da 4.2 em 6 de 6 unidades de F3 (iris, wine e breast_cancer, sementes 42 e 7). A repetir no código congelado.
 4. Piloto de **custo** em dados sintéticos com a forma dos maiores datasets (semente 9001, só tempo e RAM). Ainda não há estimativa de horas para a v4 com 3750 linhas de treino.
 5. Congelar por hash código, datasets, ontologias e este documento. **Lançar só com a tua ordem.**
 
