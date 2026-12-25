@@ -56,6 +56,7 @@ class CounterfactualPanel(QWidget):
         ("LORE-Local", "LORE-LOCAL"),
         ("LORE-Global", "LORE-GLOBAL"),
     )
+    TREE_METHODS = (("Caminho da árvore + OWL", "TREE-PATH"), ("Fronteira plausível + OWL", "PLAUSIBLE-OWL"))      # modos AS-TREPAN
     METRIC_LABELS = {
         "validity": "Validade",
         "proximity": "Proximidade normalizada",
@@ -430,7 +431,7 @@ class CounterfactualPanel(QWidget):
         self.global_button.clicked.connect(lambda: self.global_requested.emit(self.options()))
         self.tree_button.clicked.connect(lambda: self.tree_requested.emit(self.options()))
         self.visualize_tree_button.clicked.connect(
-            lambda: self.visualize_tree_requested.emit(dict(self.current_result))
+            lambda: self.visualize_tree_requested.emit(dict(self.current_result, selected_row=max(0, self.candidates_table.currentRow())))
         )
         self.transfer_button.clicked.connect(lambda: self.transfer_requested.emit(self.options()))
         self.export_button.clicked.connect(
@@ -753,14 +754,15 @@ class CounterfactualPanel(QWidget):
         self.method_combo.blockSignals(True)
         self.method_combo.clear()
         if self._plausible_only:
-            self.method_combo.addItem("Fronteira plausível + OWL", "PLAUSIBLE-OWL")
+            for label, value in self.TREE_METHODS:
+                self.method_combo.addItem(label, value)
         for label, value in (() if self._plausible_only else self.METHODS):
             if value in allowed:
                 self.method_combo.addItem(label, value)
         index = self.method_combo.findData(current)
         self.method_combo.setCurrentIndex(index if index >= 0 else 0)
         self.method_combo.blockSignals(False)
-        self._global_ready = self._generation_ready and is_tree
+        self._global_ready = self._generation_ready and (is_tree or self._plausible_only)
         if self._local_result:
             same_target = (
                 str(self._local_result.get("target_model") or "") == str(model_name)
@@ -772,7 +774,7 @@ class CounterfactualPanel(QWidget):
         self._update_action_states(False)
 
     def _set_plausible_only(self, on: bool) -> None:
-        """Modos AS-TREPAN: um só método, sobre as árvores avaliadas; o resto do painel depende do MLP interativo."""
+        """Modos AS-TREPAN: métodos, regras globais e caminhos sobre as árvores avaliadas; o resto do painel depende do MLP interativo."""
         self._plausible_only = bool(on)
         for widget in (self.rst_checkbox, self.robustness_samples, self.robustness_epsilon):
             widget.setEnabled(not on)
@@ -785,8 +787,8 @@ class CounterfactualPanel(QWidget):
 
     def _update_action_states(self, busy: bool) -> None:
         self.generate_button.setEnabled(not busy and self._generation_ready)
-        self.global_button.setEnabled(not busy and self._global_ready and not self._plausible_only)
-        self.tree_button.setEnabled(not busy and (self._tree_ready or self._generation_ready) and not self._plausible_only)
+        self.global_button.setEnabled(not busy and self._global_ready)
+        self.tree_button.setEnabled(not busy and (self._tree_ready or self._generation_ready))
         self.transfer_button.setEnabled(not busy and self._transfer_ready)
         self.visualize_tree_button.setEnabled(not busy and self._visualization_ready)
         self.export_button.setEnabled(not busy and bool(self.current_result))
@@ -846,9 +848,9 @@ class CounterfactualPanel(QWidget):
         )
         self._global_ready = (
             self._generation_ready
-            and self._current_model() in {
+            and (plausible_only or self._current_model() in {
                 "Trepan Original", "Trepan Reloaded", "C4.5-Nativo"
-            }
+            })
         )
         self._tree_ready = False
         self._visualization_ready = False
@@ -911,7 +913,7 @@ class CounterfactualPanel(QWidget):
             result_type == "counterfactual_tree"
             and runtime_tree is not None
             and (getattr(runtime_tree, "root_", None) is not None or getattr(runtime_tree, "tree_", None) is not None)
-        )
+        ) or bool(result.get("tree_paths"))
         if result.get("rows") is not None:
             self._display_transfer(result)
         elif result_type == "global_rules":
@@ -988,8 +990,10 @@ class CounterfactualPanel(QWidget):
                 for name, original in result["original_human"].items():
                     cf_value = best["human"].get(name, original)
                     lines.append(f"  {'*' if name in changed else ' '} {name}: {original} → {cf_value}")
+            if best.get("factual_rule"):
+                lines.append("\nRegra da instância:\n" + str(best["factual_rule"]))
             if best.get("rule"):
-                lines.append("\nRegra sugerida:\n" + str(best["rule"]))
+                lines.append(("\nRegra do contrafactual:\n" if best.get("factual_rule") else "\nRegra sugerida:\n") + str(best["rule"]))
             sem = (best.get("ontology_validation") or {})
             if sem.get("status"):
                 lines.append(f"\nValidade semântica: {sem['status']} (a validade no modelo é independente)")
@@ -1075,6 +1079,8 @@ class CounterfactualPanel(QWidget):
         self.candidates_table.setRowCount(len(rows))
         for row_index, row in enumerate(rows):
             changed = ", ".join(item.get("feature", "") for item in row.get("changes") or [])
+            if row.get("example"):
+                changed = "; ".join(_format_change(item) for item in row["example"]["changes"])
             values = (
                 row.get("factual_rule_id", ""), row.get("counterfactual_rule_id", ""),
                 row.get("target_class_name", row.get("target_class", "")), changed,

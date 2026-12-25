@@ -406,7 +406,7 @@ class MetricsVisualizer(QWidget):
                 ax2.set_xlim(ax1.get_xlim())
             
             ax2.set_xticks(x_pos2)
-            ax2.set_xticklabels(fidelity_labels, rotation=0, ha='center')
+            ax2.set_xticklabels([display_model_name(m) for m in fidelity_labels], rotation=0, ha='center')
             
             for bar, value in zip(bars2, fidelity_values_ordered):
                 height = bar.get_height()

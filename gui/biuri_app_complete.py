@@ -3886,6 +3886,9 @@ Asegúrese de que:
         )
 
     def _generate_global_cf_from_panel(self, options):
+        if self._as_explanations_available():
+            self._run_as_global_rules(dict(options or {}))
+            return
         self.content_tabs.setCurrentWidget(self.counterfactual_tab)
         self._launch_cf_worker(
             CounterfactualWorker.STAGE_GLOBAL,
@@ -3923,6 +3926,9 @@ Asegúrese de que:
     def _build_cf_tree_from_panel(self, options):
         """«Construir árvore CF»: reutiliza os CFs locais já gerados para o MESMO pedido; senão gera-os e constrói a árvore num só passo."""
         options = dict(options or {})
+        if self._as_explanations_available():
+            self._show_as_counterfactual_tree(options)
+            return
         self.content_tabs.setCurrentWidget(self.counterfactual_tab)
         if self._local_cf_matches_request(options):
             self._launch_cf_worker(CounterfactualWorker.STAGE_TREE, cf_result=self.cf_interactive_result, options=options)
@@ -3948,6 +3954,9 @@ Asegúrese de que:
         return label
 
     def _visualize_cf_tree(self, result):
+        if (result or {}).get("tree_paths"):                          # modos AS-TREPAN: a própria árvore, com os dois caminhos
+            self._visualize_as_paths(result)
+            return
         # A cópia mantida pela janela é a fonte canónica: contém o estimador
         # sklearn ajustado mesmo que o painel tenha sido redesenhado entretanto.
         result = self.cf_tree_result or result or {}

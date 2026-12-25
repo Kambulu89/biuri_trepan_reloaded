@@ -596,3 +596,36 @@ def test_app_integration_uses_details_panel_and_selected_tree_label():
     src = (ROOT / "gui" / "biuri_app_complete.py").read_text(encoding="utf-8")
     assert "TreeDetailsPanel" in src and "update_tree(" in src
     assert "InteractiveTreeWidget(" in src
+
+
+def test_legend_never_covers_the_root_and_group_titles_fit(qapp):
+    from PyQt6.QtWidgets import QGroupBox, QStyle, QStyleOptionGroupBox
+    from gui.biuri_app_complete import TreeVisualizationWidget
+    from core.trepan_original import TrepanOriginalClassifier
+    from sklearn.linear_model import LogisticRegression
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(400, 5))
+    y = (X[:, 0] > 0).astype(int) + ((X[:, 1] * X[:, 2]) > 0)
+    orc = LogisticRegression().fit(X, y)
+    for nodes in (3, 15, 31):
+        tree = TrepanOriginalClassifier(min_sample=300, max_nodes=nodes, random_state=0).fit(X, oracle=orc)
+        viz = TreeVisualizationWidget(tree_model=tree, feature_names=list("abcde"), class_names=["classe um", "classe dois", "classe três"])
+        w = viz.tree_widget
+        for size in ((520, 380), (700, 690), (1100, 600)):
+            w.resize(*size)
+            w.initial_view()
+            (lx, ly), (lw, lh) = w.legend_pos, w._legend_size()
+            sh, z = w.layout.nodes[w.model.root_id], w.zoom_factor
+            x0, x1 = (sh.cx - sh.rx) * z + w.offset_x, (sh.cx + sh.rx) * z + w.offset_x
+            y0, y1 = (sh.cy - sh.ry) * z + w.offset_y, (sh.cy + sh.ry) * z + w.offset_y
+            assert x1 <= lx or x0 >= lx + lw or y1 <= ly or y0 >= ly + lh, (nodes, size)
+        viz.resize(1200, 800)
+        viz.show()
+        qapp.processEvents()
+        for box in viz.tree_controls.findChildren(QGroupBox):
+            opt = QStyleOptionGroupBox()
+            box.initStyleOption(opt)
+            label = box.style().subControlRect(QStyle.ComplexControl.CC_GroupBox, opt, QStyle.SubControl.SC_GroupBoxLabel, box)
+            first = min(c.geometry().top() for c in box.children() if hasattr(c, "geometry") and hasattr(c, "isVisible") and c.isVisible())
+            assert label.top() >= 0 and label.height() >= box.fontMetrics().height() and label.bottom() <= first, box.title()
+        viz.close()
