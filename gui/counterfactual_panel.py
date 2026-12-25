@@ -827,7 +827,10 @@ class CounterfactualPanel(QWidget):
             self.model_combo.setCurrentIndex(index)
         self.desired_combo.clear()
         self._multiclass = len(class_labels) > 2
-        if self._multiclass:
+        if plausible_only:
+            self._multiclass = False                                  # este método aceita «qualquer outra classe»
+            self.desired_combo.addItem("Qualquer outra classe", None)
+        elif self._multiclass:
             # Multiclasse: nunca se assume "classe oposta". O serviço devolve INVALID_TARGET com as opções válidas.
             self.desired_combo.addItem("Escolha a classe alvo (obrigatório)", None)
         else:

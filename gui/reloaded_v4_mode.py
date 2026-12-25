@@ -73,6 +73,8 @@ def v4_summary_text(outcome) -> str:
             lines += [f"  Cobertura pretendida do rótulo real: {_pct(t['target'])}; observada no teste: {_pct(t['coverage'])} em {t['n']} casos (só descritivo).",
                       f"  Classes por conjunto: {t['mean_size']:.2f} em média; {_pct(t['singletons'])} dos casos com uma só classe.",
                       f"  Calibração: {r['calibration_rows']} linhas do treino que a unidade de calibração não viu."]
+            if t["mean_size"] >= len(outcome.class_names):
+                lines.append("  Sem utilidade nesta execução: todos os conjuntos têm todas as classes (a calibração não permite excluir nenhuma a 90%).")
             lines += [f"    folha {g['leaf']}: {g['rows']} casos de treino, {g['mean_size']:.2f} classes em média" for g in r["by_leaf"]]
         else:
             lines.append(f"  Não disponível: {_why(r)}.")
@@ -126,7 +128,7 @@ def explainable_trees(outcome) -> Dict[str, Any]:
 def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
     """7b: gera com o núcleo e devolve a estrutura que o painel já sabe mostrar."""
     from core.v4.natural_explanations import class_label
-    from core.v4.owl_counterfactuals import METHOD, METHOD_LABEL, blocks_from_encoding, owl_counterfactuals
+    from core.v4.owl_counterfactuals import METHOD, METHOD_LABEL, blocks_from_encoding, missing_indicators, owl_counterfactuals
     ctx, names, classes = outcome.context, list(outcome.feature_names), list(outcome.class_names)
     trees = explainable_trees(outcome)
     target = options.get("target_model")
@@ -142,7 +144,8 @@ def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any
     extra = [j for j, n in enumerate(names) if n in asked or source.get(n) in asked]
     r = owl_counterfactuals(trees[target], ctx.X_train, outcome.dataset_X[index], feature_names=names,
                             semantics=ctx.semantics if options.get("validate_ontology", True) else None, extra_immutable=extra,
-                            desired=options.get("desired_class"), blocks=blocks_from_encoding(outcome.encoding, names), oracle=ctx.oracle,
+                            desired=options.get("desired_class"), blocks=blocks_from_encoding(outcome.encoding, names),
+                            missing=missing_indicators(outcome.encoding, names), oracle=ctx.oracle,
                             max_results=int(options.get("total_cfs") or 5))
     a, factual = r["audit"], class_label(r["prediction"], classes)
     used = bool(a["owl_axioms_applied"] or a["owl_immutable"])
@@ -160,6 +163,8 @@ def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any
         best = cands[0]
         text.append(f"Passaria a {best['prediction']} com: " + "; ".join(f"{q['feature']} de {q['original']:.4g} para {q['counterfactual']:.4g}" for q in best["changes"]) + ".")
         text.append(f"O Oracle concorda com a nova classe em {agree} de {len(cands)} candidatos.")
+    else:
+        text.append("Não encontrei nenhuma alteração plausível que mude a classe e respeite as restrições.")
     text.append("OWL: " + (f"{a['owl_axioms_applied']} restrições afirmadas aplicadas; " if ctx.semantics.source == "owl" else f"não usada ({ctx.semantics.reason or 'desligada'}); ")
                 + f"imutáveis: {', '.join(a['immutable']) or 'nenhum'}.")
     text.append("Descreve o comportamento da árvore; não é uma relação causal.")

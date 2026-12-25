@@ -27,6 +27,13 @@ def blocks_from_encoding(encoding: Optional[Dict[str, Any]], feature_names: Sequ
     return [b for b in by.values() if len(b) > 1]
 
 
+def missing_indicators(encoding: Optional[Dict[str, Any]], feature_names: Sequence[str]) -> List[int]:
+    """Colunas EC11 que só dizem se o valor está ausente: o estado delas nunca muda num contrafactual."""
+    column = {str(n): j for j, n in enumerate(feature_names)}
+    return [column[str(n)] for n, o in zip((encoding or {}).get("encoded_feature_names") or [], (encoding or {}).get("origins") or [])
+            if o.get("role") == "missing_indicator" and str(n) in column]
+
+
 def _density_limit(X: np.ndarray) -> float:
     """Quantil global das distâncias ao vizinho mais próximo (variáveis em desvios-padrão)."""
     from sklearn.neighbors import NearestNeighbors
@@ -36,7 +43,8 @@ def _density_limit(X: np.ndarray) -> float:
 
 
 def owl_counterfactuals(tree, X_train, x, *, feature_names: Sequence[str], semantics=None, extra_immutable: Sequence[int] = (), desired=None,
-                        blocks: Optional[Sequence[Sequence[int]]] = None, oracle=None, max_results: int = 5) -> Dict[str, Any]:
+                        blocks: Optional[Sequence[Sequence[int]]] = None, missing: Sequence[int] = (), oracle=None,
+                        max_results: int = 5) -> Dict[str, Any]:
     """Candidatos aceites pelo contrato, com as alterações por variável. ``semantics`` = ``None`` ou sem OWL: só os imutáveis pedidos."""
     X, x = np.asarray(X_train, dtype=float), np.asarray(x, dtype=float).ravel()
     names = [str(n) for n in feature_names]
@@ -50,7 +58,7 @@ def owl_counterfactuals(tree, X_train, x, *, feature_names: Sequence[str], seman
         return out
 
     found, audit = generate_instance_boundary_counterfactuals(tree, X, x, desired=desired, immutable=sorted({*owl_immutable, *map(int, extra_immutable)}),
-                                                              blocks=blocks, row_validator=valid, max_results=max(4 * int(max_results), 1))
+                                                              blocks=blocks, state_columns=missing, row_validator=valid, max_results=max(4 * int(max_results), 1))
     limit = _density_limit(X)
     accepted, rejected = [], []
     for c in found:
@@ -68,4 +76,4 @@ def owl_counterfactuals(tree, X_train, x, *, feature_names: Sequence[str], seman
     return {"method": METHOD, "prediction": audit["source_class"], "candidates": accepted[: int(max_results)], "rejected": rejected, "audit": audit}
 
 
-__all__ = ["owl_counterfactuals", "blocks_from_encoding", "METHOD", "METHOD_LABEL"]
+__all__ = ["owl_counterfactuals", "blocks_from_encoding", "missing_indicators", "METHOD", "METHOD_LABEL"]

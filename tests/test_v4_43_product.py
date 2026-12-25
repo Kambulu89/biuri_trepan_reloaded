@@ -312,6 +312,27 @@ def test_encoded_attributes_change_as_a_block_with_observed_values():
     assert seen > 0
 
 
+def test_counterfactuals_never_change_whether_a_value_is_missing():
+    """Defeito visto no fluxo real com dados mistos: sugeria «idade ausente». O estado de ausência fica o da instância."""
+    from core.v4.owl_counterfactuals import missing_indicators
+    rng = np.random.default_rng(5)
+    n = 300
+    miss = rng.random(n) < 0.3
+    X = np.column_stack([np.where(miss, 0.0, rng.normal(50, 10, n)), miss.astype(float), rng.normal(size=n), rng.normal(size=n)])
+    y = (miss | (X[:, 2] > 0.7)).astype(int)                                           # a ausência é o caminho mais curto para a outra classe
+    names = ["idade", "idade__missing", "a", "b"]
+    enc = {"encoded_feature_names": names, "origins": [{"source_column": "idade", "role": "value"}, {"source_column": "idade", "role": "missing_indicator"},
+                                                       {"source_column": "a", "role": "value"}, {"source_column": "b", "role": "value"}]}
+    miss_cols = missing_indicators(enc, names)
+    assert miss_cols == [1]
+    tree, _ = grow(X, y, max_features_per_node=4)
+    kw = dict(feature_names=names, blocks=blocks_from_encoding(enc, names))
+    changed = lambda i, **k: [q for q in owl_counterfactuals(tree, X, X[i], **kw, **k)["candidates"] if q["x"][1] != X[i, 1]]
+    assert sum(len(changed(i)) for i in range(40)) > 0                                 # sem a regra, acontece
+    got = [q for i in range(40) for q in owl_counterfactuals(tree, X, X[i], **kw, missing=miss_cols)["candidates"]]
+    assert got and not any(changed(i, missing=miss_cols) for i in range(40))
+
+
 OWL = """<?xml version="1.0"?>
 <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
  xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#" xml:base="http://example.org/t43" xmlns="http://example.org/t43#">

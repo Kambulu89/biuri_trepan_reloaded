@@ -19,6 +19,9 @@ _ABBREV = {
 _TOKEN_SPLIT = re.compile(r"[_\s\-\.]+|(?<=[a-z0-9])(?=[A-Z])")
 
 
+_OBLIQUE_TERM = re.compile(r"[\d.]+(?:e[+-]?\d+)?\*z\((.*?)\)(?=\s[+-]\s|$)")
+
+
 def _tokens(name: str) -> List[str]:
     return [t for t in _TOKEN_SPLIT.split(name) if t]
 
@@ -39,6 +42,11 @@ def is_ontology_feature(name: str) -> bool:
 def make_display_feature_name(name: str, max_len: int = 14) -> str:
     """Nome compacto para o desenho. O nome completo permanece em tooltip/painel/export."""
     full = str(name)
+    summed = _OBLIQUE_TERM.findall(full)
+    if summed:                                                # corte oblíquo (v4): só as variáveis da soma; os pesos ficam no tooltip e nos detalhes
+        each = max(3, (max_len - 2 - (len(summed) - 1)) // len(summed))
+        return "Σ " + "·".join(n if len(n) <= each else "".join(t.capitalize()[: max(1, each // len(_tokens(n)))] for t in _tokens(n))[:each]
+                                for n in summed)
     onto = is_ontology_feature(full)
     core = full[5:] if onto else full
     prefix = "onto:" if onto else ""

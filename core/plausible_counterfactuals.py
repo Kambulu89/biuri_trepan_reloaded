@@ -120,6 +120,7 @@ def generate_instance_boundary_counterfactuals(
     desired=None,
     immutable: Sequence[int] = (),
     blocks: Optional[Sequence[Sequence[int]]] = None,
+    state_columns: Sequence[int] = (),
     row_validator: Optional[Callable[[np.ndarray], np.ndarray]] = None,
     max_results: int = 5,
     max_neighbors: int = 64,
@@ -127,7 +128,9 @@ def generate_instance_boundary_counterfactuals(
 ) -> Tuple[List[dict], dict]:
     """O mesmo método (vizinho de outra classe + procura da fronteira) para UMA instância, com restrições.
 
-    ``blocks``: colunas do mesmo atributo (p. ex. codificação binária), que mudam sempre juntas. ``row_validator(linhas)`` devolve uma máscara.
+    ``blocks``: colunas do mesmo atributo (p. ex. codificação binária), que mudam sempre juntas. ``state_columns``: colunas de
+    estado (p. ex. indicador de valor ausente); onde o vizinho tem outro estado, o atributo inteiro fica como na instância, porque «passar a ausente»
+    não é uma alteração do caso. ``row_validator(linhas)`` devolve uma máscara.
     Parte de linhas de treino com a classe pretendida, repõe os imutáveis, desfaz as alterações desnecessárias e aproxima-se da fronteira nas
     variáveis contínuas; as discretas e as inteiras ficam em valores observados ou inteiros. Só usa dados de treino.
     """
@@ -154,6 +157,9 @@ def generate_instance_boundary_counterfactuals(
     idx = idx[np.argsort(np.linalg.norm((X[idx] - x) / scale, axis=1), kind="stable")][: int(max_neighbors)]
     C = X[idx].copy()
     C[:, frozen] = x[frozen]
+    for s in map(int, state_columns):
+        b = next(b for b in units if s in b)
+        C[np.ix_(C[:, s] != x[s], b)] = x[b]
     audit["neighbors"] = int(len(C))
     changes = lambda R: wanted(model.predict(R))
     valid = (lambda R: np.ones(len(R), dtype=bool)) if row_validator is None else (lambda R: np.asarray(row_validator(R), dtype=bool))

@@ -96,6 +96,10 @@ def test_v4_without_ontology_end_to_end(window, files, fast):  # noqa: F811
     assert set(cmp["precision"]) == {"mlp", "trepan_original", "c45_j48", "reloaded_v4"} and "mlp" not in cmp["fidelity"]
     assert cmp["precision"]["reloaded_v4"]["accuracy"] == out.metrics()["base_v4"]["accuracy"]
     assert window.btn_natural_explanations.isEnabled() and window.btn_generate_counterfactuals.isEnabled()
+    shown = window.metrics_widget.metrics_visualizer.models_data                                            # o gráfico «Comparar Modelos» usa estes valores
+    assert set(shown) == {"MLP Original", "Trepan-Original", "C4.5-Nativo", "Trepan-Reloaded (v4)"}
+    assert shown["Trepan-Reloaded (v4)"]["accuracy"] == pytest.approx(100 * out.metrics()["base_v4"]["accuracy"])
+    assert shown["Trepan-Reloaded (v4)"]["fidelity"] == pytest.approx(100 * out.metrics()["base_v4"]["fidelity"])
     window.visualize_tree()
     labels = [lbl for lbl, _ in window.tree_widget.tree_options]
     assert labels == ["Trepan-Original", "Trepan-Reloaded (v4)", "C4.5"]
@@ -144,6 +148,7 @@ def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, 
     panel.model_combo.setCurrentIndex(panel.model_combo.findText("Trepan-Reloaded (v4)"))
     results = []
     monkeypatch.setattr(panel, "display_result", lambda r, _f=panel.display_result: (results.append(r), _f(r)))
+    assert panel.desired_combo.itemText(0) == "Qualquer outra classe"
     panel.immutable_edit.setText("v2")
     for i in range(12):
         panel.instance_spin.setValue(i)
@@ -184,6 +189,12 @@ def test_v343_mode_gets_the_explanations_and_the_same_result(window, files, monk
     r = M.counterfactual_payload(out, {"target_model": "AS-TREPAN", "instance_index": 0, "total_cfs": 3})
     assert r["audit"]["owl_immutable"] == ["v1"]
     assert window.btn_natural_explanations.isEnabled() and window.btn_generate_explanation.toolTip() == tr("action.disabled.as_trepan")
+
+
+def test_oblique_nodes_show_the_variables_of_the_sum():
+    from gui.tree_viz.labels import make_display_feature_name as short
+    assert short("0.63*z(alcohol) + 0.51*z(color_intensity) - 1*z(proline)") == "Σ Alc·CI·Pro"
+    assert short("2.2e-05*z(mean radius) + 1*z(worst area)") == "Σ MeRa·WoAr" and short("alcohol") == "alcohol"
 
 
 def test_v4_colours_are_not_captured_by_the_reloaded_substring(qapp):  # noqa: F811

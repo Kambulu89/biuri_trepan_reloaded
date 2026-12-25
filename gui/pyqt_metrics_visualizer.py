@@ -19,7 +19,7 @@ def _pct(value):
 
 def display_model_name(name):
     """Rótulo mostrado ao utilizador (apenas visual): «C4.5-Nativo» aparece como «C4.5». As chaves internas dos dados não mudam."""
-    return str(name).replace('C4.5-Nativo', 'C4.5')
+    return str(name).replace('C4.5-Nativo', 'C4.5').replace(' (v4)', '\n(v4)')
 
 
 class MetricsVisualizer(QWidget):
