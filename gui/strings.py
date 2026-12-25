@@ -201,7 +201,7 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "mode.as_trepan.tip": "AS-TREPAN v3.4.2 (experimental): o MESMO código da campanha DEV v3.4.2 (core/as_trepan.py). Split único -> MLP congelado (Oracle) -> "
                               "tuning estrutural (CV 5×3, só Original) -> Original, O_soft+LL e AS-TREPAN (P3 z≥2 + porta D1 K=5 contra O_soft+LL) -> "
                               "avaliação. Exige ontologia OWL; dados mistos/categóricos/ausentes são codificados por dicionário (EC11). Resultados observed_only (uma seed).",
-        "mode.v4.tip": "Trepan-Reloaded (v4): a base decidida na Fase 4.2 (consultas GMM + cortes oblíquos + folhas lineares v2) ao lado de MLP, C4.5 e "
+        "mode.v4.tip": "Base v4: a decidida na Fase 4.2 (consultas GMM + cortes oblíquos + folhas lineares v2) ao lado de MLP, C4.5 e "
                        "TREPAN Original, com o mesmo Oracle congelado. O nome é um rótulo: a base não usa a ontologia. A parte ontológica mede-se com a opção "
                        "«Cortes com OWL». Resultados observed_only (uma seed).",
         "v4.owl_oblique.label": "Cortes com OWL (3b)",
@@ -226,7 +226,7 @@ _CATALOG: Dict[str, Dict[str, str]] = {
                       "arquiteturas escolhida por CV interna (balanced accuracy, só treino). No modo interativo o MLP é o do Optuna.",
         "oracle.interactive_tip": "O modo INTERACTIVE / EXPLORATORY treina o MLP com Optuna (seletor não aplicável).",
         "enrichment.label": "Enriquecimento semântico (OWL)",
-        "enrichment.tip": "Desligado = comportamento anterior. Exige ontologia aceite. No modo Trepan-Reloaded (v4) é só um diagnóstico e o Oracle não muda. "
+        "enrichment.tip": "Desligado = comportamento anterior. Exige ontologia aceite. No modo v4 é só um diagnóstico e o Oracle não muda. "
                           "No modo SCIENTIFIC / BENCHMARK é a opção --semantic-enrichment da CLI. "
                           "Avalia features OWL só no treino. Se a evidência for forte, o Oracle passa a ser o MLP+OWL para TODAS as árvores: a Fidelity "
                           "fica medida contra esse Oracle e não se compara com a de execuções sem esta opção.",
