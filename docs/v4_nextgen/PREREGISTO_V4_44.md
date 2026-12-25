@@ -1,7 +1,7 @@
 # Pré-registo 4.4 — confirmação em 12 datasets da UCI (RASCUNHO)
 
 Estado: **RASCUNHO, não aprovado e não congelado.** Nenhum dataset confirmatório foi aberto e nada correu. As dimensões abaixo são de memória (Doc. 8) e só se confirmam na inspeção, que não treina
-modelos. Falta a tua decisão nos pontos D44 (§9). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
+modelos. Falta a tua decisão nos pontos D44-a, c, d, e (§9). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
 
 ## 1. O que se afirma e o que não se afirma
 | Nível | Afirmação | Natureza |
@@ -24,11 +24,11 @@ Regra do Doc. 8: um inelegível é substituído pela primeira reserva elegível,
 | 1 | `car_evaluation` | 19 | 1728 / 6 / 4 | a classe vem de um modelo de decisão conhecido: a ontologia pode espelhar o gerador (risco para S, não para P1 e P2) |
 | 2 | `banknote_authentication` | 267 | 1372 / 4 / 2 | duplicados; estrutura semântica fraca |
 | 3 | `spambase` | 94 | 4601 / 57 / 2 | duplicados |
-| 4 | `statlog_vehicle_silhouettes` | 149 | 846 / 18 / 4 | **confirmação tua (§2.1)** |
+| 4 | `statlog_vehicle_silhouettes` | 149 | 846 / 18 / 4 | exposição: esclarecida (§2.1) |
 | 5 | `online_shoppers_purchasing_intention` | 468 | 12 330 / 17 / 2 | desequilíbrio; teto de linhas |
 | 6 | `dry_bean` | 602 | 13 611 / 16 / 7 | teto de linhas |
 | 7 | `steel_plates_faults` | 198 | 1941 / 27 / 7 | o alvo vem em 7 colunas 0/1; o loader precisa de uma coluna única |
-| 8 | `mushroom` | 73 | 8124 / 22 / 2 | **risco EC6 (§2.1)**; confirmação tua |
+| 8 | `mushroom` | 73 | 8124 / 22 / 2 | **risco EC6 (§2.1)**; exposição: esclarecida |
 | 9 | `bank_marketing` | 222 | 45 211 / 16 / 2 (`bank-full`) | remover `duration` (EC5); teto de linhas |
 | 10 | `rice_cammeo_osmancik` | 545 | 3810 / 7 / 2 | — |
 | 11 | `phishing_websites` (R1) | 327 | 11 055 / 30 / 2 | muitos duplicados previsíveis; teto de linhas |
@@ -39,7 +39,7 @@ Reservas seguintes, pela ordem já fixada: `image_segmentation` (UCI 50), `page_
 ### 2.1 Riscos encontrados ao preparar este rascunho
 1. **`mushroom` pode falhar EC6.** De memória, `stalk-root` tem 2480 faltas em 8124 (30,5 %) e o limite é 30 %. Se a inspeção confirmar, sai e entra a primeira reserva elegível. O limite não se ajusta.
 2. **Ficheiros de *vehicle*, *mushroom* e *heart* existiram num ambiente anterior.** `experiments/ontology_enrichment_study/RELATORIO.md` diz que se perderam e «não os usei». No repositório não há resultados deles. O Doc. 8
-   não registou esta menção. Preciso que confirmes que nunca viste resultados do BIURI nesses datasets; se viste, falham EC1.
+   não registou esta menção. **Declaração do utilizador (2026-12-25): nunca viu resultados do BIURI nesses três datasets.** Com a pesquisa no repositório, que também não encontrou nenhum, não falham EC1.
 3. **`page_blocks_classification` pode falhar EC3:** de memória, a classe menor tem 28 linhas e o mínimo é 30.
 4. **`image_segmentation`** tem regiões tiradas de 7 imagens (EC4, dependência de grupo). Decide-se pela documentação, antes de qualquer modelo.
 
@@ -116,7 +116,7 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 
 ## 9. Decisões que preciso de ti
 - **D44-a.** Lista da §2, com Occupancy e German Credit substituídos por `phishing_websites` e `magic_gamma_telescope`.
-- **D44-b.** Declaração sobre *vehicle*, *mushroom* e *heart* (§2.1).
+- **D44-b.** RESPONDIDA em 2026-12-25: nunca viu resultados em *vehicle*, *mushroom* ou *heart* (§2.1).
 - **D44-c.** Ordem P1 → P2. Recomendo-a: em vez de tudo ou nada, a afirmação mais forte fica protegida se a accuracy contra o C4.5 falhar.
 - **D44-d.** Quem escreve as ontologias. P1 e P2 não precisam delas. Se demorarem, recomendo correr P1 e P2 primeiro e **manter os resultados fechados** até as ontologias estarem congeladas.
 - **D44-e.** 10 sementes e teto de 5000 linhas. O piloto pode mostrar que é caro demais; a redução decide-se antes de congelar.
