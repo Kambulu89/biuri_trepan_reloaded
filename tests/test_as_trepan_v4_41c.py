@@ -195,13 +195,16 @@ def test_consumers_accept_oblique_trees(data):
     assert "z(" in t.export_text()
 
 
-def test_counterfactual_rules_refuse_oblique_trees_explicitly(data):
+def test_counterfactual_rules_support_oblique_trees(data):
     from counterfactuals.global_rules import extract_global_rules
     X, orc = data
     names = list("abcdef")
     assert extract_global_rules(fit(AS4Options(), X, orc), names)
-    with pytest.raises(NotImplementedError, match="oblíquos"):
-        extract_global_rules(fit(AS4Options(oblique="owl"), X, orc, V4Semantics(GROUPS)), names)
+    tree = fit(AS4Options(oblique="owl"), X, orc, V4Semantics(GROUPS))
+    rules = extract_global_rules(tree, names)
+    assert any(c.kind == "oblique" for r in rules for c in r.conditions)
+    for row, p in zip(X, tree.predict(X)):
+        assert [r.predicted_class for r in rules if all(c.matches(row) for c in r.conditions)] == [p]
 
 
 def test_gui_model_shows_the_linear_combination(data):

@@ -346,6 +346,12 @@ def satisfy_condition(ctx: SearchContext, vec: np.ndarray, cond) -> int:
 
     m-of-n é tratado como m-of-n: só são alterados os literais mais baratos necessários (nunca um único limiar)."""
     changes = 0
+    if cond.kind == "oblique":
+        spans = np.array([s.high - s.low if np.isfinite(s.high - s.low) and s.high > s.low else 1.0 for s in ctx.schema.specs])
+        moved = cond.crossed(vec, spans)
+        changes = int(np.any(moved != vec))
+        vec[:] = moved
+        return changes
     if cond.kind != "m_of_n":
         if not _literal_ok(vec, int(cond.feature_index), cond.operator, float(cond.threshold)):
             _set_literal(ctx, vec, int(cond.feature_index), cond.operator, float(cond.threshold), True)

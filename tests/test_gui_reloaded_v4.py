@@ -143,8 +143,8 @@ def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, 
 
     # 7b: botão real → painel
     panel = window.counterfactual_tab
-    assert [panel.method_combo.itemData(i) for i in range(panel.method_combo.count())] == ["PLAUSIBLE-OWL"]
-    assert not panel.tree_button.isEnabled() and not panel.global_button.isEnabled() and not panel.immutable_edit.isHidden()
+    assert [panel.method_combo.itemData(i) for i in range(panel.method_combo.count())] == ["TREE-PATH", "PLAUSIBLE-OWL"]
+    assert panel.tree_button.isEnabled() and panel.global_button.isEnabled() and not panel.transfer_button.isEnabled() and not panel.immutable_edit.isHidden()
     panel.model_combo.setCurrentIndex(panel.model_combo.findText("Trepan-Reloaded (v4)"))
     results = []
     monkeypatch.setattr(panel, "display_result", lambda r, _f=panel.display_result: (results.append(r), _f(r)))
@@ -157,11 +157,34 @@ def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, 
     for r in results:
         assert set(r["audit"]["immutable"]) == {"v1", "v2"}                             # v1 pela OWL, v2 pelo utilizador
         assert not {q["feature"] for c in r["candidates"] for q in c["changes"]} & {"v1", "v2"}
+        assert len(r["tree_paths"]) == len(r["candidates"]) and all(c["rule"].startswith("SE ") for c in r["candidates"])
+
+    # regras globais e caminhos sobre a mesma árvore, nunca sobre um substituto
+    tree = out.models["base_v4"]
+    panel.global_button.click()
+    g = results[-1]
+    assert g["result_type"] == "global_rules" and g["_runtime_tree_model"] is tree and g["counterfactual_rules"]
+    assert not {q["feature"] for c in g["counterfactual_rules"] for q in c["example"]["changes"]} & {"v1", "v2"}
+    assert panel.candidates_table.rowCount() == len(g["counterfactual_rules"]) and panel.visualize_tree_button.isEnabled()
+    panel.candidates_table.selectRow(len(g["counterfactual_rules"]) - 1)
+    panel.visualize_tree_button.click()
+    view = window.tree_widget.tree_widget
+    assert view.tree_model is tree and view.model.root_id in view.factual_ids & view.counterfactual_ids
+    assert g["tree_paths"][-1]["counterfactual_leaf"] in view.counterfactual_ids
+    i = next(i for i, r in enumerate(results[:12]) if r["candidates"])
+    panel.instance_spin.setValue(i)
+    panel.tree_button.click()
+    assert window.tree_widget.tree_widget.tree_model is tree
+    del results[12:]
     warned = []
     monkeypatch.setattr(M.QMessageBox, "warning", staticmethod(lambda *a, **k: warned.append(a[2])))
     panel.immutable_edit.setText("nao_existe")
     panel.generate_button.click()
     assert warned and "nao_existe" in warned[0] and len(results) == 12
+    before = window.tree_widget
+    panel.tree_button.click()                                                           # um pedido inválido nunca mostra o caminho anterior
+    panel.global_button.click()
+    assert len(warned) == 3 and len(results) == 12 and window.tree_widget is before
 
     # voltar a carregar dados descarta tudo e o painel regressa ao modo normal
     window.load_data_from_file(files[0])

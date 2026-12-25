@@ -946,6 +946,8 @@ class CounterfactualEngine:
             return abs(target - value) / max(spans[feature], EPS)
 
         def satisfy_condition(vector, condition):
+            if condition.kind == 'oblique':
+                return condition.crossed(vector, spans)
             if condition.kind != 'm_of_n':
                 return set_literal(vector, condition.feature_index, condition.operator, condition.threshold, True)
             literals = list(condition.literals)

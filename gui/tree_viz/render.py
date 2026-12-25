@@ -29,6 +29,8 @@ LEFT_EDGE = QColor(51, 130, 190)      # ramo ≤ / não (mantém o esquema origi
 RIGHT_EDGE = QColor(204, 102, 51)     # ramo > / sim (mantém o esquema original laranja)
 CHILD_EDGE = QColor(110, 110, 110)
 ACCENT = QColor("#D81B60")
+FACTUAL = QColor("#1B5E20")            # caminho da instância
+COUNTERFACTUAL = QColor("#D81B60")     # caminho do contrafactual (tracejado)
 TEXT = QColor("#111111")
 
 
@@ -60,6 +62,8 @@ class RenderOptions:
     selected_edge: Optional[Tuple[int, int]] = None
     path_ids: Set[int] = field(default_factory=set)
     hover_id: Optional[int] = None
+    factual_ids: Set[int] = field(default_factory=set)            # comparação de dois caminhos (contrafactuais)
+    counterfactual_ids: Set[int] = field(default_factory=set)
 
 
 def _edge_color(branch: str) -> QColor:
@@ -84,6 +88,10 @@ def draw_scene(painter: QPainter, model: TreeVisualizationModel, layout: Layout,
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         painter.setPen(pen)
         painter.drawLine(QPointF(*e.p0), QPointF(*e.p1))
+        for ids, colour, style in ((opts.factual_ids, FACTUAL, Qt.PenStyle.SolidLine), (opts.counterfactual_ids, COUNTERFACTUAL, Qt.PenStyle.DashLine)):
+            if e.parent_id in ids and e.child_id in ids:
+                painter.setPen(QPen(colour, 4.0, style))
+                painter.drawLine(QPointF(*e.p0), QPointF(*e.p1))
     # 2) labels das arestas (junto à aresta, fora dos nós)
     painter.setFont(_font(p.label_font_px))
     for e in layout.edges:
@@ -115,6 +123,14 @@ def draw_scene(painter: QPainter, model: TreeVisualizationModel, layout: Layout,
             width += 1.0
         painter.setPen(QPen(border, width))
         painter.drawEllipse(QRectF(sh.cx - sh.rx, sh.cy - sh.ry, 2 * sh.rx, 2 * sh.ry))
+        for ids, colour, style, grow in ((opts.factual_ids, FACTUAL, Qt.PenStyle.SolidLine, 3.0),
+                                         (opts.counterfactual_ids, COUNTERFACTUAL, Qt.PenStyle.DashLine, 6.0)):
+            if nid in ids:
+                keep = painter.brush()
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.setPen(QPen(colour, 2.6, style))
+                painter.drawEllipse(QRectF(sh.cx - sh.rx - grow, sh.cy - sh.ry - grow, 2 * (sh.rx + grow), 2 * (sh.ry + grow)))
+                painter.setBrush(keep)
         if not n.is_leaf:  # marcador subtil: anel interno distingue interno de folha, mantendo o círculo
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(QColor(47, 59, 82, 70), 1.0))
@@ -147,7 +163,7 @@ def draw_scene(painter: QPainter, model: TreeVisualizationModel, layout: Layout,
             painter.drawText(r, Qt.AlignmentFlag.AlignCenter, tr("collapsed_more", n=sh.collapsed_hidden))
 
 
-def legend_items(model: TreeVisualizationModel, colors) -> list:
+def legend_items(model: TreeVisualizationModel, colors, paths: bool = False) -> list:
     classes = [c for c in model.class_labels() if any(n.is_leaf and str(n.class_prediction) == c for n in model.nodes.values())]
     items = [("internal", tr("legend_internal"), None)]
     items += [("leaf", f"{tr('legend_leaf')} {c}", colors.get(c, ("#BBBBBB", "#111111"))[0]) for c in classes]
@@ -157,15 +173,20 @@ def legend_items(model: TreeVisualizationModel, colors) -> list:
         items.append(("badge", tr("legend_semantic"), None))
     if any(n.is_ontology_feature for n in model.nodes.values()):
         items.append(("text", tr("legend_onto"), None))
+    if paths:
+        items += [("path", tr("legend_factual"), FACTUAL), ("path", tr("legend_counterfactual"), COUNTERFACTUAL)]
     return items
 
 
-def draw_legend(painter: QPainter, model: TreeVisualizationModel, colors, x: float, y: float, px: float = 12.0) -> QSizeF:
-    items = legend_items(model, colors)
+def legend_size(model: TreeVisualizationModel, colors, px: float = 12.0, paths: bool = False) -> QSizeF:
+    items, fm = legend_items(model, colors, paths), QFontMetricsF(_font(px))
+    return QSizeF(max(fm.horizontalAdvance(t) for _, t, _ in items) + px * 2.6, len(items) * px * 1.55 + px * 0.6)
+
+
+def draw_legend(painter: QPainter, model: TreeVisualizationModel, colors, x: float, y: float, px: float = 12.0, paths: bool = False) -> QSizeF:
+    items, size = legend_items(model, colors, paths), legend_size(model, colors, px, paths)
     painter.setFont(_font(px))
-    fm = QFontMetricsF(_font(px))
-    w = max(fm.horizontalAdvance(t) for _, t, _ in items) + px * 2.6
-    h = len(items) * px * 1.55 + px * 0.6
+    w, h = size.width(), size.height()
     painter.setPen(QPen(QColor(200, 200, 200), 0.8))
     painter.setBrush(QColor(255, 255, 255, 225))
     painter.drawRoundedRect(QRectF(x, y, w, h), 4, 4)
@@ -179,6 +200,9 @@ def draw_legend(painter: QPainter, model: TreeVisualizationModel, colors, x: flo
         elif kind == "leaf":
             painter.setBrush(QColor(fill)); painter.setPen(QPen(QColor(fill).darker(165), 1.4))
             painter.drawEllipse(QPointF(cx, cy), r, r)
+        elif kind == "path":
+            painter.setPen(QPen(fill, 3.0, Qt.PenStyle.SolidLine if fill == FACTUAL else Qt.PenStyle.DashLine))
+            painter.drawLine(QPointF(x + px * 0.25, cy), QPointF(x + px * 1.65, cy))
         elif kind == "badge":
             painter.setBrush(QColor("#FFC107")); painter.setPen(QPen(QColor("#7A4B00"), 1))
             painter.drawEllipse(QPointF(cx, cy), r, r)
