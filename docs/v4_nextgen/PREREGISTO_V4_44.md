@@ -1,7 +1,7 @@
 # Pré-registo 4.4 — confirmação em 12 datasets da UCI (RASCUNHO)
 
-Estado: **RASCUNHO, não aprovado e não congelado.** Nenhum dataset confirmatório foi aberto e nada correu. As dimensões abaixo são de memória (Doc. 8) e só se confirmam na inspeção, que não treina
-modelos. Falta a tua decisão nos pontos D44-a, c, d, e (§9). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
+Estado: **RASCUNHO, não congelado.** Nenhum dataset confirmatório foi aberto e nada correu. As dimensões abaixo são de memória (Doc. 8) e só se confirmam na inspeção, que não treina
+modelos. As decisões D44-a a D44-e estão tomadas (§9); faltam inspeção, ontologias, executor, piloto de custo e congelamento (§8). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
 
 ## 1. O que se afirma e o que não se afirma
 | Nível | Afirmação | Natureza |
@@ -114,7 +114,7 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 4. Piloto de **custo** em dados sintéticos com a forma dos maiores datasets (semente 9001, só tempo e RAM). Ainda não há estimativa de horas para a v4 com 3750 linhas de treino.
 5. Congelar por hash código, datasets, ontologias e este documento. **Lançar só com a tua ordem.**
 
-## 9. Decisões que preciso de ti
+## 9. Decisões (D44-a, c, d, e aprovadas pelo utilizador em 2026-12-25, como recomendado; não autorizam o lançamento)
 - **D44-a.** Lista da §2, com Occupancy e German Credit substituídos por `phishing_websites` e `magic_gamma_telescope`.
 - **D44-b.** RESPONDIDA em 2026-12-25: nunca viu resultados em *vehicle*, *mushroom* ou *heart* (§2.1).
 - **D44-c.** Ordem P1 → P2. Recomendo-a: em vez de tudo ou nada, a afirmação mais forte fica protegida se a accuracy contra o C4.5 falhar.
