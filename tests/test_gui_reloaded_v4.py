@@ -1,0 +1,196 @@
+"""Modo «Trepan-Reloaded (v4)» na GUI (offscreen): dados ARFF e OWL reais em ficheiro, núcleo real, botões 7b e 7c."""
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+sys.path.insert(0, str(Path(__file__).parent))
+
+import core.as_trepan as AT  # noqa: E402
+import core.reloaded_v4 as R4  # noqa: E402
+from core.v4 import natural_explanations as NE  # noqa: E402
+from gui import reloaded_v4_mode as M  # noqa: E402
+from gui.strings import tr  # noqa: E402
+from test_agnosticism_contract import fast_cfg  # noqa: E402
+from test_gui_as_trepan import _set_mode, qapp, window  # noqa: E402,F401
+from test_v4_43_product import NAMES, make, write_owl  # noqa: E402
+
+LABELS = ["baixo", "medio", "alto"]
+
+
+@pytest.fixture(scope="module")
+def files(tmp_path_factory):
+    d = tmp_path_factory.mktemp("v4")
+    X, y = make(220)
+    lines = ["@relation t"] + [f"@attribute {n} numeric" for n in NAMES] + ["@attribute class {baixo,medio,alto}", "@data"]
+    lines += [",".join(f"{v:.4f}" for v in r) + f",{LABELS[c]}" for r, c in zip(X, y)]
+    (d / "dados.arff").write_text("\n".join(lines), encoding="utf-8")
+    return str(d / "dados.arff"), write_owl(d / "dados.owl")
+
+
+@pytest.fixture()
+def fast(monkeypatch):
+    """Só reduz o orçamento de tuning; todo o resto é o núcleo real."""
+    real = R4.run_reloaded_v4
+    monkeypatch.setattr(R4, "run_reloaded_v4", lambda ds, owl=None, **kw: real(ds, owl, config=fast_cfg(), **kw))
+
+
+class _Dlg:
+    def close(self):
+        pass
+
+
+def _train(w):
+    w._on_as_trepan_finished({"outcome": w._execute_as_trepan_pipeline()}, _Dlg())
+    return w.as_trepan_outcome
+
+
+def test_v4_options_are_hidden_off_and_never_leak_to_other_modes(window):  # noqa: F811
+    assert not window._selected_v4_options().needs_ontology and window._selected_v4_options() == R4.ReloadedV4Options()
+    assert window.v4_options_box.isHidden()
+    combo = window.oracle_builder_combo
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    assert not window.v4_options_box.isHidden() and window.semantic_enrichment_checkbox.isEnabled()
+    assert window._selected_oracle_builder() == R4.DEFAULT_ORACLE == "optimized_acc"
+    assert not window.v31_checkbox.isEnabled()
+    for flag, box in window.v4_checkboxes.items():
+        assert not box.isChecked() and box.toolTip() and not box.text().startswith("v4."), flag
+    combo.setCurrentIndex(combo.findData("factory"))
+    assert window._selected_oracle_builder() == "factory"
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    assert window._selected_oracle_builder() == "factory" and window.v4_options_box.isHidden()
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert window._selected_oracle_builder() == "factory"
+
+
+def test_v4_needs_an_ontology_only_for_owl_options(window, files, monkeypatch):  # noqa: F811
+    import gui.biuri_app_complete as APP
+    seen, started = [], []
+    monkeypatch.setattr(APP.QMessageBox, "warning", staticmethod(lambda *a, **k: seen.append(a[2])))
+    monkeypatch.setattr(APP, "ASTrepanWorker", lambda app: started.append(app) or (_ for _ in ()).throw(RuntimeError("lançado")))
+    window.load_data_from_file(files[0])
+    window.loaded_ontology_path = None
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    window.v4_checkboxes["owl_oblique"].setChecked(True)
+    window._launch_as_trepan_worker()
+    assert len(seen) == 1 and "ontologia" in seen[0] and not started
+    with pytest.raises(ValueError, match="ontologia"):
+        window._execute_as_trepan_pipeline()
+    window.v4_checkboxes["owl_oblique"].setChecked(False)
+    with pytest.raises(RuntimeError, match="lançado"):
+        window._launch_as_trepan_worker()
+
+
+def test_v4_without_ontology_end_to_end(window, files, fast):  # noqa: F811
+    window.load_data_from_file(files[0])
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    out = _train(window)
+    text = window.results_text.toPlainText()
+    assert out.oracle == "optimized_acc" and "observed_only" in text and "NÃO é um ganho da ontologia" in text
+    assert "MLP ≥ Trepan-Reloaded (v4)" in text and "Sem a opção 3b" in text and "conformal" not in text.lower()
+    cmp = M.comparison_results_from_v4(out)
+    assert set(cmp["precision"]) == {"mlp", "trepan_original", "c45_j48", "reloaded_v4"} and "mlp" not in cmp["fidelity"]
+    assert cmp["precision"]["reloaded_v4"]["accuracy"] == out.metrics()["base_v4"]["accuracy"]
+    assert window.btn_natural_explanations.isEnabled() and window.btn_generate_counterfactuals.isEnabled()
+    window.visualize_tree()
+    labels = [lbl for lbl, _ in window.tree_widget.tree_options]
+    assert labels == ["Trepan-Original", "Trepan-Reloaded (v4)", "C4.5"]
+    for i in range(len(labels)):
+        window.tree_widget.tree_combo.setCurrentIndex(i)
+    window.tree_widget.tree_combo.setCurrentIndex(1)
+    assert window._as_trepan_tree_to_export() == ("Trepan-Reloaded (v4)", out.models["base_v4"])
+
+
+def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, monkeypatch):  # noqa: F811
+    window.load_data_from_file(files[0])
+    window.loaded_ontology_path = files[1]
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    for box in window.v4_checkboxes.values():
+        box.setChecked(True)
+    window.semantic_enrichment_checkbox.setChecked(True)
+    window.oracle_builder_combo.setCurrentIndex(window.oracle_builder_combo.findData("factory"))     # o O2 real corre no teste anterior
+    out = _train(window)
+    assert "v4_owl" in out.models and out.context.semantics.source == "owl"
+    text = window.results_text.toPlainText()
+    for piece in ("Parte ontológica (v4 + OWL − base v4)", "perdeu fidelidade", "Hierarquia conjunta desta unidade", "Predição conformal", "AS-ancorado",
+                  "Professor híbrido", "EXPERIMENTO SEPARADO, fora da hierarquia", "Enriquecimento semântico", "o Oracle não muda"):
+        assert piece in text, piece
+    assert "Não disponível" not in text
+    table = text.split("Atribuição científica")[0]
+    assert "ancorado" not in table and "híbrido" not in table
+
+    # 7c: botão real → diálogo
+    shown = []
+    monkeypatch.setattr(M.NaturalExplanationDialog, "exec", lambda self: shown.append(self))
+    window.btn_natural_explanations.click()
+    dlg = shown[0]
+    assert dlg.tree_combo.count() == 3 and "SE " in dlg.rules_text.toPlainText()
+    dlg.tree_combo.setCurrentText("Trepan-Reloaded (v4)")
+    dlg.instance_spin.setValue(5)
+    got = dlg.instance_text.toPlainText()
+    label = out.class_names[int(out.models["base_v4"].predict(out.dataset_X[5:6])[0])]
+    assert f"prevê a classe {label}" in got and "Conjunto conformal" in got and label in got.split("Conjunto conformal")[1]
+    dlg.tree_combo.setCurrentText("Trepan-Original")
+    assert "Conjunto conformal" not in dlg.instance_text.toPlainText()                  # calibrado só para a base v4
+
+    # 7b: botão real → painel
+    panel = window.counterfactual_tab
+    assert [panel.method_combo.itemData(i) for i in range(panel.method_combo.count())] == ["PLAUSIBLE-OWL"]
+    assert not panel.tree_button.isEnabled() and not panel.global_button.isEnabled() and not panel.immutable_edit.isHidden()
+    panel.model_combo.setCurrentIndex(panel.model_combo.findText("Trepan-Reloaded (v4)"))
+    results = []
+    monkeypatch.setattr(panel, "display_result", lambda r, _f=panel.display_result: (results.append(r), _f(r)))
+    panel.immutable_edit.setText("v2")
+    for i in range(12):
+        panel.instance_spin.setValue(i)
+        panel.generate_button.click()
+    assert len(results) == 12 and sum(len(r["candidates"]) for r in results) > 0
+    for r in results:
+        assert set(r["audit"]["immutable"]) == {"v1", "v2"}                             # v1 pela OWL, v2 pelo utilizador
+        assert not {q["feature"] for c in r["candidates"] for q in c["changes"]} & {"v1", "v2"}
+    warned = []
+    monkeypatch.setattr(M.QMessageBox, "warning", staticmethod(lambda *a, **k: warned.append(a[2])))
+    panel.immutable_edit.setText("nao_existe")
+    panel.generate_button.click()
+    assert warned and "nao_existe" in warned[0] and len(results) == 12
+
+    # voltar a carregar dados descarta tudo e o painel regressa ao modo normal
+    window.load_data_from_file(files[0])
+    assert window.as_trepan_outcome is None and not window._as_explanations_available()
+    window._refresh_counterfactual_panel()
+    assert panel.immutable_edit.isHidden() or not panel._plausible_only
+    assert panel.method_combo.count() > 1
+
+
+def test_v343_mode_gets_the_explanations_and_the_same_result(window, files, monkeypatch):  # noqa: F811
+    real = AT.run_as_trepan
+    monkeypatch.setattr(AT, "run_as_trepan", lambda ds, owl=None, **kw: real(ds, owl, config=fast_cfg(), **kw))
+    window.load_data_from_file(files[0])
+    window.loaded_ontology_path = files[1]
+    _set_mode(window, "AS_TREPAN_EXPERIMENTAL")
+    out = _train(window)
+    ds, _cls, _enc = window._as_dataset()
+    ref = real(ds, files[1], seed=out.seed, oracle="factory", config=fast_cfg())
+    for col in ref.result.predictions.columns:
+        assert np.array_equal(out.result.predictions[col], ref.result.predictions[col]), col  # guardar o contexto não muda nada
+    assert "AS-TREPAN" in window.results_text.toPlainText() and not M.is_v4(out)
+    assert set(M.explainable_trees(out)) == {"Trepan-Original", "O_soft+LL", "AS-TREPAN"}
+    for tree in M.explainable_trees(out).values():
+        assert np.array_equal(NE.rules_predict(NE.tree_rules(tree), out.dataset_X), tree.predict(out.dataset_X))
+    r = M.counterfactual_payload(out, {"target_model": "AS-TREPAN", "instance_index": 0, "total_cfs": 3})
+    assert r["audit"]["owl_immutable"] == ["v1"]
+    assert window.btn_natural_explanations.isEnabled() and window.btn_generate_explanation.toolTip() == tr("action.disabled.as_trepan")
+
+
+def test_v4_colours_are_not_captured_by_the_reloaded_substring(qapp):  # noqa: F811
+    from gui.pyqt_metrics_visualizer import MetricsVisualizer
+    v = MetricsVisualizer()
+    v.models_data = {n: {"accuracy": 90.0, "balanced_accuracy": 90.0, "macro_f1": 90.0, "precision": 90.0, "fidelity": 90.0}
+                     for n in ("Trepan-Reloaded (v4)", "Trepan-Reloaded (v4) + OWL")}
+    axes = v._create_bar_chart().figure.axes
+    for ax in (axes[0], axes[-1]):                                                       # accuracy/precision e Fidelity
+        assert len({tuple(np.round(p.get_facecolor(), 3)) for p in ax.patches if p.get_height() == 90.0}) == 2

@@ -270,6 +270,7 @@ class MetricsVisualizer(QWidget):
             'Trepan-Reloaded',
             'O_soft+LL',        # só no modo AS-TREPAN v3.4.2 (experimental)
             'AS-TREPAN',
+            'Trepan-Reloaded (v4) + OWL',      # só no modo v4 (a base v4 ocupa a posição do Trepan-Reloaded)
         ]
         precision_colors = {
             'MLP Original': '#000000',
@@ -278,6 +279,7 @@ class MetricsVisualizer(QWidget):
             'Trepan-Reloaded': '#FFFF00',
             'O_soft+LL': '#9DC3E6',
             'AS-TREPAN': '#F4A261',
+            'Trepan-Reloaded (v4) + OWL': '#8AC926',
         }
         
         precision_models = []
@@ -294,7 +296,7 @@ class MetricsVisualizer(QWidget):
                 # Pedido do projeto: a comparação principal apresenta Precision,
                 # nunca Accuracy disfarçada de Precisão.
                 precision_values.append(self.models_data[key]['precision'])
-                for ordered_name in precision_order:
+                for ordered_name in ([key] if key in precision_colors else precision_order):
                     if ordered_name.lower().replace(' ', '').replace('-', '').replace('/', '') in key.lower().replace(' ', '').replace('-', '').replace('/', ''):
                         precision_colors_list.append(precision_colors.get(ordered_name, '#808080'))
                         break
@@ -305,12 +307,13 @@ class MetricsVisualizer(QWidget):
         fidelity_values = []
         fidelity_colors = []
         
-        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN']
+        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN', 'Trepan-Reloaded (v4) + OWL']
         fidelity_color_map = {
             'Trepan-Original': '#808080',
             'Trepan-Reloaded': '#FFFF00',
             'O_soft+LL': '#9DC3E6',
             'AS-TREPAN': '#F4A261',
+            'Trepan-Reloaded (v4) + OWL': '#8AC926',
         }
         
         for model_name in fidelity_order:
@@ -327,7 +330,7 @@ class MetricsVisualizer(QWidget):
                 fidelity_values.append(
                     self.models_data[key]['fidelity'] if controlled is None else controlled
                 )
-                for ordered_name in fidelity_order:
+                for ordered_name in ([key] if key in fidelity_color_map else fidelity_order):
                     if ordered_name.lower().replace(' ', '').replace('-', '').replace('/', '') in key.lower().replace(' ', '').replace('-', '').replace('/', ''):
                         fidelity_colors.append(fidelity_color_map.get(ordered_name, '#808080'))
                         break

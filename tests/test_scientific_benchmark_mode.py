@@ -141,9 +141,9 @@ def window(qapp):
 def test_gui_has_explicit_modes_and_defaults_to_interactive(window):
     combo = window.execution_mode_combo
     data = [combo.itemData(i) for i in range(combo.count())]
-    assert data == ["INTERACTIVE_EXPLORATORY", "SCIENTIFIC_BENCHMARK", "AS_TREPAN_EXPERIMENTAL"]
+    assert data == ["INTERACTIVE_EXPLORATORY", "SCIENTIFIC_BENCHMARK", "AS_TREPAN_EXPERIMENTAL", "TREPAN_RELOADED_V4"]
     assert [combo.itemText(i) for i in range(combo.count())] == ["INTERACTIVE / EXPLORATORY", "SCIENTIFIC / BENCHMARK",
-                                                                "AS-TREPAN v3.4.2 (experimental)"]
+                                                                "AS-TREPAN v3.4.2 (experimental)", "Trepan-Reloaded (v4)"]
     assert window._get_execution_mode() is ExecutionMode.INTERACTIVE_EXPLORATORY and combo.toolTip()
 
 

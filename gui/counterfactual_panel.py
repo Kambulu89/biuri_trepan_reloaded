@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QHeaderView,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -221,6 +222,12 @@ class CounterfactualPanel(QWidget):
             "Amplitude das perturbações aplicadas durante a avaliação de robustez"
         )
 
+        # Só nos modos AS-TREPAN (contrafactuais plausíveis com OWL): variáveis que o utilizador não quer alterar, além das imutáveis da OWL.
+        self.immutable_edit = QLineEdit()
+        self.immutable_edit.setPlaceholderText("nomes separados por vírgulas")
+        self.immutable_edit.setToolTip("Variáveis que não podem mudar, além das que a OWL declara imutáveis")
+        self._plausible_only = False
+
         validations = QFrame()
         validations.setProperty("fieldCell", True)
         validations_layout = QVBoxLayout(validations)
@@ -243,6 +250,8 @@ class CounterfactualPanel(QWidget):
             self._field_cell("Epsilon de robustez", self.robustness_epsilon),
             validations,
         ]
+        self._immutable_cell = self._field_cell("Variáveis imutáveis", self.immutable_edit)
+        self._immutable_cell.setVisible(False)
 
         for widget in (
             self.model_combo,
@@ -743,7 +752,9 @@ class CounterfactualPanel(QWidget):
         )
         self.method_combo.blockSignals(True)
         self.method_combo.clear()
-        for label, value in self.METHODS:
+        if self._plausible_only:
+            self.method_combo.addItem("Fronteira plausível + OWL", "PLAUSIBLE-OWL")
+        for label, value in (() if self._plausible_only else self.METHODS):
             if value in allowed:
                 self.method_combo.addItem(label, value)
         index = self.method_combo.findData(current)
@@ -760,10 +771,22 @@ class CounterfactualPanel(QWidget):
             )
         self._update_action_states(False)
 
+    def _set_plausible_only(self, on: bool) -> None:
+        """Modos AS-TREPAN: um só método, sobre as árvores avaliadas; o resto do painel depende do MLP interativo."""
+        self._plausible_only = bool(on)
+        for widget in (self.rst_checkbox, self.robustness_samples, self.robustness_epsilon):
+            widget.setEnabled(not on)
+        shown = self._immutable_cell in self._configuration_cells
+        if bool(on) != shown:
+            (self._configuration_cells.append if on else self._configuration_cells.remove)(self._immutable_cell)
+            self.controls_grid.removeWidget(self._immutable_cell)
+            self._reflow_layouts(self.width())                      # primeiro entra no painel, só depois fica visível
+            self._immutable_cell.setVisible(bool(on))
+
     def _update_action_states(self, busy: bool) -> None:
         self.generate_button.setEnabled(not busy and self._generation_ready)
-        self.global_button.setEnabled(not busy and self._global_ready)
-        self.tree_button.setEnabled(not busy and (self._tree_ready or self._generation_ready))
+        self.global_button.setEnabled(not busy and self._global_ready and not self._plausible_only)
+        self.tree_button.setEnabled(not busy and (self._tree_ready or self._generation_ready) and not self._plausible_only)
         self.transfer_button.setEnabled(not busy and self._transfer_ready)
         self.visualize_tree_button.setEnabled(not busy and self._visualization_ready)
         self.export_button.setEnabled(not busy and bool(self.current_result))
@@ -775,7 +798,9 @@ class CounterfactualPanel(QWidget):
         class_labels: Mapping[Any, Any],
         available_models: Sequence[str],
         dataset_name: str = "",
+        plausible_only: bool = False,
     ) -> None:
+        self._set_plausible_only(plausible_only)
         has_dataset = bool(dataset_name and n_instances > 0)
         self.dataset_scope_label.setText(
             f"Dataset ativo: {dataset_name} · {int(n_instances)} instâncias disponíveis"
@@ -794,7 +819,7 @@ class CounterfactualPanel(QWidget):
         self.instance_spin.setRange(0, max(0, int(n_instances) - 1))
         current = self._current_model()
         self.model_combo.clear()
-        for name in self.MODEL_NAMES:
+        for name in (tuple(available_models) if plausible_only else self.MODEL_NAMES):
             if name in set(available_models):
                 self.model_combo.addItem(self._display_model_name(name), name)
         index = self.model_combo.findData(current)
@@ -869,6 +894,7 @@ class CounterfactualPanel(QWidget):
             "max_iterations": 40,
             "pipeline": "cfkit",
             "show_all_features": self.show_all_checkbox.isChecked(),
+            "immutable": self.immutable_edit.text(),
         }
 
     def set_busy(self, busy: bool) -> None:

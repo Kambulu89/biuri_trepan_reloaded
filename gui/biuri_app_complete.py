@@ -55,6 +55,7 @@ from gui import theme
 from dataclasses import asdict
 from gui.dataset_schema_support import DatasetSchemaMixin
 from gui.audit_panel import AuditPanel
+from gui.reloaded_v4_mode import ReloadedV4ModeMixin, comparison_results_from_v4, is_v4, v4_summary_text
 from gui.audit_controller import AuditController, dataset_fingerprint_of, progress_text
 from gui.strings import tr
 from core.training_config import (
@@ -793,6 +794,9 @@ class MetricsComparisonWidget(QWidget):
             # Só presentes no modo AS-TREPAN v3.4.2 (experimental); ausentes ⇒ nada muda nos outros modos.
             ('O_soft+LL', 'o_soft_ll', 'o_soft_ll'),
             ('AS-TREPAN', 'as_trepan', 'as_trepan'),
+            # Só no modo Trepan-Reloaded (v4)
+            ('Trepan-Reloaded (v4)', 'reloaded_v4', 'reloaded_v4'),
+            ('Trepan-Reloaded (v4) + OWL', 'reloaded_v4_owl', 'reloaded_v4_owl'),
         ]
 
         for display_name, prec_key, fid_key in model_entries:
@@ -841,7 +845,7 @@ class MetricsComparisonWidget(QWidget):
             )
 
 
-class BiuriApp(DatasetSchemaMixin, QMainWindow):
+class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
     
     def __init__(self):
         super().__init__()
@@ -1119,7 +1123,8 @@ class BiuriApp(DatasetSchemaMixin, QMainWindow):
         self.execution_mode_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         for mode, tip_key in ((ExecutionMode.INTERACTIVE_EXPLORATORY, "mode.interactive.tip"),
                               (ExecutionMode.SCIENTIFIC_BENCHMARK, "mode.benchmark.tip"),
-                              (ExecutionMode.AS_TREPAN_EXPERIMENTAL, "mode.as_trepan.tip")):
+                              (ExecutionMode.AS_TREPAN_EXPERIMENTAL, "mode.as_trepan.tip"),
+                              (ExecutionMode.TREPAN_RELOADED_V4, "mode.v4.tip")):
             self.execution_mode_combo.addItem(mode.label, mode.value)
             self.execution_mode_combo.setItemData(self.execution_mode_combo.count() - 1, tr(tip_key),
                                                   Qt.ItemDataRole.ToolTipRole)
@@ -1179,6 +1184,7 @@ class BiuriApp(DatasetSchemaMixin, QMainWindow):
         self.semantic_enrichment_checkbox.setToolTip(tr("enrichment.tip"))
         self.semantic_enrichment_checkbox.setAccessibleName(tr("enrichment.label"))
         train_cluster_layout.addWidget(self.semantic_enrichment_checkbox)
+        train_cluster_layout.addWidget(self._build_v4_options())      # opções do modo v4: desligadas e só visíveis nesse modo
         self._refresh_oracle_selector()
         pipeline_layout.addWidget(train_cluster)
         pipeline_layout.addWidget(self.btn_generate_explanation)
@@ -3314,6 +3320,9 @@ Asegúrese de que:
         if not hasattr(self, 'counterfactual_tab'):
             return
         available = []
+        if getattr(self, "as_trepan_outcome", None) is not None and not getattr(self, "_stale_models_reason", None):
+            self._configure_as_counterfactual_panel()
+            return
         if getattr(self, "_stale_models_reason", None):
             self.counterfactual_tab.configure(
                 n_instances=0, class_labels={}, available_models=[],
@@ -3861,9 +3870,15 @@ Asegúrese de que:
     def generate_counterfactuals_action(self):
         if not self._require_current_models('gerar contrafactuais'):
             return
+        if self._as_explanations_available():
+            self._run_as_counterfactual()
+            return
         self._launch_cf_worker(CounterfactualWorker.STAGE_GENERATE)
 
     def _generate_cf_from_panel(self, options):
+        if self._as_explanations_available():
+            self._run_as_counterfactual(dict(options or {}))
+            return
         self.content_tabs.setCurrentWidget(self.counterfactual_tab)
         self._launch_cf_worker(
             CounterfactualWorker.STAGE_GENERATE,
@@ -4036,7 +4051,7 @@ Asegúrese de que:
         if self._get_execution_mode() is ExecutionMode.SCIENTIFIC_BENCHMARK:
             self._launch_benchmark_worker()
             return
-        if self._get_execution_mode() is ExecutionMode.AS_TREPAN_EXPERIMENTAL:
+        if self._get_execution_mode() in (ExecutionMode.AS_TREPAN_EXPERIMENTAL, ExecutionMode.TREPAN_RELOADED_V4):
             self._launch_as_trepan_worker()
             return
         preset = self._get_selected_training_preset()
@@ -4050,7 +4065,9 @@ Asegúrese de que:
 
     _ORACLES_BY_MODE = {"SCIENTIFIC_BENCHMARK": ("factory", "factory_balanced"),
                         "AS_TREPAN_EXPERIMENTAL": ("factory", "factory_balanced", "optimized",
-                                                   "factory_balanced_calibrated", "optimized_acc")}
+                                                   "factory_balanced_calibrated", "optimized_acc"),
+                        # v4: a omissão é o Oracle da campanha 4.2 (O2)
+                        "TREPAN_RELOADED_V4": ("optimized_acc", "factory", "factory_balanced", "optimized", "factory_balanced_calibrated")}
 
     def _refresh_oracle_selector(self):
         """Opções do oráculo conforme o modo; a primeira (factory) é sempre a omissão. No modo interativo o seletor fica inativo (Optuna)."""
@@ -4065,20 +4082,24 @@ Asegúrese de que:
             combo.addItem(tr(f"oracle.{key}"), key)
         if not options:
             combo.addItem(tr("oracle.factory"), "factory")
-        idx = combo.findData(current) if current in options else 0
+        entering_v4 = self._in_v4_mode() and getattr(self, '_oracle_selector_mode', None) is not ExecutionMode.TREPAN_RELOADED_V4
+        leaving_v4 = not self._in_v4_mode() and getattr(self, '_oracle_selector_mode', None) is ExecutionMode.TREPAN_RELOADED_V4
+        self._oracle_selector_mode = self._get_execution_mode()
+        idx = combo.findData(current) if current in options and not (entering_v4 or leaving_v4) else 0
         combo.setCurrentIndex(max(0, idx))
         combo.blockSignals(False)
         combo.setEnabled(bool(options))
         combo.setToolTip(tr("oracle.tip") if options else tr("oracle.interactive_tip"))
         # No modo AS-TREPAN a configuração é a da campanha v3.4.2: a v3.1 e a cache de modelos do modo interativo não têm efeito.
-        as_trepan = self._get_execution_mode() is ExecutionMode.AS_TREPAN_EXPERIMENTAL
+        as_trepan = self._get_execution_mode() is ExecutionMode.AS_TREPAN_EXPERIMENTAL or self._in_v4_mode()
         for name in ('v31_checkbox', 'training_cache_checkbox'):
             box = getattr(self, name, None)
             if box is not None:
                 box.setEnabled(not as_trepan)
         box = getattr(self, 'semantic_enrichment_checkbox', None)
         if box is not None:
-            box.setEnabled(self._get_execution_mode() is ExecutionMode.SCIENTIFIC_BENCHMARK)
+            box.setEnabled(self._get_execution_mode() is ExecutionMode.SCIENTIFIC_BENCHMARK or self._in_v4_mode())
+        self._refresh_v4_options()
 
     def _semantic_enrichment_kwargs(self) -> dict:
         """Argumentos extra do serviço científico; vazio se a opção estiver desligada ou o modo for outro (comportamento anterior)."""
@@ -4092,7 +4113,7 @@ Asegúrese de que:
         combo = getattr(self, 'oracle_builder_combo', None)
         allowed = self._ORACLES_BY_MODE.get(self._get_execution_mode().value, ("factory",))
         value = combo.currentData() if combo is not None else None
-        return value if value in allowed else "factory"
+        return value if value in allowed else allowed[0]
 
     def _execute_benchmark_pipeline(self, progress_fn=None):
         """SCIENTIFIC / BENCHMARK: chama o MESMO serviço da produção (core.scientific_benchmark_service).
@@ -4203,7 +4224,12 @@ Asegúrese de que:
         if self._training_worker is not None and self._training_worker.isRunning():
             QMessageBox.warning(self, "Advertencia", "Ya hay un entrenamiento en curso.")
             return
-        if not getattr(self, 'loaded_ontology_path', None):
+        if self._in_v4_mode():
+            problem = self._v4_ontology_problem()
+            if problem:
+                QMessageBox.warning(self, "Trepan-Reloaded (v4)", problem)
+                return
+        elif not getattr(self, 'loaded_ontology_path', None):
             QMessageBox.warning(self, "AS-TREPAN v3.4.2",
                                 "O modo AS-TREPAN exige uma ontologia OWL carregada (os mecanismos do AS-TREPAN são ontológicos).")
             return
@@ -4230,22 +4256,24 @@ Asegúrese de que:
     def _execute_as_trepan_pipeline(self, progress_fn=None):
         """AS-TREPAN v3.4.2: chama ``core.as_trepan.run_as_trepan`` (o código da campanha) com os dados, a ontologia e o oráculo escolhidos.
         A GUI não reimplementa nenhum passo; só entrega os dados carregados e apresenta as métricas devolvidas."""
-        from core.as_trepan import dataset_from_table, run_as_trepan
+        from core.as_trepan import run_as_trepan
+        from core.reloaded_v4 import capture_unit, context_from_capture
+        from core.v4.semantics import semantics_from_owl
         if not self._has_loaded_data():
             raise ValueError("Carregue os dados primeiro.")
+        if self._in_v4_mode():
+            return self._execute_reloaded_v4_pipeline(progress_fn)
         owl = getattr(self, 'loaded_ontology_path', None)
         if not owl:
             raise ValueError("O modo AS-TREPAN exige uma ontologia OWL carregada.")
-        X, y = self._get_original_xy()
-        name = (getattr(self, 'arff_meta', None) or {}).get('file_name') or 'dataset'
-        names = self._get_original_feature_names()
-        declared = {str(a.get('name')): a.get('type') for a in ((getattr(self, 'arff_meta', None) or {}).get('attributes') or [])
-                    if isinstance(a, dict) and str(a.get('name')) in names}
         # Mistos/categóricos/ausentes: codificação EC11 pelo dicionário (tipos declarados no ARFF; senão inferidos — exploratório).
-        dataset, class_names, encoding = dataset_from_table(X, y, names, str(name), declared_types=declared or None)
+        dataset, class_names, encoding = self._as_dataset()
         if progress_fn:
             progress_fn("init", 5, "AS-TREPAN v3.4.2: split -> MLP congelado -> tuning -> Original, O_soft+LL, AS-TREPAN")
-        outcome = run_as_trepan(dataset, str(owl), seed=int(getattr(self, 'benchmark_seed', 42)), oracle=self._selected_oracle_builder())
+        with capture_unit() as unit:                             # só guarda o treino e o Oracle, para as explicações (7b, 7c)
+            outcome = run_as_trepan(dataset, str(owl), seed=int(getattr(self, 'benchmark_seed', 42)), oracle=self._selected_oracle_builder())
+        outcome.dataset_X = dataset.X
+        outcome.context = context_from_capture(unit, semantics_from_owl(str(owl), dataset.feature_names, origins=(encoding or {}).get('origins')))
         outcome.class_names = class_names
         outcome.encoding = encoding
         if progress_fn:
@@ -4270,12 +4298,14 @@ Asegúrese de que:
         self.trepan_original_tree = models.get('trepan_original')         # as árvores EXATAS avaliadas pelo runner (nada é retreinado)
         self.c45_tree = models.get('c45')
         from gui.benchmark_metrics import as_trepan_summary_text
-        self.show_results(as_trepan_summary_text(outcome.metrics(), oracle=outcome.oracle, seed=outcome.seed,
+        self.show_results(v4_summary_text(outcome) if is_v4(outcome) else
+                          as_trepan_summary_text(outcome.metrics(), oracle=outcome.oracle, seed=outcome.seed,
                                                  skipped=list(outcome.result.skipped or []),
                                                  class_names=list(getattr(outcome, 'class_names', []) or []),
                                                  encoding=getattr(outcome, 'encoding', None),
                                                  class_counts=dict(getattr(outcome.result, 'class_counts', {}) or {})))
         self._show_as_trepan_metrics()
+        self._refresh_counterfactual_panel()
         if self.audit is not None:
             self.audit.on_as_trepan_finished()      # «Visualizar árvore» / «Exportar árvore» passam a ativos
 
@@ -4290,16 +4320,21 @@ Asegúrese de que:
         """Árvores EXATAS avaliadas no modo AS-TREPAN: Original, O_soft+LL, AS-TREPAN (folhas lineares com equações) e C4.5."""
         outcome = self.as_trepan_outcome
         models = dict(getattr(outcome, 'models', {}) or {})
-        lbl_ll, lbl_as = self._as_trepan_tree_labels()
         names = list(getattr(outcome, 'feature_names', []) or [])
-        title = f"AS-TREPAN v3.4.2 (experimental) · Oracle {outcome.oracle} · seed {outcome.seed}"
+        if is_v4(outcome):
+            title = self._v4_title(outcome)
+            extra = [("Trepan-Reloaded (v4)", models.get('base_v4')), ("Trepan-Reloaded (v4) + OWL", models.get('v4_owl'))]
+        else:
+            lbl_ll, lbl_as = self._as_trepan_tree_labels()
+            title = f"AS-TREPAN v3.4.2 (experimental) · Oracle {outcome.oracle} · seed {outcome.seed}"
+            extra = [(lbl_ll, models.get('o_soft_ll')), (lbl_as, models.get('as_trepan'))]
         viz = TreeVisualizationWidget(
             tree_model=models.get('trepan_original'), feature_names=names, feature_names_reloaded=names,
             class_names=list(getattr(outcome, 'class_names', []) or []),
             trepan_original_tree=models.get('trepan_original'), trepan_reloaded_tree=None, c45_tree=models.get('c45'),
             trepan_original_improved_tree=None, trepan_reloaded_improved_tree=None,
             dataset_name=title, primary_tree_label=title,
-            extra_trees=[(lbl_ll, models.get('o_soft_ll')), (lbl_as, models.get('as_trepan'))],
+            extra_trees=extra,
         )
         self.tree_widget = viz
         layout = self.visualization_tab.layout()
@@ -4320,6 +4355,8 @@ Asegúrese de que:
             combo = getattr(viz, 'tree_combo', None)
             idx = combo.currentIndex() if combo is not None else 0
             return options[max(0, min(idx, len(options) - 1))]
+        if is_v4(self.as_trepan_outcome):
+            return "Trepan-Reloaded (v4)", models.get('base_v4')
         return self._as_trepan_tree_labels()[1], models.get('as_trepan')
 
     def _export_as_trepan_tree(self):
@@ -4352,11 +4389,12 @@ Asegúrese de que:
         """Métricas já calculadas pelo runner (mesmo oráculo congelado, teste usado uma só vez); a interface só as apresenta."""
         from gui.benchmark_metrics import comparison_results_from_as_trepan
         outcome = self.as_trepan_outcome
-        comparison = comparison_results_from_as_trepan(outcome.metrics(), outcome.oracle)
+        comparison = comparison_results_from_v4(outcome) if is_v4(outcome) else comparison_results_from_as_trepan(outcome.metrics(), outcome.oracle)
         if hasattr(self, "metrics_widget") and self.metrics_widget is not None:
             self.metrics_widget.update_comparison_results(comparison)
         self.content_tabs.setCurrentWidget(self.metrics_tab)
-        self._set_status(f"AS-TREPAN v3.4.2 (experimental) · oráculo {outcome.oracle} · seed {outcome.seed} · observed_only")
+        self._set_status(self._v4_title(outcome) if is_v4(outcome) else
+                         f"AS-TREPAN v3.4.2 (experimental) · oráculo {outcome.oracle} · seed {outcome.seed} · observed_only")
 
     def _execute_training_pipeline(self, preset, progress_fn=None, cancel_fn=None):
         # Defesa em profundidade: mesmo chamadas programáticas são normalizadas
@@ -5853,6 +5891,9 @@ Use la pestaña Métricas para el detalle visual de fidelidad y precisión.
             
     def show_natural_explanations(self):
         if not self._require_current_models('gerar explicações naturais'):
+            return
+        if self._as_explanations_available():
+            self._show_as_natural_explanations()
             return
         
         if not self.mlp_model:
