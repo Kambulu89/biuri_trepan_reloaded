@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Optional, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -102,4 +102,119 @@ def generate_plausible_boundary_counterfactuals(
     }
 
 
-__all__ = ["PlausibleCFConfig", "generate_plausible_boundary_counterfactuals"]
+def _discrete_columns(X: np.ndarray) -> np.ndarray:
+    """A mesma regra do modelo de distribuição do TREPAN: poucos valores distintos, inteiros ou no máximo 8."""
+    out = np.zeros(X.shape[1], dtype=bool)
+    limit = min(20, max(2, int(np.sqrt(len(X)))))
+    for j in range(X.shape[1]):
+        u = np.unique(X[:, j])
+        out[j] = len(u) <= limit and (len(u) <= 8 or np.allclose(u, np.round(u), atol=1e-9))
+    return out
+
+
+def generate_instance_boundary_counterfactuals(
+    model,
+    X_train,
+    x,
+    *,
+    desired=None,
+    immutable: Sequence[int] = (),
+    blocks: Optional[Sequence[Sequence[int]]] = None,
+    row_validator: Optional[Callable[[np.ndarray], np.ndarray]] = None,
+    max_results: int = 5,
+    max_neighbors: int = 64,
+    config: PlausibleCFConfig = PlausibleCFConfig(),
+) -> Tuple[List[dict], dict]:
+    """O mesmo método (vizinho de outra classe + procura da fronteira) para UMA instância, com restrições.
+
+    ``blocks``: colunas do mesmo atributo (p. ex. codificação binária), que mudam sempre juntas. ``row_validator(linhas)`` devolve uma máscara.
+    Parte de linhas de treino com a classe pretendida, repõe os imutáveis, desfaz as alterações desnecessárias e aproxima-se da fronteira nas
+    variáveis contínuas; as discretas e as inteiras ficam em valores observados ou inteiros. Só usa dados de treino.
+    """
+    X, x = np.asarray(X_train, dtype=float), np.asarray(x, dtype=float).ravel()
+    if X.ndim != 2 or len(X) < 4 or X.shape[1] != len(x):
+        raise ValueError("A instância e a matriz de treino têm de ter as mesmas colunas (≥ 4 linhas).")
+    d = len(x)
+    units = [sorted({int(j) for j in b}) for b in blocks] if blocks is not None else []
+    used = {j for b in units for j in b}
+    units += [[j] for j in range(d) if j not in used]
+    locked = {int(j) for j in immutable}
+    frozen = sorted({j for b in units if locked & set(b) for j in b})
+    scale = np.std(X, axis=0) + 1e-9
+    source = np.asarray(model.predict(x.reshape(1, -1)))[0]
+    labels = np.asarray(model.predict(X))
+    audit = {"scope": "training_only", "test_used": False, "method": "instance_opposite_neighbor_boundary_search", "source_class": getattr(source, "item", lambda: source)(),
+             "immutable": frozen, "neighbors": 0, "rejected_same_class": 0, "rejected_by_constraints": 0, "generated": 0}
+    wanted = (lambda p: np.asarray(p) != source) if desired is None else (lambda p: np.asarray(p) == desired)
+    if desired is not None and desired == source:
+        raise ValueError("A classe pretendida já é a prevista.")
+    idx = np.flatnonzero(wanted(labels))
+    if not len(idx) or int(max_results) <= 0:
+        return [], audit
+    idx = idx[np.argsort(np.linalg.norm((X[idx] - x) / scale, axis=1), kind="stable")][: int(max_neighbors)]
+    C = X[idx].copy()
+    C[:, frozen] = x[frozen]
+    audit["neighbors"] = int(len(C))
+    changes = lambda R: wanted(model.predict(R))
+    valid = (lambda R: np.ones(len(R), dtype=bool)) if row_validator is None else (lambda R: np.asarray(row_validator(R), dtype=bool))
+    ok = lambda R: changes(R) & valid(R)
+    flips = changes(C)
+    audit["rejected_same_class"] = int((~flips).sum())
+    C, idx = C[flips], idx[flips]
+    good = valid(C) if len(C) else np.zeros(0, dtype=bool)
+    audit["rejected_by_constraints"] = int((~good).sum())
+    C, idx = C[good], idx[good]
+    if not len(C):
+        return [], audit
+    # 1) desfazer as alterações desnecessárias, da menor para a maior
+    size = np.column_stack([np.linalg.norm((C[:, b] - x[b]) / scale[b], axis=1) for b in units])
+    order = np.argsort(size, axis=1, kind="stable")
+    for step in range(len(units)):
+        T = C.copy()
+        for r in range(len(C)):
+            b = units[order[r, step]]
+            T[r, b] = x[b]
+        moved = np.flatnonzero((T != C).any(axis=1))
+        if len(moved):
+            keep = moved[ok(T[moved])]
+            C[keep] = T[keep]
+    # 2) fronteira, só nas variáveis contínuas (um bloco com uma parte discreta alterada não se interpola)
+    discrete = _discrete_columns(X)
+    move = np.tile(~discrete, (len(C), 1))
+    for b in units:
+        if len(b) > 1:
+            stuck = (C[:, b] != x[b])[:, discrete[b]].any(axis=1)
+            move[np.ix_(stuck, b)] = False
+    low, high = np.zeros(len(C)), np.ones(len(C))
+    at = lambda t: np.where(move, x + t[:, None] * (C - x), C)
+    for _ in range(config.binary_search_steps):
+        mid = (low + high) / 2.0
+        hit = ok(at(mid))
+        high, low = np.where(hit, mid, high), np.where(hit, low, mid)
+    R = at(high)
+    R[high == 1.0] = C[high == 1.0]
+    whole = np.all(np.abs(X - np.round(X)) < 1e-9, axis=0) & (np.abs(x - np.round(x)) < 1e-9)
+    if whole.any():
+        T = R.copy()
+        T[:, whole] = np.where(C > x, np.ceil(R - 1e-9), np.floor(R + 1e-9))[:, whole]
+        R = np.where(ok(T)[:, None], T, C)
+    reference = X / scale
+    out = []
+    for r in range(len(R)):
+        dist = float(np.linalg.norm((R[r] - x) / scale))
+        near = float(np.min(np.linalg.norm(reference - R[r] / scale, axis=1)))
+        out.append({"x": R[r], "changed": [b for b in units if np.any(R[r][b] != x[b])], "distance": dist, "manifold_distance": near,
+                    "plausibility": float(np.exp(-near) * np.exp(-0.15 * dist)), "neighbor_row": int(idx[r])})
+    out.sort(key=lambda c: (len(c["changed"]), c["distance"]))
+    seen, diverse = set(), []                                 # um por combinação de atributos alterados e classe obtida: o mais próximo
+    for c, label in zip(out, np.asarray(model.predict(np.vstack([c["x"] for c in out]))).tolist()):
+        key = (tuple(map(tuple, c["changed"])), label)
+        if key not in seen:
+            seen.add(key)
+            diverse.append(c)
+    out = diverse
+    audit["generated"] = min(len(out), int(max_results))
+    return out[: int(max_results)], audit
+
+
+__all__ = ["PlausibleCFConfig", "generate_plausible_boundary_counterfactuals", "generate_instance_boundary_counterfactuals"]
