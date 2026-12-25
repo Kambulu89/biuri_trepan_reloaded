@@ -74,7 +74,12 @@ class AuditController:
         actions = self.sm.available_actions(has_trees=self._has_trees())
         if getattr(self.app, "as_trepan_outcome", None) is not None and not self.sm.busy:
             # Modo AS-TREPAN: o runner devolve árvores e métricas, mas não o MLP interativo de que estas ações dependem.
-            for action in AS_TREPAN_UNSUPPORTED:
+            # 4.3: contrafactuais e explicações naturais funcionam sobre as árvores avaliadas quando há contexto de explicação.
+            ready = getattr(self.app, "_as_explanations_available", None)
+            explained = ("natural", "counterfactual") if callable(ready) and ready() is True else ()
+            for action in explained:
+                actions[action] = (True, "")
+            for action in (a for a in AS_TREPAN_UNSUPPORTED if a not in explained):
                 actions[action] = (False, tr("action.disabled.as_trepan"))
         for action, attr in BUTTON_ATTRS.items():
             ok, why = actions.get(action, (True, ""))

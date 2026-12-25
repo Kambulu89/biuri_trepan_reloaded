@@ -1,0 +1,320 @@
+"""Modo «Trepan-Reloaded (v4)» e explicações dos modos AS-TREPAN (Fase 4.3). A interface só chama o núcleo e apresenta o que ele devolve.
+
+O nome é visual. Os textos dizem sempre o que é ontológico (só a opção 3b, contra a base v4) e o que é experimento separado (5b e 6).
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, List, Mapping
+
+import numpy as np
+from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTabWidget,
+                             QVBoxLayout, QWidget)
+
+from core.execution_mode import ExecutionMode
+from gui.strings import tr
+
+V4_DISPLAY = (("mlp", "mlp_original", "MLP Original"), ("trepan_original", "trepan_original", "Trepan-Original"), ("c45_j48", "c45", "C4.5-Nativo"),
+              ("reloaded_v4", "base_v4", "Trepan-Reloaded (v4)"), ("reloaded_v4_owl", "v4_owl", "Trepan-Reloaded (v4) + OWL"))
+V4_FLAGS = ("owl_oblique", "hybrid_teacher", "anchored", "conformal")
+TREE_NAMES = {"trepan_original": "Trepan-Original", "o_soft_ll": "O_soft+LL", "as_trepan": "AS-TREPAN", "base_v4": "Trepan-Reloaded (v4)",
+              "v4_owl": "Trepan-Reloaded (v4) + OWL"}
+
+
+def is_v4(outcome) -> bool:
+    return outcome is not None and getattr(outcome, "options", None) is not None
+
+
+def _pct(v) -> str:
+    return "N/D" if v is None else f"{100.0 * float(v):.1f}%"
+
+
+def _why(rec: Mapping[str, Any]) -> str:
+    return str(rec.get("not_run") or rec.get("failed") or rec.get("reason") or "")
+
+
+def v4_summary_text(outcome) -> str:
+    """Só reformata o que ``core.reloaded_v4.run_reloaded_v4`` calculou."""
+    from core.hierarchy_contract import evaluate_joint
+    m, ex, opt = outcome.metrics(), outcome.extras, outcome.options
+    lines = ["🧪 Trepan-Reloaded (v4) — base decidida na Fase 4.2: consultas GMM + cortes oblíquos + folhas lineares v2",
+             f"Oracle: {outcome.oracle} · seed {outcome.seed} · partição única holdout 75/25 · estado observed_only (não é evidência estatística).",
+             f"Classes: {', '.join(map(str, outcome.class_names))}", "",
+             f"{'Modelo':<28}{'Accuracy':>10}{'Precision':>11}{'Bal.Acc':>9}{'Macro-F1':>10}{'Fidelity':>10}{'Nós':>6}"]
+    for _key, arm, label in V4_DISPLAY:
+        r = m.get(arm)
+        if r:
+            nodes = r.get("ll_node_count") if r.get("ll_node_count") is not None else r.get("node_count")
+            lines.append(f"{label.replace('C4.5-Nativo', 'C4.5'):<28}{_pct(r['accuracy']):>10}{_pct(r['precision_macro']):>11}{_pct(r['balanced_accuracy']):>9}"
+                         f"{_pct(r['macro_f1']):>10}{'—' if arm == 'mlp_original' else _pct(r['fidelity']):>10}{'' if nodes is None else int(nodes):>6}")
+    o, b, c, mlp = (m.get(k) or {} for k in ("trepan_original", "base_v4", "c45", "mlp_original"))
+    diff = lambda p, q, k: "N/D" if p.get(k) is None or q.get(k) is None else f"{100 * (p[k] - q[k]):+.1f} pp"
+    lines += ["", "Atribuição científica:",
+              f"  Base v4 − Trepan-Original: Δaccuracy {diff(b, o, 'accuracy')}, Δfidelity {diff(b, o, 'fidelity')}. NÃO é um ganho da ontologia: a base v4 "
+              "não usa a OWL."]
+    w = m.get("v4_owl")
+    if w:
+        lines += [f"  Parte ontológica (v4 + OWL − base v4): Δaccuracy {diff(w, b, 'accuracy')}, Δfidelity {diff(w, b, 'fidelity')}.",
+                  "  Aviso: na Fase 4.2 esta opção (3b) perdeu fidelidade nos dados reais e não entrou na base."]
+        if all(r.get("accuracy") is not None and r.get("fidelity") is not None for r in (w, o, c)):
+            v = evaluate_joint(w["accuracy"], o["accuracy"], c["accuracy"], w["fidelity"], o["fidelity"], c["fidelity"])
+            lines.append(f"  Hierarquia conjunta desta unidade (v4 + OWL): {v['state']}.")
+    elif opt.owl_oblique:
+        lines.append(f"  Opção 3b não executada: {_why(ex.get('owl_oblique') or {}) or 'ver os braços não executados'}.")
+    else:
+        lines.append("  Sem a opção 3b não há parte ontológica a medir nesta execução.")
+    if b.get("accuracy") is not None and mlp.get("accuracy") is not None:
+        ok = mlp["accuracy"] >= b["accuracy"]
+        lines.append(f"  Verificação descritiva MLP ≥ Trepan-Reloaded (v4) em accuracy: {'sim' if ok else 'NÃO (reporta-se; não se corrige)'}.")
+    if opt.conformal:
+        r = ex.get("conformal") or {}
+        lines += ["", "Predição conformal por folha (não muda nenhuma previsão):"]
+        if "test" in r:
+            t = r["test"]
+            lines += [f"  Cobertura pretendida do rótulo real: {_pct(t['target'])}; observada no teste: {_pct(t['coverage'])} em {t['n']} casos (só descritivo).",
+                      f"  Classes por conjunto: {t['mean_size']:.2f} em média; {_pct(t['singletons'])} dos casos com uma só classe.",
+                      f"  Calibração: {r['calibration_rows']} linhas do treino que a unidade de calibração não viu."]
+            if t["mean_size"] >= len(outcome.class_names):
+                lines.append("  Sem utilidade nesta execução: todos os conjuntos têm todas as classes (a calibração não permite excluir nenhuma a 90%).")
+            lines += [f"    folha {g['leaf']}: {g['rows']} casos de treino, {g['mean_size']:.2f} classes em média" for g in r["by_leaf"]]
+        else:
+            lines.append(f"  Não disponível: {_why(r)}.")
+    separate = "EXPERIMENTO SEPARADO, fora da hierarquia"
+    if opt.anchored:
+        r = ex.get("anchored") or {}
+        lines += ["", f"AS-ancorado — {separate} (usa rótulos reais no extrator):"]
+        lines.append(f"  β₀ = {r['beta0']:g} (escolhido só no treino; 0 = desligado) · accuracy {_pct(r['accuracy_real_labels'])} · previsões alteradas: "
+                     f"{r['changed_predictions']}" if "beta0" in r else f"  Não disponível: {_why(r)}.")
+    if opt.hybrid_teacher:
+        r = ex.get("hybrid_teacher") or {}
+        lines += ["", f"Professor híbrido (WeightedHybridOracle) — {separate} (outro Oracle):"]
+        if "accuracy_real_labels" in r:
+            lines.append(f"  accuracy {_pct(r['accuracy_real_labels'])} · Fidelity ao SEU Oracle {_pct(r['fidelity_to_own_teacher'])} (não se compara com a da tabela) · "
+                         f"híbrido aceite: {'sim' if r['accepted_hybrid'] else 'não (= MLP de referência)'}")
+        else:
+            lines.append(f"  Não disponível: {_why(r)}.")
+    if opt.semantic_enrichment:
+        r = ex.get("semantic_enrichment") or {}
+        lines += ["", "Enriquecimento semântico (diagnóstico no treino; o Oracle não muda neste modo):",
+                  f"  {r['decision']}: {r.get('decision_reason')}; features OWL escolhidas: {', '.join(r.get('selected_semantic_features') or []) or 'nenhuma'}"
+                  if "decision" in r else f"  Não disponível: {_why(r)}."]
+    if outcome.encoding:
+        lines += ["", f"Codificação EC11 por dicionário ({outcome.encoding.get('dictionary_source')}): {len(outcome.feature_names)} colunas."]
+    if outcome.result.skipped:
+        lines += ["", "Braços não executados: " + "; ".join(f"{s.get('arm')}: {s.get('reason')}" for s in outcome.result.skipped)]
+    return "\n".join(lines)
+
+
+def comparison_results_from_v4(outcome) -> Dict[str, Any]:
+    precision, fidelity, n_test = {}, {}, None
+    for key, arm, _label in V4_DISPLAY:
+        r = outcome.metrics().get(arm)
+        if not r:
+            continue
+        n_test = r.get("n_test") or n_test
+        precision[key] = {"accuracy": r["accuracy"], "balanced_accuracy": r["balanced_accuracy"], "precision_macro": r["precision_macro"],
+                          "recall_macro": r["recall_macro"], "f1_macro": r["macro_f1"]}
+        if arm != "mlp_original" and r.get("fidelity") is not None:
+            fidelity[key] = {"overall_fidelity": r["fidelity"], "fidelity_reference": f"MLP congelado ({outcome.oracle})", "feature_space": "original"}
+    return {"precision": precision, "fidelity": fidelity,
+            "model_info": {"n_test_samples": n_test, "source": "trepan_reloaded_v4", "oracle_builder": outcome.oracle}}
+
+
+def explainable_trees(outcome) -> Dict[str, Any]:
+    """rótulo visível → árvore TREPAN avaliada (o C4.5 tem outra estrutura e fica de fora)."""
+    models = dict(getattr(outcome, "models", {}) or {})
+    return {label: models[arm] for arm, label in TREE_NAMES.items() if models.get(arm) is not None}
+
+
+def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
+    """7b: gera com o núcleo e devolve a estrutura que o painel já sabe mostrar."""
+    from core.v4.natural_explanations import class_label
+    from core.v4.owl_counterfactuals import METHOD, METHOD_LABEL, blocks_from_encoding, missing_indicators, owl_counterfactuals
+    ctx, names, classes = outcome.context, list(outcome.feature_names), list(outcome.class_names)
+    trees = explainable_trees(outcome)
+    target = options.get("target_model")
+    if target not in trees:
+        raise ValueError("Escolha uma das árvores TREPAN deste resultado.")
+    index = int(options.get("instance_index") or 0)
+    asked = [t.strip() for t in str(options.get("immutable") or "").split(",") if t.strip()]
+    source = {str(n): str(o.get("source_column")) for n, o in zip((outcome.encoding or {}).get("encoded_feature_names") or [],
+                                                                 (outcome.encoding or {}).get("origins") or [])}
+    unknown = [a for a in asked if a not in names and a not in source.values()]
+    if unknown:
+        raise ValueError(f"Variáveis imutáveis desconhecidas: {', '.join(unknown)}")
+    extra = [j for j, n in enumerate(names) if n in asked or source.get(n) in asked]
+    r = owl_counterfactuals(trees[target], ctx.X_train, outcome.dataset_X[index], feature_names=names,
+                            semantics=ctx.semantics if options.get("validate_ontology", True) else None, extra_immutable=extra,
+                            desired=options.get("desired_class"), blocks=blocks_from_encoding(outcome.encoding, names),
+                            missing=missing_indicators(outcome.encoding, names), oracle=ctx.oracle,
+                            max_results=int(options.get("total_cfs") or 5))
+    a, factual = r["audit"], class_label(r["prediction"], classes)
+    used = bool(a["owl_axioms_applied"] or a["owl_immutable"])
+    status = "restrições OWL cumpridas" if used else "sem restrições OWL aplicáveis"
+    cands = []
+    for c in r["candidates"]:
+        label = class_label(c["prediction"], classes)
+        cands.append({"method": METHOD_LABEL, "prediction": label, "changes": c["changes"], "ontology_validation": {"status": status},
+                      "oracle_prediction": class_label(c["oracle_prediction"], classes),
+                      "metrics": {"validity": 1.0, "proximity": c["distance"], "sparsity": len(c["changed"]), "plausibility": c["plausibility"]}})
+    mean = lambda k: float(np.mean([c["metrics"][k] for c in cands])) if cands else None
+    agree = sum(c["oracle_prediction"] == c["prediction"] for c in cands)
+    text = [f"Instância {index}: a árvore prevê {factual}."]
+    if cands:
+        best = cands[0]
+        text.append(f"Passaria a {best['prediction']} com: " + "; ".join(f"{q['feature']} de {q['original']:.4g} para {q['counterfactual']:.4g}" for q in best["changes"]) + ".")
+        text.append(f"O Oracle concorda com a nova classe em {agree} de {len(cands)} candidatos.")
+    else:
+        text.append("Não encontrei nenhuma alteração plausível que mude a classe e respeite as restrições.")
+    text.append("OWL: " + (f"{a['owl_axioms_applied']} restrições afirmadas aplicadas; " if ctx.semantics.source == "owl" else f"não usada ({ctx.semantics.reason or 'desligada'}); ")
+                + f"imutáveis: {', '.join(a['immutable']) or 'nenhum'}.")
+    text.append("Descreve o comportamento da árvore; não é uma relação causal.")
+    return {"model_explained": target, "target_model": target, "method": METHOD, "method_label": METHOD_LABEL, "status": "SUCCESS" if cands else "NO_COUNTERFACTUAL",
+            "message": "" if cands else "Nenhuma alteração plausível respeita as restrições.", "instance_index": index, "desired_class": options.get("desired_class"),
+            "narrative": "\n".join(text), "candidates": cands, "best_candidate": cands[0] if cands else None, "audit": a,
+            "rejected": [{"changes": c["changes"], "reason": c["contract"]["reason"]} for c in r["rejected"]],
+            "aggregate_metrics": {k: mean(k) for k in ("validity", "proximity", "sparsity", "plausibility")} if cands else {"validity": 0.0}}
+
+
+class NaturalExplanationDialog(QDialog):
+    """7c: regras Se–Então–Exceção de uma árvore e explicação de uma instância. Só apresenta texto do núcleo."""
+
+    def __init__(self, outcome, parent=None):
+        super().__init__(parent)
+        self.outcome, self.trees = outcome, explainable_trees(outcome)
+        self.setWindowTitle("Explicações em linguagem natural")
+        self.resize(900, 640)
+        layout, bar = QVBoxLayout(self), QHBoxLayout()
+        self.tree_combo, self.instance_spin = QComboBox(), QSpinBox()
+        self.tree_combo.addItems(list(self.trees))
+        self.tree_combo.setCurrentIndex(max(0, self.tree_combo.count() - 1))
+        self.instance_spin.setRange(0, len(outcome.dataset_X) - 1)
+        for label, widget in (("Árvore", self.tree_combo), ("Instância", self.instance_spin)):
+            bar.addWidget(QLabel(label))
+            bar.addWidget(widget)
+        bar.addStretch(1)
+        layout.addLayout(bar)
+        self.instance_text, self.rules_text = QPlainTextEdit(), QPlainTextEdit()
+        tabs = QTabWidget()
+        for widget, title in ((self.instance_text, "Esta instância"), (self.rules_text, "Regras da árvore")):
+            widget.setReadOnly(True)
+            tabs.addTab(widget, title)
+        layout.addWidget(tabs)
+        close = QPushButton("Fechar")
+        close.clicked.connect(self.accept)
+        layout.addWidget(close)
+        self.tree_combo.currentIndexChanged.connect(lambda _i: self.refresh())
+        self.instance_spin.valueChanged.connect(lambda _i: self._refresh_instance())
+        self.refresh()
+
+    def refresh(self) -> None:
+        from core.v4.natural_explanations import rules_text
+        self.rules_text.setPlainText("As regras dão sempre a mesma previsão que a árvore.\n\n"
+                                     + rules_text(self.trees[self.tree_combo.currentText()], self.outcome.feature_names, self.outcome.class_names))
+        self._refresh_instance()
+
+    def _refresh_instance(self) -> None:
+        from core.v4.natural_explanations import class_label, explain_instance
+        o, name = self.outcome, self.tree_combo.currentText()
+        x, tree = np.asarray(o.dataset_X[self.instance_spin.value()], dtype=float), self.trees[name]
+        text = explain_instance(tree, x, o.feature_names, o.class_names)
+        row = x.reshape(1, -1)
+        oracle = np.asarray(o.context.oracle.predict(row))[0]
+        text += f"\n\nO Oracle prevê a classe {class_label(oracle, o.class_names)}."
+        conformal = getattr(o, "conformal", None)
+        if conformal is not None and name == TREE_NAMES["base_v4"]:
+            labels = [class_label(c, o.class_names) for c in conformal.predict_sets(row, tree.predict(row))[0]]
+            text += f"\nConjunto conformal (cobertura pretendida {100 * (1 - conformal.alpha):.0f}%): {{{', '.join(labels)}}}."
+        self.instance_text.setPlainText(text)
+
+
+class ReloadedV4ModeMixin:
+    """Parte da ``BiuriApp`` que serve o modo v4 e as explicações dos dois modos AS-TREPAN."""
+
+    def _build_v4_options(self) -> QWidget:
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+        self.v4_checkboxes = {}
+        for flag in V4_FLAGS:
+            c = QCheckBox(tr(f"v4.{flag}.label"))
+            c.setChecked(False)
+            c.setStyleSheet("font-size: 12px; font-weight: normal;")
+            c.setToolTip(tr(f"v4.{flag}.tip"))
+            c.setAccessibleName(tr(f"v4.{flag}.label"))
+            layout.addWidget(c)
+            self.v4_checkboxes[flag] = c
+        self.v4_options_box = box
+        box.setVisible(False)
+        return box
+
+    def _in_v4_mode(self) -> bool:
+        return self._get_execution_mode() is ExecutionMode.TREPAN_RELOADED_V4
+
+    def _refresh_v4_options(self) -> None:
+        box = getattr(self, "v4_options_box", None)
+        if box is not None:
+            box.setVisible(self._in_v4_mode())
+
+    def _selected_v4_options(self):
+        from core.reloaded_v4 import ReloadedV4Options
+        on = {f: c.isChecked() for f, c in self.v4_checkboxes.items()}
+        return ReloadedV4Options(semantic_enrichment=self.semantic_enrichment_checkbox.isChecked(), **on)
+
+    def _v4_ontology_problem(self) -> str:
+        """Motivo para não lançar o treino, ou texto vazio."""
+        if self._selected_v4_options().needs_ontology and not getattr(self, "loaded_ontology_path", None):
+            return "As opções com OWL (3b, professor híbrido e enriquecimento semântico) exigem uma ontologia carregada."
+        return ""
+
+    def _as_dataset(self):
+        """(dataset, classes, auditoria EC11) a partir dos dados carregados — igual nos dois modos AS-TREPAN."""
+        from core.as_trepan import dataset_from_table
+        X, y = self._get_original_xy()
+        meta, names = getattr(self, "arff_meta", None) or {}, self._get_original_feature_names()
+        declared = {str(a.get("name")): a.get("type") for a in (meta.get("attributes") or []) if isinstance(a, dict) and str(a.get("name")) in names}
+        return dataset_from_table(X, y, names, str(meta.get("file_name") or "dataset"), declared_types=declared or None)
+
+    def _execute_reloaded_v4_pipeline(self, progress_fn=None):
+        from core.reloaded_v4 import run_reloaded_v4
+        problem = self._v4_ontology_problem()
+        if problem:
+            raise ValueError(problem)
+        dataset, class_names, encoding = self._as_dataset()
+        if progress_fn:
+            progress_fn("init", 5, "Trepan-Reloaded (v4)")
+        outcome = run_reloaded_v4(dataset, getattr(self, "loaded_ontology_path", None) or None, seed=int(getattr(self, "benchmark_seed", 42)),
+                                  oracle=self._selected_oracle_builder(), options=self._selected_v4_options(), encoding=encoding)
+        outcome.class_names, outcome.dataset_X = class_names, dataset.X
+        if progress_fn:
+            progress_fn("done", 100, "Trepan-Reloaded (v4) concluído")
+        return outcome
+
+    def _v4_title(self, outcome) -> str:
+        return f"Trepan-Reloaded (v4) · Oracle {outcome.oracle} · seed {outcome.seed} · observed_only"
+
+    # ---------------------------------------------------------------- explicações (modos v3.4.x e v4)
+    def _as_explanations_available(self) -> bool:
+        o = getattr(self, "as_trepan_outcome", None)
+        return o is not None and getattr(o, "context", None) is not None and getattr(o, "dataset_X", None) is not None and bool(explainable_trees(o))
+
+    def _configure_as_counterfactual_panel(self) -> None:
+        o = self.as_trepan_outcome
+        ready = self._as_explanations_available()
+        names: List[str] = list(explainable_trees(o)) if ready else []
+        self.counterfactual_tab.configure(n_instances=len(o.dataset_X) if ready else 0, class_labels=dict(enumerate(o.class_names)) if ready else {},
+                                          available_models=names, dataset_name=(self.arff_meta or {}).get("file_name", "dataset carregado"), plausible_only=True)
+
+    def _run_as_counterfactual(self, options=None) -> None:
+        self.content_tabs.setCurrentWidget(self.counterfactual_tab)
+        try:
+            result = counterfactual_payload(self.as_trepan_outcome, options or self.counterfactual_tab.options())
+        except ValueError as exc:
+            QMessageBox.warning(self, "Contrafactuais", str(exc))
+            return
+        self.counterfactual_tab.display_result(result)
+        self._set_status(f"Contrafactuais de {result['target_model']}: {len(result['candidates'])} candidatos")
+
+    def _show_as_natural_explanations(self) -> None:
+        self.natural_dialog = NaturalExplanationDialog(self.as_trepan_outcome, self)
+        self.natural_dialog.exec()
