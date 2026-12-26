@@ -169,3 +169,28 @@ def test_other_rule_consumers_cross_an_oblique_condition_at_the_nearest_point(fi
             assert c.matches(moved) and (moved is x) == c.matches(x)
             expected = 0.0 if moved is x else abs(sum(a * x[j] for j, a in coefs) - limit) / np.linalg.norm(slope)
             assert np.linalg.norm((moved - x) / span) == pytest.approx(expected, abs=2e-3)
+
+
+def test_fixing_what_the_rule_does_not_use_keeps_the_optimum():
+    """A redução do problema é exata: o custo é o do problema com todas as variáveis livres (força bruta em dados inteiros pequenos)."""
+    import itertools
+    from types import SimpleNamespace
+    from counterfactuals.global_rules import RuleCondition
+    X = np.array(list(itertools.product(range(4), repeat=4)), dtype=float)
+    search = PathSearch(X)
+    rng = np.random.default_rng(0)
+    for _ in range(25):
+        j, k = rng.choice(4, 2, replace=False)
+        w = rng.normal(size=2)
+        limit = float(rng.uniform(-3, 3))
+        rule = SimpleNamespace(conditions=[RuleCondition(kind="oblique", feature_index=-1, feature="o", operator=">", threshold=limit,
+                                                         terms=((int(j), "a", float(w[0]), 0.0, 1.0), (int(k), "b", float(w[1]), 0.0, 1.0)))])
+        x = X[rng.integers(len(X))]
+        ok = X[X[:, j] * w[0] + X[:, k] * w[1] > limit + 1e-3 * 10]
+        got = search.nearest(x, rule, 1e-3)
+        if got is None:
+            assert not len(ok)
+            continue
+        cost = lambda r: np.abs((r - x) / search.scale).sum()
+        assert not np.any(np.delete(got != x, [j, k])) and rule.conditions[0].matches(got)
+        assert not len(ok) or cost(got) <= min(map(cost, ok)) + 1e-6

@@ -1,6 +1,7 @@
 """Modo «Trepan-Reloaded (v4)» na GUI (offscreen): dados ARFF e OWL reais em ficheiro, núcleo real, botões 7b e 7c."""
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -8,6 +9,8 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).parent))
+
+from PyQt6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 import core.as_trepan as AT  # noqa: E402
 import core.reloaded_v4 as R4  # noqa: E402
@@ -144,7 +147,7 @@ def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, 
     # 7b: botão real → painel
     panel = window.counterfactual_tab
     assert [panel.method_combo.itemData(i) for i in range(panel.method_combo.count())] == ["TREE-PATH", "PLAUSIBLE-OWL"]
-    assert panel.tree_button.isEnabled() and panel.global_button.isEnabled() and not panel.transfer_button.isEnabled() and not panel.immutable_edit.isHidden()
+    assert panel.tree_button.isEnabled() and panel.global_button.isEnabled() and panel.transfer_button.isEnabled() and not panel.immutable_edit.isHidden()
     panel.model_combo.setCurrentIndex(panel.model_combo.findText("Trepan-Reloaded (v4)"))
     results = []
     monkeypatch.setattr(panel, "display_result", lambda r, _f=panel.display_result: (results.append(r), _f(r)))
@@ -175,6 +178,44 @@ def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, 
     panel.instance_spin.setValue(i)
     panel.tree_button.click()
     assert window.tree_widget.tree_widget.tree_model is tree
+
+    # o cálculo não corre no fio da janela, desativa o painel e pode ser cancelado sem perder o resultado anterior
+    import threading
+    where, real_payload = [], M.counterfactual_payload
+
+    def slow(outcome, options, tick=None):
+        where.append((threading.current_thread() is threading.main_thread(), panel.global_button.isEnabled(), window._warn_if_busy.__self__._busy_workers_running()))
+        window._cf_worker.request_cancel()
+        return real_payload(outcome, options, tick)
+
+    n = len(results)
+    with monkeypatch.context() as m:
+        m.setattr(M, "counterfactual_payload", slow)
+        panel.generate_button.click()
+    assert where == [(False, False, True)] and len(results) == n and panel.generate_button.isEnabled() and window._cf_worker is None
+
+    # transferência: botão real → trabalho em segundo plano → resultado; o último contrafactual continua a poder ver-se
+    panel.transfer_button.click()
+    assert not panel.generate_button.isEnabled()                                        # ocupado enquanto corre
+    end = time.time() + 120
+    while (panel.current_result.get("rows") is None or not panel.generate_button.isEnabled()) and time.time() < end:
+        window.repaint()
+        QApplication.processEvents()
+        time.sleep(0.01)
+    r = panel.current_result
+    assert r["protocol"] == "P1-P8" and r["tree_b_label"] == "Trepan-Reloaded (v4)" and r["rows"] and r["ontology_active"]
+    assert panel.candidates_table.rowCount() == len(r["rows"])
+    X = out.context.X_train
+    for row in (q for q in r["rows"] if q.get("cf_valid_mlp")):
+        x, cf = X[row["instance_index"]], np.asarray(row["counterfactual"])
+        got = [int(m.predict(cf.reshape(1, -1))[0]) for m in (out.context.oracle, out.models["trepan_original"], tree)]
+        assert got == [row["cf_class_mlp"], row["cf_class_trepan"], row["cf_class_reloaded"]] and got[0] != row["factual_mlp"]
+        assert cf[1] == x[1] and cf[2] == x[2]                                           # v1 imutável pela OWL, v2 pelo utilizador
+        assert (row["category"] == "STRONG_TRANSFER") == (got[0] == got[1] == got[2])
+    assert any(q.get("cf_valid_mlp") for q in r["rows"])
+    assert all(b.isEnabled() for b in (panel.global_button, panel.tree_button, panel.transfer_button, panel.visualize_tree_button))
+    panel.visualize_tree_button.click()
+    assert window.tree_widget.tree_widget.tree_model is tree and window.content_tabs.currentWidget() is window.visualization_tab
     del results[12:]
     warned = []
     monkeypatch.setattr(M.QMessageBox, "warning", staticmethod(lambda *a, **k: warned.append(a[2])))
@@ -228,3 +269,28 @@ def test_v4_colours_are_not_captured_by_the_reloaded_substring(qapp):  # noqa: F
     axes = v._create_bar_chart().figure.axes
     for ax in (axes[0], axes[-1]):                                                       # accuracy/precision e Fidelity
         assert len({tuple(np.round(p.get_facecolor(), 3)) for p in ax.patches if p.get_height() == 90.0}) == 2
+
+
+@pytest.mark.parametrize("size", [(560, 700), (900, 700), (1400, 900)])
+def test_counterfactual_labels_are_never_cut(qapp, size):  # noqa: F811
+    """As alturas vêm do conteúdo: nenhum rótulo é cortado nem fica fora da vista no topo, com letras maiores ou janela estreita."""
+    from gui.counterfactual_panel import CounterfactualPanel
+    panel = CounterfactualPanel()
+    panel.setStyleSheet(panel.styleSheet() + "QLabel[fieldLabel=\"true\"] { font-size: 19px; }")     # escala grande do Windows
+    panel.configure(n_instances=5, class_labels={0: "a", 1: "b"}, available_models=["Trepan-Original", "Trepan-Reloaded (v4)"], dataset_name="d", plausible_only=True)
+    assert panel.transfer_button.isEnabled() and panel.global_button.isEnabled() and panel.tree_button.isEnabled()
+    panel.resize(1400, 900)
+    panel.show()
+    qapp.processEvents()
+    panel.resize(*size)
+    for _ in range(4):                                                                  # o Qt acerta as alturas na passagem seguinte
+        qapp.processEvents()
+    labels = [q for q in panel.controls_box.findChildren(QLabel) if q.isVisible()]
+    assert {"Modelo alvo", "Instância"} <= {q.text() for q in labels}
+    assert all(q.height() >= q.sizeHint().height() for q in labels)
+    panel.scroll_area.verticalScrollBar().setValue(40)
+    panel.display_result({"candidates": []})
+    first = next(q for q in labels if q.text() == "Modelo alvo")
+    assert panel.scroll_area.verticalScrollBar().value() == 0
+    assert first.mapTo(panel.scroll_area.viewport(), first.rect().topLeft()).y() > 0
+    panel.close()

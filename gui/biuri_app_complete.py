@@ -3646,7 +3646,10 @@ Asegúrese de que:
         if self._warn_if_busy("ejecutar contrafactuales"):
             return
         try:
-            session = self._build_cf_session()
+            if mode == CounterfactualWorker.STAGE_TRANSFER and self._as_explanations_available():
+                session = self._as_transfer_session(options or {})
+            else:
+                session = self._build_cf_session()
         except ValueError as exc:
             QMessageBox.warning(self, "Advertencia", str(exc))
             return
