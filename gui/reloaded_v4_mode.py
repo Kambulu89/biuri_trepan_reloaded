@@ -219,6 +219,27 @@ def global_rules_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
     return r
 
 
+def transfer_session(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
+    """Transferência com o Oracle congelado e as árvores já avaliadas: Trepan-Original × árvore escolhida no painel. Não treina nada."""
+    from core.v4.owl_counterfactuals import blocks_from_encoding, missing_indicators
+    ctx, names, enc = outcome.context, list(outcome.feature_names), outcome.encoding or {}
+    trees, target, extra = _requested(outcome, options)
+    original = TREE_NAMES["trepan_original"]
+    if target == original:
+        target = next((TREE_NAMES[a] for a in ("base_v4", "as_trepan", "o_soft_ll") if TREE_NAMES[a] in trees), original)
+    if original not in trees or target == original:
+        raise ValueError("A transferência compara o Trepan-Original com outra árvore TREPAN, que não existe neste resultado.")
+    sem = ctx.semantics if options.get("validate_ontology", True) else None
+    column = {n: j for j, n in enumerate(names)}
+    discrete = {column[str(n)] for n, o in zip(enc.get("encoded_feature_names") or [], enc.get("origins") or [])
+                if str(n) in column and (o.get("kind") != "numeric" or o.get("role") == "missing_indicator")}
+    blocks = blocks_from_encoding(enc, names)
+    fixed = discrete | {j for b in blocks for j in b} | set(extra) | set(sem.immutable if sem is not None else ())
+    return {"tree_a": trees[original], "tree_b": trees[target], "tree_b_label": target, "mlp_oracle": ctx.oracle, "X_train_enc": ctx.X_train,
+            "transformed_feature_names": names, "semantics": sem, "ontology_active": sem is not None and sem.source == "owl", "extra_immutable": extra,
+            "blocks": blocks, "missing": missing_indicators(enc, names), "perturb_fixed": sorted(fixed)}
+
+
 class NaturalExplanationDialog(QDialog):
     """7c: regras Se–Então–Exceção de uma árvore e explicação de uma instância. Só apresenta texto do núcleo."""
 
@@ -380,6 +401,9 @@ class ReloadedV4ModeMixin:
         result = self._run_as_counterfactual(options)
         if result.get("tree_paths"):
             self._visualize_as_paths(result)
+
+    def _as_transfer_session(self, options) -> dict:
+        return dict(transfer_session(self.as_trepan_outcome, options), dataset_name=(self.arff_meta or {}).get("file_name", "dataset carregado"))
 
     def _visualize_as_paths(self, result) -> None:
         from gui.biuri_app_complete import TreeVisualizationWidget
