@@ -179,6 +179,21 @@ def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, 
     panel.tree_button.click()
     assert window.tree_widget.tree_widget.tree_model is tree
 
+    # o cálculo não corre no fio da janela, desativa o painel e pode ser cancelado sem perder o resultado anterior
+    import threading
+    where, real_payload = [], M.counterfactual_payload
+
+    def slow(outcome, options, tick=None):
+        where.append((threading.current_thread() is threading.main_thread(), panel.global_button.isEnabled(), window._warn_if_busy.__self__._busy_workers_running()))
+        window._cf_worker.request_cancel()
+        return real_payload(outcome, options, tick)
+
+    n = len(results)
+    with monkeypatch.context() as m:
+        m.setattr(M, "counterfactual_payload", slow)
+        panel.generate_button.click()
+    assert where == [(False, False, True)] and len(results) == n and panel.generate_button.isEnabled() and window._cf_worker is None
+
     # transferência: botão real → trabalho em segundo plano → resultado; o último contrafactual continua a poder ver-se
     panel.transfer_button.click()
     assert not panel.generate_button.isEnabled()                                        # ocupado enquanto corre

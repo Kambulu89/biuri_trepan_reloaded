@@ -8,9 +8,9 @@ from html import escape
 from typing import Any, Dict, List, Mapping
 
 import numpy as np
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTabWidget,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtCore import QEventLoop, Qt, QThread
+from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QSpinBox,
+                             QTabWidget, QVBoxLayout, QWidget)
 
 from core.execution_mode import ExecutionMode
 from gui.strings import tr
@@ -147,7 +147,7 @@ def _path(factual, target, changes) -> Dict[str, Any]:
     return {"changes": changes, "factual_leaf": factual.leaf_id, "counterfactual_leaf": target.leaf_id, "factual_rule": factual.text(), "counterfactual_rule": target.text()}
 
 
-def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
+def counterfactual_payload(outcome, options: Mapping[str, Any], tick=None) -> Dict[str, Any]:
     """7b: gera com o núcleo e devolve a estrutura que o painel já sabe mostrar."""
     from core.v4.natural_explanations import class_label
     from core.v4.owl_counterfactuals import METHOD, METHOD_LABEL, blocks_from_encoding, missing_indicators, owl_counterfactuals
@@ -161,7 +161,8 @@ def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any
         trees[target], ctx.X_train, outcome.dataset_X[index], feature_names=names,
         semantics=ctx.semantics if options.get("validate_ontology", True) else None, extra_immutable=extra,
         desired=options.get("desired_class"), blocks=blocks_from_encoding(outcome.encoding, names),
-        missing=missing_indicators(outcome.encoding, names), oracle=ctx.oracle, max_results=int(options.get("total_cfs") or 5))
+        missing=missing_indicators(outcome.encoding, names), oracle=ctx.oracle, max_results=int(options.get("total_cfs") or 5),
+        **({"tick": tick} if by_path else {}))
     rules = extract_global_rules(trees[target], names, dict(enumerate(classes)))
     factual_rule = RP.rule_of(rules, outcome.dataset_X[index])
     rule_after = [RP.rule_of(rules, c["x"]) for c in r["candidates"]]
@@ -194,7 +195,7 @@ def counterfactual_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any
             "aggregate_metrics": {k: mean(k) for k in ("validity", "proximity", "sparsity", "plausibility")} if cands else {"validity": 0.0}}
 
 
-def global_rules_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
+def global_rules_payload(outcome, options: Mapping[str, Any], tick=None) -> Dict[str, Any]:
     """Regras da árvore avaliada (cortes oblíquos e folhas lineares incluídos) e transições possíveis com os imutáveis e a OWL."""
     from core.v4.owl_counterfactuals import blocks_from_encoding, missing_indicators
     from counterfactuals import rule_paths as RP
@@ -203,7 +204,7 @@ def global_rules_payload(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
     trees, target, extra = _requested(outcome, options)
     sem = ctx.semantics if options.get("validate_ontology", True) else None
     search = RP.PathSearch(ctx.X_train, immutable=sorted({*(sem.immutable if sem is not None else ()), *extra}), blocks=blocks_from_encoding(outcome.encoding, names),
-                           state_columns=missing_indicators(outcome.encoding, names), constraints=sem.constraints if sem is not None else None)
+                           state_columns=missing_indicators(outcome.encoding, names), constraints=sem.constraints if sem is not None else None, tick=tick)
     r = analyse_global_rules(trees[target], ctx.oracle, outcome.dataset_X, names, class_labels=dict(enumerate(classes)), model_name=target,
                              max_per_rule=int(options.get("global_max_per_rule") or 5), remove_fragile=bool(options.get("global_remove_fragile", True)),
                              fragile_n_changes_threshold=int(options.get("global_fragile_n_changes_threshold") or 10),
@@ -292,6 +293,28 @@ class NaturalExplanationDialog(QDialog):
         self.instance_text.setPlainText(text)
 
 
+class PanelTask(QThread):
+    """Um cálculo do painel fora do fio da janela. ``fn`` recebe ``tick``, que lança ``InterruptedError`` depois de um pedido de cancelamento."""
+
+    def __init__(self, fn, parent=None):
+        super().__init__(parent)
+        self.fn, self.result, self.error, self._cancelled = fn, None, None, False
+
+    def request_cancel(self) -> None:
+        self._cancelled = True
+
+    def tick(self) -> None:
+        if self._cancelled:
+            raise InterruptedError("cancelado")
+
+    def run(self) -> None:
+        try:
+            self.result = self.fn(self.tick)
+            self.tick()
+        except Exception as exc:  # noqa: BLE001 - mostra-se na janela, em vez de terminar a aplicação
+            self.result, self.error = None, exc
+
+
 class ReloadedV4ModeMixin:
     """Parte da ``BiuriApp`` que serve o modo v4 e as explicações dos dois modos AS-TREPAN."""
 
@@ -370,28 +393,51 @@ class ReloadedV4ModeMixin:
         self.counterfactual_tab.configure(n_instances=len(o.dataset_X) if ready else 0, class_labels=dict(enumerate(o.class_names)) if ready else {},
                                           available_models=names, dataset_name=(self.arff_meta or {}).get("file_name", "dataset carregado"), plausible_only=True)
 
-    def _run_as_counterfactual(self, options=None) -> dict:
+    def _compute_for_panel(self, payload, options, label) -> dict:
+        """Corre ``payload`` em segundo plano e espera sem bloquear a janela. Devolve {} se falhar, for cancelado ou o modelo mudar entretanto."""
         self.content_tabs.setCurrentWidget(self.counterfactual_tab)
+        if self._warn_if_busy("calcular contrafactuais"):
+            return {}
+        outcome, loop = self.as_trepan_outcome, QEventLoop()
+        task = PanelTask(lambda tick: payload(outcome, options, tick), self)
+        dlg = QProgressDialog(label, "Cancelar", 0, 0, self)
+        dlg.setWindowTitle("Contrafactuais")
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        dlg.setMinimumDuration(500)                                    # cálculos rápidos não mostram diálogo
+        dlg.canceled.connect(task.request_cancel)
+        task.finished.connect(loop.quit)
+        self._cf_worker = task                                         # as outras ações e o fecho da janela já respeitam este trabalho
+        self.counterfactual_tab.set_busy(True)
         try:
-            result = counterfactual_payload(self.as_trepan_outcome, options or self.counterfactual_tab.options())
-        except ValueError as exc:
-            QMessageBox.warning(self, "Contrafactuais", str(exc))
+            task.start()
+            loop.exec()
+            task.wait()
+        finally:
+            self._cf_worker = None
+            dlg.canceled.disconnect()
+            dlg.close()
+            dlg.deleteLater()
+            task.deleteLater()
+            self.counterfactual_tab.set_busy(False)
+        if isinstance(task.error, InterruptedError):
+            self._set_status("Cálculo cancelado.")
+        elif isinstance(task.error, ValueError):
+            QMessageBox.warning(self, "Contrafactuais", str(task.error))
+        elif task.error is not None:
+            QMessageBox.critical(self, "Contrafactuais", f"O cálculo falhou: {task.error!r}")
+        return task.result if task.result is not None and self.as_trepan_outcome is outcome else {}
+
+    def _run_as_counterfactual(self, options=None) -> dict:
+        result = self._compute_for_panel(counterfactual_payload, dict(options or self.counterfactual_tab.options()), "A procurar contrafactuais…")
+        if not result:
             return {}
         self.counterfactual_tab.display_result(result)
         self._set_status(f"Contrafactuais de {result['target_model']}: {len(result['candidates'])} candidatos")
         return result
 
     def _run_as_global_rules(self, options) -> None:
-        self.content_tabs.setCurrentWidget(self.counterfactual_tab)
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            result = global_rules_payload(self.as_trepan_outcome, options)
-        except ValueError as exc:
-            result = str(exc)
-        finally:
-            QApplication.restoreOverrideCursor()
-        if isinstance(result, str):
-            QMessageBox.warning(self, "Contrafactuais", result)
+        result = self._compute_for_panel(global_rules_payload, dict(options), "A calcular as regras globais e as transições possíveis…")
+        if not result:
             return
         self.counterfactual_tab.display_result(result)
         self._set_status(f"Regras de {result['target_model']}: {len(result['factual_rules'])} regras, {len(result['counterfactual_rules'])} transições")
