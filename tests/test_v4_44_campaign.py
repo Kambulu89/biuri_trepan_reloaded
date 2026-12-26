@@ -52,10 +52,10 @@ def fake_confirm(tmp_path, monkeypatch):
     (d / "raw").mkdir(parents=True)
     a, b, c = rng.normal(size=160), rng.normal(size=160), rng.integers(0, 3, 160)
     cls = np.where(a + 0.7 * b + (c == 2) > 0.3, "sim", "nao")
-    (d / "raw" / "x.csv").write_text("".join(f"{i:.5f},{j:.5f},{'pqr'[k]},{z}\n" for i, j, k, z in zip(a, b, c, cls)), encoding="utf-8")
+    (d / "raw" / "x.csv").write_text("".join(f"{i:.5f},{1e6 * j:.2f},{'pqr'[k]},7,{z}\n" for i, j, k, z in zip(a, b, c, cls)), encoding="utf-8")
     meta = {"dataset_id": "um", "files": [{"path": "raw/x.csv", "sha256": L.sha256_file(d / "raw" / "x.csv")}],
-            "format": {"delimiter": ",", "header": False, "columns": ["a", "b", "c", "y"]}, "target": {"name": "y", "classes": ["nao", "sim"]},
-            "features": [{"name": "a", "kind": "numeric"}, {"name": "b", "kind": "numeric"}, {"name": "c", "kind": "nominal", "levels": ["p", "q", "r"]}]}
+            "format": {"delimiter": ",", "header": False, "columns": ["a", "b", "c", "e", "y"]}, "target": {"name": "y", "classes": ["nao", "sim"]},
+            "features": [{"name": "a", "kind": "numeric"}, {"name": "b", "kind": "numeric"}, {"name": "c", "kind": "nominal", "levels": ["p", "q", "r", "nunca_visto"]}, {"name": "e", "kind": "numeric"}]}
     (d / "dictionary.json").write_text(json.dumps(meta), encoding="utf-8")
     monkeypatch.setattr(L.load_confirm, "__defaults__", (tmp_path / "confirm",))
     monkeypatch.setattr(V, "DATASETS", ("um",))
@@ -81,21 +81,48 @@ def test_one_unit_from_the_raw_file_to_the_stored_predictions(fake_confirm, tmp_
     assert V.run_unit(("p", "um", V.SEEDS[0], str(tmp_path / "out"), False)) == (None, 0.0)
 
 
+def test_one_ontology_unit_uses_the_real_owl_and_the_same_oracle(fake_confirm, tmp_path, monkeypatch):
+    import core.as_trepan as AT
+    from test_agnosticism_contract import fast_cfg
+    from test_v4_43_product import write_owl
+    monkeypatch.setattr(AT, "as_trepan_config", lambda seed: fast_cfg(seed=seed))
+    monkeypatch.setattr(V, "check_freeze", lambda family: "hash")
+    monkeypatch.setattr(V, "OWL_DIR", tmp_path)
+    write_owl(tmp_path / "um.owl", names=["a", "b", "c", "e"], immutable=())
+    for f in V.FAMILIES:
+        V.run_unit((f, "um", V.SEEDS[0], str(tmp_path / "out"), False))
+    p, s = RP.load(tmp_path / "out", "p")[0], RP.load(tmp_path / "out", "s")[0]
+    assert set(s["predictions"]) == set(OLD.BASELINES + V.ARMS["s"]) and s["owl_groups"] and s["owl_sha256"]
+    assert s["oracle_pred"] == p["oracle_pred"] and all(s["predictions"][a] == p["predictions"][a] for a in p["predictions"])       # P não muda por S correr
+    assert all(s["controls"][a]["groups"] != s["owl_groups"] for a in V.PERMS)
+
+
 # ------------------------------------------------------------ congelamento
 def test_nothing_runs_or_reports_without_an_intact_freeze(tmp_path, monkeypatch):
-    f = tmp_path / "codigo.py"
+    f, owl = tmp_path / "codigo.py", tmp_path / "a.owl"
     f.write_bytes(b"a = 1\r\n")
     monkeypatch.setattr(V, "ROOT", tmp_path)
-    monkeypatch.setattr(V, "FREEZE", tmp_path / "c.json")
-    monkeypatch.setattr(V, "frozen_files", lambda families=V.FAMILIES: [f])
-    for call in (lambda: V.main(["run", "--out", str(tmp_path)]), lambda: RP.report(tmp_path, "p"), lambda: V.run_unit(("p", "x", 1, str(tmp_path), False))):
+    monkeypatch.setattr(V, "FREEZE_DIR", tmp_path)
+    monkeypatch.setattr(V, "frozen_files", lambda family="s": [f] + [owl] * (family == "s"))
+    for call in (lambda: V.main(["run", "--out", str(tmp_path)]), lambda: RP.report(tmp_path, "p"), lambda: V.run_unit(("p", "x", 1, str(tmp_path), False)),
+                 lambda: V.write_freeze("s")):
         with pytest.raises(SystemExit, match="não congelada"):
             call()
-    V.write_freeze(("p",))
+    V.write_freeze("p")
     f.write_bytes(b"a = 1\n")                                                       # só mudou o fim de linha
-    assert len(V.check_freeze("p")) == 64
-    with pytest.raises(SystemExit, match="'s'"):
-        V.check_freeze("s")
+    before = V.check_freeze("p")
+    with pytest.raises(SystemExit, match="V4_44_S"):                                # D44-d: P congelada e corrida, mas ainda fechada
+        RP.report(tmp_path, "p")
+    owl.write_bytes(b"<x/>")
+    V.write_freeze("s")
+    assert V.check_freeze("p") == before != V.check_freeze("s")                     # juntar as ontologias não invalida os brutos de P
+    assert "INCOMPLETO" in RP.report(tmp_path, "p")
+    with pytest.raises(SystemExit, match="não se reescreve"):
+        V.write_freeze("p")
+    with monkeypatch.context() as m:
+        m.setattr(V, "environment", lambda: {"numpy": "outra"})
+        with pytest.raises(SystemExit, match="environment"):
+            V.check_freeze("p")
     f.write_bytes(b"a = 2\n")
     with pytest.raises(SystemExit, match="codigo.py"):
         V.check_freeze("p")

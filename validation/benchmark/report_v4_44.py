@@ -78,6 +78,8 @@ def _hierarchy(recs):
 
 def report(root: Path, family: str) -> str:
     frozen = check_freeze(family)
+    if family == "p":
+        check_freeze("s")                            # D44-d: P fica fechada até as ontologias estarem congeladas
     head = [f"# Confirmação 4.4, família {family.upper()} (reconstruída só dos brutos)", ""]
     todo = tasks(family)
     miss = [t for t in todo if not (unit_dir(root, *t) / "UNIT_SHA256.json").exists()]

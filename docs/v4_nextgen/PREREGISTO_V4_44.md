@@ -1,6 +1,10 @@
-# Pré-registo 4.4 — confirmação em 12 datasets da UCI (RASCUNHO)
+# Pré-registo 4.4 — confirmação em 12 datasets da UCI 
 
-Estado: **RASCUNHO, não congelado.** Os datasets foram descarregados e inspecionados sem treinar modelos (§2); nenhuma unidade confirmatória correu. As decisões D44-a a D44-e estão tomadas (§9); faltam D44-f, ontologias e congelamento (§8). Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
+Estado: texto final. **A família P está congelada se existir `CONGELAMENTO_V4_44_P.json`**, que guarda o hash deste documento, de todo o código de `core/` e `validation/`, dos 12 dicionários e as versões das
+bibliotecas; o executor recusa-se a correr com qualquer diferença. A família S congela-se à parte, em `CONGELAMENTO_V4_44_S.json`, quando houver ontologias. Este documento não volta a mudar: provas, desvios e
+emendas vão para `CONGELAMENTO_V4_44.md`. À data do texto, nenhuma unidade confirmatória correu e nenhum modelo foi treinado com estes datasets.
+
+Base: `core/reloaded_v4.py` (`BASE_OPTIONS`: GMM + cortes oblíquos livres + folhas v2), sem alterações.
 
 ## 1. O que se afirma e o que não se afirma
 | Nível | Afirmação | Natureza |
@@ -39,14 +43,15 @@ Todos cumprem EC3, EC6 e EC7. EC9 mantém-se: 4 com categóricos ou ordinais (ca
 
 ### 2.1 Riscos e leituras da documentação, declarados antes de qualquer resultado
 1. **`bank_marketing`, "unknown".** A documentação do pacote (`bank-names.txt`) diz «Missing Attribute Values: None» e lista "unknown" como nível; a página atual da UCI marca-o como falta em `contact` e `poutcome`.
-   Segue-se a do pacote: é um nível. Lido como falta, `poutcome` passaria os 30 % e o dataset falharia EC6. **Precisa da tua confirmação (D44-f).**
+   Segue-se a do pacote: é um nível. Lido como falta, `poutcome` teria 81,8 % de faltas e o dataset falharia EC6 (`contact`, 28,8 %, passaria). **Aceite pelo utilizador (D44-f).**
 2. **EC4 em `statlog_vehicle_silhouettes` e `image_segmentation`.** As linhas do primeiro são vistas sucessivas de 4 veículos em miniatura (um por classe, só os dois automóveis se confundem); as do segundo são regiões de 7
    imagens. Nem o ângulo nem a imagem vêm nos dados, por isso não se pode agrupar a partição: treino e teste têm linhas aparentadas e os valores absolutos saem otimistas. As diferenças entre braços usam as
-   mesmas linhas. O Doc. 8 já aceitava R3 «com risco declarado»; aplica-se a mesma leitura aos dois. **Precisa da tua confirmação (D44-f).**
+   mesmas linhas. O Doc. 8 já aceitava R3 «com risco declarado»; aplica-se a mesma leitura aos dois. **Aceite pelo utilizador (D44-f).**
 3. **`car_evaluation`:** a classe vem de um modelo de decisão publicado; uma ontologia pode espelhá-lo. Risco para S, não para P.
 4. **`phishing_websites`:** 5206 duplicados exatos removidos e 64 grupos com rótulos contraditórios mantidos.
 5. **`online_shoppers_purchasing_intention`:** quatro atributos são códigos sem vocabulário publicado; declaram-se os inteiros até ao maior código observado, sem olhar para o alvo.
-6. **`magic_gamma_telescope`** é simulação Monte Carlo. **`steel_plates_faults`** só publica os nomes dos atributos, sem definições: EC8 fraco, relevante para a ontologia (S).
+6. **Níveis publicados que não aparecem nas linhas usadas** dão colunas constantes: 5 em `online_shoppers_purchasing_intention` e 1 (numérica) em `image_segmentation`. Mantêm-se: o dicionário é a referência.
+7. **`magic_gamma_telescope`** é simulação Monte Carlo. **`steel_plates_faults`** só publica os nomes dos atributos, sem definições: EC8 fraco, relevante para a ontologia (S).
 
 ### 2.2 Ficheiros
 Os pacotes ficam em `data/confirm/<id>/raw/`, fora do git; o `sha256` no dicionário garante que são os mesmos quando se voltam a descarregar.
@@ -82,7 +87,8 @@ Só S1, S2 e S3 juntas permitem falar em ganho da ontologia em dados reais. A fa
 **Precisões fixadas ao escrever o executor, antes de abrir qualquer dado:** os zeros entram na ordenação e não somam (Pratt), com postos médios nos empates e enumeração completa; o limite
 inferior de S1 é o da t unilateral sobre os 12 datasets; a subamostra usa o índice da linha na tabela já limpa. Se a ontologia não agrupar atributos, `v4_owl` e as permutadas são a própria
 base e contam como diferença zero. Só se calcula um resultado com as 120 unidades completas; se alguma falhar, paro e trago-te a falha sem ler métricas. Uma família só corre e só se reporta com
-o congelamento intacto, o que mantém P fechada até o decidires (D44-d).
+o congelamento intacto. **O relatório de P recusa-se a abrir enquanto `CONGELAMENTO_V4_44_S.json` não existir (D44-d).** Os brutos de P ficam no ramo de resultados: até lá ninguém lê métricas
+nem previsões, só tempos, RAM e falhas.
 
 Também se reporta, sem decidir: IC bootstrap sobre datasets, nº de datasets ganhos, balanced accuracy, precision, macro-F1, recall, nós e literais, cada dataset em separado.
 
@@ -117,9 +123,10 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 
 ## 8. Antes de lançar (por esta ordem)
 1. **Feito em 2026-12-25.** Descarga, `dictionary.json` e inspeção documental; substituições fixadas na §2.
-2. **Ontologias, só para S:** 12 ficheiros OWL, escritos sem ver resultados e congelados por hash (Doc. 9).
+2. **Ontologias, só para S** (não atrasam P): 12 ficheiros OWL em `validation/benchmark/ontologies/<id>.owl`, escritos por quem não viu resultados da 4.4, só a partir da documentação publicada (Doc. 9). O
+   congelamento de S exige P intacta e que as 12 carreguem e passem o reasoner e o *quality gate*; o autor de cada uma declara-se em `CONGELAMENTO_V4_44.md`.
 3. **Feito em 2026-12-25.** Executor e relatório (`validation/benchmark/{eval,report}_v4_44.py`), testados com dados fabricados. Equivalência `base_v4` ≡ `g3a_l`: previsões, oráculo, baselines e
-   tamanho da árvore iguais aos brutos da 4.2 em 6 de 6 unidades de F3 (iris, wine e breast_cancer, sementes 42 e 7). A repetir no código congelado.
+   tamanho da árvore iguais aos brutos da 4.2 em 6 de 6 unidades de F3 (iris, wine e breast_cancer, sementes 42 e 7). Repete-se no código a congelar; o registo fica em `CONGELAMENTO_V4_44.md`.
 4. **Feito em 2026-12-25.** Piloto de **custo**, família P, 4 processos em paralelo, dados sintéticos com a forma dos maiores datasets (semente 9001, só tempo e RAM; `docs/v4_nextgen/custo_v4_44/`):
 
    | Forma | Unidade | MLP | Árvore v4 | RAM |
@@ -131,12 +138,12 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 
    Estimativa para as 120 unidades de P com 4 processos: **cerca de 10 h; 14 h se todas custassem como a mais cara**. Incerteza: em dados reais as árvores podem crescer mais (na 4.2, digits demorou
    8001 s, com mais braços). S repete os baselines e junta cinco braços: custo da mesma ordem, não medido. Fica abaixo dos limites (24 h, 4 GB), por isso mantêm-se 10 sementes e 5000 linhas (D44-e).
-5. Congelar por hash código, datasets, ontologias e este documento. **Lançar só com a tua ordem.**
+5. Suíte completa e CI verdes; congelar P por hash. **Lançar só com a ordem do utilizador.**
 
-## 9. Decisões (D44-a, c, d, e aprovadas pelo utilizador em 2026-12-25, como recomendado; não autorizam o lançamento)
+## 9. Decisões (aprovadas pelo utilizador, como recomendado, em 2026-12-25 e, a D44-f, em 2026-12-26; não autorizam o lançamento)
 - **D44-a.** Lista da §2, com Occupancy e German Credit substituídos por `phishing_websites` e `magic_gamma_telescope`. Depois da aprovação, a regra fixa trocou `mushroom` por `image_segmentation`.
 - **D44-b.** RESPONDIDA em 2026-12-25: nunca viu resultados em *vehicle*, *mushroom* ou *heart* (§2.1).
-- **D44-c.** Ordem P1 → P2. Recomendo-a: em vez de tudo ou nada, a afirmação mais forte fica protegida se a accuracy contra o C4.5 falhar.
-- **D44-d.** Quem escreve as ontologias. P1 e P2 não precisam delas. Se demorarem, recomendo correr P1 e P2 primeiro e **manter os resultados fechados** até as ontologias estarem congeladas.
-- **D44-e.** 10 sementes e teto de 5000 linhas. O piloto pode mostrar que é caro demais; a redução decide-se antes de congelar.
-- **D44-f.** POR DECIDIR: as duas leituras da §2.1 (pontos 1 e 2). Recomendo aceitar ambas, com o risco declarado.
+- **D44-c.** Ordem P1 → P2. Em vez de tudo ou nada, a afirmação mais forte fica protegida se a accuracy contra o C4.5 falhar.
+- **D44-d.** P1 e P2 não precisam de ontologias e podem correr primeiro, com os **resultados fechados** até as 12 ontologias estarem congeladas.
+- **D44-e.** 10 sementes e teto de 5000 linhas. O piloto de custo não pediu redução.
+- **D44-f.** Mantêm-se `bank_marketing`, `statlog_vehicle_silhouettes` e `image_segmentation` com os riscos declarados (§2.1, pontos 1 e 2). Depois da inspeção, nenhum dataset sai fora das regras EC.

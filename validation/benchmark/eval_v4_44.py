@@ -4,7 +4,8 @@
     python -m validation.benchmark.eval_v4_44 run    --family p --out results/v4_44 [--jobs 4] [--branch results/v4-44]
     python -m validation.benchmark.eval_v4_44 report --family p --out results/v4_44
 
-``run`` e ``report`` recusam-se enquanto o congelamento (``FREEZE``) não existir ou não coincidir com os ficheiros. Reutiliza os commits por
+``run`` e ``report`` recusam-se enquanto o congelamento da família não existir ou não coincidir com os ficheiros. O relatório de P só abre
+depois de as ontologias (família S) estarem congeladas (D44-d). Reutiliza os commits por
 unidade e o formato dos brutos da 4.2. O executor só regista previsões; as decisões calculam-se em ``report_v4_44``.
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import platform
 import time
 import warnings
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -30,7 +32,7 @@ from validation.confirm.build_manifest_v2_draft import confirm_seeds
 
 ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "docs" / "v4_nextgen" / "PREREGISTO_V4_44.md"
-FREEZE = ROOT / "docs" / "v4_nextgen" / "CONGELAMENTO_V4_44.json"
+FREEZE_DIR = PREREG.parent
 OWL_DIR = ROOT / "validation" / "benchmark" / "ontologies"
 FAMILIES = ("p", "s")
 # Lista da §2; só muda na inspeção, por EC, pela ordem fixa das reservas, e antes do congelamento.
@@ -167,11 +169,11 @@ def fit(ds, family, seed, owl=None):
 
 
 # ---------------------------------------------------------------- congelamento
-def frozen_files(families=FAMILIES):
+def frozen_files(family="s"):
     """Ficheiros cujo hash fica no congelamento: pré-registo, código, dicionários e (família S) ontologias."""
     code = [p for d in ("core", "validation") for p in (ROOT / d).rglob("*.py")]
     data = [ROOT / "data" / "confirm" / d / "dictionary.json" for d in DATASETS]
-    owl = [OWL_DIR / f"{d}.owl" for d in DATASETS] if "s" in families else []
+    owl = [OWL_DIR / f"{d}.owl" for d in DATASETS] if family == "s" else []
     return sorted([PREREG, *code, *data, *owl])
 
 
@@ -180,24 +182,50 @@ def file_hashes(paths):
     return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in paths}
 
 
-def write_freeze(families) -> dict:
-    out = {"families": list(families), "datasets": list(DATASETS), "seeds": list(SEEDS), "files": file_hashes(frozen_files(families))}
-    FREEZE.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+def environment() -> dict:
+    from importlib.metadata import version
+    return {"python": ".".join(platform.python_version_tuple()[:2]), **{k: version(k) for k in ("numpy", "scipy", "scikit-learn", "pandas")}}
+
+
+def freeze_path(family) -> Path:
+    # um ficheiro por família: congelar as ontologias (S) mais tarde não altera o congelamento de P
+    return FREEZE_DIR / f"CONGELAMENTO_V4_44_{family.upper()}.json"
+
+
+def frozen_state(family) -> dict:
+    return {"family": family, "datasets": list(DATASETS), "seeds": list(SEEDS), "environment": environment(), "files": file_hashes(frozen_files(family))}
+
+
+def write_freeze(family) -> dict:
+    path = freeze_path(family)
+    if path.exists():
+        raise SystemExit(f"{path.name} já existe: um congelamento não se reescreve")
+    if family == "s":
+        check_freeze("p")                             # as ontologias juntam-se ao código e aos dados já congelados, sem os mudar
+    out = frozen_state(family)
+    path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return out
 
 
 def check_freeze(family) -> str:
-    """Hash do congelamento, ou erro: nada corre nem se reporta com um ficheiro diferente do congelado."""
-    if not FREEZE.exists():
-        raise SystemExit("4.4 não congelada: falta CONGELAMENTO_V4_44.json (§8.5)")
-    body = json.loads(FREEZE.read_text(encoding="utf-8"))
-    if family not in body["families"]:
-        raise SystemExit(f"família {family!r} não congelada")
-    now = file_hashes(frozen_files(body["families"]))
-    diff = sorted(k for k in set(now) | set(body["files"]) if now.get(k) != body["files"].get(k))
-    if diff or tuple(body["datasets"]) != DATASETS or tuple(body["seeds"]) != SEEDS:
+    """Hash do congelamento, ou erro: nada corre nem se reporta com um ficheiro, uma lista ou uma versão diferente da congelada."""
+    path = freeze_path(family)
+    if not path.exists():
+        raise SystemExit(f"4.4 não congelada: falta {path.name} (§8.5)")
+    body, now = json.loads(path.read_text(encoding="utf-8")), frozen_state(family)
+    diff = sorted(k for k in set(now["files"]) | set(body["files"]) if now["files"].get(k) != body["files"].get(k))
+    diff += [k for k in ("family", "datasets", "seeds", "environment") if now[k] != body[k]]
+    if diff:
         raise SystemExit(f"diferente do congelado: {diff[:10]}")
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def load_owl(dataset_id, ds, origins):
+    from core.v4.semantics import semantics_from_owl
+    owl = semantics_from_owl(str(OWL_DIR / f"{dataset_id}.owl"), ds.feature_names, origins=origins)
+    if owl.source != "owl":
+        raise RuntimeError(f"{dataset_id}: OWL não utilizável: {owl.reason}")
+    return owl
 
 
 # ---------------------------------------------------------------- unidades
@@ -227,10 +255,7 @@ def run_unit(args):
     ds, origins, data = load_unit(dataset_id)
     owl, owl_file = None, OWL_DIR / f"{dataset_id}.owl"
     if family == "s":
-        from core.v4.semantics import semantics_from_owl
-        owl = semantics_from_owl(str(owl_file), ds.feature_names, origins=origins)
-        if owl.source != "owl":
-            raise RuntimeError(f"OWL congelada não utilizável: {owl.reason}")
+        owl = load_owl(dataset_id, ds, origins)
     result, runner = fit(ds, family, seed, owl)
     secs, rss = time.perf_counter() - t0, peak_rss_gb()
     rows, pred = {r["arm"]: r for r in result.rows}, result.predictions
@@ -288,7 +313,11 @@ def main(argv=None):
     ap.add_argument("--max-hours", type=float, default=24.0, help="deixa de lançar unidades ao fim deste tempo; as já lançadas acabam")
     a = ap.parse_args(argv)
     if a.stage == "freeze":
-        print(len(write_freeze(FAMILIES if a.family == "s" else ("p",))["files"]), "ficheiros congelados")
+        for d in DATASETS:                            # sem modelos: os dados (e, em S, as ontologias) têm de carregar antes de congelar
+            ds, origins, _ = load_unit(d)
+            if a.family == "s":
+                load_owl(d, ds, origins)
+        print(len(write_freeze(a.family)["files"]), "ficheiros congelados")
         return
     if a.stage == "report":
         from validation.benchmark.report_v4_44 import report
