@@ -1,4 +1,4 @@
-# Pré-registo 4.4 — confirmação em 12 datasets da UCI 
+# Pré-registo 4.4 — confirmação em 12 datasets da UCI
 
 Estado: texto final. **A família P está congelada se existir `CONGELAMENTO_V4_44_P.json`**, que guarda o hash deste documento, de todo o código de `core/` e `validation/`, dos 12 dicionários e as versões das
 bibliotecas; o executor recusa-se a correr com qualquer diferença. A família S congela-se à parte, em `CONGELAMENTO_V4_44_S.json`, quando houver ontologias. Este documento não volta a mudar: provas, desvios e
@@ -86,7 +86,7 @@ Só S1, S2 e S3 juntas permitem falar em ganho da ontologia em dados reais. A fa
 
 **Precisões fixadas ao escrever o executor, antes de abrir qualquer dado:** os zeros entram na ordenação e não somam (Pratt), com postos médios nos empates e enumeração completa; o limite
 inferior de S1 é o da t unilateral sobre os 12 datasets; a subamostra usa o índice da linha na tabela já limpa. Se a ontologia não agrupar atributos, `v4_owl` e as permutadas são a própria
-base e contam como diferença zero. Só se calcula um resultado com as 120 unidades completas; se alguma falhar, paro e trago-te a falha sem ler métricas. Uma família só corre e só se reporta com
+base e contam como diferença zero. Só se calcula um resultado com as 120 unidades completas; se alguma falhar, as outras acabam e a falha vai ao utilizador, sem ler métricas. Uma família só corre e só se reporta com
 o congelamento intacto. **O relatório de P recusa-se a abrir enquanto `CONGELAMENTO_V4_44_S.json` não existir (D44-d).** Os brutos de P ficam no ramo de resultados: até lá ninguém lê métricas
 nem previsões, só tempos, RAM e falhas.
 
