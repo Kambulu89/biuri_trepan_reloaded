@@ -49,11 +49,16 @@ class _Program:
         return result.x
 
 
+def _features_of(condition: RuleCondition):
+    return [q[0] for q in condition.literals] if condition.kind == "m_of_n" else [j for j, _a in condition.linear_form()[0]]
+
+
 class PathSearch:
     """Estado comum às várias regras de destino: gama, unidades (colunas do mesmo atributo), imutáveis e axiomas."""
 
     def __init__(self, X_train, *, immutable: Sequence[int] = (), blocks: Sequence[Sequence[int]] = (), state_columns: Sequence[int] = (),
-                 constraints: Any = None):
+                 constraints: Any = None, tick=None):
+        self.tick = tick                                                             # chamada antes de cada procura; pode lançar para cancelar
         self.X = np.asarray(X_train, dtype=float)
         d = self.X.shape[1]
         units = [sorted({int(j) for j in b}) for b in blocks]
@@ -117,6 +122,11 @@ class PathSearch:
             state = [j for j in b if j in self.states]
             if any(x[j] != 0.0 for j in state):                                      # valor ausente: o atributo inteiro fica como está
                 frozen |= set(b)
+        live = [d for d in self.disjunctions if not d.violated(x.reshape(1, -1))[0]]
+        used = {int(j) for c in rule.conditions for j in _features_of(c)} | {int(c.feature) for d in live for c in d.left + d.right}
+        for b in self.units:                                                         # mudar o que a regra não usa só custa: fixá-lo dá o mesmo ótimo
+            if not used & set(b):
+                frozen |= set(b)
         program = _Program()
         column = {j: program.variable(0, 0) if j in frozen else program.variable((low[j] - x[j]) / self.scale[j], (high[j] - x[j]) / self.scale[j])
                   for j in range(len(x))}
@@ -129,7 +139,11 @@ class PathSearch:
             free = [j for j in b if j not in frozen]
             if not free:
                 continue
-            if i in self.patterns:                                                   # discretas: só combinações observadas (ou a da instância)
+            whole = len(b) == 1 and self.whole[b[0]] and abs(x[b[0]] - round(x[b[0]])) < 1e-9
+            if whole and i in self.patterns and len(np.union1d(self.patterns[i], x[b])) == round(high[b[0]] - low[b[0]]) + 1:
+                step = program.variable(low[b[0]] - x[b[0]], high[b[0]] - x[b[0]], integer=1)      # todos os inteiros da gama observados: um inteiro basta
+                program.row({column[b[0]]: 1.0, step: -1.0 / self.scale[b[0]]}, 0.0, 0.0)
+            elif i in self.patterns:                                                 # discretas: só combinações observadas (ou a da instância)
                 fixed = [k for k, j in enumerate(b) if j in frozen]
                 options = np.unique(np.vstack([self.patterns[i], x[b]]), axis=0)
                 options = options[np.all(options[:, fixed] == x[b][fixed], axis=1)]
@@ -145,9 +159,7 @@ class PathSearch:
                         program.row({column[j]: 1.0, step: -1.0 / self.scale[j]}, 0.0, 0.0)
         for condition in rule.conditions:
             self._rule(program, column, x, condition, margin)
-        for d in self.disjunctions:
-            if d.violated(x.reshape(1, -1))[0]:
-                continue
+        for d in live:
             escape = []
             for c in d.left + d.right:                                               # pelo menos uma condição suficiente deixa de se cumprir
                 b = program.variable(0, 1, integer=1)
@@ -174,6 +186,8 @@ class PathSearch:
 
     def reach(self, tree, x, rule: GlobalRule) -> Optional[np.ndarray]:
         """Como ``nearest``, mas confirmado: a regra cumpre-se, a árvore prevê a classe da regra e nenhuma restrição é violada."""
+        if self.tick is not None:
+            self.tick()
         for margin in MARGINS:
             row = self.nearest(x, rule, margin)
             if row is not None and all(c.matches(row) for c in rule.conditions) and self.valid(x, row) \
@@ -193,14 +207,15 @@ def _changes(names, x, row) -> List[Dict[str, Any]]:
 
 
 def tree_path_counterfactuals(tree, X_train, x, *, feature_names: Sequence[str], semantics=None, extra_immutable: Sequence[int] = (), desired=None,
-                              blocks: Sequence[Sequence[int]] = (), missing: Sequence[int] = (), oracle=None, max_results: int = 5) -> Dict[str, Any]:
+                              blocks: Sequence[Sequence[int]] = (), missing: Sequence[int] = (), oracle=None, max_results: int = 5, tick=None) -> Dict[str, Any]:
     """A mesma estrutura de ``core.v4.owl_counterfactuals.owl_counterfactuals``, com a regra de partida e a de chegada de cada candidato."""
     from core.v4.owl_counterfactuals import _density_limit
     X, x = np.asarray(X_train, dtype=float), np.asarray(x, dtype=float).ravel()
     names = [str(n) for n in feature_names]
     constraints = semantics.constraints if semantics is not None else None
     owl_immutable = tuple(semantics.immutable) if semantics is not None else ()
-    search = PathSearch(X, immutable=sorted({*owl_immutable, *map(int, extra_immutable)}), blocks=blocks, state_columns=missing, constraints=constraints)
+    search = PathSearch(X, immutable=sorted({*owl_immutable, *map(int, extra_immutable)}), blocks=blocks, state_columns=missing, constraints=constraints,
+                        tick=tick)
     rules = extract_global_rules(tree, names)
     factual = rule_of(rules, x)
     source = factual.predicted_class

@@ -149,7 +149,7 @@ class CounterfactualPanel(QWidget):
         canvas.setObjectName("cfCanvas")
         self.canvas = canvas
         root = QVBoxLayout(canvas)
-        root.setContentsMargins(12, 10, 12, 12)
+        root.setContentsMargins(12, 16, 12, 12)
         root.setSpacing(10)
         self.scroll_area.setWidget(canvas)
         outer.addWidget(self.scroll_area)
@@ -180,7 +180,7 @@ class CounterfactualPanel(QWidget):
         controls.setObjectName("cfControlsBox")
         self.controls_box = controls
         self.controls_grid = QGridLayout(controls)
-        self.controls_grid.setContentsMargins(12, 20, 12, 10)
+        self.controls_grid.setContentsMargins(12, 26, 12, 10)
         self.controls_grid.setHorizontalSpacing(12)
         self.controls_grid.setVerticalSpacing(6)
 
@@ -431,7 +431,7 @@ class CounterfactualPanel(QWidget):
         self.global_button.clicked.connect(lambda: self.global_requested.emit(self.options()))
         self.tree_button.clicked.connect(lambda: self.tree_requested.emit(self.options()))
         self.visualize_tree_button.clicked.connect(
-            lambda: self.visualize_tree_requested.emit(dict(self.current_result, selected_row=max(0, self.candidates_table.currentRow())))
+            lambda: self.visualize_tree_requested.emit(self._tree_to_show())
         )
         self.transfer_button.clicked.connect(lambda: self.transfer_requested.emit(self.options()))
         self.export_button.clicked.connect(
@@ -647,28 +647,24 @@ class CounterfactualPanel(QWidget):
         for index, cell in enumerate(self._configuration_cells):
             row, column = divmod(index, config_columns)
             self.controls_grid.addWidget(cell, row, column)
-        for column in range(config_columns):
-            self.controls_grid.setColumnStretch(column, 1)
-        config_rows = (len(self._configuration_cells) + config_columns - 1) // config_columns
-        self.controls_box.setMinimumHeight(24 + config_rows * 60)
+        for column in range(4):                                       # as colunas que deixam de ser usadas não guardam espaço
+            self.controls_grid.setColumnStretch(column, int(column < config_columns))
 
         for button in self._action_buttons:
             self.actions_grid.removeWidget(button)
         for index, button in enumerate(self._action_buttons):
             row, column = divmod(index, action_columns)
             self.actions_grid.addWidget(button, row, column)
-        for column in range(action_columns):
-            self.actions_grid.setColumnStretch(column, 1)
+        for column in range(6):
+            self.actions_grid.setColumnStretch(column, int(column < action_columns))
 
         for card in self._metric_card_widgets:
             self.cards_grid.removeWidget(card)
         for index, card in enumerate(self._metric_card_widgets):
             row, column = divmod(index, card_columns)
             self.cards_grid.addWidget(card, row, column)
-        for column in range(card_columns):
-            self.cards_grid.setColumnStretch(column, 1)
-        card_rows = (len(self._metric_card_widgets) + card_columns - 1) // card_columns
-        self.cards_box.setMinimumHeight(28 + card_rows * 72)
+        for column in range(6):
+            self.cards_grid.setColumnStretch(column, int(column < card_columns))
 
         horizontal_results = available >= 900
         desired_orientation = (
@@ -785,6 +781,12 @@ class CounterfactualPanel(QWidget):
             self._reflow_layouts(self.width())                      # primeiro entra no painel, só depois fica visível
             self._immutable_cell.setVisible(bool(on))
 
+    def _tree_to_show(self) -> Dict[str, Any]:
+        """O resultado mostrado; depois de uma transferência (sem caminhos), o último contrafactual gerado."""
+        if self.current_result.get("rows") is not None and self._local_result.get("tree_paths"):
+            return dict(self._local_result, selected_row=0)
+        return dict(self.current_result, selected_row=max(0, self.candidates_table.currentRow()))
+
     def _update_action_states(self, busy: bool) -> None:
         self.generate_button.setEnabled(not busy and self._generation_ready)
         self.global_button.setEnabled(not busy and self._global_ready)
@@ -845,6 +847,8 @@ class CounterfactualPanel(QWidget):
             n_instances > 0
             and {"Trepan Original", "Trepan Reloaded"}.issubset(names)
             and bool({"MLP Original", "MLP Ontológica"} & names)
+        ) if not plausible_only else (                                # Trepan-Original contra outra árvore avaliada
+            self._generation_ready and "Trepan-Original" in names and len(names) > 1
         )
         self._global_ready = (
             self._generation_ready
@@ -913,7 +917,7 @@ class CounterfactualPanel(QWidget):
             result_type == "counterfactual_tree"
             and runtime_tree is not None
             and (getattr(runtime_tree, "root_", None) is not None or getattr(runtime_tree, "tree_", None) is not None)
-        ) or bool(result.get("tree_paths"))
+        ) or bool(result.get("tree_paths")) or (result.get("rows") is not None and bool(self._local_result.get("tree_paths")))
         if result.get("rows") is not None:
             self._display_transfer(result)
         elif result_type == "global_rules":
@@ -928,6 +932,7 @@ class CounterfactualPanel(QWidget):
                 for item in result.get("candidates") or []
             )
         self._update_action_states(False)
+        self.scroll_area.verticalScrollBar().setValue(0)              # botões e indicadores inteiros, sem rótulos cortados no topo
 
     def _display_generation(self, result: Mapping[str, Any]) -> None:
         self._set_candidate_mode("generation")

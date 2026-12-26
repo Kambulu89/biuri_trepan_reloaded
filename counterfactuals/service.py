@@ -332,7 +332,7 @@ def evaluate_transfer_from_session(
     cancel_fn=None,
 ) -> Dict[str, Any]:
     """P1-P8 apenas para o dataset presente na sessão activa da GUI."""
-    from counterfactuals.transfer import evaluate_transfer_protocol
+    from counterfactuals.transfer import evaluate_plausible_transfer, evaluate_transfer_protocol
 
     options = dict(options or {})
     forbidden_scope = {
@@ -344,10 +344,13 @@ def evaluate_transfer_from_session(
             "A aplicação analisa exclusivamente o dataset actualmente carregado; "
             "não aceite selecção externa ou múltiplos datasets nesta operação."
         )
-    methods = options.get('transfer_methods') or ('LORE-LOCAL', 'CLEAR', 'COGS')
-    result = evaluate_transfer_protocol(
+    if session.get('tree_b_label'):                   # modos AS-TREPAN: árvores com cortes oblíquos e folhas lineares
+        evaluate, extra = evaluate_plausible_transfer, {'desired': options.get('desired_class')}
+    else:
+        evaluate, extra = evaluate_transfer_protocol, {'methods': options.get('transfer_methods') or ('LORE-LOCAL', 'CLEAR', 'COGS')}
+    result = evaluate(
         session,
-        methods=methods,
+        **extra,
         fraction=float(options.get('fraction', 0.33)),
         seed=int(options.get('seed', 42)),
         robustness_samples=int(options.get('robustness_samples', 100)),

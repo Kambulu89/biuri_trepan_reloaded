@@ -385,6 +385,92 @@ def aggregate_transfer_metrics(rows: Sequence[Mapping[str, Any]]) -> Dict[str, A
     return summary
 
 
+def evaluate_plausible_transfer(
+    session: Mapping[str, Any],
+    *,
+    max_instances: int = 100,
+    fraction: float = 0.33,
+    seed: int = 42,
+    desired: Any = None,
+    robustness_samples: int = 100,
+    robustness_epsilon: float = 0.02,
+    progress_fn=None,
+    cancel_fn=None,
+) -> Dict[str, Any]:
+    """P1-P8 para os modos AS-TREPAN: mesmas categorias e métricas, com contrafactuais do Oracle pela fronteira plausível.
+
+    Serve qualquer árvore com ``predict`` (cortes oblíquos e folhas lineares incluídos). Só consulta modelos já treinados e casos de treino;
+    respeita os imutáveis, as restrições OWL e as colunas do mesmo atributo codificado, que mudam juntas."""
+    from core.v4.owl_counterfactuals import METHOD_LABEL, owl_counterfactuals
+
+    oracle, tree_a, tree_b = session["mlp_oracle"], session["tree_a"], session["tree_b"]
+    X, names = np.asarray(session["X_train_enc"], dtype=float), list(session["transformed_feature_names"])
+    label = str(session["tree_b_label"])
+    p0 = [np.asarray(m.predict(X)) for m in (oracle, tree_a, tree_b)]
+    pool = np.arange(len(X)) if desired is None else np.flatnonzero(p0[0] != desired)
+    if not len(pool):
+        raise ValueError("Não há casos de treino fora da classe desejada.")
+    selected = pool[_select_stratified(p0[0][pool], min(float(fraction), max_instances / len(pool)), seed)]
+    free = [j for j in range(len(names)) if j not in set(session.get("perturb_fixed") or ())]
+    low, high = X.min(axis=0), X.max(axis=0)
+    rows: List[Dict[str, Any]] = []
+    for position, index in enumerate(selected):
+        if cancel_fn and cancel_fn():
+            raise InterruptedError("Avaliação de transferência cancelada")
+        factual = [p[index] for p in p0]
+        agreement = bool(factual[0] == factual[1] == factual[2])
+        row = {"instance_index": int(index), "method": METHOD_LABEL, "initial_agreement": agreement, "oracle_label": "Oracle congelado",
+               "ontology_active": bool(session.get("ontology_active")),
+               **{f"factual_{k}": _scalar(v) for k, v in zip(("mlp", "trepan", "reloaded"), factual)}}
+        rows.append(row)
+        if not agreement:
+            row["category"] = TransferCategory.SKIPPED_NO_AGREEMENT.value
+            continue
+        found = owl_counterfactuals(oracle, X, X[index], feature_names=names, semantics=session.get("semantics"), desired=desired, max_results=1,
+                                    extra_immutable=session.get("extra_immutable") or (), blocks=session.get("blocks"),
+                                    missing=session.get("missing") or ())["candidates"]
+        if not found:
+            row.update(category=TransferCategory.INVALID_MLP_CF.value, cf_valid_mlp=False)
+            continue
+        cf = np.asarray(found[0]["x"], dtype=float)
+        after = [np.asarray(m.predict(cf.reshape(1, -1)))[0] for m in (oracle, tree_a, tree_b)]
+        changed = [a != b for a, b in zip(after, factual)]
+        category = (TransferCategory.STRONG_TRANSFER if after[0] == after[1] == after[2]
+                    else TransferCategory.WEAK_TRANSFER if changed[1] and changed[2] else TransferCategory.NO_TRANSFER)
+        rng = np.random.RandomState(seed + int(index))
+        near = np.repeat(cf.reshape(1, -1), max(1, int(robustness_samples)), axis=0)
+        near[:, free] = np.clip(near[:, free] + rng.normal(0, robustness_epsilon, (len(near), len(free))) * (high - low)[free], low[free], high[free])
+        kept = [np.asarray(m.predict(near)) == after[0] for m in (oracle, tree_a, tree_b)]
+        row.update(category=category.value, cf_valid_mlp=True, counterfactual=cf.tolist(), changes=found[0]["changes"],
+                   sparsity=len(found[0]["changed"]), proximity=float(found[0]["distance"]),
+                   trepan_changed=bool(changed[1]), reloaded_changed=bool(changed[2]),
+                   trepan_aligned=bool(after[1] == after[0]), reloaded_aligned=bool(after[2] == after[0]),
+                   joint_robustness=float(np.mean(kept[0] & kept[1] & kept[2])),
+                   **{f"cf_class_{k}": _scalar(v) for k, v in zip(("mlp", "trepan", "reloaded"), after)},
+                   **{f"{k}_robustness": float(np.mean(v)) for k, v in zip(("mlp", "trepan", "reloaded"), kept)})
+        if progress_fn:
+            progress_fn("p7", 5 + int(90 * (position + 1) / len(selected)), f"Transferência: caso {position + 1} de {len(selected)}")
+    summary = aggregate_transfer_metrics(rows)
+    n = summary["category_counts"]
+    count = lambda c: int(n.get(c.value, 0))
+    valid = summary["eligible_pairs"] - count(TransferCategory.INVALID_MLP_CF)
+    text = [f"Trepan-Original (T) × {label} (R), em {len(rows)} casos de treino. Cada contrafactual é gerado para o Oracle.",
+            f"O Oracle e as duas árvores partem da mesma classe em {summary['eligible_pairs']} casos; desses, {valid} têm contrafactual válido."]
+    if valid:
+        text += [f"Acompanham a mudança do Oracle para a mesma classe: Trepan-Original {100 * summary['trepan_alignment_rate']:.1f}%, "
+                 f"{label} {100 * summary['reloaded_alignment_rate']:.1f}%.",
+                 f"As duas para a mesma classe do Oracle: {count(TransferCategory.STRONG_TRANSFER)}; as duas mudam, mas não ambas para essa classe: "
+                 f"{count(TransferCategory.WEAK_TRANSFER)}; pelo menos uma não muda: {count(TransferCategory.NO_TRANSFER)}."]
+    else:
+        text.append("Sem contrafactuais válidos não há transferência a medir.")
+    text.append("Medida descritiva das fronteiras em casos de treino; não é evidência de superioridade.")
+    if progress_fn:
+        progress_fn("done", 100, "Transferência concluída")
+    return {"status": "success", "protocol": "P1-P8", "seed": int(seed), "fraction": float(len(selected) / len(X)), "selected_indices": selected.tolist(),
+            "methods": [METHOD_LABEL], "oracle_label": "Oracle congelado", "ontology_active": bool(session.get("ontology_active")), "tree_b_label": label,
+            "rows": rows, "summary": summary, "summary_by_method": {METHOD_LABEL: summary}, "interpretation": "\n".join(text)}
+
+
 def _interpret(summary: Mapping[str, Any]) -> str:
     strong = float(summary.get("strong_transfer_rate") or 0.0)
     no_transfer = float(summary.get("no_transfer_rate") or 0.0)
@@ -411,5 +497,6 @@ __all__ = [
     "TransferCategory",
     "FeatureSpaceMismatchError",
     "evaluate_transfer_protocol",
+    "evaluate_plausible_transfer",
     "aggregate_transfer_metrics",
 ]
