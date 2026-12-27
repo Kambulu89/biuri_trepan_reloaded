@@ -1,0 +1,183 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/bank_marketing"
+         xmlns="http://example.org/trepan-confirm/bank_marketing#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/bank_marketing">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#CampaignRecord">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">campaign record</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#ClientData">
+  <rdfs:subClassOf rdf:resource="#CampaignRecord"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client data</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">título «bank client data»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#PersonalProfile">
+  <rdfs:subClassOf rdf:resource="#ClientData"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">personal profile</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">dados da pessoa: idade, profissão, estado civil, instrução</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#FinancialPosition">
+  <rdfs:subClassOf rdf:resource="#ClientData"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">financial position</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">saldo em euros, incumprimento de crédito e empréstimos</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LastContact">
+  <rdfs:subClassOf rdf:resource="#CampaignRecord"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">last contact</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">título «related with the last contact of the current campaign»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#CurrentCampaignEffort">
+  <rdfs:subClassOf rdf:resource="#CampaignRecord"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">current campaign effort</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contactos feitos nesta campanha</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#PreviousCampaignHistory">
+  <rdfs:subClassOf rdf:resource="#CampaignRecord"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">previous campaign history</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">as três definições referem a campanha anterior</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_age">
+  <rdfs:domain rdf:resource="#PersonalProfile"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">age</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">age</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_job">
+  <rdfs:domain rdf:resource="#PersonalProfile"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">job</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">type of job</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_marital">
+  <rdfs:domain rdf:resource="#PersonalProfile"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">marital</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">marital status</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_education">
+  <rdfs:domain rdf:resource="#PersonalProfile"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">education</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">education</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_default">
+  <rdfs:domain rdf:resource="#FinancialPosition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">default</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">has credit in default?</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_balance">
+  <rdfs:domain rdf:resource="#FinancialPosition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">balance</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">average yearly balance, in euros</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_housing">
+  <rdfs:domain rdf:resource="#FinancialPosition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">housing</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">has housing loan?</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_loan">
+  <rdfs:domain rdf:resource="#FinancialPosition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">loan</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">has personal loan?</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_contact">
+  <rdfs:domain rdf:resource="#LastContact"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contact</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contact communication type</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_day">
+  <rdfs:domain rdf:resource="#LastContact"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">day</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">last contact day of the month</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_month">
+  <rdfs:domain rdf:resource="#LastContact"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">month</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">last contact month of year</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_campaign">
+  <rdfs:domain rdf:resource="#CurrentCampaignEffort"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">campaign</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of contacts performed during this campaign and for this client</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_pdays">
+  <rdfs:domain rdf:resource="#PreviousCampaignHistory"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pdays</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of days since the client was last contacted from a previous campaign</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_previous">
+  <rdfs:domain rdf:resource="#PreviousCampaignHistory"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">previous</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of contacts performed before this campaign and for this client</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_poutcome">
+  <rdfs:domain rdf:resource="#PreviousCampaignHistory"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">poutcome</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">outcome of the previous marketing campaign</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 222, bank-names.txt §7 (Moro et al., 2011)</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

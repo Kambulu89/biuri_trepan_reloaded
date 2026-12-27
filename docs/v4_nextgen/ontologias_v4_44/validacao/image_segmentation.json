@@ -1,0 +1,59 @@
+{
+ "dataset": "image_segmentation",
+ "owl_sha256": "cf001d5753c2bb55aaa54d77d2d4a32f33ddab38273a37504ca2356b92112f13",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 19,
+ "encoded_columns": 19,
+ "groups": [
+  [
+   "region_centroid_col",
+   "region_centroid_row"
+  ],
+  [
+   "short_line_density_2",
+   "short_line_density_5"
+  ],
+  [
+   "vedge_mean",
+   "vedge_sd"
+  ],
+  [
+   "hedge_mean",
+   "hedge_sd"
+  ],
+  [
+   "intensity_mean",
+   "rawblue_mean",
+   "rawgreen_mean",
+   "rawred_mean"
+  ],
+  [
+   "exblue_mean",
+   "exgreen_mean",
+   "exred_mean"
+  ],
+  [
+   "hue_mean",
+   "saturation_mean",
+   "value_mean"
+  ]
+ ],
+ "columns_per_group": [
+  2,
+  2,
+  2,
+  2,
+  4,
+  3,
+  3
+ ]
+}
