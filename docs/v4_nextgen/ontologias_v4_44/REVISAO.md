@@ -1,6 +1,6 @@
 # Revisão das 12 ontologias da 4.4 (família S)
 
-Estado: **por rever e por congelar.** Os ficheiros são `validation/benchmark/ontologies/<dataset>.owl`, gerados por `gerar.py` a partir de `conceitos.csv` e `atributos.csv` (definição publicada e fonte de cada atributo).
+Estado: **revistas pelo utilizador e congeladas em 2026-12-29** (`../CONGELAMENTO_V4_44.md`). Os ficheiros são `validation/benchmark/ontologies/<dataset>.owl`, gerados por `gerar.py` a partir de `conceitos.csv` e `atributos.csv` (definição publicada e fonte de cada atributo).
 
 **Regra de autoria**, fixada antes de escrever: um grupo só existe se a documentação der aos atributos um título comum ou definições do mesmo tipo. O que não encaixa fica sozinho; não há grupo «outros». Não há limiares, instâncias nem valores do alvo.
 
@@ -12,7 +12,7 @@ Estado: **por rever e por congelar.** Os ficheiros são `validation/benchmark/on
 
 ## Autoria e independência
 
-- **Autor:** Claude (assistente), a pedido do utilizador, em 2026-12-27. **Revisor:** o utilizador (pendente).
+- **Autor:** Claude (assistente), a pedido do utilizador, em 2026-12-27. **Revisor:** o utilizador (aprovou em 2026-12-29).
 - **Não independente** (Doc. 9 §1): o autor também desenvolveu o método e sabe que ele usa grupos.
 - O autor não viu métricas, previsões nem árvores da 4.4; só tempos, memória, contagens e falhas da família P.
 - O autor já conhecia os ficheiros: leu cabeçalhos e valores para escrever os dicionários. São datasets públicos e não se pode excluir conhecimento geral de resultados publicados sobre eles.

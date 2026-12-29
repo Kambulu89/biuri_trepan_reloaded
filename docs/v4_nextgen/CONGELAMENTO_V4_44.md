@@ -15,8 +15,24 @@ O pré-registo (`PREREGISTO_V4_44.md`) e o código não mudam a partir daqui. Pr
 
 - O lançamento só acontece com ordem expressa do utilizador. Até a família S estar congelada, só se leem tempos, RAM e falhas (D44-d); o relatório de P recusa-se a abrir.
 
-## Família S — por congelar
-Faltam as 12 ontologias (`validation/benchmark/ontologies/<id>.owl`) e a declaração do autor de cada uma.
+- **Campanha P (lançada por ordem do utilizador):** 120 de 120 unidades, 0 falhas, de 2026-12-26 16:05 a 2026-12-27 00:29 UTC. Brutos no ramo `results/v4-44`. Até ao congelamento de S só se leram tempos, RAM e falhas.
+
+## Família S — congelada em 2026-12-29
+- Ficheiro: `CONGELAMENTO_V4_44_S.json` (339 ficheiros, 12 OWL); hash gravado em cada unidade: `078d8391fb968def6692c5e024b9e3106ff4cadf1f6052be11be0e6afd7d6862`. O congelamento de P continua intacto.
+- Ontologias: commit `4be4f77`; folhas de conhecimento, validação e revisão em `ontologias_v4_44/`. 50 grupos, todos com 2 ou mais atributos.
+- **Aprovação:** o utilizador reviu os grupos, pediu a revisão de `steel_plates_faults` (ronda 1) e aprovou o congelamento com a condição de a suíte e a CI estarem verdes.
+
+| Verificação (em `4be4f77`) | Resultado |
+|---|---|
+| HermiT, *quality gate*, grupos iguais aos da folha, sem instâncias, limiares ou nomes do alvo | 12 de 12 |
+| Suíte completa local (216 ficheiros) | 2353 passaram, 40 saltados, 0 falhas |
+| CI | Windows (Python 3.11 e 3.12) e agnosticismo verdes |
+
+**Autoria, igual para as 12:** Claude (assistente), a pedido do utilizador; revisor: o utilizador.
+- Os conceitos vêm só da documentação publicada na UCI. O autor não viu métricas, previsões nem árvores da 4.4.
+- **A autoria não é independente nem totalmente cega.** O autor desenvolveu o método, leu cabeçalhos e valores dos ficheiros para escrever os dicionários, e não se exclui conhecimento geral sobre estes datasets públicos.
+- `steel_plates_faults` não tem definições publicadas: os grupos vêm só dos nomes. `car_evaluation` tem a classe gerada pela mesma hierarquia que a OWL descreve.
+- **Nenhuma unidade S correu.** O lançamento precisa de ordem expressa do utilizador.
 
 ## Desvios e emendas
 Nenhum.
