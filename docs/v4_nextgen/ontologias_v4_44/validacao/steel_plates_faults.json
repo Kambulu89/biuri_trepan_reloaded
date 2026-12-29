@@ -1,6 +1,6 @@
 {
  "dataset": "steel_plates_faults",
- "owl_sha256": "9ef7a726b323b3dda4a6164a42d4fdb26cea056aa5783ac4dd188ba1eab484e3",
+ "owl_sha256": "244dd5017c3451a3753e4b9a99bf9d56f56932dc2925e45dfd3fd2854c355351",
  "ok": true,
  "checks": {
   "gate_aceite": true,
@@ -30,7 +30,6 @@
    "Y_Perimeter"
   ],
   [
-   "Luminosity_Index",
    "Maximum_of_Luminosity",
    "Minimum_of_Luminosity",
    "Sum_of_Luminosity"
@@ -38,29 +37,13 @@
   [
    "TypeOfSteel_A300",
    "TypeOfSteel_A400"
-  ],
-  [
-   "Edges_Index",
-   "Edges_X_Index",
-   "Edges_Y_Index"
-  ],
-  [
-   "Outside_Global_Index",
-   "Outside_X_Index"
-  ],
-  [
-   "Log_X_Index",
-   "Log_Y_Index"
   ]
  ],
  "columns_per_group": [
   4,
   3,
   2,
-  4,
-  2,
   3,
-  2,
   2
  ]
 }

@@ -53,27 +53,6 @@
   <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
 </owl:Class>
 
-<owl:Class rdf:about="#EdgesMeasure">
-  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">edges measure</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">nomes «Edges_…_Index»</rdfs:comment>
-  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
-</owl:Class>
-
-<owl:Class rdf:about="#OutsideMeasure">
-  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">outside measure</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">nomes «Outside_…_Index»</rdfs:comment>
-  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
-</owl:Class>
-
-<owl:Class rdf:about="#LogExtentMeasure">
-  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">log extent measure</rdfs:label>
-  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">nomes «Log_X_Index» e «Log_Y_Index»</rdfs:comment>
-  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
-</owl:Class>
-
 <owl:Class rdf:about="#ConveyerMeasure">
   <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">conveyer measure</rdfs:label>
@@ -106,6 +85,62 @@
   <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">orientation measure</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">nome sem família</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#EdgesIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">edges index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#EdgesXIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">edges x index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#EdgesYIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">edges y index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#OutsideXIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">outside x index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#OutsideGlobalIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">outside global index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LogXIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">log x index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LogYIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">log y index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LuminosityIndex">
+  <rdfs:subClassOf rdf:resource="#PlateMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">luminosity index</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">índice sem definição publicada: fica sozinho</rdfs:comment>
   <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 198, Faults27x7_var (só nomes; sem definições publicadas)</dcterms:source>
 </owl:Class>
 
@@ -222,7 +257,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Edges_Index">
-  <rdfs:domain rdf:resource="#EdgesMeasure"/>
+  <rdfs:domain rdf:resource="#EdgesIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Edges_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -246,7 +281,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Outside_X_Index">
-  <rdfs:domain rdf:resource="#OutsideMeasure"/>
+  <rdfs:domain rdf:resource="#OutsideXIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Outside_X_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -254,7 +289,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Edges_X_Index">
-  <rdfs:domain rdf:resource="#EdgesMeasure"/>
+  <rdfs:domain rdf:resource="#EdgesXIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Edges_X_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -262,7 +297,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Edges_Y_Index">
-  <rdfs:domain rdf:resource="#EdgesMeasure"/>
+  <rdfs:domain rdf:resource="#EdgesYIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Edges_Y_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -270,7 +305,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Outside_Global_Index">
-  <rdfs:domain rdf:resource="#OutsideMeasure"/>
+  <rdfs:domain rdf:resource="#OutsideGlobalIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Outside_Global_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -286,7 +321,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Log_X_Index">
-  <rdfs:domain rdf:resource="#LogExtentMeasure"/>
+  <rdfs:domain rdf:resource="#LogXIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Log_X_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -294,7 +329,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Log_Y_Index">
-  <rdfs:domain rdf:resource="#LogExtentMeasure"/>
+  <rdfs:domain rdf:resource="#LogYIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Log_Y_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
@@ -310,7 +345,7 @@
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#has_Luminosity_Index">
-  <rdfs:domain rdf:resource="#LuminosityMeasure"/>
+  <rdfs:domain rdf:resource="#LuminosityIndex"/>
   <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Luminosity_Index</rdfs:label>
   <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sem definição publicada</rdfs:comment>
