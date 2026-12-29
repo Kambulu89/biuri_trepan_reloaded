@@ -13,6 +13,8 @@ fi
 n=$(ls $OUT/raw/$FAM/*/seed*/UNIT_SHA256.json 2>/dev/null | wc -l)
 pgrep -f "eval_v4_44 run" >/dev/null && { echo "já está a correr ($FAM $n/$TOTAL)"; exit 0; }
 [ $n -ge $TOTAL ] && { echo "completa ($FAM $n/$TOTAL)"; exit 0; }
+# bloqueios do git deixados por um contentor desligado a meio de um commit: só os anteriores ao arranque da máquina e sem git a correr
+pgrep -x git >/dev/null || find "$(git rev-parse --git-dir)" -maxdepth 1 -name '*.lock' -not -newermt "$(uptime -s)" -delete
 "$PY" -c "from validation.benchmark.eval_v4_44 import check_freeze; print('congelamento', check_freeze('$FAM'))" || exit 1
 echo "$(date -u +%FT%TZ) arranque $FAM ($n/$TOTAL feitas)" | tee -a $LOG
 nohup setsid bash "$PWD/$OUT/exec/start.sh" "$FAM" --fila >> $LOG 2>&1 < /dev/null &
