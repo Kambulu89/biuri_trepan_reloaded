@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/rice_cammeo_osmancik"
+         xmlns="http://example.org/trepan-confirm/rice_cammeo_osmancik#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/rice_cammeo_osmancik">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#GrainMorphology">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">grain morphology</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#AreaMeasure">
+  <rdfs:subClassOf rdf:resource="#GrainMorphology"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">area measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">o valor é uma área em píxeis</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LengthMeasure">
+  <rdfs:subClassOf rdf:resource="#GrainMorphology"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">length measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">o valor é um comprimento: contorno ou eixo</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#EllipseShape">
+  <rdfs:subClassOf rdf:resource="#GrainMorphology"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ellipse shape</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">única definida pela elipse com os mesmos momentos</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#FillRatio">
+  <rdfs:subClassOf rdf:resource="#GrainMorphology"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fill ratio</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">única razão entre o grão e a caixa envolvente</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_Area">
+  <rdfs:domain rdf:resource="#AreaMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Area</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the number of pixels within the boundaries of the rice grain</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Perimeter">
+  <rdfs:domain rdf:resource="#LengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Perimeter</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the circumference around the boundaries of the rice grain</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Major_Axis_Length">
+  <rdfs:domain rdf:resource="#LengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Major_Axis_Length</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Major Axis Length</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the longest line that can be drawn on the rice grain</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Minor_Axis_Length">
+  <rdfs:domain rdf:resource="#LengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Minor_Axis_Length</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Minor Axis Length</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the shortest line that can be drawn on the rice grain</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Eccentricity">
+  <rdfs:domain rdf:resource="#EllipseShape"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Eccentricity</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">how round the ellipse, which has the same moments as the rice grain, is</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Convex_Area">
+  <rdfs:domain rdf:resource="#AreaMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Convex_Area</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Convex Area</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the pixel count of the smallest convex shell of the region</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Extent">
+  <rdfs:domain rdf:resource="#FillRatio"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Extent</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the ratio of the region formed by the rice grain to the bounding box pixels</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 545, Additional Variable Information (Cinar e Koklu, 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

@@ -1,0 +1,54 @@
+{
+ "dataset": "statlog_vehicle_silhouettes",
+ "owl_sha256": "6379b67deda5068f7ab6ca4c8d1b231d3104b822cc5fa69d14168d42e5390e60",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 18,
+ "encoded_columns": 18,
+ "groups": [
+  [
+   "circularity",
+   "compactness",
+   "distance_circularity",
+   "elongatedness"
+  ],
+  [
+   "max_length_aspect_ratio",
+   "pr_axis_aspect_ratio"
+  ],
+  [
+   "scaled_radius_of_gyration",
+   "scaled_variance_major_axis",
+   "scaled_variance_minor_axis",
+   "scatter_ratio"
+  ],
+  [
+   "max_length_rectangularity",
+   "pr_axis_rectangularity"
+  ],
+  [
+   "skewness_about_major_axis",
+   "skewness_about_minor_axis"
+  ],
+  [
+   "kurtosis_about_major_axis",
+   "kurtosis_about_minor_axis"
+  ]
+ ],
+ "columns_per_group": [
+  4,
+  2,
+  4,
+  2,
+  2,
+  2
+ ]
+}

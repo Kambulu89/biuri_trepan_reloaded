@@ -1,0 +1,62 @@
+{
+ "dataset": "phishing_websites",
+ "owl_sha256": "2f4607430809e5ef4925e0b5906ed3b8cd2974d389301c03a3398141c256bc19",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 30,
+ "encoded_columns": 30,
+ "groups": [
+  [
+   "Domain_registeration_length",
+   "Favicon",
+   "HTTPS_token",
+   "Prefix_Suffix",
+   "SSLfinal_State",
+   "Shortining_Service",
+   "URL_Length",
+   "double_slash_redirecting",
+   "having_At_Symbol",
+   "having_IP_Address",
+   "having_Sub_Domain",
+   "port"
+  ],
+  [
+   "Abnormal_URL",
+   "Links_in_tags",
+   "Request_URL",
+   "SFH",
+   "Submitting_to_email",
+   "URL_of_Anchor"
+  ],
+  [
+   "Iframe",
+   "Redirect",
+   "RightClick",
+   "on_mouseover",
+   "popUpWidnow"
+  ],
+  [
+   "DNSRecord",
+   "Google_Index",
+   "Links_pointing_to_page",
+   "Page_Rank",
+   "Statistical_report",
+   "age_of_domain",
+   "web_traffic"
+  ]
+ ],
+ "columns_per_group": [
+  12,
+  6,
+  5,
+  7
+ ]
+}

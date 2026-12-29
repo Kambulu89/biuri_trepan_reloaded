@@ -1,0 +1,42 @@
+{
+ "dataset": "magic_gamma_telescope",
+ "owl_sha256": "5702ebf7aebae5889ef3270e5047d472977dd9c40d41438aa79565cb4d138fca",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 10,
+ "encoded_columns": 10,
+ "groups": [
+  [
+   "fLength",
+   "fWidth"
+  ],
+  [
+   "fConc",
+   "fConc1",
+   "fSize"
+  ],
+  [
+   "fAsym",
+   "fM3Long",
+   "fM3Trans"
+  ],
+  [
+   "fAlpha",
+   "fDist"
+  ]
+ ],
+ "columns_per_group": [
+  2,
+  3,
+  3,
+  2
+ ]
+}

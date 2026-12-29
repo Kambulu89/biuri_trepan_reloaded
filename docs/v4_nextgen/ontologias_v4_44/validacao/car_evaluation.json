@@ -1,0 +1,31 @@
+{
+ "dataset": "car_evaluation",
+ "owl_sha256": "5affacebc0bfc9cd1bdb16dc94ed66395b83fbd93335f2125efffbcb05b3cd48",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 6,
+ "encoded_columns": 6,
+ "groups": [
+  [
+   "buying",
+   "maint"
+  ],
+  [
+   "doors",
+   "lug_boot",
+   "persons"
+  ]
+ ],
+ "columns_per_group": [
+  2,
+  3
+ ]
+}

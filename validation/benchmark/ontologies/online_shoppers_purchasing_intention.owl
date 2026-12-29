@@ -1,0 +1,227 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/online_shoppers_purchasing_intention"
+         xmlns="http://example.org/trepan-confirm/online_shoppers_purchasing_intention#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/online_shoppers_purchasing_intention">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#SessionDescriptor">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">session descriptor</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#PageCategoryActivity">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">page category activity</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«number of different types of pages visited … and total time spent in each of these page categories»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#AdministrativePageActivity">
+  <rdfs:subClassOf rdf:resource="#PageCategoryActivity"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">administrative page activity</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">categoria Administrative: número de páginas e tempo</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#InformationalPageActivity">
+  <rdfs:subClassOf rdf:resource="#PageCategoryActivity"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">informational page activity</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">categoria Informational: número de páginas e tempo</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ProductPageActivity">
+  <rdfs:subClassOf rdf:resource="#PageCategoryActivity"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">product page activity</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">categoria Product Related: número de páginas e tempo</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#WebAnalyticsMetric">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">web analytics metric</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«metrics measured by Google Analytics for each page»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#VisitDate">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">visit date</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">as três descrevem a data da visita (proximidade de dia especial, fim de semana, mês)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ClientSoftware">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">client software</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sistema operativo e navegador do visitante</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#VisitorOrigin">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">visitor origin</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">região; sem mais definição publicada</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#TrafficSource">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">traffic source</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">tipo de tráfego; sem mais definição publicada</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#VisitorStatus">
+  <rdfs:subClassOf rdf:resource="#SessionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">visitor status</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«visitor type as returning or new visitor»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_Administrative">
+  <rdfs:domain rdf:resource="#AdministrativePageActivity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Administrative</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of administrative pages visited in the session</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Administrative_Duration">
+  <rdfs:domain rdf:resource="#AdministrativePageActivity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Administrative_Duration</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">total time spent in administrative pages</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Informational">
+  <rdfs:domain rdf:resource="#InformationalPageActivity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Informational</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of informational pages visited in the session</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Informational_Duration">
+  <rdfs:domain rdf:resource="#InformationalPageActivity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Informational_Duration</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">total time spent in informational pages</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_ProductRelated">
+  <rdfs:domain rdf:resource="#ProductPageActivity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ProductRelated</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of product related pages visited in the session</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_ProductRelated_Duration">
+  <rdfs:domain rdf:resource="#ProductPageActivity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ProductRelated_Duration</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">total time spent in product related pages</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_BounceRates">
+  <rdfs:domain rdf:resource="#WebAnalyticsMetric"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">BounceRates</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of visitors who enter the site from that page and then leave</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_ExitRates">
+  <rdfs:domain rdf:resource="#WebAnalyticsMetric"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ExitRates</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of pageviews that were the last in the session</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_PageValues">
+  <rdfs:domain rdf:resource="#WebAnalyticsMetric"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">PageValues</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">average value for a web page that a user visited before completing a transaction</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_SpecialDay">
+  <rdfs:domain rdf:resource="#VisitDate"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SpecialDay</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">closeness of the site visiting time to a specific special day</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Month">
+  <rdfs:domain rdf:resource="#VisitDate"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Month</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">month of the year</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_OperatingSystems">
+  <rdfs:domain rdf:resource="#ClientSoftware"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">OperatingSystems</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">operating system</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Browser">
+  <rdfs:domain rdf:resource="#ClientSoftware"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Browser</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">browser</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Region">
+  <rdfs:domain rdf:resource="#VisitorOrigin"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Region</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_TrafficType">
+  <rdfs:domain rdf:resource="#TrafficSource"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TrafficType</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">traffic type</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_VisitorType">
+  <rdfs:domain rdf:resource="#VisitorStatus"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">VisitorType</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">returning or new visitor</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_Weekend">
+  <rdfs:domain rdf:resource="#VisitDate"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Weekend</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">whether the date of the visit is weekend</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 468, Additional Variable Information (Sakar et al., 2019)</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

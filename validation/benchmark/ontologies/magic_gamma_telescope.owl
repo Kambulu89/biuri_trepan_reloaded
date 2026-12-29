@@ -1,0 +1,129 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/magic_gamma_telescope"
+         xmlns="http://example.org/trepan-confirm/magic_gamma_telescope#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/magic_gamma_telescope">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#ShowerImageParameter">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">shower image parameter</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#EllipseExtent">
+  <rdfs:subClassOf rdf:resource="#ShowerImageParameter"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ellipse extent</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">eixos maior e menor da elipse</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LightContent">
+  <rdfs:subClassOf rdf:resource="#ShowerImageParameter"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">light content</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">soma dos píxeis e frações dessa soma nos mais brilhantes</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ImageAsymmetry">
+  <rdfs:subClassOf rdf:resource="#ShowerImageParameter"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">image asymmetry</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">assimetria e raízes dos terceiros momentos ao longo dos eixos</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#SourceGeometry">
+  <rdfs:subClassOf rdf:resource="#ShowerImageParameter"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">source geometry</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ângulo e distância em relação à origem</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_fLength">
+  <rdfs:domain rdf:resource="#EllipseExtent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fLength</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">major axis of ellipse [mm]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fWidth">
+  <rdfs:domain rdf:resource="#EllipseExtent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fWidth</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">minor axis of ellipse [mm]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fSize">
+  <rdfs:domain rdf:resource="#LightContent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fSize</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">10-log of sum of content of all pixels</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fConc">
+  <rdfs:domain rdf:resource="#LightContent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fConc</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ratio of sum of two highest pixels over fSize</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fConc1">
+  <rdfs:domain rdf:resource="#LightContent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fConc1</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ratio of highest pixel over fSize</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fAsym">
+  <rdfs:domain rdf:resource="#ImageAsymmetry"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fAsym</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">distance from highest pixel to center, projected onto major axis [mm]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fM3Long">
+  <rdfs:domain rdf:resource="#ImageAsymmetry"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fM3Long</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">3rd root of third moment along major axis [mm]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fM3Trans">
+  <rdfs:domain rdf:resource="#ImageAsymmetry"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fM3Trans</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">3rd root of third moment along minor axis [mm]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fAlpha">
+  <rdfs:domain rdf:resource="#SourceGeometry"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fAlpha</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">angle of major axis with vector to origin [deg]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_fDist">
+  <rdfs:domain rdf:resource="#SourceGeometry"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fDist</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">distance from origin to center of ellipse [mm]</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 159, magic04.names §4 e §7 (Bock et al., 2004)</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

@@ -1,0 +1,52 @@
+{
+ "dataset": "online_shoppers_purchasing_intention",
+ "owl_sha256": "4ac74b953b6a5ec2de4eef4469114960ee785c9a1bfda024a964565230fac01e",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 17,
+ "encoded_columns": 76,
+ "groups": [
+  [
+   "Administrative",
+   "Administrative_Duration"
+  ],
+  [
+   "Informational",
+   "Informational_Duration"
+  ],
+  [
+   "ProductRelated",
+   "ProductRelated_Duration"
+  ],
+  [
+   "BounceRates",
+   "ExitRates",
+   "PageValues"
+  ],
+  [
+   "Month",
+   "SpecialDay",
+   "Weekend"
+  ],
+  [
+   "Browser",
+   "OperatingSystems"
+  ]
+ ],
+ "columns_per_group": [
+  2,
+  2,
+  2,
+  3,
+  14,
+  21
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "dataset": "bank_marketing",
+ "owl_sha256": "bb8a308075870650aa18177c047d9dc3daae482857c6ae1bc1130060e36ada17",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 15,
+ "encoded_columns": 47,
+ "groups": [
+  [
+   "age",
+   "education",
+   "job",
+   "marital"
+  ],
+  [
+   "balance",
+   "default",
+   "housing",
+   "loan"
+  ],
+  [
+   "contact",
+   "day",
+   "month"
+  ],
+  [
+   "pdays",
+   "poutcome",
+   "previous"
+  ]
+ ],
+ "columns_per_group": [
+  20,
+  4,
+  16,
+  6
+ ]
+}

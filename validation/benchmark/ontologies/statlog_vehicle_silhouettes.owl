@@ -1,0 +1,253 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/statlog_vehicle_silhouettes"
+         xmlns="http://example.org/trepan-confirm/statlog_vehicle_silhouettes#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/statlog_vehicle_silhouettes">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#SilhouetteMeasure">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">silhouette measure</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MomentMeasure">
+  <rdfs:subClassOf rdf:resource="#SilhouetteMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">moment measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«classical moments based measures such as scaled variance, skewness and kurtosis»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#HeuristicMeasure">
+  <rdfs:subClassOf rdf:resource="#SilhouetteMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">heuristic measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«heuristic measures such as hollows, circularity, rectangularity and compactness»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#SecondOrderMoment">
+  <rdfs:subClassOf rdf:resource="#MomentMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">second order moment</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fórmulas com momento de 2.ª ordem, variância ou inércia sobre os eixos</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ThirdOrderMoment">
+  <rdfs:subClassOf rdf:resource="#MomentMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">third order moment</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fórmulas «3rd order moment»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#FourthOrderMoment">
+  <rdfs:subClassOf rdf:resource="#MomentMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fourth order moment</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">fórmulas «4th order moment»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#AreaLengthMeasure">
+  <rdfs:subClassOf rdf:resource="#HeuristicMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">area length measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">as quatro fórmulas comparam a área com o quadrado de um comprimento</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#AxisProportion">
+  <rdfs:subClassOf rdf:resource="#HeuristicMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">axis proportion</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ASPECT RATIO: quociente entre duas dimensões perpendiculares</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#RectangularityMeasure">
+  <rdfs:subClassOf rdf:resource="#HeuristicMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rectangularity measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">RECTANGULARITY: área sobre o retângulo de duas dimensões perpendiculares</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#RadialVariation">
+  <rdfs:subClassOf rdf:resource="#HeuristicMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">radial variation</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">única fórmula com raio máximo e mínimo</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ConcavityMeasure">
+  <rdfs:subClassOf rdf:resource="#HeuristicMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">concavity measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">única fórmula com a área das concavidades</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_compactness">
+  <rdfs:domain rdf:resource="#AreaLengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">compactness</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">COMPACTNESS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(average perim)**2/area</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_circularity">
+  <rdfs:domain rdf:resource="#AreaLengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">circularity</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">CIRCULARITY</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(average radius)**2/area</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_distance_circularity">
+  <rdfs:domain rdf:resource="#AreaLengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">distance_circularity</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">DISTANCE CIRCULARITY</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">area/(av.distance from border)**2</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_radius_ratio">
+  <rdfs:domain rdf:resource="#RadialVariation"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">radius_ratio</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">RADIUS RATIO</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(max.rad-min.rad)/av.radius</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_pr_axis_aspect_ratio">
+  <rdfs:domain rdf:resource="#AxisProportion"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pr_axis_aspect_ratio</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">PR.AXIS ASPECT RATIO</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(minor axis)/(major axis)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_max_length_aspect_ratio">
+  <rdfs:domain rdf:resource="#AxisProportion"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">max_length_aspect_ratio</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MAX.LENGTH ASPECT RATIO</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(length perp. max length)/(max length)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_scatter_ratio">
+  <rdfs:domain rdf:resource="#SecondOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">scatter_ratio</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SCATTER RATIO</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(inertia about minor axis)/(inertia about major axis)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_elongatedness">
+  <rdfs:domain rdf:resource="#AreaLengthMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">elongatedness</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ELONGATEDNESS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">area/(shrink width)**2</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_pr_axis_rectangularity">
+  <rdfs:domain rdf:resource="#RectangularityMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">pr_axis_rectangularity</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">PR.AXIS RECTANGULARITY</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">area/(pr.axis length*pr.axis width)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_max_length_rectangularity">
+  <rdfs:domain rdf:resource="#RectangularityMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">max_length_rectangularity</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MAX.LENGTH RECTANGULARITY</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">area/(max.length*length perp. to this)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_scaled_variance_major_axis">
+  <rdfs:domain rdf:resource="#SecondOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">scaled_variance_major_axis</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SCALED VARIANCE ALONG MAJOR AXIS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(2nd order moment about minor axis)/area</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_scaled_variance_minor_axis">
+  <rdfs:domain rdf:resource="#SecondOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">scaled_variance_minor_axis</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SCALED VARIANCE ALONG MINOR AXIS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(2nd order moment about major axis)/area</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_scaled_radius_of_gyration">
+  <rdfs:domain rdf:resource="#SecondOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">scaled_radius_of_gyration</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SCALED RADIUS OF GYRATION</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(mavar+mivar)/area</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_skewness_about_major_axis">
+  <rdfs:domain rdf:resource="#ThirdOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">skewness_about_major_axis</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SKEWNESS ABOUT MAJOR AXIS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(3rd order moment about major axis)/sigma_min**3</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_skewness_about_minor_axis">
+  <rdfs:domain rdf:resource="#ThirdOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">skewness_about_minor_axis</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">SKEWNESS ABOUT MINOR AXIS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(3rd order moment about minor axis)/sigma_maj**3</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_kurtosis_about_minor_axis">
+  <rdfs:domain rdf:resource="#FourthOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">kurtosis_about_minor_axis</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">KURTOSIS ABOUT MINOR AXIS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(4th order moment about major axis)/sigma_min**4</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_kurtosis_about_major_axis">
+  <rdfs:domain rdf:resource="#FourthOrderMoment"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">kurtosis_about_major_axis</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">KURTOSIS ABOUT MAJOR AXIS</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(4th order moment about minor axis)/sigma_maj**4</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_hollows_ratio">
+  <rdfs:domain rdf:resource="#ConcavityMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">hollows_ratio</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">HOLLOWS RATIO</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(area of hollows)/(area of bounding polygon)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 149, vehicle.doc (DESCRIPTION, ATTRIBUTES)</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>
