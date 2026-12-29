@@ -32,7 +32,11 @@ O pré-registo (`PREREGISTO_V4_44.md`) e o código não mudam a partir daqui. Pr
 - Os conceitos vêm só da documentação publicada na UCI. O autor não viu métricas, previsões nem árvores da 4.4.
 - **A autoria não é independente nem totalmente cega.** O autor desenvolveu o método, leu cabeçalhos e valores dos ficheiros para escrever os dicionários, e não se exclui conhecimento geral sobre estes datasets públicos.
 - `steel_plates_faults` não tem definições publicadas: os grupos vêm só dos nomes. `car_evaluation` tem a classe gerada pela mesma hierarquia que a OWL descreve.
-- **Nenhuma unidade S correu.** O lançamento precisa de ordem expressa do utilizador.
+- No momento do congelamento, nenhuma unidade S tinha corrido.
+
+- **Campanha S (lançada por ordem do utilizador):** 120 de 120 unidades, 0 falhas, de 2026-12-29 05:35 a 15:12 UTC. Brutos e registo no ramo `results/v4-44`; hashes dos ficheiros conferidos e os dois congelamentos intactos.
+- **Interrupções:** o contentor reiniciou duas vezes (cerca das 05:49 e das 06:21 UTC) e a fila retomou das unidades já feitas. Um bloqueio do git deixado por um desses desligamentos atrasou o commit de duas unidades de `banknote_authentication`, cujos hashes foram conferidos antes de as gravar; por isso o registo tem 118 linhas de conclusão e não 120.
+- Só se leram tempos, RAM e falhas. Os relatórios de P e de S continuam por abrir, à espera de ordem do utilizador.
 
 ## Desvios e emendas
 Nenhum.
