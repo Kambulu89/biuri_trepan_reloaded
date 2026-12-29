@@ -1,0 +1,212 @@
+2026-12-29T05:35:09Z arranque s (0/120 feitas)
+05:39:10 s/car_evaluation seed307577131 ok 239s 0.20GB | 1 commit(s)
+05:39:19 s/car_evaluation seed742495737 ok 249s 0.20GB | 1 commit(s)
+05:39:24 s/car_evaluation seed45964685 ok 253s 0.21GB | 1 commit(s)
+05:39:28 s/car_evaluation seed722389263 ok 258s 0.22GB | 1 commit(s)
+05:42:31 s/car_evaluation seed1546787794 ok 198s 0.20GB | 1 commit(s)
+05:43:23 s/car_evaluation seed550199366 ok 236s 0.21GB | 1 commit(s)
+05:43:42 s/car_evaluation seed9826868 ok 259s 0.21GB | 1 commit(s)
+05:44:21 s/car_evaluation seed1548718903 ok 289s 0.21GB | 1 commit(s)
+05:44:28 s/banknote_authentication seed742495737 ok 43s 0.18GB | 1 commit(s)
+2026-12-29T05:49:45Z arranque s (9/120 feitas)
+05:49:47 s/car_evaluation seed742495737 já existia | 0 commit(s)
+05:49:48 s/car_evaluation seed722389263 já existia | 0 commit(s)
+05:49:48 s/car_evaluation seed307577131 já existia | 0 commit(s)
+05:49:49 s/car_evaluation seed45964685 já existia | 0 commit(s)
+05:49:50 s/car_evaluation seed1546787794 já existia | 0 commit(s)
+05:49:51 s/car_evaluation seed550199366 já existia | 0 commit(s)
+05:49:51 s/car_evaluation seed1548718903 já existia | 0 commit(s)
+05:49:52 s/car_evaluation seed9826868 já existia | 0 commit(s)
+05:49:53 s/banknote_authentication seed742495737 já existia | 0 commit(s)
+05:50:35 s/banknote_authentication seed45964685 ok 41s 0.17GB | 1 commit(s)
+05:50:39 s/banknote_authentication seed722389263 ok 44s 0.18GB | 1 commit(s)
+05:51:21 s/banknote_authentication seed307577131 ok 42s 0.18GB | 1 commit(s)
+05:51:25 s/banknote_authentication seed1546787794 ok 41s 0.18GB | 1 commit(s)
+05:52:07 s/banknote_authentication seed550199366 ok 39s 0.17GB | 1 commit(s)
+05:52:32 s/banknote_authentication seed9826868 ok 68s 0.18GB | 1 commit(s)
+05:53:27 s/car_evaluation seed514059117 ok 215s 0.20GB | 1 commit(s)
+05:53:47 s/car_evaluation seed496223488 ok 236s 0.21GB | 1 commit(s)
+05:53:50 s/banknote_authentication seed496223488 ok 72s 0.18GB | 1 commit(s)
+2026-12-29T06:21:18Z arranque s (20/120 feitas)
+06:21:19 s/car_evaluation seed742495737 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:20 s/car_evaluation seed722389263 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:21 s/car_evaluation seed307577131 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:21 s/car_evaluation seed45964685 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:22 s/car_evaluation seed1546787794 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:23 s/car_evaluation seed550199366 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:23 s/car_evaluation seed9826868 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:24 s/car_evaluation seed1548718903 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:24 s/car_evaluation seed496223488 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:25 s/banknote_authentication seed742495737 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:26 s/banknote_authentication seed722389263 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:26 s/car_evaluation seed514059117 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:27 s/banknote_authentication seed45964685 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:28 s/banknote_authentication seed307577131 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:29 s/banknote_authentication seed1546787794 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:29 s/banknote_authentication seed9826868 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:30 s/banknote_authentication seed550199366 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:31 s/banknote_authentication seed496223488 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:31 s/banknote_authentication seed1548718903 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:21:32 s/banknote_authentication seed514059117 já existia | commit FALHOU s/banknote_authentication/seed1548718903: fatal: Unable to create '/home/user/biuri_trepan_reloaded/.git/worktrees/res_44/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git com
+06:39:51 s/spambase seed742495737 ok 1100s 0.67GB | 1 commit(s)
+06:40:16 s/spambase seed307577131 ok 1123s 0.71GB | 1 commit(s)
+06:49:38 s/spambase seed45964685 ok 1686s 0.88GB | 1 commit(s)
+06:50:41 s/spambase seed722389263 ok 1749s 0.78GB | 1 commit(s)
+07:03:01 s/spambase seed9826868 ok 1361s 0.64GB | 1 commit(s)
+07:08:50 s/spambase seed1548718903 ok 1084s 0.54GB | 1 commit(s)
+07:11:54 s/spambase seed550199366 ok 1332s 0.64GB | 1 commit(s)
+07:16:30 s/statlog_vehicle_silhouettes seed742495737 ok 271s 0.27GB | 1 commit(s)
+07:20:20 s/spambase seed1546787794 ok 2426s 1.22GB | 1 commit(s)
+07:20:54 s/statlog_vehicle_silhouettes seed722389263 ok 260s 0.27GB | 1 commit(s)
+07:23:17 s/spambase seed496223488 ok 1212s 0.72GB | 1 commit(s)
+07:24:17 s/statlog_vehicle_silhouettes seed45964685 ok 232s 0.24GB | 1 commit(s)
+07:25:32 s/statlog_vehicle_silhouettes seed307577131 ok 275s 0.27GB | 1 commit(s)
+07:29:17 s/statlog_vehicle_silhouettes seed1546787794 ok 355s 0.29GB | 1 commit(s)
+07:29:48 s/statlog_vehicle_silhouettes seed9826868 ok 326s 0.28GB | 1 commit(s)
+07:30:43 s/statlog_vehicle_silhouettes seed550199366 ok 306s 0.28GB | 1 commit(s)
+07:34:23 s/statlog_vehicle_silhouettes seed496223488 ok 271s 0.27GB | 1 commit(s)
+07:35:34 s/statlog_vehicle_silhouettes seed1548718903 ok 372s 0.28GB | 1 commit(s)
+07:37:07 s/statlog_vehicle_silhouettes seed514059117 ok 380s 0.27GB | 1 commit(s)
+07:55:44 s/spambase seed514059117 ok 2809s 1.17GB | 1 commit(s)
+08:04:25 s/online_shoppers_purchasing_intention seed742495737 ok 1798s 0.63GB | 1 commit(s)
+08:06:15 s/online_shoppers_purchasing_intention seed45964685 ok 1743s 0.77GB | 1 commit(s)
+08:08:31 s/online_shoppers_purchasing_intention seed722389263 ok 1973s 0.91GB | 1 commit(s)
+08:25:37 s/online_shoppers_purchasing_intention seed307577131 ok 1789s 0.67GB | 1 commit(s)
+08:35:44 s/online_shoppers_purchasing_intention seed1546787794 ok 1874s 0.46GB | 1 commit(s)
+08:38:26 s/online_shoppers_purchasing_intention seed9826868 ok 1926s 0.98GB | 1 commit(s)
+08:40:32 s/online_shoppers_purchasing_intention seed550199366 ok 1916s 0.67GB | 1 commit(s)
+08:46:51 s/online_shoppers_purchasing_intention seed1548718903 ok 1269s 0.66GB | 1 commit(s)
+08:58:34 s/online_shoppers_purchasing_intention seed514059117 ok 1205s 0.56GB | 1 commit(s)
+08:59:57 s/online_shoppers_purchasing_intention seed496223488 ok 1449s 0.71GB | 1 commit(s)
+09:04:01 s/dry_bean seed742495737 ok 1406s 0.54GB | 1 commit(s)
+09:08:36 s/dry_bean seed722389263 ok 1301s 0.48GB | 1 commit(s)
+09:27:12 s/dry_bean seed45964685 ok 1714s 0.55GB | 1 commit(s)
+09:28:06 s/dry_bean seed307577131 ok 1685s 0.57GB | 1 commit(s)
+09:32:11 s/dry_bean seed1546787794 ok 1685s 0.56GB | 1 commit(s)
+09:33:48 s/dry_bean seed9826868 ok 1508s 0.47GB | 1 commit(s)
+09:59:01 s/dry_bean seed514059117 ok 1508s 0.41GB | 1 commit(s)
+09:59:24 s/dry_bean seed496223488 ok 1629s 0.56GB | 1 commit(s)
+09:59:37 s/dry_bean seed1548718903 ok 1886s 0.49GB | 1 commit(s)
+09:59:57 s/dry_bean seed550199366 ok 1961s 0.69GB | 1 commit(s)
+10:10:17 s/steel_plates_faults seed742495737 ok 672s 0.31GB | 1 commit(s)
+10:10:50 s/steel_plates_faults seed722389263 ok 681s 0.33GB | 1 commit(s)
+10:12:09 s/steel_plates_faults seed45964685 ok 748s 0.38GB | 1 commit(s)
+10:12:48 s/steel_plates_faults seed307577131 ok 766s 0.33GB | 1 commit(s)
+10:21:10 s/steel_plates_faults seed9826868 ok 615s 0.32GB | 1 commit(s)
+10:21:19 s/steel_plates_faults seed1546787794 ok 657s 0.32GB | 1 commit(s)
+10:24:10 s/steel_plates_faults seed550199366 ok 716s 0.38GB | 1 commit(s)
+10:26:25 s/steel_plates_faults seed1548718903 ok 813s 0.36GB | 1 commit(s)
+10:33:55 s/steel_plates_faults seed496223488 ok 761s 0.30GB | 1 commit(s)
+10:33:59 s/steel_plates_faults seed514059117 ok 753s 0.33GB | 1 commit(s)
+10:45:18 s/image_segmentation seed742495737 ok 1263s 0.52GB | 1 commit(s)
+10:48:06 s/image_segmentation seed45964685 ok 846s 0.36GB | 1 commit(s)
+10:51:11 s/image_segmentation seed722389263 ok 1481s 0.50GB | 1 commit(s)
+10:53:48 s/image_segmentation seed1546787794 ok 505s 0.35GB | 1 commit(s)
+10:55:11 s/image_segmentation seed9826868 ok 421s 0.25GB | 1 commit(s)
+11:01:21 s/image_segmentation seed550199366 ok 604s 0.35GB | 1 commit(s)
+11:01:36 s/image_segmentation seed307577131 ok 1653s 0.61GB | 1 commit(s)
+11:08:06 s/image_segmentation seed1548718903 ok 854s 0.43GB | 1 commit(s)
+11:11:09 s/image_segmentation seed496223488 ok 953s 0.43GB | 1 commit(s)
+11:15:34 s/image_segmentation seed514059117 ok 849s 0.44GB | 1 commit(s)
+11:16:02 s/bank_marketing seed742495737 ok 861s 0.23GB | 1 commit(s)
+11:29:41 s/bank_marketing seed722389263 ok 1290s 0.44GB | 1 commit(s)
+11:30:38 s/bank_marketing seed307577131 ok 900s 0.24GB | 1 commit(s)
+11:38:07 s/bank_marketing seed45964685 ok 1614s 0.51GB | 1 commit(s)
+11:49:46 s/bank_marketing seed1546787794 ok 2020s 0.74GB | 1 commit(s)
+11:49:51 s/bank_marketing seed550199366 ok 1144s 0.23GB | 1 commit(s)
+11:58:16 s/bank_marketing seed1548718903 ok 1204s 0.23GB | 1 commit(s)
+12:08:52 s/rice_cammeo_osmancik seed742495737 ok 632s 0.19GB | 1 commit(s)
+12:11:43 s/bank_marketing seed9826868 ok 2516s 0.74GB | 1 commit(s)
+12:18:07 s/bank_marketing seed514059117 ok 1692s 0.45GB | 1 commit(s)
+12:21:01 s/rice_cammeo_osmancik seed722389263 ok 725s 0.25GB | 1 commit(s)
+12:23:13 s/rice_cammeo_osmancik seed45964685 ok 685s 0.19GB | 1 commit(s)
+12:28:48 s/bank_marketing seed496223488 ok 2337s 0.91GB | 1 commit(s)
+12:29:36 s/rice_cammeo_osmancik seed307577131 ok 685s 0.23GB | 1 commit(s)
+12:32:11 s/rice_cammeo_osmancik seed1546787794 ok 664s 0.33GB | 1 commit(s)
+12:36:49 s/rice_cammeo_osmancik seed9826868 ok 811s 0.30GB | 1 commit(s)
+12:39:40 s/rice_cammeo_osmancik seed550199366 ok 647s 0.19GB | 1 commit(s)
+12:42:11 s/rice_cammeo_osmancik seed496223488 ok 595s 0.19GB | 1 commit(s)
+12:43:09 s/rice_cammeo_osmancik seed1548718903 ok 808s 0.33GB | 1 commit(s)
+12:48:40 s/rice_cammeo_osmancik seed514059117 ok 706s 0.24GB | 1 commit(s)
+13:02:12 s/phishing_websites seed722389263 ok 1195s 0.35GB | 1 commit(s)
+13:04:12 s/phishing_websites seed742495737 ok 1466s 0.43GB | 1 commit(s)
+13:10:53 s/phishing_websites seed45964685 ok 1659s 0.35GB | 1 commit(s)
+13:13:38 s/phishing_websites seed307577131 ok 1493s 0.39GB | 1 commit(s)
+13:31:20 s/phishing_websites seed9826868 ok 1623s 0.40GB | 1 commit(s)
+13:31:44 s/phishing_websites seed1546787794 ok 1767s 0.38GB | 1 commit(s)
+13:42:16 s/phishing_websites seed550199366 ok 1877s 0.53GB | 1 commit(s)
+13:43:14 s/phishing_websites seed1548718903 ok 1770s 0.40GB | 1 commit(s)
+14:03:50 s/phishing_websites seed496223488 ok 1944s 0.44GB | 1 commit(s)
+14:07:03 s/magic_gamma_telescope seed722389263 ok 1422s 0.30GB | 1 commit(s)
+14:10:06 s/phishing_websites seed514059117 ok 2296s 0.53GB | 1 commit(s)
+14:11:07 s/magic_gamma_telescope seed742495737 ok 1726s 0.58GB | 1 commit(s)
+14:27:47 s/magic_gamma_telescope seed45964685 ok 1431s 0.60GB | 1 commit(s)
+14:28:40 s/magic_gamma_telescope seed307577131 ok 1291s 0.34GB | 1 commit(s)
+14:41:02 s/magic_gamma_telescope seed1546787794 ok 1850s 0.60GB | 1 commit(s)
+14:41:47 s/magic_gamma_telescope seed9826868 ok 1834s 0.56GB | 1 commit(s)
+14:46:33 s/magic_gamma_telescope seed550199366 ok 1121s 0.43GB | 1 commit(s)
+14:49:23 s/magic_gamma_telescope seed1548718903 ok 1238s 0.48GB | 1 commit(s)
+15:00:47 s/magic_gamma_telescope seed514059117 ok 1135s 0.29GB | 1 commit(s)
+15:12:07 s/magic_gamma_telescope seed496223488 ok 1860s 0.58GB | 1 commit(s)
+fim: 0 falhas
+2026-12-29T15:12:11Z fila terminada (código 0)
