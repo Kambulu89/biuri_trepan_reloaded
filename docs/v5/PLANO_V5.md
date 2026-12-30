@@ -113,7 +113,17 @@ Potência para «v4.5 > C4.5» em accuracy, simulada com o desvio entre datasets
 | 1,0 pp | 0,24 | 0,66 | 0,77 | 0,86 |
 | 1,3 pp | 0,33 | 0,83 | 0,93 | 0,97 |
 
-**Proposta: 16 datasets novos.** Primeiro as reservas elegíveis, por ordem; depois uma lista nova, fechada antes de qualquer treino. Candidatos **de memória, por verificar** na documentação: Nursery, Chess (King-Rook vs King-Pawn), Tic-Tac-Toe Endgame, Splice Junction, Connect-4, Congressional Voting, Dermatology, Yeast, Glass, Letter Recognition, Waveform, Wall-Following Robot, Student Dropout. Aplicam-se os critérios EC1 a EC11 do Doc. 8, com substituição por ordem fixa e nunca por resultados. Reforçam os casos fracos da v4: discretos e multiclasse. O relatório tem de dizer que a amostra foi escolhida assim.
+**Proposta: 16 datasets novos.** Primeiro as reservas elegíveis, por ordem; depois uma lista nova, fechada antes de qualquer treino. Candidatos **de memória, por verificar** na documentação:
+
+| Tipo | Candidatos |
+|---|---|
+| Discretos ou binários | Chess (King-Rook vs King-Pawn), Tic-Tac-Toe Endgame, Splice Junction, Congressional Voting, SPECT Heart, Balance Scale, NATICUSdroid |
+| Multiclasse | Cardiotocography (3 classes), Student Dropout, Waveform, Wireless Indoor Localization, Website Phishing (3 classes), Pen-Based Digits |
+| Outros | HTRU2, Mammographic Mass, Raisin, Diabetic Retinopathy Debrecen |
+
+Aplicam-se os critérios EC1 a EC11 do Doc. 8, com substituição por ordem fixa e nunca por resultados. Já ficam de fora, pelos mesmos critérios: Nursery e Wall-Following Robot (excluídos no Doc. 8) e, se a memória se confirmar, Letter (26 classes), Connect-4 (mais de 50 000 linhas), Yeast, Glass e Dermatology (classes com menos de 30 exemplos). Website Phishing e Pen-Based Digits são parecidos com datasets já usados: a inspeção decide se contam como independentes.
+
+A lista reforça de propósito os casos fracos da v4, discretos e multiclasse. O relatório tem de o dizer.
 
 | Ordem | Hipótese | Passa se |
 |---|---|---|
