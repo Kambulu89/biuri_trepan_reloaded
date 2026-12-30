@@ -74,7 +74,8 @@ def test_v4_sidebar_only_shows_what_works_in_this_mode(window, monkeypatch):  # 
     widgets = [getattr(window, n) for n in M.INTERACTIVE_ONLY]
     _set_mode(window, "TREPAN_RELOADED_V4")
     assert all(w.isHidden() for w in widgets)
-    for name in ("btn_load_data", "btn_train_model", "btn_visualize_tree", "btn_compare_metrics", "btn_natural_explanations", "btn_generate_counterfactuals", "btn_export_tree"):
+    for name in ("btn_load_data", "btn_train_model", "btn_visualize_tree", "btn_compare_metrics", "btn_natural_explanations", "btn_generate_counterfactuals", "btn_export_tree",
+                 "btn_export_model"):
         assert not getattr(window, name).isHidden(), name
     clicked = []
     for name in ("btn_natural_explanations", "btn_generate_explanation"):
@@ -108,7 +109,7 @@ def test_v4_needs_an_ontology_only_for_owl_options(window, files, monkeypatch): 
         window._launch_as_trepan_worker()
 
 
-def test_v4_without_ontology_end_to_end(window, files, fast):  # noqa: F811
+def test_v4_without_ontology_end_to_end(window, files, fast, monkeypatch, tmp_path):  # noqa: F811
     window.load_data_from_file(files[0])
     _set_mode(window, "TREPAN_RELOADED_V4")
     out = _train(window)
@@ -131,6 +132,19 @@ def test_v4_without_ontology_end_to_end(window, files, fast):  # noqa: F811
         window.tree_widget.tree_combo.setCurrentIndex(i)
     window.tree_widget.tree_combo.setCurrentIndex(1)
     assert window._as_trepan_tree_to_export() == ("Trepan-Reloaded (v4)", out.models["base_v4"])
+    offered = []
+    monkeypatch.setattr(M.QInputDialog, "getItem", lambda _p, _t, _l, items, current, _e: (offered.append((items, items[current])), ("C4.5", True))[1])
+    for chosen, wanted, start in (("m.py", "m.py", '"""Modelo exportado'), ("n", "n.json", "{"), ("q.sql", "q.sql", "-- Modelo")):
+        kind = {"n.json": "Dados JSON (*.json)"}.get(wanted, "Programa Python (*.py)")
+        monkeypatch.setattr(M.QFileDialog, "getSaveFileName", lambda *a, c=chosen, k=kind: (str(tmp_path / c), k))
+        window.btn_export_model.click()
+        assert (tmp_path / wanted).read_text(encoding="utf-8").startswith(start)
+    assert set(offered[0][0]) == {"C4.5", "Trepan-Original", "Trepan-Reloaded (v4)"} and offered[0][1] == "Trepan-Reloaded (v4)"
+    failed = []
+    monkeypatch.setattr(M.QMessageBox, "critical", lambda _p, _t, text: failed.append(text))
+    monkeypatch.setattr(M.QFileDialog, "getSaveFileName", lambda *a: (str(tmp_path / "nao_existe" / "m.py"), ""))
+    window.btn_export_model.click()
+    assert len(failed) == 1
 
 
 def test_v4_with_every_option_and_both_explanation_buttons(window, files, fast, monkeypatch):  # noqa: F811

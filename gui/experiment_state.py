@@ -27,7 +27,7 @@ _ALLOWED: Dict[S, Tuple[S, ...]] = {
 }
 
 ACTIONS = ("load_data", "train", "explain", "visualize", "compare", "natural", "counterfactual",
-           "improve", "export_results", "export_tree")
+           "improve", "export_results", "export_tree", "export_model")
 
 
 class InvalidTransition(ValueError):
@@ -104,7 +104,7 @@ class ExperimentStateMachine:
         if action in ("explain", "natural", "counterfactual", "improve"):
             return (True, "") if self.reached(S.MODEL_TRAINED) else (False, tr("action.disabled.need_model"))
         trees_ok = self.reached(S.TREES_BUILT) if has_trees is None else (has_trees and self.reached(S.TREES_BUILT))
-        if action in ("visualize", "compare", "export_tree"):
+        if action in ("visualize", "compare", "export_tree", "export_model"):
             return (True, "") if trees_ok else (False, tr("action.disabled.need_trees"))
         if action == "export_results":
             return (True, "") if self.reached(S.RESULTS_READY) or trees_ok else (False, tr("action.disabled.need_results"))
