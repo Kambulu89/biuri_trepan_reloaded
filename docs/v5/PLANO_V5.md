@@ -117,11 +117,11 @@ Potência para «v4.5 > C4.5» em accuracy, simulada com o desvio entre datasets
 
 | Tipo | Candidatos |
 |---|---|
-| Discretos ou binários | Chess (King-Rook vs King-Pawn), Tic-Tac-Toe Endgame, Splice Junction, Congressional Voting, SPECT Heart, Balance Scale, NATICUSdroid |
+| Discretos ou binários | Chess (King-Rook vs King-Pawn), Tic-Tac-Toe Endgame, Splice Junction, Congressional Voting, SPECT Heart, NATICUSdroid |
 | Multiclasse | Cardiotocography (3 classes), Student Dropout, Waveform, Wireless Indoor Localization, Website Phishing (3 classes), Pen-Based Digits |
 | Outros | HTRU2, Mammographic Mass, Raisin, Diabetic Retinopathy Debrecen |
 
-Aplicam-se os critérios EC1 a EC11 do Doc. 8, com substituição por ordem fixa e nunca por resultados. Já ficam de fora, pelos mesmos critérios: Nursery e Wall-Following Robot (excluídos no Doc. 8) e, se a memória se confirmar, Letter (26 classes), Connect-4 (mais de 50 000 linhas), Yeast, Glass e Dermatology (classes com menos de 30 exemplos). Website Phishing e Pen-Based Digits são parecidos com datasets já usados: a inspeção decide se contam como independentes.
+Aplicam-se os critérios EC1 a EC11 do Doc. 8, com substituição por ordem fixa e nunca por resultados. Já ficam de fora, pelos mesmos critérios: Nursery e Wall-Following Robot (excluídos no Doc. 8), Balance Scale (já usado em DEV) e, se a memória se confirmar, Letter (26 classes), Connect-4 (mais de 50 000 linhas), Yeast, Glass e Dermatology (classes com menos de 30 exemplos). Website Phishing e Pen-Based Digits são parecidos com datasets já usados: a inspeção decide se contam como independentes.
 
 A lista reforça de propósito os casos fracos da v4, discretos e multiclasse. O relatório tem de o dizer.
 
