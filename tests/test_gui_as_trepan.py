@@ -190,7 +190,7 @@ def test_as_trepan_mode_requires_an_ontology(window, arff6):
 
 
 def test_as_trepan_mode_end_to_end_in_the_gui(window, arff6, monkeypatch):
-    """Fluxo GUI completo com o runner REAL (config rápida e ontologia programática no lugar do OWL): 5 modelos nos 3 painéis, sem recálculo."""
+    """Fluxo GUI completo com o runner REAL (config rápida e ontologia programática no lugar do OWL): 5 modelos nos 2 painéis, sem recálculo."""
     real = AT.run_as_trepan
     calls = {}
 
@@ -218,7 +218,7 @@ def test_as_trepan_mode_end_to_end_in_the_gui(window, arff6, monkeypatch):
     m = outcome.metrics()
     assert viz.models_data["AS-TREPAN"]["precision"] == pytest.approx(100 * m["as_trepan"]["precision_macro"])
     assert viz.models_data["O_soft+LL"]["balanced_accuracy"] == pytest.approx(100 * m["o_soft_ll"]["balanced_accuracy"])
-    canvas = viz._create_bar_chart(figsize=(9, 6))                                     # os 3 painéis desenham-se com os 5 modelos
+    canvas = viz._create_bar_chart(figsize=(9, 6))                                     # os 2 painéis desenham-se com os 5 modelos
     labels = {t.get_text() for ax in canvas.figure.axes for t in ax.get_xticklabels()}
     assert {"AS-TREPAN", "O_soft+LL", "C4.5"} <= labels
     assert "AS-TREPAN v3.4.2" in window.statusBar().currentMessage()
