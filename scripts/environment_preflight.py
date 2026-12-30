@@ -37,7 +37,7 @@ def _probe_java() -> dict:
         return {"ok": False, "path": None, "version": None, "reason": "java_not_found"}
     try:
         proc = subprocess.run(
-            [executable, "-version"], capture_output=True, text=True, timeout=10,
+            [executable, "-version"], capture_output=True, text=True, timeout=60,      # o primeiro arranque do Java numa máquina fria passa dos 10 s
         )
         text = (proc.stderr or proc.stdout or "").strip().splitlines()
         return {
