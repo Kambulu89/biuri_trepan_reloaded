@@ -18,7 +18,8 @@ from core import exporters as EX  # noqa: E402
 from core.as_trepan_v4 import v4_tree_class  # noqa: E402
 from core.c45_j48_tree import C45Classifier  # noqa: E402
 from core.exporters import model_export as ME  # noqa: E402
-from core.trepan_original import TrepanOriginalClassifier  # noqa: E402
+from core.trepan_original import Literal, MofNTest, TrepanOriginalClassifier  # noqa: E402
+from core.v4.oblique_splits import ObliqueLiteral  # noqa: E402
 from test_agnosticism_contract import fast_cfg  # noqa: E402
 from test_v4_43_product import BUDGET, NAMES, make  # noqa: E402
 
@@ -89,9 +90,21 @@ def test_every_tree_of_a_real_run_is_reproduced_on_unseen_rows(outcome):
     for arm in EX.exportable_arms(outcome):
         d = assert_same(outcome.models[arm], X, NAMES, outcome.class_names)
         seen.update(n["type"] for n in d["model"]["nodes"])
-        seen["oblique"] += sum("features" in l for n in d["model"]["nodes"] for l in n.get("literals", []))
-        seen["m_of_n"] += sum(len(n.get("literals", [])) > 1 for n in d["model"]["nodes"])
-    assert seen["c45"] and seen["test"] and seen["oblique"] and seen["m_of_n"], seen
+    assert seen["c45"] and seen["test"] and seen["leaf"], seen
+
+
+@pytest.mark.parametrize("m", [1, 2, 3])
+def test_m_of_n_and_oblique_nodes_are_exported_exactly(m):
+    """As formas que o treino escolhe variam com a versão das bibliotecas: aqui o nó da raiz tem-nas sempre."""
+    X, _ = make(400, k=2)
+    tree = TrepanOriginalClassifier(**dict(BUDGET, max_nodes=5), random_state=0).fit(X, oracle=SmoothOracle(3, 0))
+    assert not tree.root_.is_leaf
+    oblique = ObliqueLiteral(features=(1, 3), weights=(0.6, -0.8), centers=(0.1, -0.2), scales=(1.5, 0.7), threshold=0.05, greater=False)
+    tree.root_.test = MofNTest(m, (Literal(0, 0.2, True), Literal(2, -0.1, False), oblique))
+    new = np.random.default_rng(6).normal(size=(400, 6))
+    assert 0 < tree.root_.test.evaluate(new).sum() < len(new)
+    root = assert_same(tree, new, NAMES, HOSTILE)["model"]["nodes"][0]
+    assert root["m"] == m and len(root["literals"]) == 3 and "features" in root["literals"][2]
 
 
 def test_document_carries_metrics_options_hashes_and_conformal_sets(outcome, tmp_path):
