@@ -318,6 +318,19 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "export.tree_title": "Exportar árvore (imagem)", "export.tree_filter": "Imagem PNG (*.png);;SVG (*.svg);;PDF (*.pdf)",
         "export.no_tree": "Ainda não há árvore para exportar.",
         "export.model_title": "Exportar modelo", "export.model_which": "Modelo a exportar:",
+        "java.title": "Java", "java.hide": "Não voltar a mostrar",
+        "java.ok.label": "Java {version}", "java.ok.body": "Java {version} encontrado em {path}. As ontologias OWL podem ser verificadas.",
+        "java.missing.label": "Sem Java: ontologias OWL indisponíveis",
+        "java.missing.body": "Não foi encontrado Java neste computador.<br><br>Pode carregar dados, treinar, ver árvores e explicações sem ele. "
+                             "Só as ontologias OWL ficam indisponíveis: o raciocinador HermiT, que as verifica, precisa do Java {needed}.<br><br>"
+                             "Para as usar, instale o Java {needed} de 64 bits (<a href=\"{url}\">Temurin</a>) e abra o BIURI de novo.",
+        "java.old.label": "Java {version}: recomenda-se o {needed}",
+        "java.old.body": "Foi encontrado o Java {version} em {path}.<br><br>As ontologias OWL são verificadas com o Java {needed}; com uma versão "
+                         "anterior podem não carregar. O resto da aplicação funciona sem Java.<br><br>Pode instalar o Java {needed} de 64 bits "
+                         "(<a href=\"{url}\">Temurin</a>) e abrir o BIURI de novo.",
+        "java.broken.label": "Java não responde",
+        "java.broken.body": "Há um Java em {path}, mas não funcionou.<br><br>As ontologias OWL podem não carregar. O resto da aplicação funciona sem "
+                            "Java.<br><br>Reinstale o Java {needed} de 64 bits (<a href=\"{url}\">Temurin</a>) e abra o BIURI de novo.",
         "session.save_title": "Guardar sessão", "session.open_title": "Abrir sessão", "session.filter": "Sessão BIURI (*.biuri)",
         "session.saved": "Sessão guardada em {path}.", "session.opened": "Sessão aberta: {path}.",
         "session.reload_owl": "Para treinar de novo com a ontologia, carregue outra vez {name}.",
