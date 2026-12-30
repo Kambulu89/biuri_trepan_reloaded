@@ -90,6 +90,15 @@ RADIUS = 8
 FOCUS_RING = f"2px solid {BRAND_DARK}"
 
 
+def group_box_qss(title_px: int) -> str:
+    """Moldura de grupo com a margem de cima calculada pela altura do título: não o corta, seja qual for o tamanho da letra."""
+    return f"""
+        QGroupBox {{ font-size: {title_px}px; font-weight: bold; color: {TEXT}; border: 1px solid {BORDER}; border-radius: {RADIUS}px;
+                     margin-top: {title_px + 12}px; padding-top: {SPACE_1}px; }}
+        QGroupBox::title {{ subcontrol-origin: margin; subcontrol-position: top left; left: 10px; top: 2px; padding: 1px 4px; }}
+    """
+
+
 def lighten_action(color: str) -> str:
     return ACTION_HOVER.get(color, color)
 

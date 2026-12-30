@@ -80,7 +80,7 @@ def test_info_is_correct_for_sklearn_like_trepan_and_c45_trees(qapp, data):
         assert (st["nodes"], st["leaves"], st["depth"]) == (nodes, leaves, depth), name
         assert st["internal"] == nodes - leaves
         text = widget.tree_info_label.text()
-        assert text.startswith(name) and f"{nodes} nodos" in text and f"Profundidad máxima: {depth}" in text
+        assert text.startswith(name) and f"{nodes} nós" in text and f"Profundidade máxima: {depth}" in text
         seen.add((nodes, depth))
     assert len(seen) >= 3                                          # modelos diferentes mostram números diferentes
     widget.close()
@@ -92,7 +92,7 @@ def test_single_model_shows_info_with_its_name(qapp, data):
     widget = TreeVisualizationWidget(c45_tree=sk, feature_names=NAMES, class_names=["0", "1"])
     nodes, leaves, depth = _expected(sk)
     text = widget.tree_info_label.text()
-    assert text.startswith("C4.5") and f"{nodes} nodos" in text and f"Profundidad máxima: {depth}" in text
+    assert text.startswith("C4.5") and f"{nodes} nós" in text and f"Profundidade máxima: {depth}" in text
     widget.close()
 
 
@@ -111,8 +111,8 @@ def test_portuguese_catalog_has_the_same_info_key():
     for lang in ("es", "pt"):
         strings.set_language(lang)
         assert "{" not in strings.tr("tree_info", nodes=7, leaves=4, internal=3, depth=3)
-    strings.set_language("es")
-    assert strings.tr("tree_info", nodes=7, leaves=4, internal=3, depth=3).startswith("Tamaño total: 7")
+    assert strings.LANG == "pt"                                      # o português é a língua da aplicação
+    assert strings.tr("tree_info", nodes=7, leaves=4, internal=3, depth=3).startswith("Tamanho total: 7")
 
 
 # ---- a exportação da imagem de um modelo inclui tamanho total e profundidade máxima
@@ -140,7 +140,7 @@ def test_exported_image_of_each_model_carries_size_and_depth(qapp, data, tmp_pat
         nodes, leaves, depth = _expected(tree)
         info = widget.tree_widget.export(str(tmp_path / f"m{idx}.png"), fmt="png", title=name, write_json=True)
         assert info["stats"] == {"nodes": nodes, "leaves": leaves, "internal": nodes - leaves, "depth": depth}
-        assert f"{nodes} nodos" in info["stats_text"] and f"Profundidad máxima: {depth}" in info["stats_text"]
+        assert f"{nodes} nós" in info["stats_text"] and f"Profundidade máxima: {depth}" in info["stats_text"]
         saved = json.loads(Path(info["json"]).read_text(encoding="utf-8"))
         assert saved["tree"]["stats"]["nodes"] == nodes and saved["tree"]["stats"]["depth"] == depth
     widget.close()

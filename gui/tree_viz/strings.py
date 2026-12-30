@@ -1,11 +1,11 @@
 """Textos centralizados da visualização de árvores (futura internacionalização).
 
-O idioma principal da GUI é o espanhol; ``pt`` está disponível. Nenhum texto
+O idioma principal da GUI é o português; ``es`` está disponível. Nenhum texto
 novo deve ficar disperso pelo código do renderer.
 """
 from __future__ import annotations
 
-LANG = "es"
+LANG = "pt"
 
 _TEXT = {
     "es": {
@@ -54,10 +54,10 @@ _TEXT = {
         "node_id": "ID do nó", "depth": "Profundidade", "type": "Tipo", "samples": "Amostras",
         "split": "SPLIT", "feature_full": "Feature completa", "threshold": "Limiar",
         "split_type": "Tipo de split", "simple": "simples", "m_of_n": "m-of-n", "categorical": "categórico",
-        "prediction": "PREDIÇÃO", "dominant_class": "Classe dominante", "class_distribution": "Distribuição de classes",
+        "prediction": "PREVISÃO", "dominant_class": "Classe dominante", "class_distribution": "Distribuição de classes",
         "uncertainty_def": "Incerteza = entropia normalizada da distribuição de classes do nó (0 = puro, 1 = máxima mistura)",
         "confidence": "Confiança (prob. da classe dominante)", "entropy": "Entropia normalizada",
-        "trepan_info": "INFORMAÇÃO TREPAN", "real_samples": "Amostras reais", "effective_samples": "Amostras efectivas (reais + sintéticas)", "synthetic_samples": "Amostras sintéticas",
+        "trepan_info": "INFORMAÇÃO TREPAN", "real_samples": "Amostras reais", "effective_samples": "Amostras efetivas (reais + sintéticas)", "synthetic_samples": "Amostras sintéticas",
         "queries": "Queries ao oráculo", "stop_reason": "Motivo de paragem",
         "reloaded_info": "INFORMAÇÃO RELOADED", "base_score": "Score base (estatístico)",
         "semantic_score": "Bónus semântico", "final_score": "Score final", "ontology_entity": "Entidade ontológica",
@@ -71,7 +71,7 @@ _TEXT = {
         "tree_info": "Tamanho total: {nodes} nós ({leaves} folhas, {internal} internos) · Profundidade máxima: {depth}",
         "collapsed_more": "+ {n} nós",
         "viz_error": "TREE_VISUALIZATION_ERROR",
-        "selected_tree": "Árvore seleccionada",
+        "selected_tree": "Árvore selecionada",
         "search": "Procurar feature/nó", "no_results": "Sem resultados",
         "provenance": "Proveniência", "family": "Família ontológica",
         "linear_leaf": "FOLHA LINEAR MDL (AS-TREPAN v3.4-b)", "linear_short": "LIN",
@@ -82,10 +82,10 @@ _TEXT = {
 
 
 def tr(key: str, **kw) -> str:
-    text = _TEXT.get(LANG, _TEXT["es"]).get(key) or _TEXT["es"].get(key) or key
+    text = _TEXT.get(LANG, _TEXT["pt"]).get(key) or _TEXT["pt"].get(key) or key
     return text.format(**kw) if kw else text
 
 
 def set_language(lang: str) -> None:
     global LANG
-    LANG = lang if lang in _TEXT else "es"
+    LANG = lang if lang in _TEXT else "pt"

@@ -24,6 +24,7 @@ from gui.tree_viz.strings import tr
 
 MIN_ZOOM, MAX_ZOOM = 0.08, 6.0
 LEGEND_PX, LEGEND_MARGIN = 11.0, 10.0
+ROOT_WEIGHT = 1000                     # tapar a raiz pesa mais do que tapar tudo o resto
 
 
 class TreeNode:
@@ -132,6 +133,7 @@ class InteractiveTreeWidget(QWidget):
         self.highlight_path = True
         self.factual_ids, self.counterfactual_ids = set(), set()      # comparação de dois caminhos
         self.legend_pos = (LEGEND_MARGIN, LEGEND_MARGIN)
+        self._fitted = None                 # (zoom, x, y, legible) do último ajuste automático; diferente da vista atual ⇒ o utilizador moveu-a
         self.hovered_node = None
         self.dragging = False
         self._press_pos = None
@@ -250,7 +252,7 @@ class InteractiveTreeWidget(QWidget):
         """Põe a legenda no canto que tapa menos (a raiz nunca, se houver outro). Devolve o nº de nós e rótulos tapados."""
         w, h = self._legend_size()
         right, bottom = max(LEGEND_MARGIN, self.width() - w - LEGEND_MARGIN), max(LEGEND_MARGIN, self.height() - h - LEGEND_MARGIN)
-        boxes = [((sh.cx - sh.rx, sh.cy - sh.ry, sh.cx + sh.rx, sh.cy + sh.ry), 1000 if nid == self.model.root_id else 1)
+        boxes = [((sh.cx - sh.rx, sh.cy - sh.ry, sh.cx + sh.rx, sh.cy + sh.ry), ROOT_WEIGHT if nid == self.model.root_id else 1)
                  for nid, sh in self.layout.nodes.items()] + [(e.label_rect, 1) for e in self.layout.edges]
         z, best = self.zoom_factor, None
         for x, y in ((LEGEND_MARGIN, LEGEND_MARGIN), (right, LEGEND_MARGIN), (LEGEND_MARGIN, bottom), (right, bottom)):
@@ -266,11 +268,14 @@ class InteractiveTreeWidget(QWidget):
         if self.layout is None or self.width() < 10 or self.height() < 10:
             return
         self._fit(legible, margin, 0.0)
-        if self.show_legend and self._place_legend():
+        hidden = self._place_legend() if self.show_legend else 0
+        if hidden:
             before = (self.zoom_factor, self.offset_x, self.offset_y, self.legend_pos)
             self._fit(legible, margin, self._legend_size()[0] + LEGEND_MARGIN)
-            if self._place_legend() or self.zoom_factor < 0.6 * before[0]:      # não compensa: fica o canto que tapa menos
+            covered = self._place_legend()
+            if covered >= ROOT_WEIGHT or (hidden < ROOT_WEIGHT and (covered or self.zoom_factor < 0.6 * before[0])):   # não compensa: fica o canto que tapa menos
                 self.zoom_factor, self.offset_x, self.offset_y, self.legend_pos = before
+        self._fitted = (self.zoom_factor, self.offset_x, self.offset_y, legible)
         self.view_changed.emit(); self.update()
 
     def _fit(self, legible: bool, margin: float, left: float):
@@ -308,6 +313,7 @@ class InteractiveTreeWidget(QWidget):
         sh = self.layout.nodes[node_id]
         self.offset_x = self.width() / 2 - sh.cx * self.zoom_factor
         self.offset_y = self.height() / 2 - sh.cy * self.zoom_factor
+        self._place_legend()
         self.view_changed.emit(); self.update()
 
     def center_root(self):
@@ -315,6 +321,7 @@ class InteractiveTreeWidget(QWidget):
             sh = self.layout.nodes[self.model.root_id]
             self.offset_x = self.width() / 2 - sh.cx * self.zoom_factor
             self.offset_y = 40 - (sh.cy - sh.ry) * self.zoom_factor
+            self._place_legend()
             self.view_changed.emit(); self.update()
 
     def center_selected(self):
@@ -589,6 +596,10 @@ class InteractiveTreeWidget(QWidget):
         super().resizeEvent(event)
         if old[0] <= 0 or old[1] <= 0:
             self.initial_view()
+        elif self._fitted is not None and self._fitted[:3] == (self.zoom_factor, self.offset_x, self.offset_y):   # ninguém moveu a vista: volta a ajustar
+            self.fit_tree_to_view(legible=self._fitted[3])
         else:  # mantém o centro da vista ao redimensionar
             self.offset_x += (self.width() - old[0]) / 2
             self.offset_y += (self.height() - old[1]) / 2
+            if self.show_legend and self.layout is not None:
+                self._place_legend()

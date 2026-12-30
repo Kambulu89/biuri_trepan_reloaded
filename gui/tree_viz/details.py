@@ -121,7 +121,7 @@ def rule_path_text(model: TreeVisualizationModel, node_id: int) -> str:
     n = model.nodes[node_id]
     head = f"{tr('rule_path')}"
     if not conds:
-        return f"{head}\n{'-' * len(head)}\n(raíz)"
+        return f"{head}\n{'-' * len(head)}\n(raiz)"
     out = [head, "-" * len(head)]
     for i, block in enumerate(conds):
         out.append(f"{tr('if') if i == 0 else tr('and')} {block[0]}")
