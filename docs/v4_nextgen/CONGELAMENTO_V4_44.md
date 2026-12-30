@@ -38,5 +38,9 @@ O pré-registo (`PREREGISTO_V4_44.md`) e o código não mudam a partir daqui. Pr
 - **Interrupções:** o contentor reiniciou duas vezes (cerca das 05:49 e das 06:21 UTC) e a fila retomou das unidades já feitas. Um bloqueio do git deixado por um desses desligamentos atrasou o commit de duas unidades de `banknote_authentication`, cujos hashes foram conferidos antes de as gravar; por isso o registo tem 118 linhas de conclusão e não 120.
 - Só se leram tempos, RAM e falhas. Os relatórios de P e de S continuam por abrir, à espera de ordem do utilizador.
 
+## Relatórios — abertos em 2026-12-30, por ordem do utilizador
+- P1 suportada; P2 não suportada; S1 suportada; S2 não suportada; S3 não testada. A base v4 supera o TREPAN Original; a superioridade sobre o C4.5 e o ganho da ontologia não ficaram demonstrados.
+- Relatórios, leitura e recálculo independente em `results/v4_44/`, no ramo `results/v4-44`.
+
 ## Desvios e emendas
 Nenhum.
