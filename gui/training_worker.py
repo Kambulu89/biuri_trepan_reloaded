@@ -85,21 +85,27 @@ class ASTrepanWorker(QThread):
     failed = pyqtSignal(str)
     failed_detail = pyqtSignal(str, str)
 
+    stage = pyqtSignal(str)
+
     def __init__(self, app):
         super().__init__()
         self.app = app
+        self._cancel_requested = False
 
-    def request_cancel(self) -> None:           # o pipeline não é interrompível a meio; só impede a publicação
+    def request_cancel(self) -> None:           # visto pelo núcleo no fim do cálculo em curso (core/run_progress.py)
         self._cancel_requested = True
 
     def run(self) -> None:
-        self._cancel_requested = False
+        from core.run_progress import RunCancelled, observe_run
         try:
-            outcome = self.app._execute_as_trepan_pipeline(progress_fn=lambda s, p, m: self.progress.emit(s, p, m))
+            with observe_run(self.stage.emit, lambda: self._cancel_requested):
+                outcome = self.app._execute_as_trepan_pipeline(progress_fn=lambda s, p, m: self.progress.emit(s, p, m))
             if self._cancel_requested:
                 self.failed.emit("Treino cancelado pelo utilizador.")
                 return
             self.finished_ok.emit({"success": True, "outcome": outcome})
+        except RunCancelled:
+            self.failed.emit("Treino cancelado pelo utilizador.")
         except Exception as exc:
             logger.exception("Falha no modo AS-TREPAN v3.4.2")
             self.failed_detail.emit(str(exc), traceback.format_exc())
