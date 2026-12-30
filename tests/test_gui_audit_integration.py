@@ -219,26 +219,28 @@ def test_comparison_chart_does_not_show_ontological_mlp(qapp):
 
 
 def test_comparison_chart_has_two_panels_in_the_requested_order(qapp):
-    """Dois painéis: Precision (MLP, C4.5, Original, Reloaded e extras) e Fidelidad. Balanced Accuracy e Macro-F1 ficam nos dados (cartões e resumo)."""
+    """Dois painéis: Precision (MLP, C4.5, Original, Reloaded e extras) e Fidelidad, com uma só barra «Trepan-Reloaded», amarela (com OWL se correu). Balanced Accuracy e Macro-F1 ficam nos dados (cartões e resumo)."""
     from gui.pyqt_metrics_visualizer import MetricsVisualizer
     rows = (("MLP Original", 93.0, 0, None, 91.0, 92.0), ("Trepan-Original", 94.4, 97.8, "oracle", 93.5, None),
             ("C4.5-Nativo", 89.0, 0, "agreement", 88.0, 87.5), ("{}", 95.0, 99.0, "oracle", 92.2, 91.9))
-    for reloaded, extra in (("Trepan-Reloaded", None), ("Trepan-Reloaded (v4)", None), ("Trepan-Reloaded (v4)", "Trepan-Reloaded (v4) + OWL")):
+    owl = "Trepan-Reloaded (v4) + OWL"
+    for reloaded, extra, at in (("Trepan-Reloaded", None, 0), ("Trepan-Reloaded (v4)", None, 0), ("Trepan-Reloaded (v4)", owl, 0), ("Trepan-Reloaded (v4)", owl, 4)):
         v = MetricsVisualizer()
         data = [(r[0].format(reloaded), *r[1:]) for r in rows]
         if extra:
-            data.insert(0, (extra, 96.0, 98.0, "oracle", 90.1, 90.2))                      # a ordem de chegada não conta
+            data.insert(at, (extra, 90.0, 85.0, "oracle", 90.1, 90.2))                     # pior do que a base: a regra não escolhe o melhor
         for name, prec, fid, kind, ba, f1 in data:
             v.add_model_data(name, prec, fid, accuracy=prec, sample_size=45, fidelity_kind=kind, balanced_accuracy=ba, macro_f1=f1)
         fig = v._create_bar_chart().figure
         assert [ax.get_title() for ax in fig.axes] == ["Precision", "Fidelidad"]
         top, bottom = fig.axes
-        ticks = lambda ax: [t.get_text().replace("\n", " ") for t in ax.get_xticklabels()]
-        extras = [extra] if extra else []
-        assert ticks(top) == ["MLP Original", "C4.5", "Trepan-Original", reloaded] + extras
-        assert [round(p.get_height(), 1) for p in top.patches] == [93.0, 89.0, 94.4, 95.0] + [96.0] * bool(extra)
-        assert ticks(bottom) == ["Trepan-Original", reloaded] + extras
-        assert [round(p.get_height(), 1) for p in bottom.patches] == [97.8, 99.0] + [98.0] * bool(extra)
+        ticks = lambda ax: [t.get_text() for t in ax.get_xticklabels()]
+        assert ticks(top) == ["MLP Original", "C4.5", "Trepan-Original", "Trepan-Reloaded"]
+        assert [round(p.get_height(), 1) for p in top.patches] == [93.0, 89.0, 94.4, 90.0 if extra else 95.0]
+        assert ticks(bottom) == ["Trepan-Original", "Trepan-Reloaded"]
+        assert [round(p.get_height(), 1) for p in bottom.patches] == [97.8, 85.0 if extra else 99.0]
+        assert all(ax.patches[-1].get_facecolor() == (1.0, 1.0, 0.0, 1.0) for ax in fig.axes)
         assert [p.get_x() for p in bottom.patches] == [p.get_x() for p in top.patches][2:]  # cada TREPAN na mesma coluna dos dois painéis
+        assert set(v.models_data) == {d[0] for d in data}                                    # os dados das duas variantes não se perdem
         assert all(ax.get_legend() is None for ax in fig.axes)
         assert v.models_data["C4.5-Nativo"]["balanced_accuracy"] == 88.0 and v.models_data["C4.5-Nativo"]["macro_f1"] == 87.5

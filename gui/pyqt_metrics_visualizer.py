@@ -22,6 +22,11 @@ def display_model_name(name):
     return str(name).replace('C4.5-Nativo', 'C4.5').replace(' (v4)', '\n(v4)')
 
 
+def chart_model_name(name):
+    """Rótulo no gráfico de comparação: as variantes do Reloaded partilham uma só barra, «Trepan-Reloaded»."""
+    return 'Trepan-Reloaded' if str(name).startswith('Trepan-Reloaded') else display_model_name(name)
+
+
 class MetricsVisualizer(QWidget):
     
     def __init__(self, parent=None):
@@ -245,7 +250,6 @@ class MetricsVisualizer(QWidget):
             'Trepan-Reloaded',
             'O_soft+LL',        # só no modo AS-TREPAN v3.4.2 (experimental)
             'AS-TREPAN',
-            'Trepan-Reloaded (v4) + OWL',      # só no modo v4 (a base v4 ocupa a posição do Trepan-Reloaded)
         ]
         precision_colors = {
             'MLP Original': '#000000',
@@ -254,7 +258,6 @@ class MetricsVisualizer(QWidget):
             'Trepan-Reloaded': '#FFFF00',
             'O_soft+LL': '#9DC3E6',
             'AS-TREPAN': '#F4A261',
-            'Trepan-Reloaded (v4) + OWL': '#8AC926',
         }
         
         precision_models = []
@@ -266,7 +269,9 @@ class MetricsVisualizer(QWidget):
                            if model_name.lower().replace(' ', '').replace('-', '').replace('/', '') in 
                               key.lower().replace(' ', '').replace('-', '').replace('/', '')]
             if matching_keys:
-                key = min(matching_keys, key=len)      # «Trepan-Reloaded (v4)» antes de «… (v4) + OWL», seja qual for a ordem de chegada
+                # Uma só barra para o Reloaded (pedido do projeto), por regra fixa e nunca pelo melhor valor: se a opção
+                # ontológica correu, é «… + OWL» (o nome mais longo); senão, é a base. O resumo textual mostra as duas.
+                key = max(matching_keys, key=len)
                 precision_models.append(key)
                 # Pedido do projeto: a comparação principal apresenta Precision,
                 # nunca Accuracy disfarçada de Precisão.
@@ -282,13 +287,12 @@ class MetricsVisualizer(QWidget):
         fidelity_values = []
         fidelity_colors = []
         
-        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN', 'Trepan-Reloaded (v4) + OWL']
+        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN']
         fidelity_color_map = {
             'Trepan-Original': '#808080',
             'Trepan-Reloaded': '#FFFF00',
             'O_soft+LL': '#9DC3E6',
             'AS-TREPAN': '#F4A261',
-            'Trepan-Reloaded (v4) + OWL': '#8AC926',
         }
         
         for model_name in fidelity_order:
@@ -296,7 +300,7 @@ class MetricsVisualizer(QWidget):
                            if model_name.lower().replace(' ', '').replace('-', '').replace('/', '') in 
                               key.lower().replace(' ', '').replace('-', '').replace('/', '')]
             if matching_keys:
-                key = min(matching_keys, key=len)
+                key = max(matching_keys, key=len)      # a mesma variante do painel de cima
                 fidelity_models.append(key)
                 # Comparação visual controlada: ambos os TREPAN usam a mesma
                 # referência (MLP Original). A fidelidade ao oráculo ativo fica
@@ -326,7 +330,7 @@ class MetricsVisualizer(QWidget):
             ax1.set_ylim(0, 110)
             ax1.set_facecolor('#F5F5F5')
             ax1.set_xticks(x_pos1)
-            ax1.set_xticklabels([display_model_name(n) for n in precision_models], rotation=0, ha='center')
+            ax1.set_xticklabels([chart_model_name(n) for n in precision_models], rotation=0, ha='center')
             
             # C4.5 é mostrado como baseline real, nunca como oráculo. A linha
             # permite ver imediatamente se os TREPAN atingiram o objetivo sem
@@ -379,7 +383,7 @@ class MetricsVisualizer(QWidget):
                 ax2.set_xlim(ax1.get_xlim())
             
             ax2.set_xticks(x_pos2)
-            ax2.set_xticklabels([display_model_name(m) for m in fidelity_labels], rotation=0, ha='center')
+            ax2.set_xticklabels([chart_model_name(m) for m in fidelity_labels], rotation=0, ha='center')
             
             for bar, value in zip(bars2, fidelity_values_ordered):
                 height = bar.get_height()
