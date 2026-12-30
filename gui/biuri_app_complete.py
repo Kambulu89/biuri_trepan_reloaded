@@ -56,6 +56,7 @@ from gui.dataset_schema_support import DatasetSchemaMixin
 from gui.audit_panel import AuditPanel
 from gui.reloaded_v4_mode import ReloadedV4ModeMixin, comparison_results_from_v4, is_v4, v4_summary_text
 from gui.audit_controller import AuditController, dataset_fingerprint_of, progress_text
+from gui.java_check import JavaNotice
 from gui.session_support import SessionMixin
 from gui.stage_progress import StageProgressDialog
 from gui.strings import tr
@@ -967,6 +968,9 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         bar = self.statusBar()
         bar.setSizeGripEnabled(True)
         # Colors come from theme.APP_QSS
+        self.java_label = QLabel("")
+        bar.addPermanentWidget(self.java_label)
+        self.java_notice = JavaNotice(self, self.java_label)
 
     def _set_status(self, message, timeout_ms=0):
         self.statusBar().showMessage(message, timeout_ms)
@@ -6135,6 +6139,7 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
                 if hasattr(worker, "request_cancel"):
                     worker.request_cancel()
                 worker.wait(5000)
+        self.java_notice.wait()
         super().closeEvent(event)
     
     def _update_metrics_visualizer_data(self):
@@ -6156,6 +6161,7 @@ def main():
 
     window = BiuriApp()
     window.show()
+    window.java_notice.start()
 
     sys.exit(app.exec())
 

@@ -2,6 +2,8 @@
 
 Esta é uma **versão de software para instalação e testes**, não uma conclusão científica de superioridade. A superioridade da variante com ontologia **não está demonstrada** (ver §12). Todos os comandos abaixo foram retirados do repositório (`run_biuri.py`, `requirements-*.txt`, `pyproject.toml`, `scripts/environment_preflight.py`, `.github/workflows/windows-ci.yml`, `validation/export_sklearn_arff.py`) e confirmados numa instalação Linux; **os passos de interface gráfica ainda não foram executados por uma pessoa num Windows real** (a CI Windows corre os testes automatizados com `QT_QPA_PLATFORM=offscreen`). Complementa `docs/LOCAL_WINDOWS_SETUP.md` e `docs/REASONER_WINDOWS_V9_1.md`.
 
+Para usar a aplicação sem instalar Python, veja `docs/EXECUTAVEL_WINDOWS.md`.
+
 ## 1. Pré-requisitos
 | Item | Versão | Notas |
 |---|---|---|
