@@ -75,7 +75,7 @@ def test_v4_sidebar_only_shows_what_works_in_this_mode(window, monkeypatch):  # 
     _set_mode(window, "TREPAN_RELOADED_V4")
     assert all(w.isHidden() for w in widgets)
     for name in ("btn_load_data", "btn_train_model", "btn_visualize_tree", "btn_compare_metrics", "btn_natural_explanations", "btn_generate_counterfactuals", "btn_export_tree",
-                 "btn_export_model"):
+                 "btn_export_model", "btn_report"):
         assert not getattr(window, name).isHidden(), name
     clicked = []
     for name in ("btn_natural_explanations", "btn_generate_explanation"):
@@ -140,6 +140,15 @@ def test_v4_without_ontology_end_to_end(window, files, fast, monkeypatch, tmp_pa
         window.btn_export_model.click()
         assert (tmp_path / wanted).read_text(encoding="utf-8").startswith(start)
     assert set(offered[0][0]) == {"C4.5", "Trepan-Original", "Trepan-Reloaded (v4)"} and offered[0][1] == "Trepan-Reloaded (v4)"
+    for chosen, wanted, kind in (("r", "r.html", "Página HTML (*.html)"), ("r2", "r2.pdf", "Documento PDF (*.pdf)")):
+        monkeypatch.setattr(M.QFileDialog, "getSaveFileName", lambda *a, c=chosen, k=kind: (str(tmp_path / c), k))
+        window.btn_report.click()
+        assert (tmp_path / wanted).stat().st_size > 20_000
+    page = (tmp_path / "r.html").read_text(encoding="utf-8")
+    acc = f"{100 * out.metrics()['base_v4']['accuracy']:.1f}%"
+    assert "dados.arff" in page and f"<td>Trepan-Reloaded (v4)</td><td>{acc}</td>" in page and page.count("<img ") == 3        # gráfico + 2 árvores
+    assert "ENTÃO" in page and "Não foram calculados contrafactuais" in page and "NÃO é um ganho da ontologia" in page
+    assert (tmp_path / "r2.pdf").read_bytes().startswith(b"%PDF-") and not list(tmp_path.glob("*.tmp"))
     failed = []
     monkeypatch.setattr(M.QMessageBox, "critical", lambda _p, _t, text: failed.append(text))
     monkeypatch.setattr(M.QFileDialog, "getSaveFileName", lambda *a: (str(tmp_path / "nao_existe" / "m.py"), ""))

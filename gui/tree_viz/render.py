@@ -240,9 +240,12 @@ def export_tree(model: TreeVisualizationModel, path: str, *, fmt: Optional[str] 
     n_legend = len(legend_items(model, colors)) if show_legend else 0
     legend_h = (n_legend * legend_px * 1.55 + legend_px * 0.6 + 8) if show_legend else 0.0
     legend_w = 230.0 if show_legend else 0.0
-    W = max(tree_w, legend_w) + 2 * margin
+    # o título e a linha do tamanho também contam: numa árvore estreita ficavam cortados à direita
+    text_w = max(measure.width(title, 14, True) if title else 0.0, measure.width(stats_text, 11) if stats_text else 0.0) + 4
+    content_w = max(tree_w, legend_w, text_w)
+    W = content_w + 2 * margin
     H = tree_h + 2 * margin + top_h + legend_h
-    ox = margin + (max(tree_w, legend_w) - tree_w) / 2 - x0
+    ox = margin + (content_w - tree_w) / 2 - x0
     oy = margin + top_h - y0
 
     def paint(painter: QPainter):
