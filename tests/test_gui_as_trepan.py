@@ -367,6 +367,7 @@ def test_sidebar_tree_buttons_are_enabled_after_as_trepan_training(window, arff6
         finished_ok = pyqtSignal(object)
         failed = pyqtSignal(str)
         failed_detail = pyqtSignal(str)
+        stage = pyqtSignal(str)
 
         def __init__(self, app):
             super().__init__()

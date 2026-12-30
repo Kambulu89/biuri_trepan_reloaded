@@ -425,6 +425,20 @@ class ReloadedV4ModeMixin:
             return
         self._set_status(tr("export.model_done", path=info["path"], rows=info["checked_rows"]))
 
+    def _training_stages(self) -> List[tuple]:
+        """[(etapa, texto)] pela ordem em que o executor as faz; só entram as que vão correr."""
+        from core.run_progress import EXTRAS, ORACLE, TUNING
+        stages = [(ORACLE, tr("progress.stage.oracle")), (TUNING, tr("progress.stage.tuning")), ("c45", "C4.5"), ("trepan_original", "Trepan-Original")]
+        if not self._in_v4_mode():
+            return stages + [("o_soft_ll", "O_soft+LL"), ("as_trepan", "AS-TREPAN")]
+        o = self._selected_v4_options()
+        stages.append(("base_v4", TREE_NAMES["base_v4"]))
+        if o.owl_oblique:
+            stages.append(("v4_owl", TREE_NAMES["v4_owl"]))
+        if o.conformal or o.anchored or o.hybrid_teacher or o.semantic_enrichment:
+            stages.append((EXTRAS, tr("progress.stage.extras")))
+        return stages
+
     def _selected_v4_options(self):
         from core.reloaded_v4 import ReloadedV4Options
         on = {f: c.isChecked() for f, c in self.v4_checkboxes.items()}

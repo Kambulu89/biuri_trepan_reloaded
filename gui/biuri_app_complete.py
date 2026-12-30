@@ -56,6 +56,7 @@ from gui.dataset_schema_support import DatasetSchemaMixin
 from gui.audit_panel import AuditPanel
 from gui.reloaded_v4_mode import ReloadedV4ModeMixin, comparison_results_from_v4, is_v4, v4_summary_text
 from gui.audit_controller import AuditController, dataset_fingerprint_of, progress_text
+from gui.stage_progress import StageProgressDialog
 from gui.strings import tr
 from core.training_config import (
     get_training_preset, TRAINING_PRESETS, enforce_scientific_preset,
@@ -4263,16 +4264,14 @@ Confirme que:
         self._pending_failure_detail = None
         if self.audit is not None:
             self.audit.on_training_started()
-        dlg = QProgressDialog(progress_text("init"), tr("progress.cancel"), 0, 0, self)
-        dlg.setWindowTitle(tr("progress.title.training"))
-        dlg.setWindowModality(Qt.WindowModality.WindowModal)
-        dlg.setMinimumDuration(0)
-        dlg.setAutoClose(True)
+        dlg = StageProgressDialog(self._training_stages(), self)
         self._training_progress_dialog = dlg
         worker = ASTrepanWorker(self)
         self._training_worker = worker
         dlg.canceled.connect(worker.request_cancel)
-        worker.progress.connect(lambda stage, pct, message: dlg.setLabelText(progress_text(stage)))
+        worker.stage.connect(dlg.set_stage)
+        worker.finished_ok.connect(lambda _r: dlg.finish())          # antes dos outros recetores, que fecham a janela
+        worker.failed.connect(lambda _e: dlg.finish())
         worker.finished_ok.connect(lambda r: self._on_as_trepan_finished(r, dlg))
         worker.failed_detail.connect(self._store_failure_detail)
         worker.failed.connect(lambda e: self._on_training_failed(e, dlg))
