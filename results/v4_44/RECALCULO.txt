@@ -1,0 +1,15 @@
+120 120
+P1 acc +1.757 p=0.0017 li=+0.507 ganhos=11 perdas=1
+P1 fid +2.287 p=0.0002 li=+0.670 ganhos=12 perdas=0
+P2 acc +0.658 p=0.0881 li=-0.139 ganhos=9 perdas=3
+P2 fid +2.382 p=0.0002 li=+1.358 ganhos=12 perdas=0
+S1/S3 acc +0.031 p=0.4473 li=-0.113 ganhos=5 perdas=4
+S1/S3 fid +0.014 p=0.5098 li=-0.046 ganhos=4 perdas=5
+S2 acc +0.033 p=0.5605 li=-0.112 ganhos=5 perdas=5
+S2 fid +0.047 p=0.6191 li=-0.060 ganhos=4 perdas=6
+P e S: mesmos baselines/base 120
+accuracy guardada != recalculada 0
+previsoes owl==base / owl==3 perm, em 10: {'car_evaluation': [10, 10], 'phishing_websites': [8, 3], 'online_shoppers_purchasing_intention': [4, 1], 'dry_bean': [2, 0], 'image_segmentation': [1, 1], 'statlog_vehicle_silhouettes': [3, 0], 'spambase': [1, 1], 'bank_marketing': [7, 6], 'steel_plates_faults': [7, 3], 'magic_gamma_telescope': [7, 5], 'rice_cammeo_osmancik': [10, 9], 'banknote_authentication': [10, 10]}
+total 70 49
+Original>C4.5 acc 41
+Counter({('v4_perm', 'free'): 5388, ('v4_owl', 'free'): 1750, ('v4_perm', 'owl'): 854, ('v4_owl', 'owl'): 297})
