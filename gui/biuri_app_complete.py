@@ -56,6 +56,7 @@ from gui.dataset_schema_support import DatasetSchemaMixin
 from gui.audit_panel import AuditPanel
 from gui.reloaded_v4_mode import ReloadedV4ModeMixin, comparison_results_from_v4, is_v4, v4_summary_text
 from gui.audit_controller import AuditController, dataset_fingerprint_of, progress_text
+from gui.session_support import SessionMixin
 from gui.stage_progress import StageProgressDialog
 from gui.strings import tr
 from core.training_config import (
@@ -853,7 +854,7 @@ class MetricsComparisonWidget(QWidget):
             )
 
 
-class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
+class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
     
     def __init__(self):
         super().__init__()
@@ -1105,6 +1106,10 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
         )
 
         pipeline_layout.addWidget(self.btn_load_data)
+        self.btn_open_session = ActionButton("📂 " + tr("action.open_session"), "📂", theme.ACTION_LOAD, compact=True)
+        self.btn_open_session.setAccessibleName(tr("action.open_session"))
+        self.btn_open_session.setToolTip(tr("session.open_tip"))
+        pipeline_layout.addWidget(self.btn_open_session)
 
         train_cluster = QWidget()
         train_cluster_layout = QVBoxLayout(train_cluster)
@@ -1339,6 +1344,9 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
         self.btn_report = ActionButton(
             "📄 " + tr("action.report"), "📄", theme.ACTION_EXPORT, compact=True
         )
+        self.btn_save_session = ActionButton(
+            "💾 " + tr("action.save_session"), "💾", theme.ACTION_EXPORT, compact=True
+        )
 
         for btn in (
             self.btn_visualize_tree,
@@ -1350,6 +1358,7 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
             self.btn_export_tree,
             self.btn_export_model,
             self.btn_report,
+            self.btn_save_session,
         ):
             advanced_layout.addWidget(btn)
 
@@ -1362,6 +1371,8 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
         self.btn_export_tree.setAccessibleName(tr("action.export_tree"))
         self.btn_export_model.setAccessibleName(tr("action.export_model"))
         self.btn_report.setAccessibleName(tr("action.report"))
+        self.btn_save_session.setAccessibleName(tr("action.save_session"))
+        self.btn_save_session.setToolTip(tr("session.save_tip"))
         self.advanced_toggle.setAccessibleName("Ferramentas avançadas")
         self.onto_bias_slider.setAccessibleName("Peso ontológico")
         self.onto_bias_spin.setAccessibleName("Peso ontológico (valor numérico)")
@@ -1519,6 +1530,8 @@ que a rede se torna interpretável.
         self.btn_export_tree.clicked.connect(self.export_tree)
         self.btn_export_model.clicked.connect(self.export_model_action)
         self.btn_report.clicked.connect(self.report_action)
+        self.btn_save_session.clicked.connect(self.save_session_action)
+        self.btn_open_session.clicked.connect(self.open_session_action)
         self.btn_generate_counterfactuals.clicked.connect(self.generate_counterfactuals_action)
         self.btn_improve_surrogate.clicked.connect(self.improve_surrogate_action)
         self.counterfactual_tab.generate_requested.connect(
@@ -1574,6 +1587,7 @@ que a rede se torna interpretável.
         """Sidebar task path first, then results tabs."""
         order = [
             self.btn_load_data,
+            self.btn_open_session,
             self.btn_train_model,
             self.training_mode_combo,
             self.training_cache_checkbox,
@@ -1589,6 +1603,7 @@ que a rede se torna interpretável.
             self.btn_export_tree,
             self.btn_export_model,
             self.btn_report,
+            self.btn_save_session,
             self.content_tabs,
         ]
         for prev, nxt in zip(order, order[1:]):
