@@ -139,7 +139,7 @@ def test_load_dialog_mentions_arff_and_csv(qapp):
     from gui.biuri_app_complete import DataLoadDialog
     dlg = DataLoadDialog()
     titles = [g.title() for g in dlg.findChildren(QGroupBox)]
-    assert "📁 Archivo de Datos (ARFF/CSV)" in titles
+    assert "📁 Ficheiro de dados (ARFF/CSV)" in titles
     assert not any(t.endswith("(ARFF)") for t in titles)
     assert "ARFF/CSV" in " ".join(l.text() for l in dlg.findChildren(QLabel))
     dlg.close()

@@ -70,6 +70,26 @@ def test_v4_options_are_hidden_off_and_never_leak_to_other_modes(window):  # noq
     assert window._selected_oracle_builder() == "factory"
 
 
+def test_v4_sidebar_only_shows_what_works_in_this_mode(window, monkeypatch):  # noqa: F811
+    widgets = [getattr(window, n) for n in M.INTERACTIVE_ONLY]
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    assert all(w.isHidden() for w in widgets)
+    for name in ("btn_load_data", "btn_train_model", "btn_visualize_tree", "btn_compare_metrics", "btn_natural_explanations", "btn_generate_counterfactuals", "btn_export_tree"):
+        assert not getattr(window, name).isHidden(), name
+    clicked = []
+    for name in ("btn_natural_explanations", "btn_generate_explanation"):
+        button = getattr(window, name)
+        button.clicked.disconnect()
+        button.clicked.connect(lambda _c=False, n=name: clicked.append(n))
+        button.setEnabled(True)
+    window._explain_shortcut()                                                      # Ctrl+E abre a explicação que existe no modo atual
+    for mode in ("INTERACTIVE_EXPLORATORY", "SCIENTIFIC_BENCHMARK", "AS_TREPAN_EXPERIMENTAL"):
+        _set_mode(window, mode)
+        assert not any(w.isHidden() for w in widgets), mode
+    window._explain_shortcut()
+    assert clicked == ["btn_natural_explanations", "btn_generate_explanation"]
+
+
 def test_v4_needs_an_ontology_only_for_owl_options(window, files, monkeypatch):  # noqa: F811
     import gui.biuri_app_complete as APP
     seen, started = [], []
@@ -99,6 +119,7 @@ def test_v4_without_ontology_end_to_end(window, files, fast):  # noqa: F811
     assert set(cmp["precision"]) == {"mlp", "trepan_original", "c45_j48", "reloaded_v4"} and "mlp" not in cmp["fidelity"]
     assert cmp["precision"]["reloaded_v4"]["accuracy"] == out.metrics()["base_v4"]["accuracy"]
     assert window.btn_natural_explanations.isEnabled() and window.btn_generate_counterfactuals.isEnabled()
+    assert all(window.clarity_trail._done.values())                                                         # Dados → Modelo → Árvore, tudo aceso
     shown = window.metrics_widget.metrics_visualizer.models_data                                            # o gráfico «Comparar Modelos» usa estes valores
     assert set(shown) == {"MLP Original", "Trepan-Original", "C4.5-Nativo", "Trepan-Reloaded (v4)"}
     assert shown["Trepan-Reloaded (v4)"]["accuracy"] == pytest.approx(100 * out.metrics()["base_v4"]["accuracy"])

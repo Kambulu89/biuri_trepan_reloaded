@@ -499,8 +499,8 @@ class CounterfactualPanel(QWidget):
             QGroupBox {{
                 border: 1px solid {theme.BORDER};
                 border-radius: {theme.RADIUS}px;
-                margin-top: 10px;
-                padding-top: 8px;
+                margin-top: 22px;
+                padding-top: 6px;
                 font-weight: 600;
                 background: {theme.SURFACE_RAISED};
             }}

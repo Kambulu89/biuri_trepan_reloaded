@@ -315,6 +315,10 @@ class PanelTask(QThread):
             self.result, self.error = None, exc
 
 
+# Dependem do MLP ou da cache do modo interativo: no modo v4 nunca funcionam, por isso não aparecem.
+INTERACTIVE_ONLY = ("btn_generate_explanation", "btn_improve_surrogate", "btn_export_results", "training_mode_combo", "training_cache_checkbox", "v31_checkbox")
+
+
 class ReloadedV4ModeMixin:
     """Parte da ``BiuriApp`` que serve o modo v4 e as explicações dos dois modos AS-TREPAN."""
 
@@ -343,6 +347,10 @@ class ReloadedV4ModeMixin:
         box = getattr(self, "v4_options_box", None)
         if box is not None:
             box.setVisible(self._in_v4_mode())
+        for name in INTERACTIVE_ONLY:
+            widget = getattr(self, name, None)
+            if widget is not None:
+                widget.setVisible(not self._in_v4_mode())
 
     def _selected_v4_options(self):
         from core.reloaded_v4 import ReloadedV4Options

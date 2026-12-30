@@ -43,7 +43,7 @@ class MetricsVisualizer(QWidget):
         layout.setSpacing(10)
         layout.setContentsMargins(10, 10, 10, 10)
         
-        title = QLabel("📊 Panel de Métricas Comparativas")
+        title = QLabel("📊 Painel de métricas comparativas")
         title.setFont(QFont("Arial", 20, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("color: #2c5aa0; margin: 10px;")
@@ -55,11 +55,11 @@ class MetricsVisualizer(QWidget):
         compare_btn.setStyleSheet("background-color: #2ecc71; color: white; font-weight: bold; padding: 10px;")
         compare_btn.clicked.connect(self._show_comparison_chart)
         
-        dashboard_btn = QPushButton("📋 Panel Resumido")
+        dashboard_btn = QPushButton("📋 Painel resumido")
         dashboard_btn.setStyleSheet("background-color: #9b59b6; color: white; font-weight: bold; padding: 10px;")
         dashboard_btn.clicked.connect(self._show_dashboard_summary)
         
-        data_viz_btn = QPushButton("📊 Visualizar Datos")
+        data_viz_btn = QPushButton("📊 Visualizar dados")
         data_viz_btn.setStyleSheet("background-color: #e67e22; color: white; font-weight: bold; padding: 10px;")
         data_viz_btn.clicked.connect(self._show_data_distribution)
         
@@ -203,7 +203,7 @@ class MetricsVisualizer(QWidget):
         download_btn.clicked.connect(lambda: self._download_chart_image(chart_widget, dialog))
         layout.addWidget(download_btn)
 
-        close_btn = QPushButton("Cerrar")
+        close_btn = QPushButton("Fechar")
         close_btn.clicked.connect(dialog.accept)
         layout.addWidget(close_btn)
         
@@ -233,7 +233,7 @@ class MetricsVisualizer(QWidget):
         return path
         
     def _create_bar_chart(self, figsize=(9, 6)):
-        print("[DIAG] Gráfico de barras — datos en self.models_data:")
+        print("[DIAG] Gráfico de barras — dados em self.models_data:")
         for name, data in self.models_data.items():
             print(
                 f"  {name}: Precision={data['precision']:.1f}%, "
@@ -409,7 +409,7 @@ class MetricsVisualizer(QWidget):
             return
         
         dialog = QDialog(self)
-        dialog.setWindowTitle("Panel Resumido")
+        dialog.setWindowTitle("Painel resumido")
         dialog.setModal(True)
         dialog.setMinimumSize(640, 480); dialog.resize(900, 700)
         
@@ -425,7 +425,7 @@ class MetricsVisualizer(QWidget):
         layout.setSpacing(10)
         layout.setContentsMargins(10, 10, 10, 10)
         
-        title = QLabel("📋 Panel Resumido - Resultados Principales")
+        title = QLabel("📋 Painel resumido – resultados principais")
         title.setFont(QFont("Arial", 20, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("color: #2c5aa0; margin: 10px;")
@@ -474,7 +474,7 @@ As fidelidades só são comparadas diretamente quando usam a mesma referência d
         
         main_layout.addWidget(scroll_area)
         
-        close_btn = QPushButton("Cerrar Panel")
+        close_btn = QPushButton("Fechar painel")
         close_btn.setStyleSheet("background-color: #e74c3c; color: white; font-weight: bold; padding: 10px;")
         close_btn.clicked.connect(dialog.accept)
         main_layout.addWidget(close_btn)
@@ -559,10 +559,10 @@ As fidelidades só são comparadas diretamente quando usam a mesma referência d
             quality_text = "🌟 Excelente"
             color = "#27ae60"
         elif score >= 75:
-            quality_text = "👍 Bueno"
+            quality_text = "👍 Bom"
             color = "#f39c12"
         else:
-            quality_text = "⚠️ Necesita Mejorar"
+            quality_text = "⚠️ A melhorar"
             color = "#e74c3c"
         
         quality_label = QLabel(quality_text)
@@ -626,33 +626,33 @@ As fidelidades só são comparadas diretamente quando usam a mesma referência d
             points.append("⚠️ A Precision geral pode ser melhorada")
         
         if fidelities and avg_fidelity < 75:
-            points.append("⚠️ La fidelidad general puede mejorarse")
+            points.append("⚠️ A fidelidade geral pode melhorar")
         
-        points.append("\n💡 Recomendaciones:")
+        points.append("\n💡 Recomendações:")
         
         if 'Trepan-Reloaded' in self.models_data:
             trepan_data = self.models_data['Trepan-Reloaded']
             if trepan_data['fidelity'] > 85:
-                points.append("✅ Trepan-Reloaded ofrece excelente fidelidad")
+                points.append("✅ O Trepan-Reloaded tem excelente fidelidade")
         
         if 'MLP' in self.models_data:
             mlp_data = self.models_data['MLP']
             if mlp_data['precision'] > 90:
                 points.append("ℹ️ O MLP apresentou alta Precision nesta partição")
         
-        points.append("🔄 Considere combinar modelos para obtener un mejor resultado")
+        points.append("🔄 Considere combinar modelos para obter um resultado melhor")
         
         return "\n".join(points)
         
     def _show_data_distribution(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Distribución de Datos")
+        dialog.setWindowTitle("Distribuição dos dados")
         dialog.setModal(True)
         dialog.setMinimumSize(560, 420); dialog.resize(800, 600)
         
         layout = QVBoxLayout()
         
-        title = QLabel("📊 Distribución de Datos")
+        title = QLabel("📊 Distribuição dos dados")
         title.setFont(QFont("Arial", 18, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
@@ -661,13 +661,13 @@ As fidelidades só são comparadas diretamente quando usam a mesma referência d
             data_text = self._generate_real_data_distribution_text()
         else:
             data_text = """
-⚠️ Datos no disponibles
+⚠️ Dados não disponíveis
 
-Para visualizar la distribución de datos:
-1. Cargue sus datos primero
-2. Entrene un modelo o ejecute un análisis
+Para ver a distribuição dos dados:
+1. Carregue primeiro os seus dados
+2. Treine um modelo ou execute uma análise
 
-Los datos se mostrarán automáticamente aquí después de la carga.
+Os dados aparecem aqui automaticamente depois do carregamento.
             """
         
         data_label = QLabel(data_text)
@@ -676,7 +676,7 @@ Los datos se mostrarán automáticamente aquí después de la carga.
         data_label.setStyleSheet("background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px;")
         layout.addWidget(data_label)
         
-        close_btn = QPushButton("Cerrar")
+        close_btn = QPushButton("Fechar")
         close_btn.setStyleSheet("background-color: #e74c3c; color: white; font-weight: bold; padding: 10px;")
         close_btn.clicked.connect(dialog.accept)
         layout.addWidget(close_btn)
@@ -704,12 +704,12 @@ Los datos se mostrarán automáticamente aquí después de la carga.
                 target_col = self.meta['target']
                 class_dist = df[target_col].value_counts()
                 class_names = [str(c) for c in class_dist.index]
-                class_info = f"• Clases: {len(class_names)} ({', '.join(class_names)})"
+                class_info = f"• Classes: {len(class_names)} ({', '.join(class_names)})"
                 
-                dist_by_class = "\n📊 Distribución por Clase:\n"
+                dist_by_class = "\n📊 Distribuição por classe:\n"
                 for cls, count in class_dist.items():
                     percentage = (count / total_samples) * 100
-                    dist_by_class += f"• {cls}: {count} muestras ({percentage:.1f}%)\n"
+                    dist_by_class += f"• {cls}: {count} amostras ({percentage:.1f}%)\n"
             else:
                 dist_by_class = ""
             
@@ -723,7 +723,7 @@ Los datos se mostrarán automáticamente aquí después de la carga.
                 feature_names = [col for col in df.columns 
                                if col != self.meta.get('target', '')]
             
-            features_text = "\n📈 Distribución de Características:\n"
+            features_text = "\n📈 Distribuição das características:\n"
             numeric_features = []
             
             for feature_name in feature_names:
@@ -743,7 +743,7 @@ Los datos se mostrarán automáticamente aquí después de la carga.
             
             insights = []
             if len(df) > 0:
-                insights.append(f"Total de {total_samples} muestras")
+                insights.append(f"Total de {total_samples} amostras")
                 if dist_by_class:
                     if 'target' in self.meta and self.meta['target'] in df.columns:
                         target_col = self.meta['target']
@@ -753,35 +753,35 @@ Los datos se mostrarán automáticamente aquí después de la carga.
                         if min_count > 0:
                             imbalance_ratio = max_count / min_count
                             if imbalance_ratio < 2:
-                                insights.append("Los datos están bien balanceados entre las clases")
+                                insights.append("Os dados estão bem equilibrados entre as classes")
                             elif imbalance_ratio < 5:
-                                insights.append("Los datos tienen desbalance moderado")
+                                insights.append("Os dados têm um desequilíbrio moderado")
                             else:
-                                insights.append("Los datos tienen desbalance significativo")
+                                insights.append("Os dados têm um desequilíbrio significativo")
                 
                 missing_count = df.isnull().sum().sum()
                 if missing_count == 0:
-                    insights.append("No hay valores ausentes significativos")
+                    insights.append("Não há valores ausentes significativos")
                 else:
-                    insights.append(f"Existen {missing_count} valores ausentes en el conjunto de datos")
+                    insights.append(f"Existen {missing_count} valores ausentes no conjunto de dados")
                 
                 if numeric_features:
                     stds = [df[feat].std() for feat in numeric_features if feat in df.columns]
                     if stds:
                         max_var_feature_idx = np.argmax(stds)
                         if max_var_feature_idx < len(numeric_features):
-                            insights.append(f"{numeric_features[max_var_feature_idx]} tiene mayor variabilidad")
-                        insights.append("Las características son numéricamente estables")
+                            insights.append(f"{numeric_features[max_var_feature_idx]} tem maior variabilidade")
+                        insights.append("As características são numericamente estáveis")
             
-            insights_text = "\n💡 Observaciones:\n"
+            insights_text = "\n💡 Observações:\n"
             for insight in insights:
                 insights_text += f"• {insight}\n"
             
             data_text = f"""
-📊 Análisis de la Distribución de Datos
+📊 Análise da distribuição dos dados
 
-📈 Características Principales:
-• Total de muestras: {total_samples}
+📈 Características principais:
+• Total de amostras: {total_samples}
 • Número de características: {num_features}
 {class_info}
 
@@ -793,11 +793,11 @@ Los datos se mostrarán automáticamente aquí después de la carga.
             
         except Exception as e:
             return f"""
-⚠️ Error al generar la distribución de datos
+⚠️ Erro ao gerar a distribuição dos dados
 
-Detalles del error: {str(e)}
+Detalhes do erro: {str(e)}
 
-Verifique que los datos estén en el formato correcto.
+Verifique se os dados estão no formato correto.
             """
         
     def set_data_info(self, data, meta):
@@ -806,6 +806,6 @@ Verifique que los datos estén en el formato correcto.
         
     def _show_no_data_message(self):    
         from PyQt6.QtWidgets import QMessageBox
-        QMessageBox.warning(self, "⚠️ Sin Datos", 
-                           "Ningún modelo ha sido analizado todavía.\n\n"
-                           "Ejecute el análisis primero para visualizar las métricas.")
+        QMessageBox.warning(self, "⚠️ Sem dados", 
+                           "Ainda não foi analisado nenhum modelo.\n\n"
+                           "Execute primeiro a análise para ver as métricas.")

@@ -271,7 +271,7 @@ def test_m_of_n_representation_and_details(trepan):
     text = D.node_details_text(m, 0)
     for c in root.conditions:
         assert c["text_full"] in text
-    assert "VERDADERO" in text and str(root.m) in text
+    assert "VERDADEIRO" in text and str(root.m) in text
     leaf = next(n for n in m.nodes.values() if n.is_leaf)
     path = D.rule_path_text(m, leaf.node_id)
     assert f"{root.m}-of-{root.n}" in path and path.count("1.") >= 1       # m-of-n NÃO convertido em regra simples
@@ -401,8 +401,8 @@ def test_collapse_and_filters_are_visual_and_reported(trepan_big, data):
 # ------------------------------------------------------------------ i18n / source guards
 def test_strings_complete_and_centralised():
     assert set(strings._TEXT["es"]) == set(strings._TEXT["pt"])
-    strings.set_language("pt"); assert strings.tr("leaf") == "Folha"
     strings.set_language("es"); assert strings.tr("leaf") == "Hoja"
+    strings.set_language("pt"); assert strings.tr("leaf") == "Folha"
 
 
 def test_no_rectangular_node_shapes_in_renderer_or_exports():
@@ -599,6 +599,7 @@ def test_app_integration_uses_details_panel_and_selected_tree_label():
 
 
 def test_legend_never_covers_the_root_and_group_titles_fit(qapp):
+    from PyQt6.QtGui import QResizeEvent
     from PyQt6.QtWidgets import QGroupBox, QStyle, QStyleOptionGroupBox
     from gui.biuri_app_complete import TreeVisualizationWidget
     from core.trepan_original import TrepanOriginalClassifier
@@ -612,13 +613,22 @@ def test_legend_never_covers_the_root_and_group_titles_fit(qapp):
         viz = TreeVisualizationWidget(tree_model=tree, feature_names=list("abcde"), class_names=["classe um", "classe dois", "classe três"])
         w = viz.tree_widget
         for size in ((520, 380), (700, 690), (1100, 600)):
-            w.resize(*size)
-            w.initial_view()
-            (lx, ly), (lw, lh) = w.legend_pos, w._legend_size()
-            sh, z = w.layout.nodes[w.model.root_id], w.zoom_factor
-            x0, x1 = (sh.cx - sh.rx) * z + w.offset_x, (sh.cx + sh.rx) * z + w.offset_x
-            y0, y1 = (sh.cy - sh.ry) * z + w.offset_y, (sh.cy + sh.ry) * z + w.offset_y
-            assert x1 <= lx or x0 >= lx + lw or y1 <= ly or y0 >= ly + lh, (nodes, size)
+            for start in (None, (640, 480)):                                           # direto, e a janela que muda de tamanho sem ninguém mexer na vista
+                w.resize(*(start or size))
+                w.initial_view()
+                if start:
+                    old = w.size()
+                    w.resize(*size)
+                    w.resizeEvent(QResizeEvent(w.size(), old))
+                (lx, ly), (lw, lh) = w.legend_pos, w._legend_size()
+                sh, z = w.layout.nodes[w.model.root_id], w.zoom_factor
+                x0, x1 = (sh.cx - sh.rx) * z + w.offset_x, (sh.cx + sh.rx) * z + w.offset_x
+                y0, y1 = (sh.cy - sh.ry) * z + w.offset_y, (sh.cy + sh.ry) * z + w.offset_y
+                assert x1 <= lx or x0 >= lx + lw or y1 <= ly or y0 >= ly + lh, (nodes, size, start)
+        moved = (w.zoom_factor, w.offset_x + 30)
+        w.offset_x = moved[1]
+        w.resizeEvent(QResizeEvent(w.size(), w.size()))
+        assert (w.zoom_factor, w.offset_x) == moved                                    # uma vista que o utilizador moveu não é reposta
         viz.resize(1200, 800)
         viz.show()
         qapp.processEvents()
