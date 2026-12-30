@@ -352,7 +352,7 @@ class ReloadedV4ModeMixin:
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setVisible(not self._in_v4_mode())
-        for name in ("btn_export_model", "btn_report"):              # só servem os resultados destes dois modos
+        for name in ("btn_export_model", "btn_report", "btn_save_session"):              # só servem os resultados destes dois modos
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setVisible(self._get_execution_mode() in (ExecutionMode.TREPAN_RELOADED_V4, ExecutionMode.AS_TREPAN_EXPERIMENTAL))
