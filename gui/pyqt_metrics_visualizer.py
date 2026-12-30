@@ -22,6 +22,11 @@ def display_model_name(name):
     return str(name).replace('C4.5-Nativo', 'C4.5').replace(' (v4)', '\n(v4)')
 
 
+def chart_model_name(name):
+    """Rótulo no gráfico de comparação: as variantes do Reloaded partilham uma só barra, «Trepan-Reloaded»."""
+    return 'Trepan-Reloaded' if str(name).startswith('Trepan-Reloaded') else display_model_name(name)
+
+
 class MetricsVisualizer(QWidget):
     
     def __init__(self, parent=None):
@@ -205,31 +210,6 @@ class MetricsVisualizer(QWidget):
         dialog.setLayout(layout)
         dialog.exec()
 
-    def _draw_balanced_macro_panel(self, ax, model_names, ax_ref=None):
-        """Painel complementar: Balanced Accuracy e Macro-F1 por modelo, nas mesmas posições do painel de Precision.
-        Só apresentação: os valores vêm de ``models_data``; uma métrica não calculada aparece como «N/D» (sem barra)."""
-        width = 0.38
-        colors = {"Balanced Accuracy": "#4C72B0", "Macro-F1": "#DD8452"}
-        for k, (label, key) in enumerate((("Balanced Accuracy", "balanced_accuracy"), ("Macro-F1", "macro_f1"))):
-            offset = (k - 0.5) * width
-            for i, name in enumerate(model_names):
-                value = self.models_data.get(name, {}).get(key)
-                x = i + offset
-                if value is None:
-                    ax.text(x, 2, "N/D", ha="center", va="bottom", fontsize=8, color="#555555")
-                    continue
-                ax.bar(x, float(value), width=width, color=colors[label], edgecolor="black", linewidth=1.0)
-                ax.text(x, float(value) + 1, f"{float(value):.1f}%", ha="center", va="bottom", fontsize=8, fontweight="bold")
-        # Sem legenda (decisão anterior do projeto): a cor de cada métrica vai no próprio título.
-        ax.set_title("Balanced Accuracy (azul, à esquerda) e Macro-F1 (laranja, à direita)", fontsize=12, fontweight="bold")
-        ax.set_ylabel("(%)")
-        ax.set_ylim(0, 110)
-        ax.set_facecolor("#F5F5F5")
-        ax.set_xticks(range(len(model_names)))
-        ax.set_xticklabels([display_model_name(n) for n in model_names], rotation=0, ha="center")
-        if ax_ref is not None and model_names:
-            ax.set_xlim(ax_ref.get_xlim())
-
     def _download_chart_image(self, chart_widget, parent=None):
         """Guarda EXATAMENTE a figura mostrada (só exporta; não recalcula nem altera métricas)."""
         figure = getattr(chart_widget, 'figure', None)
@@ -265,12 +245,11 @@ class MetricsVisualizer(QWidget):
         # referência), o C4.5 e os dois TREPAN. Os dados do MLP Ontológico continuam em models_data e nos cartões.
         precision_order = [
             'MLP Original',
-            'Trepan-Original',
             'C4.5-Nativo',
+            'Trepan-Original',
             'Trepan-Reloaded',
             'O_soft+LL',        # só no modo AS-TREPAN v3.4.2 (experimental)
             'AS-TREPAN',
-            'Trepan-Reloaded (v4) + OWL',      # só no modo v4 (a base v4 ocupa a posição do Trepan-Reloaded)
         ]
         precision_colors = {
             'MLP Original': '#000000',
@@ -279,7 +258,6 @@ class MetricsVisualizer(QWidget):
             'Trepan-Reloaded': '#FFFF00',
             'O_soft+LL': '#9DC3E6',
             'AS-TREPAN': '#F4A261',
-            'Trepan-Reloaded (v4) + OWL': '#8AC926',
         }
         
         precision_models = []
@@ -291,7 +269,9 @@ class MetricsVisualizer(QWidget):
                            if model_name.lower().replace(' ', '').replace('-', '').replace('/', '') in 
                               key.lower().replace(' ', '').replace('-', '').replace('/', '')]
             if matching_keys:
-                key = matching_keys[0]
+                # Uma só barra para o Reloaded (pedido do projeto), por regra fixa e nunca pelo melhor valor: se a opção
+                # ontológica correu, é «… + OWL» (o nome mais longo); senão, é a base. O resumo textual mostra as duas.
+                key = max(matching_keys, key=len)
                 precision_models.append(key)
                 # Pedido do projeto: a comparação principal apresenta Precision,
                 # nunca Accuracy disfarçada de Precisão.
@@ -307,13 +287,12 @@ class MetricsVisualizer(QWidget):
         fidelity_values = []
         fidelity_colors = []
         
-        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN', 'Trepan-Reloaded (v4) + OWL']
+        fidelity_order = ['Trepan-Original', 'Trepan-Reloaded', 'O_soft+LL', 'AS-TREPAN']
         fidelity_color_map = {
             'Trepan-Original': '#808080',
             'Trepan-Reloaded': '#FFFF00',
             'O_soft+LL': '#9DC3E6',
             'AS-TREPAN': '#F4A261',
-            'Trepan-Reloaded (v4) + OWL': '#8AC926',
         }
         
         for model_name in fidelity_order:
@@ -321,7 +300,7 @@ class MetricsVisualizer(QWidget):
                            if model_name.lower().replace(' ', '').replace('-', '').replace('/', '') in 
                               key.lower().replace(' ', '').replace('-', '').replace('/', '')]
             if matching_keys:
-                key = matching_keys[0]
+                key = max(matching_keys, key=len)      # a mesma variante do painel de cima
                 fidelity_models.append(key)
                 # Comparação visual controlada: ambos os TREPAN usam a mesma
                 # referência (MLP Original). A fidelidade ao oráculo ativo fica
@@ -341,7 +320,7 @@ class MetricsVisualizer(QWidget):
         
         bar_width = 0.8
         
-        ax1 = fig.add_subplot(3, 1, 1)
+        ax1 = fig.add_subplot(2, 1, 1)
         if precision_models:
             x_pos1 = np.arange(len(precision_models))
             bars1 = ax1.bar(x_pos1, precision_values, width=bar_width, color=precision_colors_list, 
@@ -351,7 +330,7 @@ class MetricsVisualizer(QWidget):
             ax1.set_ylim(0, 110)
             ax1.set_facecolor('#F5F5F5')
             ax1.set_xticks(x_pos1)
-            ax1.set_xticklabels([display_model_name(n) for n in precision_models], rotation=0, ha='center')
+            ax1.set_xticklabels([chart_model_name(n) for n in precision_models], rotation=0, ha='center')
             
             # C4.5 é mostrado como baseline real, nunca como oráculo. A linha
             # permite ver imediatamente se os TREPAN atingiram o objetivo sem
@@ -372,10 +351,8 @@ class MetricsVisualizer(QWidget):
                     ha='center', va='bottom', fontweight='bold', color='black', fontsize=9
                 )
         
-        ax_bm = fig.add_subplot(3, 1, 2)
-        self._draw_balanced_macro_panel(ax_bm, precision_models, ax1)
-
-        ax2 = fig.add_subplot(3, 1, 3)
+        # Só dois painéis (pedido do projeto): Balanced Accuracy e Macro-F1 ficam no resumo textual e nos cartões.
+        ax2 = fig.add_subplot(2, 1, 2)
         if fidelity_models:
             # Mantém os TREPAN alinhados com as respetivas posições no gráfico
             # superior, deixando explícito que MLP e C4.5 não têm barras de
@@ -397,7 +374,7 @@ class MetricsVisualizer(QWidget):
             
             bars2 = ax2.bar(x_pos2, fidelity_values_ordered, width=bar_width, color=fidelity_colors_ordered, 
                            edgecolor='black', linewidth=1.5)
-            ax2.set_title('Fidelidade de controlo ao MLP Original', fontsize=14, fontweight='bold')
+            ax2.set_title('Fidelidad', fontsize=14, fontweight='bold')
             ax2.set_ylabel('Fidelidad (%)')
             ax2.set_ylim(0, 110)
             ax2.set_facecolor('#F5F5F5')
@@ -406,7 +383,7 @@ class MetricsVisualizer(QWidget):
                 ax2.set_xlim(ax1.get_xlim())
             
             ax2.set_xticks(x_pos2)
-            ax2.set_xticklabels([display_model_name(m) for m in fidelity_labels], rotation=0, ha='center')
+            ax2.set_xticklabels([chart_model_name(m) for m in fidelity_labels], rotation=0, ha='center')
             
             for bar, value in zip(bars2, fidelity_values_ordered):
                 height = bar.get_height()

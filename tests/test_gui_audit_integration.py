@@ -177,7 +177,7 @@ def test_visual_labels_show_c45_and_precision_without_changing_the_values(qapp):
     ticks = [t.get_text() for t in ax1.get_xticklabels()]
     assert "C4.5" in ticks and not any("Nativo" in t for t in ticks)
     assert ax1.get_title() == "Precision" and ax1.get_ylabel() == "Precision (%)"
-    assert [round(p.get_height(), 1) for p in ax1.patches] == [93.0, 94.4, 89.0, 93.0]
+    assert [round(p.get_height(), 1) for p in ax1.patches] == [93.0, 89.0, 94.4, 93.0]
     assert "C4.5-Nativo" in v.models_data                                                   # a chave interna não muda
 
 
@@ -214,25 +214,33 @@ def test_comparison_chart_does_not_show_ontological_mlp(qapp):
     fig = getattr(v._create_bar_chart(), "figure", None)
     ticks = [t.get_text() for ax in fig.axes for t in ax.get_xticklabels()]
     assert not any("Ontol" in t for t in ticks), ticks
-    assert [round(p.get_height(), 1) for p in fig.axes[0].patches] == [66.6, 69.2, 81.6, 75.4]
+    assert [round(p.get_height(), 1) for p in fig.axes[0].patches] == [66.6, 81.6, 69.2, 75.4]
     assert "MLP Ontológico" in v.models_data
 
 
-def test_comparison_chart_shows_balanced_accuracy_and_macro_f1_without_changing_precision_or_fidelity(qapp):
-    """v3.1: painel do meio com Balanced Accuracy e Macro-F1; Precision (painel 1) e Fidelidade (painel 3) inalterados; métrica em falta = N/D."""
+def test_comparison_chart_has_two_panels_in_the_requested_order(qapp):
+    """Dois painéis: Precision (MLP, C4.5, Original, Reloaded e extras) e Fidelidad, com uma só barra «Trepan-Reloaded», amarela (com OWL se correu). Balanced Accuracy e Macro-F1 ficam nos dados (cartões e resumo)."""
     from gui.pyqt_metrics_visualizer import MetricsVisualizer
-    v = MetricsVisualizer()
     rows = (("MLP Original", 93.0, 0, None, 91.0, 92.0), ("Trepan-Original", 94.4, 97.8, "oracle", 93.5, None),
-            ("C4.5-Nativo", 89.0, 0, "agreement", 88.0, 87.5), ("Trepan-Reloaded", 93.0, 100.0, "oracle", 92.2, 91.9))
-    for name, prec, fid, kind, ba, f1 in rows:
-        v.add_model_data(name, prec, fid, accuracy=prec, sample_size=45, fidelity_kind=kind, balanced_accuracy=ba, macro_f1=f1)
-    fig = v._create_bar_chart().figure
-    assert len(fig.axes) == 3
-    ax1, ax_bm, ax_f = fig.axes
-    assert ax1.get_title() == "Precision" and [round(p.get_height(), 1) for p in ax1.patches] == [93.0, 94.4, 89.0, 93.0]
-    assert "Balanced Accuracy" in ax_bm.get_title() and "Macro-F1" in ax_bm.get_title()
-    heights = sorted(round(p.get_height(), 1) for p in ax_bm.patches)
-    assert heights == sorted([91.0, 93.5, 88.0, 92.2, 92.0, 87.5, 91.9])          # 7 barras: a 8.ª métrica não foi calculada
-    assert "N/D" in [t.get_text() for t in ax_bm.texts]
-    assert ax_f.get_title() == "Fidelidade de controlo ao MLP Original"
-    assert all(ax.get_legend() is None for ax in fig.axes)
+            ("C4.5-Nativo", 89.0, 0, "agreement", 88.0, 87.5), ("{}", 95.0, 99.0, "oracle", 92.2, 91.9))
+    owl = "Trepan-Reloaded (v4) + OWL"
+    for reloaded, extra, at in (("Trepan-Reloaded", None, 0), ("Trepan-Reloaded (v4)", None, 0), ("Trepan-Reloaded (v4)", owl, 0), ("Trepan-Reloaded (v4)", owl, 4)):
+        v = MetricsVisualizer()
+        data = [(r[0].format(reloaded), *r[1:]) for r in rows]
+        if extra:
+            data.insert(at, (extra, 90.0, 85.0, "oracle", 90.1, 90.2))                     # pior do que a base: a regra não escolhe o melhor
+        for name, prec, fid, kind, ba, f1 in data:
+            v.add_model_data(name, prec, fid, accuracy=prec, sample_size=45, fidelity_kind=kind, balanced_accuracy=ba, macro_f1=f1)
+        fig = v._create_bar_chart().figure
+        assert [ax.get_title() for ax in fig.axes] == ["Precision", "Fidelidad"]
+        top, bottom = fig.axes
+        ticks = lambda ax: [t.get_text() for t in ax.get_xticklabels()]
+        assert ticks(top) == ["MLP Original", "C4.5", "Trepan-Original", "Trepan-Reloaded"]
+        assert [round(p.get_height(), 1) for p in top.patches] == [93.0, 89.0, 94.4, 90.0 if extra else 95.0]
+        assert ticks(bottom) == ["Trepan-Original", "Trepan-Reloaded"]
+        assert [round(p.get_height(), 1) for p in bottom.patches] == [97.8, 85.0 if extra else 99.0]
+        assert all(ax.patches[-1].get_facecolor() == (1.0, 1.0, 0.0, 1.0) for ax in fig.axes)
+        assert [p.get_x() for p in bottom.patches] == [p.get_x() for p in top.patches][2:]  # cada TREPAN na mesma coluna dos dois painéis
+        assert set(v.models_data) == {d[0] for d in data}                                    # os dados das duas variantes não se perdem
+        assert all(ax.get_legend() is None for ax in fig.axes)
+        assert v.models_data["C4.5-Nativo"]["balanced_accuracy"] == 88.0 and v.models_data["C4.5-Nativo"]["macro_f1"] == 87.5

@@ -261,14 +261,14 @@ def test_oblique_nodes_show_the_variables_of_the_sum():
     assert short("2.2e-05*z(mean radius) + 1*z(worst area)") == "Σ MeRa·WoAr" and short("alcohol") == "alcohol"
 
 
-def test_v4_colours_are_not_captured_by_the_reloaded_substring(qapp):  # noqa: F811
+def test_v4_with_and_without_owl_share_one_yellow_bar(qapp):  # noqa: F811
     from gui.pyqt_metrics_visualizer import MetricsVisualizer
     v = MetricsVisualizer()
     v.models_data = {n: {"accuracy": 90.0, "balanced_accuracy": 90.0, "macro_f1": 90.0, "precision": 90.0, "fidelity": 90.0}
                      for n in ("Trepan-Reloaded (v4)", "Trepan-Reloaded (v4) + OWL")}
-    axes = v._create_bar_chart().figure.axes
-    for ax in (axes[0], axes[-1]):                                                       # accuracy/precision e Fidelity
-        assert len({tuple(np.round(p.get_facecolor(), 3)) for p in ax.patches if p.get_height() == 90.0}) == 2
+    for ax in v._create_bar_chart().figure.axes:                                          # Precision e Fidelidad
+        assert [p.get_facecolor() for p in ax.patches] == [(1.0, 1.0, 0.0, 1.0)]
+        assert [t.get_text() for t in ax.get_xticklabels()] == ["Trepan-Reloaded"]
 
 
 @pytest.mark.parametrize("size", [(560, 700), (900, 700), (1400, 900)])

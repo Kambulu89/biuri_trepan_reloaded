@@ -6,8 +6,8 @@ Corre `core/as_trepan.py`: o MESMO código da campanha DEV v3.4.2. O executor `v
 equivalência foi provada com 4 unidades reais (iris 42, wine 7, wine 123 e breast_cancer 7; esta última com a porta D1 a aceitar o
 AS-TREPAN), com 0 diferenças nos brutos face à campanha.
 
-Apresenta lado a lado: **MLP, TREPAN Original, C4.5, O_soft+LL e AS-TREPAN**, nos painéis Precision, Balanced Accuracy / Macro-F1 e
-Fidelidade, e um resumo no separador de resultados (decisão P3/porta D1, z, LCB, folhas lineares, Δ ontológico vs O_soft+LL).
+Apresenta lado a lado: **MLP, TREPAN Original, C4.5, O_soft+LL e AS-TREPAN**, nos painéis Precision e
+Fidelidad, e um resumo no separador de resultados (Balanced Accuracy, Macro-F1, decisão P3/porta D1, z, LCB, folhas lineares, Δ ontológico vs O_soft+LL).
 
 ## Como usar
 1. Carregar o dataset (ARFF/CSV) e a ontologia OWL (obrigatória neste modo).
