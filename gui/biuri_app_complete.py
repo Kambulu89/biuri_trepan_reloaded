@@ -1332,6 +1332,9 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
         self.btn_export_tree = ActionButton(
             "🖼 " + tr("action.export_tree"), "🖼", theme.ACTION_EXPORT, compact=True
         )
+        self.btn_export_model = ActionButton(
+            "📦 " + tr("action.export_model"), "📦", theme.ACTION_EXPORT, compact=True
+        )
 
         for btn in (
             self.btn_visualize_tree,
@@ -1341,6 +1344,7 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
             self.btn_improve_surrogate,
             self.btn_export_results,
             self.btn_export_tree,
+            self.btn_export_model,
         ):
             advanced_layout.addWidget(btn)
 
@@ -1351,6 +1355,7 @@ class BiuriApp(ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
         self.btn_improve_surrogate.setAccessibleName("Melhorar árvore substituta")
         self.btn_export_results.setAccessibleName(tr("action.export_results"))
         self.btn_export_tree.setAccessibleName(tr("action.export_tree"))
+        self.btn_export_model.setAccessibleName(tr("action.export_model"))
         self.advanced_toggle.setAccessibleName("Ferramentas avançadas")
         self.onto_bias_slider.setAccessibleName("Peso ontológico")
         self.onto_bias_spin.setAccessibleName("Peso ontológico (valor numérico)")
@@ -1506,6 +1511,7 @@ que a rede se torna interpretável.
         self.btn_natural_explanations.clicked.connect(self.show_natural_explanations)
         self.btn_export_results.clicked.connect(self.export_results)
         self.btn_export_tree.clicked.connect(self.export_tree)
+        self.btn_export_model.clicked.connect(self.export_model_action)
         self.btn_generate_counterfactuals.clicked.connect(self.generate_counterfactuals_action)
         self.btn_improve_surrogate.clicked.connect(self.improve_surrogate_action)
         self.counterfactual_tab.generate_requested.connect(
@@ -1573,6 +1579,8 @@ que a rede se torna interpretável.
             self.btn_generate_counterfactuals,
             self.btn_improve_surrogate,
             self.btn_export_results,
+            self.btn_export_tree,
+            self.btn_export_model,
             self.content_tabs,
         ]
         for prev, nxt in zip(order, order[1:]):

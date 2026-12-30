@@ -4,13 +4,14 @@ O nome é visual. Os textos dizem sempre o que é ontológico (só a opção 3b,
 """
 from __future__ import annotations
 
+import os
 from html import escape
 from typing import Any, Dict, List, Mapping
 
 import numpy as np
 from PyQt6.QtCore import QEventLoop, Qt, QThread
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton, QSpinBox,
-                             QTabWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QMessageBox, QPlainTextEdit,
+                             QProgressDialog, QPushButton, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 from core.execution_mode import ExecutionMode
 from gui.strings import tr
@@ -351,6 +352,39 @@ class ReloadedV4ModeMixin:
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setVisible(not self._in_v4_mode())
+        export = getattr(self, "btn_export_model", None)
+        if export is not None:                     # só os resultados destes dois modos se podem exportar como código
+            export.setVisible(self._get_execution_mode() in (ExecutionMode.TREPAN_RELOADED_V4, ExecutionMode.AS_TREPAN_EXPERIMENTAL))
+
+    def export_model_action(self) -> None:
+        """Grava um dos modelos do resultado como programa Python, JSON ou SQL; o núcleo confirma as previsões antes de gravar."""
+        from core.exporters import export_model, exportable_arms
+        if not self._require_current_models("exportar o modelo"):
+            return
+        outcome = self.as_trepan_outcome
+        labels = {} if outcome is None else {dict(TREE_NAMES, c45="C4.5").get(arm, arm): arm for arm in exportable_arms(outcome)}
+        if not labels:
+            QMessageBox.information(self, tr("export.model_title"), tr("export.no_tree"))
+            return
+        names = list(labels)
+        main = next((i for i, n in enumerate(names) if labels[n] in ("base_v4", "as_trepan")), 0)
+        label, ok = QInputDialog.getItem(self, tr("export.model_title"), tr("export.model_which"), names, main, False)
+        if not ok:
+            return
+        path, selected = QFileDialog.getSaveFileName(self, tr("export.model_title"), f"modelo_{labels[label]}.py", tr("export.model_filter"))
+        if not path:
+            return
+        fmt = next((f for f in ("json", "sql", "py") if f"*.{f}" in selected), "py")
+        if os.path.splitext(path)[1].lower() in (".py", ".json", ".sql"):
+            fmt = os.path.splitext(path)[1].lower().lstrip(".")
+        else:
+            path = f"{path}.{fmt}"
+        try:
+            info = export_model(outcome, labels[label], path, name=label, fmt=fmt)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.critical(self, tr("export.model_title"), str(exc))
+            return
+        self._set_status(tr("export.model_done", path=info["path"], rows=info["checked_rows"]))
 
     def _selected_v4_options(self):
         from core.reloaded_v4 import ReloadedV4Options
