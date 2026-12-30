@@ -1,0 +1,54 @@
+{
+ "dataset": "dry_bean",
+ "owl_sha256": "7581b564d0dca2b5c1bd1eb12b8b3bf933e43437caeeb344c15975412b051455",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 16,
+ "encoded_columns": 16,
+ "groups": [
+  [
+   "Area",
+   "ConvexArea",
+   "EquivDiameter"
+  ],
+  [
+   "MajorAxisLength",
+   "MinorAxisLength",
+   "Perimeter"
+  ],
+  [
+   "AspectRatio",
+   "Eccentricity"
+  ],
+  [
+   "Extent",
+   "Solidity"
+  ],
+  [
+   "Compactness",
+   "Roundness"
+  ],
+  [
+   "ShapeFactor1",
+   "ShapeFactor2",
+   "ShapeFactor3",
+   "ShapeFactor4"
+  ]
+ ],
+ "columns_per_group": [
+  3,
+  3,
+  2,
+  2,
+  2,
+  4
+ ]
+}

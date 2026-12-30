@@ -1,0 +1,203 @@
+{
+ "dataset_id": "steel_plates_faults",
+ "source": {
+  "uci_id": 198,
+  "name": "Steel Plates Faults",
+  "doi": "10.24432/C5J88N",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/198/steel+plates+faults",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/steel_plates_faults.zip",
+   "member": "Faults.NNA",
+   "sha256": "cb8eb9859198b63f053e443513036b401746fa517ef58bd17c846c6741c93919"
+  }
+ ],
+ "format": {
+  "delimiter": "\t",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "X_Minimum",
+   "X_Maximum",
+   "Y_Minimum",
+   "Y_Maximum",
+   "Pixels_Areas",
+   "X_Perimeter",
+   "Y_Perimeter",
+   "Sum_of_Luminosity",
+   "Minimum_of_Luminosity",
+   "Maximum_of_Luminosity",
+   "Length_of_Conveyer",
+   "TypeOfSteel_A300",
+   "TypeOfSteel_A400",
+   "Steel_Plate_Thickness",
+   "Edges_Index",
+   "Empty_Index",
+   "Square_Index",
+   "Outside_X_Index",
+   "Edges_X_Index",
+   "Edges_Y_Index",
+   "Outside_Global_Index",
+   "LogOfAreas",
+   "Log_X_Index",
+   "Log_Y_Index",
+   "Orientation_Index",
+   "Luminosity_Index",
+   "SigmoidOfAreas",
+   "Pastry",
+   "Z_Scratch",
+   "K_Scatch",
+   "Stains",
+   "Dirtiness",
+   "Bumps",
+   "Other_Faults"
+  ]
+ },
+ "target": {
+  "name": "fault",
+  "classes": [
+   "Pastry",
+   "Z_Scratch",
+   "K_Scatch",
+   "Stains",
+   "Dirtiness",
+   "Bumps",
+   "Other_Faults"
+  ],
+  "indicators": {
+   "Pastry": "Pastry",
+   "Z_Scratch": "Z_Scratch",
+   "K_Scatch": "K_Scatch",
+   "Stains": "Stains",
+   "Dirtiness": "Dirtiness",
+   "Bumps": "Bumps",
+   "Other_Faults": "Other_Faults"
+  }
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "X_Minimum",
+   "kind": "numeric"
+  },
+  {
+   "name": "X_Maximum",
+   "kind": "numeric"
+  },
+  {
+   "name": "Y_Minimum",
+   "kind": "numeric"
+  },
+  {
+   "name": "Y_Maximum",
+   "kind": "numeric"
+  },
+  {
+   "name": "Pixels_Areas",
+   "kind": "numeric"
+  },
+  {
+   "name": "X_Perimeter",
+   "kind": "numeric"
+  },
+  {
+   "name": "Y_Perimeter",
+   "kind": "numeric"
+  },
+  {
+   "name": "Sum_of_Luminosity",
+   "kind": "numeric"
+  },
+  {
+   "name": "Minimum_of_Luminosity",
+   "kind": "numeric"
+  },
+  {
+   "name": "Maximum_of_Luminosity",
+   "kind": "numeric"
+  },
+  {
+   "name": "Length_of_Conveyer",
+   "kind": "numeric"
+  },
+  {
+   "name": "TypeOfSteel_A300",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "TypeOfSteel_A400",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Steel_Plate_Thickness",
+   "kind": "numeric"
+  },
+  {
+   "name": "Edges_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Empty_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Square_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Outside_X_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Edges_X_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Edges_Y_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Outside_Global_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "LogOfAreas",
+   "kind": "numeric"
+  },
+  {
+   "name": "Log_X_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Log_Y_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Orientation_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "Luminosity_Index",
+   "kind": "numeric"
+  },
+  {
+   "name": "SigmoidOfAreas",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "O alvo vem em 7 colunas 0/1 mutuamente exclusivas; juntam-se numa só."
+ ]
+}

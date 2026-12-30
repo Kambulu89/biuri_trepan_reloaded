@@ -1,0 +1,9 @@
+{
+ "shape": "misto_desequilibrado",
+ "seconds": 1245.375954352,
+ "max_rss_gb": 0.4265403747558594,
+ "mlp_seconds": 742.0194481159999,
+ "arm_seconds": {
+  "base_v4": 23.520960093999975
+ }
+}

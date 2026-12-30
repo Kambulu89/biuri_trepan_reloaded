@@ -1,0 +1,504 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/spambase"
+         xmlns="http://example.org/trepan-confirm/spambase#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/spambase">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#EmailTextMeasure">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">email text measure</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#WordFrequencyMeasure">
+  <rdfs:subClassOf rdf:resource="#EmailTextMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word frequency measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«48 attributes of type word_freq_WORD»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#CharacterFrequencyMeasure">
+  <rdfs:subClassOf rdf:resource="#EmailTextMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">character frequency measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«6 attributes of type char_freq_CHAR»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#CapitalRunMeasure">
+  <rdfs:subClassOf rdf:resource="#EmailTextMeasure"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">capital run measure</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«run-length attributes (55-57) measure the length of sequences of consecutive capital letters»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_make">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_make</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match make</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_address">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_address</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match address</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_all">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_all</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match all</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_3d">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_3d</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 3d</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_our">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_our</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match our</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_over">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_over</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match over</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_remove">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_remove</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match remove</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_internet">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_internet</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match internet</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_order">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_order</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match order</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_mail">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_mail</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match mail</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_receive">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_receive</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match receive</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_will">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_will</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match will</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_people">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_people</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match people</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_report">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_report</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match report</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_addresses">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_addresses</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match addresses</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_free">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_free</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match free</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_business">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_business</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match business</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_email">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_email</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match email</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_you">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_you</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match you</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_credit">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_credit</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match credit</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_your">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_your</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match your</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_font">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_font</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match font</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_000">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_000</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 000</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_money">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_money</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match money</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_hp">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_hp</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match hp</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_hpl">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_hpl</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match hpl</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_george">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_george</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match george</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_650">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_650</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 650</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_lab">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_lab</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match lab</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_labs">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_labs</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match labs</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_telnet">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_telnet</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match telnet</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_857">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_857</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 857</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_data">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_data</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match data</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_415">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_415</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 415</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_85">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_85</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 85</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_technology">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_technology</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match technology</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_1999">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_1999</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match 1999</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_parts">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_parts</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match parts</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_pm">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_pm</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match pm</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_direct">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_direct</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match direct</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_cs">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_cs</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match cs</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_meeting">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_meeting</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match meeting</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_original">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_original</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match original</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_project">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_project</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match project</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_re">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_re</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match re</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_edu">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_edu</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match edu</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_table">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_table</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match table</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_word_freq_conference">
+  <rdfs:domain rdf:resource="#WordFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">word_freq_conference</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of words in the e-mail that match conference</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_char_freq_semicolon">
+  <rdfs:domain rdf:resource="#CharacterFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_semicolon</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_;</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of characters in the e-mail that match ;</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_char_freq_paren">
+  <rdfs:domain rdf:resource="#CharacterFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_paren</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_(</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of characters in the e-mail that match (</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_char_freq_bracket">
+  <rdfs:domain rdf:resource="#CharacterFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_bracket</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_[</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of characters in the e-mail that match [</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_char_freq_exclamation">
+  <rdfs:domain rdf:resource="#CharacterFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_exclamation</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_!</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of characters in the e-mail that match !</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_char_freq_dollar">
+  <rdfs:domain rdf:resource="#CharacterFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_dollar</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_$</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of characters in the e-mail that match $</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_char_freq_hash">
+  <rdfs:domain rdf:resource="#CharacterFrequencyMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_hash</rdfs:label>
+  <skos:altLabel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">char_freq_#</skos:altLabel>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">percentage of characters in the e-mail that match #</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_capital_run_length_average">
+  <rdfs:domain rdf:resource="#CapitalRunMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">capital_run_length_average</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">average length of uninterrupted sequences of capital letters</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_capital_run_length_longest">
+  <rdfs:domain rdf:resource="#CapitalRunMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">capital_run_length_longest</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">length of longest uninterrupted sequence of capital letters</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_capital_run_length_total">
+  <rdfs:domain rdf:resource="#CapitalRunMeasure"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">capital_run_length_total</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">total number of capital letters in the e-mail</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 94, spambase.DOCUMENTATION §7</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

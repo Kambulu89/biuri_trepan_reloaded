@@ -1,0 +1,9 @@
+{
+ "shape": "largo_binario",
+ "seconds": 1546.0204800650001,
+ "max_rss_gb": 0.5456924438476562,
+ "mlp_seconds": 1116.366841296,
+ "arm_seconds": {
+  "base_v4": 34.64893267399998
+ }
+}

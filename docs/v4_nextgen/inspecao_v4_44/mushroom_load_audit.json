@@ -1,0 +1,48 @@
+{
+ "dataset_id": "mushroom",
+ "source": {
+  "uci_id": 73,
+  "name": "Mushroom",
+  "doi": "10.24432/C5959T",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/73/mushroom",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/mushroom.zip",
+   "sha256": "face32f32647e0d939f6233f36dd30dd5d619ae9f3f9b8e10bea4ac7e1f60b1a",
+   "sha256_declared": "face32f32647e0d939f6233f36dd30dd5d619ae9f3f9b8e10bea4ac7e1f60b1a",
+   "verified": true,
+   "member": "agaricus-lepiota.data",
+   "rows": 8124
+  }
+ ],
+ "rows_raw": 8124,
+ "rows_target_missing_removed": 0,
+ "rows_final": 8124,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {
+  "stalk_root": 0.305268
+ },
+ "EC6_ok": false,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 8124,
+  "missing_per_attribute": {
+   "stalk_root": 2480
+  },
+  "fitted_statistics": "none",
+  "n_attributes": 22,
+  "n_encoded_columns": 122
+ },
+ "class_counts": {
+  "e": 4208,
+  "p": 3916
+ },
+ "dictionary_sha256": "7837db2261a23002e89fa551dcafa61b36529a13c14426732be678242e8cd31a"
+}

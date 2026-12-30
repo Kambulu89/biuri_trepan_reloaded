@@ -1,0 +1,178 @@
+{
+ "dataset_id": "statlog_vehicle_silhouettes",
+ "source": {
+  "uci_id": 149,
+  "name": "Statlog (Vehicle Silhouettes)",
+  "doi": "10.24432/C5HG6N",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/149/statlog+vehicle+silhouettes",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xaa.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xab.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xac.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xad.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xae.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xaf.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xag.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xah.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "member": "xai.dat",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0"
+  }
+ ],
+ "format": {
+  "delimiter": " ",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "compactness",
+   "circularity",
+   "distance_circularity",
+   "radius_ratio",
+   "pr_axis_aspect_ratio",
+   "max_length_aspect_ratio",
+   "scatter_ratio",
+   "elongatedness",
+   "pr_axis_rectangularity",
+   "max_length_rectangularity",
+   "scaled_variance_major_axis",
+   "scaled_variance_minor_axis",
+   "scaled_radius_of_gyration",
+   "skewness_about_major_axis",
+   "skewness_about_minor_axis",
+   "kurtosis_about_minor_axis",
+   "kurtosis_about_major_axis",
+   "hollows_ratio",
+   "class",
+   "line_end"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "opel",
+   "saab",
+   "bus",
+   "van"
+  ]
+ },
+ "drop": [
+  {
+   "name": "line_end",
+   "reason": "espaço no fim da linha; coluna vazia"
+  }
+ ],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "compactness",
+   "kind": "numeric"
+  },
+  {
+   "name": "circularity",
+   "kind": "numeric"
+  },
+  {
+   "name": "distance_circularity",
+   "kind": "numeric"
+  },
+  {
+   "name": "radius_ratio",
+   "kind": "numeric"
+  },
+  {
+   "name": "pr_axis_aspect_ratio",
+   "kind": "numeric"
+  },
+  {
+   "name": "max_length_aspect_ratio",
+   "kind": "numeric"
+  },
+  {
+   "name": "scatter_ratio",
+   "kind": "numeric"
+  },
+  {
+   "name": "elongatedness",
+   "kind": "numeric"
+  },
+  {
+   "name": "pr_axis_rectangularity",
+   "kind": "numeric"
+  },
+  {
+   "name": "max_length_rectangularity",
+   "kind": "numeric"
+  },
+  {
+   "name": "scaled_variance_major_axis",
+   "kind": "numeric"
+  },
+  {
+   "name": "scaled_variance_minor_axis",
+   "kind": "numeric"
+  },
+  {
+   "name": "scaled_radius_of_gyration",
+   "kind": "numeric"
+  },
+  {
+   "name": "skewness_about_major_axis",
+   "kind": "numeric"
+  },
+  {
+   "name": "skewness_about_minor_axis",
+   "kind": "numeric"
+  },
+  {
+   "name": "kurtosis_about_minor_axis",
+   "kind": "numeric"
+  },
+  {
+   "name": "kurtosis_about_major_axis",
+   "kind": "numeric"
+  },
+  {
+   "name": "hollows_ratio",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "EC4, risco declarado: são silhuetas de 4 veículos em miniatura vistos de ângulos sucessivos; o ângulo não vem nos dados, por isso não se pode agrupar."
+ ]
+}

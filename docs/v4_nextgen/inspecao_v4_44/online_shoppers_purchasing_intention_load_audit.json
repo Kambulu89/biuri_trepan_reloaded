@@ -1,0 +1,44 @@
+{
+ "dataset_id": "online_shoppers_purchasing_intention",
+ "source": {
+  "uci_id": 468,
+  "name": "Online Shoppers Purchasing Intention Dataset",
+  "doi": "10.24432/C5F88Q",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/online_shoppers_purchasing_intention_dataset.zip",
+   "sha256": "2972e6184d3ad7beaaa831d9fc2b059dc3ee29df69d1ec593c466a5cd8485d14",
+   "sha256_declared": "2972e6184d3ad7beaaa831d9fc2b059dc3ee29df69d1ec593c466a5cd8485d14",
+   "verified": true,
+   "member": "online_shoppers_intention.csv",
+   "rows": 12330
+  }
+ ],
+ "rows_raw": 12330,
+ "rows_target_missing_removed": 0,
+ "rows_final": 12205,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 125,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 12205,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 17,
+  "n_encoded_columns": 76
+ },
+ "class_counts": {
+  "FALSE": 10297,
+  "TRUE": 1908
+ },
+ "dictionary_sha256": "913cc74d117c5e32a4cd509547d986a070e3068ac1aec9118456265f28e75e82"
+}

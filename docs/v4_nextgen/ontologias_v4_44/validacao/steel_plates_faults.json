@@ -1,0 +1,49 @@
+{
+ "dataset": "steel_plates_faults",
+ "owl_sha256": "244dd5017c3451a3753e4b9a99bf9d56f56932dc2925e45dfd3fd2854c355351",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 27,
+ "encoded_columns": 27,
+ "groups": [
+  [
+   "X_Maximum",
+   "X_Minimum",
+   "Y_Maximum",
+   "Y_Minimum"
+  ],
+  [
+   "LogOfAreas",
+   "Pixels_Areas",
+   "SigmoidOfAreas"
+  ],
+  [
+   "X_Perimeter",
+   "Y_Perimeter"
+  ],
+  [
+   "Maximum_of_Luminosity",
+   "Minimum_of_Luminosity",
+   "Sum_of_Luminosity"
+  ],
+  [
+   "TypeOfSteel_A300",
+   "TypeOfSteel_A400"
+  ]
+ ],
+ "columns_per_group": [
+  4,
+  3,
+  2,
+  3,
+  2
+ ]
+}

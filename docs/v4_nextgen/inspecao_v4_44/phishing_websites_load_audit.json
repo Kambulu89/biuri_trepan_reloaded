@@ -1,0 +1,44 @@
+{
+ "dataset_id": "phishing_websites",
+ "source": {
+  "uci_id": 327,
+  "name": "Phishing Websites",
+  "doi": "10.24432/C51W2X",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/327/phishing+websites",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/phishing_websites.zip",
+   "sha256": "514f582cb44cba17251baf1d59f64cddff16efa2b644d091ce8d2a1e8d492940",
+   "sha256_declared": "514f582cb44cba17251baf1d59f64cddff16efa2b644d091ce8d2a1e8d492940",
+   "verified": true,
+   "member": "Training Dataset.arff",
+   "rows": 11055
+  }
+ ],
+ "rows_raw": 11055,
+ "rows_target_missing_removed": 0,
+ "rows_final": 5849,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 5206,
+  "conflicting_duplicate_groups_kept": 64
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 5849,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 30,
+  "n_encoded_columns": 30
+ },
+ "class_counts": {
+  "-1": 3019,
+  "1": 2830
+ },
+ "dictionary_sha256": "34931beee48face07513a17c736024fb4cad05a6d3a2871ef9b76e6861fad0e5"
+}

@@ -1,0 +1,146 @@
+{
+ "dataset_id": "image_segmentation",
+ "source": {
+  "uci_id": 50,
+  "name": "Image Segmentation",
+  "doi": "10.24432/C5GP4N",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/50/image+segmentation",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/image_segmentation.zip",
+   "member": "segmentation.data",
+   "sha256": "db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914"
+  },
+  {
+   "path": "raw/image_segmentation.zip",
+   "member": "segmentation.test",
+   "sha256": "db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "skip_rows": 5,
+  "columns": [
+   "class",
+   "region_centroid_col",
+   "region_centroid_row",
+   "region_pixel_count",
+   "short_line_density_5",
+   "short_line_density_2",
+   "vedge_mean",
+   "vedge_sd",
+   "hedge_mean",
+   "hedge_sd",
+   "intensity_mean",
+   "rawred_mean",
+   "rawblue_mean",
+   "rawgreen_mean",
+   "exred_mean",
+   "exblue_mean",
+   "exgreen_mean",
+   "value_mean",
+   "saturation_mean",
+   "hue_mean"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "BRICKFACE",
+   "SKY",
+   "FOLIAGE",
+   "CEMENT",
+   "WINDOW",
+   "PATH",
+   "GRASS"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "region_centroid_col",
+   "kind": "numeric"
+  },
+  {
+   "name": "region_centroid_row",
+   "kind": "numeric"
+  },
+  {
+   "name": "region_pixel_count",
+   "kind": "numeric"
+  },
+  {
+   "name": "short_line_density_5",
+   "kind": "numeric"
+  },
+  {
+   "name": "short_line_density_2",
+   "kind": "numeric"
+  },
+  {
+   "name": "vedge_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "vedge_sd",
+   "kind": "numeric"
+  },
+  {
+   "name": "hedge_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "hedge_sd",
+   "kind": "numeric"
+  },
+  {
+   "name": "intensity_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "rawred_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "rawblue_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "rawgreen_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "exred_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "exblue_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "exgreen_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "value_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "saturation_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "hue_mean",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "EC4, risco declarado: regiões tiradas de 7 imagens; a imagem de origem não vem nos dados."
+ ]
+}

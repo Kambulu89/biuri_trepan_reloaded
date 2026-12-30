@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/car_evaluation"
+         xmlns="http://example.org/trepan-confirm/car_evaluation#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/car_evaluation">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#CarAspect">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">car aspect</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#PriceAspect">
+  <rdfs:subClassOf rdf:resource="#CarAspect"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">price aspect</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">PRICE: overall price (buying, maint)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#TechnicalAspect">
+  <rdfs:subClassOf rdf:resource="#CarAspect"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">technical aspect</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TECH: technical characteristics (COMFORT, safety)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ComfortAspect">
+  <rdfs:subClassOf rdf:resource="#TechnicalAspect"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">comfort aspect</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">COMFORT: comfort (doors, persons, lug_boot)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_buying">
+  <rdfs:domain rdf:resource="#PriceAspect"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">buying</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">buying price</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_maint">
+  <rdfs:domain rdf:resource="#PriceAspect"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">maint</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">price of the maintenance</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_doors">
+  <rdfs:domain rdf:resource="#ComfortAspect"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">doors</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">number of doors</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_persons">
+  <rdfs:domain rdf:resource="#ComfortAspect"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">persons</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">capacity in terms of persons to carry</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_lug_boot">
+  <rdfs:domain rdf:resource="#ComfortAspect"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">lug_boot</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the size of luggage boot</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_safety">
+  <rdfs:domain rdf:resource="#TechnicalAspect"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">safety</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">estimated safety of the car</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 19, car.names §4 (Bohanec e Rajkovic, 1990)</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

@@ -1,0 +1,46 @@
+{
+ "dataset_id": "car_evaluation",
+ "source": {
+  "uci_id": 19,
+  "name": "Car Evaluation",
+  "doi": "10.24432/C5JP48",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/19/car+evaluation",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/car_evaluation.zip",
+   "sha256": "1559d51dcf327f4f8c71b711ceed7fd95a382fc8d8e1998667f4f23b82860403",
+   "sha256_declared": "1559d51dcf327f4f8c71b711ceed7fd95a382fc8d8e1998667f4f23b82860403",
+   "verified": true,
+   "member": "car.data",
+   "rows": 1728
+  }
+ ],
+ "rows_raw": 1728,
+ "rows_target_missing_removed": 0,
+ "rows_final": 1728,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 1728,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 6,
+  "n_encoded_columns": 6
+ },
+ "class_counts": {
+  "unacc": 1210,
+  "acc": 384,
+  "good": 69,
+  "vgood": 65
+ },
+ "dictionary_sha256": "68b31ca8da34d3d583f688006081b95b747ff3b10721ed102d2388598ef1a477"
+}

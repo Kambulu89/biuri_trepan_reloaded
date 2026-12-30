@@ -1,0 +1,124 @@
+{
+ "dataset_id": "dry_bean",
+ "source": {
+  "uci_id": 602,
+  "name": "Dry Bean",
+  "doi": "10.24432/C50S4B",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/602/dry+bean+dataset",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/dry_bean_dataset.zip",
+   "member": "DryBeanDataset/Dry_Bean_Dataset.arff",
+   "sha256": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "skip_rows": 25,
+  "columns": [
+   "Area",
+   "Perimeter",
+   "MajorAxisLength",
+   "MinorAxisLength",
+   "AspectRatio",
+   "Eccentricity",
+   "ConvexArea",
+   "EquivDiameter",
+   "Extent",
+   "Solidity",
+   "Roundness",
+   "Compactness",
+   "ShapeFactor1",
+   "ShapeFactor2",
+   "ShapeFactor3",
+   "ShapeFactor4",
+   "Class"
+  ]
+ },
+ "target": {
+  "name": "Class",
+  "classes": [
+   "SEKER",
+   "BARBUNYA",
+   "BOMBAY",
+   "CALI",
+   "HOROZ",
+   "SIRA",
+   "DERMASON"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "Area",
+   "kind": "numeric"
+  },
+  {
+   "name": "Perimeter",
+   "kind": "numeric"
+  },
+  {
+   "name": "MajorAxisLength",
+   "kind": "numeric"
+  },
+  {
+   "name": "MinorAxisLength",
+   "kind": "numeric"
+  },
+  {
+   "name": "AspectRatio",
+   "kind": "numeric"
+  },
+  {
+   "name": "Eccentricity",
+   "kind": "numeric"
+  },
+  {
+   "name": "ConvexArea",
+   "kind": "numeric"
+  },
+  {
+   "name": "EquivDiameter",
+   "kind": "numeric"
+  },
+  {
+   "name": "Extent",
+   "kind": "numeric"
+  },
+  {
+   "name": "Solidity",
+   "kind": "numeric"
+  },
+  {
+   "name": "Roundness",
+   "kind": "numeric"
+  },
+  {
+   "name": "Compactness",
+   "kind": "numeric"
+  },
+  {
+   "name": "ShapeFactor1",
+   "kind": "numeric"
+  },
+  {
+   "name": "ShapeFactor2",
+   "kind": "numeric"
+  },
+  {
+   "name": "ShapeFactor3",
+   "kind": "numeric"
+  },
+  {
+   "name": "ShapeFactor4",
+   "kind": "numeric"
+  }
+ ],
+ "notes": []
+}

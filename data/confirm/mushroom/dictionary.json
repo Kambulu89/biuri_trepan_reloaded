@@ -1,0 +1,320 @@
+{
+ "dataset_id": "mushroom",
+ "source": {
+  "uci_id": 73,
+  "name": "Mushroom",
+  "doi": "10.24432/C5959T",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/73/mushroom",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/mushroom.zip",
+   "member": "agaricus-lepiota.data",
+   "sha256": "face32f32647e0d939f6233f36dd30dd5d619ae9f3f9b8e10bea4ac7e1f60b1a"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "class",
+   "cap_shape",
+   "cap_surface",
+   "cap_color",
+   "bruises",
+   "odor",
+   "gill_attachment",
+   "gill_spacing",
+   "gill_size",
+   "gill_color",
+   "stalk_shape",
+   "stalk_root",
+   "stalk_surface_above_ring",
+   "stalk_surface_below_ring",
+   "stalk_color_above_ring",
+   "stalk_color_below_ring",
+   "veil_type",
+   "veil_color",
+   "ring_number",
+   "ring_type",
+   "spore_print_color",
+   "population",
+   "habitat"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "e",
+   "p"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [
+  "?"
+ ],
+ "features": [
+  {
+   "name": "cap_shape",
+   "kind": "nominal",
+   "levels": [
+    "b",
+    "c",
+    "x",
+    "f",
+    "k",
+    "s"
+   ]
+  },
+  {
+   "name": "cap_surface",
+   "kind": "nominal",
+   "levels": [
+    "f",
+    "g",
+    "y",
+    "s"
+   ]
+  },
+  {
+   "name": "cap_color",
+   "kind": "nominal",
+   "levels": [
+    "n",
+    "b",
+    "c",
+    "g",
+    "r",
+    "p",
+    "u",
+    "e",
+    "w",
+    "y"
+   ]
+  },
+  {
+   "name": "bruises",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "odor",
+   "kind": "nominal",
+   "levels": [
+    "a",
+    "l",
+    "c",
+    "y",
+    "f",
+    "m",
+    "n",
+    "p",
+    "s"
+   ]
+  },
+  {
+   "name": "gill_attachment",
+   "kind": "nominal",
+   "levels": [
+    "a",
+    "d",
+    "f",
+    "n"
+   ]
+  },
+  {
+   "name": "gill_spacing",
+   "kind": "nominal",
+   "levels": [
+    "c",
+    "w",
+    "d"
+   ]
+  },
+  {
+   "name": "gill_size",
+   "kind": "binary",
+   "levels": [
+    "n",
+    "b"
+   ]
+  },
+  {
+   "name": "gill_color",
+   "kind": "nominal",
+   "levels": [
+    "k",
+    "n",
+    "b",
+    "h",
+    "g",
+    "r",
+    "o",
+    "p",
+    "u",
+    "e",
+    "w",
+    "y"
+   ]
+  },
+  {
+   "name": "stalk_shape",
+   "kind": "binary",
+   "levels": [
+    "e",
+    "t"
+   ]
+  },
+  {
+   "name": "stalk_root",
+   "kind": "nominal",
+   "levels": [
+    "b",
+    "c",
+    "u",
+    "e",
+    "z",
+    "r"
+   ],
+   "missing": true
+  },
+  {
+   "name": "stalk_surface_above_ring",
+   "kind": "nominal",
+   "levels": [
+    "f",
+    "y",
+    "k",
+    "s"
+   ]
+  },
+  {
+   "name": "stalk_surface_below_ring",
+   "kind": "nominal",
+   "levels": [
+    "f",
+    "y",
+    "k",
+    "s"
+   ]
+  },
+  {
+   "name": "stalk_color_above_ring",
+   "kind": "nominal",
+   "levels": [
+    "n",
+    "b",
+    "c",
+    "g",
+    "o",
+    "p",
+    "e",
+    "w",
+    "y"
+   ]
+  },
+  {
+   "name": "stalk_color_below_ring",
+   "kind": "nominal",
+   "levels": [
+    "n",
+    "b",
+    "c",
+    "g",
+    "o",
+    "p",
+    "e",
+    "w",
+    "y"
+   ]
+  },
+  {
+   "name": "veil_type",
+   "kind": "binary",
+   "levels": [
+    "p",
+    "u"
+   ]
+  },
+  {
+   "name": "veil_color",
+   "kind": "nominal",
+   "levels": [
+    "n",
+    "o",
+    "w",
+    "y"
+   ]
+  },
+  {
+   "name": "ring_number",
+   "kind": "nominal",
+   "levels": [
+    "n",
+    "o",
+    "t"
+   ]
+  },
+  {
+   "name": "ring_type",
+   "kind": "nominal",
+   "levels": [
+    "c",
+    "e",
+    "f",
+    "l",
+    "n",
+    "p",
+    "s",
+    "z"
+   ]
+  },
+  {
+   "name": "spore_print_color",
+   "kind": "nominal",
+   "levels": [
+    "k",
+    "n",
+    "b",
+    "h",
+    "r",
+    "o",
+    "u",
+    "w",
+    "y"
+   ]
+  },
+  {
+   "name": "population",
+   "kind": "nominal",
+   "levels": [
+    "a",
+    "c",
+    "n",
+    "s",
+    "v",
+    "y"
+   ]
+  },
+  {
+   "name": "habitat",
+   "kind": "nominal",
+   "levels": [
+    "g",
+    "l",
+    "m",
+    "p",
+    "u",
+    "w",
+    "d"
+   ]
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,112 @@
+{
+ "dataset_id": "statlog_vehicle_silhouettes",
+ "source": {
+  "uci_id": 149,
+  "name": "Statlog (Vehicle Silhouettes)",
+  "doi": "10.24432/C5HG6N",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/149/statlog+vehicle+silhouettes",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xaa.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xab.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xac.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xad.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xae.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xaf.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xag.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xah.dat",
+   "rows": 94
+  },
+  {
+   "path": "raw/statlog_vehicle_silhouettes.zip",
+   "sha256": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "sha256_declared": "66ca807d5be5e3403cf035a579e85113880c3019d6cde825670deff05a4a71e0",
+   "verified": true,
+   "member": "xai.dat",
+   "rows": 94
+  }
+ ],
+ "rows_raw": 846,
+ "rows_target_missing_removed": 0,
+ "rows_final": 846,
+ "EC5_dropped_columns": [
+  "line_end"
+ ],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 846,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 18,
+  "n_encoded_columns": 18
+ },
+ "class_counts": {
+  "opel": 212,
+  "saab": 217,
+  "bus": 218,
+  "van": 199
+ },
+ "dictionary_sha256": "dd6ddeb67f0e5d8df441ef6fa6d19f83cd5b6a6b569a56d6c63666ac72e36c86"
+}

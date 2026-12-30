@@ -263,3 +263,37 @@ def test_a_group_needs_two_distinct_original_attributes():
     assert set(audit["rejected_groups"]) == {"SoCor", "CorRepetida"} and audit["min_attributes"] == 2
     with pytest.raises(ValueError):
         expand_groups_to_encoded({"G": ["cor", "nivel"]}, enc.origins, min_attributes=0)
+
+
+# ==================================================================================================== formatos publicados
+def _write(tmp_path, meta, name, data):
+    d = tmp_path / "ds"
+    (d / "raw").mkdir(parents=True, exist_ok=True)
+    (d / "raw" / name).write_bytes(data)
+    (d / "dictionary.json").write_text(json.dumps(meta), encoding="utf-8")
+
+
+def test_nested_zip_and_target_given_as_one_indicator_per_class(tmp_path):
+    import io
+    inner, outer = io.BytesIO(), io.BytesIO()
+    with zipfile.ZipFile(inner, "w") as z:
+        z.writestr("d.csv", "1.5,1,0\n2.5,0,1\n3.5,0,1\n")
+    with zipfile.ZipFile(outer, "w") as z:
+        z.writestr("in.zip", inner.getvalue())
+    meta = {"dataset_id": "ds", "files": [{"path": "raw/o.zip", "member": ["in.zip", "d.csv"]}],
+            "format": {"delimiter": ",", "header": False, "columns": ["a", "f1", "f2"]}, "features": [{"name": "a", "kind": "numeric"}],
+            "target": {"name": "k", "classes": ["um", "dois"], "indicators": {"f1": "um", "f2": "dois"}}}
+    _write(tmp_path, meta, "o.zip", outer.getvalue())
+    out = L.load_confirm("ds", tmp_path)
+    assert out["y"].tolist() == [0, 1, 1] and out["X"].ravel().tolist() == [1.5, 2.5, 3.5] and out["feature_names"] == ["a"]
+    for bad in ("1,1,1\n", "1,0,0\n"):
+        _write(tmp_path, {**meta, "files": [{"path": "raw/d.csv"}]}, "d.csv", bad.encode())
+        with pytest.raises(ValueError, match="exatamente uma classe"):
+            L.load_confirm("ds", tmp_path)
+
+
+def test_header_comments_with_an_open_quote_do_not_swallow_data_lines(tmp_path):
+    meta = {"dataset_id": "ds", "files": [{"path": "raw/d.arff"}], "format": {"delimiter": ",", "header": False, "columns": ["a", "k"], "skip_rows": 3},
+            "features": [{"name": "a", "kind": "numeric"}], "target": {"name": "k", "classes": ["x", "z"]}}
+    _write(tmp_path, meta, "d.arff", b'% "titulo sem fecho\n\n@DATA\n1,x\n2,z\n')
+    assert L.load_confirm("ds", tmp_path)["X"].ravel().tolist() == [1.0, 2.0]

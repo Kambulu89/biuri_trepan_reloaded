@@ -1,0 +1,90 @@
+{
+ "dataset_id": "magic_gamma_telescope",
+ "source": {
+  "uci_id": 159,
+  "name": "MAGIC Gamma Telescope",
+  "doi": "10.24432/C52C8B",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/magic_gamma_telescope.zip",
+   "member": "magic04.data",
+   "sha256": "252e0a78333c108d0ea54537b61154aa781e95a15675e65ddf9b76993617191d"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "fLength",
+   "fWidth",
+   "fSize",
+   "fConc",
+   "fConc1",
+   "fAsym",
+   "fM3Long",
+   "fM3Trans",
+   "fAlpha",
+   "fDist",
+   "class"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "g",
+   "h"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "fLength",
+   "kind": "numeric"
+  },
+  {
+   "name": "fWidth",
+   "kind": "numeric"
+  },
+  {
+   "name": "fSize",
+   "kind": "numeric"
+  },
+  {
+   "name": "fConc",
+   "kind": "numeric"
+  },
+  {
+   "name": "fConc1",
+   "kind": "numeric"
+  },
+  {
+   "name": "fAsym",
+   "kind": "numeric"
+  },
+  {
+   "name": "fM3Long",
+   "kind": "numeric"
+  },
+  {
+   "name": "fM3Trans",
+   "kind": "numeric"
+  },
+  {
+   "name": "fAlpha",
+   "kind": "numeric"
+  },
+  {
+   "name": "fDist",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "Dados de simulação Monte Carlo."
+ ]
+}

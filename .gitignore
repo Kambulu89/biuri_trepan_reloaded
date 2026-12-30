@@ -17,3 +17,6 @@ results/model_cache/
 
 # Log de execução da aplicação/testes (gerado; nunca versionar)
 results/logs/
+
+# Ficheiros brutos da UCI: descarregam-se de novo e verificam-se pelo sha256 do dictionary.json
+data/confirm/*/raw/

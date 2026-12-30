@@ -1,0 +1,105 @@
+{
+ "dataset_id": "car_evaluation",
+ "source": {
+  "uci_id": 19,
+  "name": "Car Evaluation",
+  "doi": "10.24432/C5JP48",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/19/car+evaluation",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/car_evaluation.zip",
+   "member": "car.data",
+   "sha256": "1559d51dcf327f4f8c71b711ceed7fd95a382fc8d8e1998667f4f23b82860403"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "buying",
+   "maint",
+   "doors",
+   "persons",
+   "lug_boot",
+   "safety",
+   "class"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "unacc",
+   "acc",
+   "good",
+   "vgood"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "buying",
+   "kind": "ordinal",
+   "levels": [
+    "low",
+    "med",
+    "high",
+    "vhigh"
+   ]
+  },
+  {
+   "name": "maint",
+   "kind": "ordinal",
+   "levels": [
+    "low",
+    "med",
+    "high",
+    "vhigh"
+   ]
+  },
+  {
+   "name": "doors",
+   "kind": "ordinal",
+   "levels": [
+    "2",
+    "3",
+    "4",
+    "5more"
+   ]
+  },
+  {
+   "name": "persons",
+   "kind": "ordinal",
+   "levels": [
+    "2",
+    "4",
+    "more"
+   ]
+  },
+  {
+   "name": "lug_boot",
+   "kind": "ordinal",
+   "levels": [
+    "small",
+    "med",
+    "big"
+   ]
+  },
+  {
+   "name": "safety",
+   "kind": "ordinal",
+   "levels": [
+    "low",
+    "med",
+    "high"
+   ]
+  }
+ ],
+ "notes": [
+  "A classe deriva de um modelo de decisão hierárquico publicado (car.names): a ontologia pode espelhar o gerador do rótulo."
+ ]
+}

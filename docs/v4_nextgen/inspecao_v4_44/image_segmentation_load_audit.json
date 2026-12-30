@@ -1,0 +1,57 @@
+{
+ "dataset_id": "image_segmentation",
+ "source": {
+  "uci_id": 50,
+  "name": "Image Segmentation",
+  "doi": "10.24432/C5GP4N",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/50/image+segmentation",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/image_segmentation.zip",
+   "sha256": "db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914",
+   "sha256_declared": "db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914",
+   "verified": true,
+   "member": "segmentation.data",
+   "rows": 210
+  },
+  {
+   "path": "raw/image_segmentation.zip",
+   "sha256": "db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914",
+   "sha256_declared": "db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914",
+   "verified": true,
+   "member": "segmentation.test",
+   "rows": 2100
+  }
+ ],
+ "rows_raw": 2310,
+ "rows_target_missing_removed": 0,
+ "rows_final": 2086,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 224,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 2086,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 19,
+  "n_encoded_columns": 19
+ },
+ "class_counts": {
+  "BRICKFACE": 297,
+  "SKY": 300,
+  "FOLIAGE": 299,
+  "CEMENT": 300,
+  "WINDOW": 298,
+  "PATH": 292,
+  "GRASS": 300
+ },
+ "dictionary_sha256": "ac3ce53d38c00fd8a3e62af995a4e177a320122aacc3a989c18c01d363200d89"
+}

@@ -1,0 +1,243 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xml:base="http://example.org/trepan-confirm/image_segmentation"
+         xmlns="http://example.org/trepan-confirm/image_segmentation#">
+
+<owl:Ontology rdf:about="http://example.org/trepan-confirm/image_segmentation">
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TBox de domínio escrita só a partir da documentação publicada. Sem instâncias, valores do alvo, limiares ou resultados de modelos.</rdfs:comment>
+</owl:Ontology>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/source"/>
+<owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#altLabel"/>
+
+<owl:Class rdf:about="#RegionDescriptor">
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region descriptor</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#RegionPosition">
+  <rdfs:subClassOf rdf:resource="#RegionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region position</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">coluna e linha do píxel central da região</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#RegionSize">
+  <rdfs:subClassOf rdf:resource="#RegionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region size</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">número de píxeis da região</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#LineDensity">
+  <rdfs:subClassOf rdf:resource="#RegionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">line density</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contagens do mesmo extrator de linhas de comprimento 5</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#EdgeContrast">
+  <rdfs:subClassOf rdf:resource="#RegionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">edge contrast</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contraste entre píxeis adjacentes</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#VerticalEdgeContrast">
+  <rdfs:subClassOf rdf:resource="#EdgeContrast"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">vertical edge contrast</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contraste horizontal, «vertical edge detector»: média e desvio</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#HorizontalEdgeContrast">
+  <rdfs:subClassOf rdf:resource="#EdgeContrast"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">horizontal edge contrast</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">contraste vertical, «horizontal line detection»: média e desvio</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ColourDescriptor">
+  <rdfs:subClassOf rdf:resource="#RegionDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">colour descriptor</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">médias de cor na região</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#RgbLevel">
+  <rdfs:subClassOf rdf:resource="#ColourDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rgb level</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">médias de R, G e B e a sua média (R+G+B)/3</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#ColourExcess">
+  <rdfs:subClassOf rdf:resource="#ColourDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">colour excess</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«measure the excess red / blue / green»</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:Class rdf:about="#HsvComponent">
+  <rdfs:subClassOf rdf:resource="#ColourDescriptor"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">hsv component</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">«3-d nonlinear transformation of RGB» (17 a 19)</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:Class>
+
+<owl:DatatypeProperty rdf:about="#has_region_centroid_col">
+  <rdfs:domain rdf:resource="#RegionPosition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region_centroid_col</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the column of the center pixel of the region</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_region_centroid_row">
+  <rdfs:domain rdf:resource="#RegionPosition"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region_centroid_row</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the row of the center pixel of the region</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_region_pixel_count">
+  <rdfs:domain rdf:resource="#RegionSize"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">region_pixel_count</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the number of pixels in a region = 9</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_short_line_density_5">
+  <rdfs:domain rdf:resource="#LineDensity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">short_line_density_5</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">counts low contrast lines of length 5</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_short_line_density_2">
+  <rdfs:domain rdf:resource="#LineDensity"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">short_line_density_2</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">counts high contrast lines of length 5</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_vedge_mean">
+  <rdfs:domain rdf:resource="#VerticalEdgeContrast"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">vedge_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">mean contrast of horizontally adjacent pixels</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_vedge_sd">
+  <rdfs:domain rdf:resource="#VerticalEdgeContrast"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">vedge_sd</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">standard deviation of the same contrast</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_hedge_mean">
+  <rdfs:domain rdf:resource="#HorizontalEdgeContrast"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">hedge_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">mean contrast of vertically adjacent pixels</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_hedge_sd">
+  <rdfs:domain rdf:resource="#HorizontalEdgeContrast"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">hedge_sd</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">standard deviation of the same contrast</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_intensity_mean">
+  <rdfs:domain rdf:resource="#RgbLevel"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">intensity_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the average over the region of (R + G + B)/3</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_rawred_mean">
+  <rdfs:domain rdf:resource="#RgbLevel"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rawred_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the average over the region of the R value</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_rawblue_mean">
+  <rdfs:domain rdf:resource="#RgbLevel"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rawblue_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the average over the region of the B value</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_rawgreen_mean">
+  <rdfs:domain rdf:resource="#RgbLevel"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">rawgreen_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">the average over the region of the G value</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_exred_mean">
+  <rdfs:domain rdf:resource="#ColourExcess"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">exred_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(2R - (G + B))</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_exblue_mean">
+  <rdfs:domain rdf:resource="#ColourExcess"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">exblue_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(2B - (G + R))</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_exgreen_mean">
+  <rdfs:domain rdf:resource="#ColourExcess"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">exgreen_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">(2G - (R + B))</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_value_mean">
+  <rdfs:domain rdf:resource="#HsvComponent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">value_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">3-d nonlinear transformation of RGB: value</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_saturation_mean">
+  <rdfs:domain rdf:resource="#HsvComponent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">saturation_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">3-d nonlinear transformation of RGB: saturation</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_hue_mean">
+  <rdfs:domain rdf:resource="#HsvComponent"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">hue_mean</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">3-d nonlinear transformation of RGB: hue</rdfs:comment>
+  <dcterms:source rdf:datatype="http://www.w3.org/2001/XMLSchema#string">UCI 50, segmentation.names §7</dcterms:source>
+</owl:DatatypeProperty>
+
+</rdf:RDF>

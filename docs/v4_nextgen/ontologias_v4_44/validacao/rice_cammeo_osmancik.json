@@ -1,0 +1,31 @@
+{
+ "dataset": "rice_cammeo_osmancik",
+ "owl_sha256": "752739b1292923d88913f74db663a4686c6aee35ef8ea742888d18b0f042d0ce",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 7,
+ "encoded_columns": 7,
+ "groups": [
+  [
+   "Area",
+   "Convex_Area"
+  ],
+  [
+   "Major_Axis_Length",
+   "Minor_Axis_Length",
+   "Perimeter"
+  ]
+ ],
+ "columns_per_group": [
+  2,
+  3
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "dataset": "banknote_authentication",
+ "owl_sha256": "916621002dc3f8a9f321e2670eaeab92b9439ba76a896ac1d3619d892d6c7189",
+ "ok": true,
+ "checks": {
+  "gate_aceite": true,
+  "todos_os_atributos_reconhecidos": true,
+  "sem_individuos": true,
+  "grupos_iguais_aos_da_folha": true,
+  "sem_nome_ou_valor_do_alvo": true,
+  "sem_intervalos_nem_limiares": true
+ },
+ "issues": [],
+ "attributes": 4,
+ "encoded_columns": 4,
+ "groups": [
+  [
+   "curtosis",
+   "skewness",
+   "variance"
+  ]
+ ],
+ "columns_per_group": [
+  3
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "dataset_id": "spambase",
+ "source": {
+  "uci_id": 94,
+  "name": "Spambase",
+  "doi": "10.24432/C53G6X",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/94/spambase",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/spambase.zip",
+   "sha256": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636",
+   "sha256_declared": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636",
+   "verified": true,
+   "member": "spambase.data",
+   "rows": 4601
+  }
+ ],
+ "rows_raw": 4601,
+ "rows_target_missing_removed": 0,
+ "rows_final": 4210,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 391,
+  "conflicting_duplicate_groups_kept": 3
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 4210,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 57,
+  "n_encoded_columns": 57
+ },
+ "class_counts": {
+  "0": 2531,
+  "1": 1679
+ },
+ "dictionary_sha256": "be8d98707e640098daf5738d0b5a66f005cee4e28c9d39f3c006256f99e28a3e"
+}
