@@ -352,9 +352,48 @@ class ReloadedV4ModeMixin:
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setVisible(not self._in_v4_mode())
-        export = getattr(self, "btn_export_model", None)
-        if export is not None:                     # só os resultados destes dois modos se podem exportar como código
-            export.setVisible(self._get_execution_mode() in (ExecutionMode.TREPAN_RELOADED_V4, ExecutionMode.AS_TREPAN_EXPERIMENTAL))
+        for name in ("btn_export_model", "btn_report"):              # só servem os resultados destes dois modos
+            widget = getattr(self, name, None)
+            if widget is not None:
+                widget.setVisible(self._get_execution_mode() in (ExecutionMode.TREPAN_RELOADED_V4, ExecutionMode.AS_TREPAN_EXPERIMENTAL))
+
+    def _report_html(self) -> str:
+        import io
+        from gui.benchmark_metrics import AS_TREPAN_DISPLAY
+        from gui.report import build_report_html
+        outcome = self.as_trepan_outcome
+        labels = {arm: label.replace("C4.5-Nativo", "C4.5") for _key, arm, label in (V4_DISPLAY if is_v4(outcome) else AS_TREPAN_DISPLAY)}
+        visualizer, chart = self.metrics_widget.metrics_visualizer, None
+        if visualizer.models_data:
+            buffer = io.BytesIO()
+            visualizer._create_bar_chart().figure.savefig(buffer, format="png", dpi=150)
+            chart = buffer.getvalue()
+        # do resumo mostrado em Resultados, só o que vem depois da tabela de métricas
+        notes = v4_summary_text(outcome).split("\n\n", 2)[-1] if is_v4(outcome) else ""
+        panel = self.counterfactual_tab
+        return build_report_html(outcome, dataset_name=str((self.arff_meta or {}).get("file_name") or "dataset"), labels=labels,
+                                 trees=explainable_trees(outcome), chart_png=chart, notes=notes,
+                                 counterfactual=panel._local_result or panel.current_result or None)
+
+    def report_action(self) -> None:
+        """Relatório do resultado atual num só ficheiro HTML ou em PDF."""
+        from gui.report import save_report
+        if not self._require_current_models("gerar o relatório"):
+            return
+        if getattr(self, "as_trepan_outcome", None) is None:
+            QMessageBox.information(self, tr("report.title"), tr("export.no_tree"))
+            return
+        path, selected = QFileDialog.getSaveFileName(self, tr("report.title"), "relatorio_biuri.html", tr("report.filter"))
+        if not path:
+            return
+        if os.path.splitext(path)[1].lower() not in (".html", ".htm", ".pdf"):
+            path += ".pdf" if "*.pdf" in selected else ".html"
+        try:
+            save_report(self._report_html(), path)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.critical(self, tr("report.title"), str(exc))
+            return
+        self._set_status(tr("report.done", path=path))
 
     def export_model_action(self) -> None:
         """Grava um dos modelos do resultado como programa Python, JSON ou SQL; o núcleo confirma as previsões antes de gravar."""
