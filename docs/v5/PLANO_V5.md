@@ -1,6 +1,6 @@
 # Plano v4.5 (Fase 5) — proposta para aprovação
 
-Estado: **proposta de 2026-12-30. Nada implementado, nenhum resultado novo.** Só se escreve código em `core/v5/` depois de o utilizador aprovar as decisões da §9.
+Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f por responder.** Começa-se pela frente 1. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
 O pré-registo da §7 é um resumo; o definitivo congela-se por hash antes da campanha.
 
 ## 1. Ponto de partida (4.4: 12 datasets, 10 sementes, teste externo)
@@ -148,17 +148,29 @@ A lista reforça de propósito os casos fracos da v4, discretos e multiclasse. O
 | 5.4 | índices de conceito e Nível 2, campanha DEV própria | relatório ao utilizador |
 | 5.5 | inspeção dos datasets novos, pré-registo final, custo e congelamento | **ordem do utilizador para lançar** |
 
-A 4.4 custou cerca de 10 h de cálculo previstas por 120 unidades com 4 processos; 160 unidades ficam em **cerca de 14 h** por família, se a v4.5 custar como a v4. Mede-se num piloto antes de lançar.
+### 8.1 Tempo e CPU (revisto em 2026-12-31)
+Sempre com 4 processos. Tempos reais da 4.4, pelos registos de cada unidade: família P, 120 unidades em cerca de 8 h 25; família S, 120 em cerca de 9 h 30.
 
-## 9. Decisões que peço
-| # | Decisão | Recomendação |
+| Trabalho | Estimativa | Base e incerteza |
 |---|---|---|
-| D5-a | Amostrador: mistura de classes latentes, com a cópula discreta só como comparação | sim |
-| D5-b | Refinamento sem poda, com o controlo `v4+nós` | sim |
-| D5-c | Ontologia: índices de conceito hierárquicos, em estudo separado das frentes 1 e 2 | sim |
-| D5-d | Confirmar em 16 datasets novos em vez de só R4 a R8 | sim |
-| D5-e | Aceitar que `phishing_websites` tem um teto dado pelo MLP e não fixar como meta batê-lo | sim |
-| D5-f | Já viste resultados de modelos em algum dos candidatos da §7 ou em R4 a R8? | precisa da tua resposta: os que viste saem |
+| Confirmação principal, 160 unidades | 11 a 14 h | 4.4 real e previsão do piloto dela; até ao dobro se a v4.5 custar 2× a v4 (limite da §6) |
+| Família O, índices de conceito, 160 unidades | 13 a 14 h | família S da 4.4; mais controlos fazem-na subir |
+| Família N2, Nível 2, 160 unidades | **mais de 14 h, por medir** | treina vários MLPs por unidade, e o MLP foi 55 a 82 % do custo no piloto da 4.4. A estimativa anterior, 14 h, era baixa |
+| Desenvolvimento, frentes 1 e 2 | **por medir; talvez dezenas de horas** | não estava estimado; a campanha DEV da 4.2 previu cerca de 40 h |
+| Desenvolvimento, frente 3 e Nível 2 | **por medir** | sem base comparável |
+
+**Regra:** antes de cada campanha, DEV ou confirmação, mede-se um piloto **só de custo** (tempo e RAM, com dados sintéticos e sem ler métricas), apresenta-se a estimativa e espera-se a ordem do utilizador.
+Os testes unitários e o diagnóstico do amostrador (§3), que não treinam MLPs, não são campanhas.
+
+## 9. Decisões (D5-a a D5-e aprovadas em 2026-12-31)
+| # | Decisão | Estado |
+|---|---|---|
+| D5-a | Amostrador: mistura de classes latentes, com a cópula discreta só como comparação | aprovada |
+| D5-b | Refinamento sem poda, com o controlo `v4+nós` | aprovada |
+| D5-c | Ontologia: índices de conceito hierárquicos, em estudo separado das frentes 1 e 2 | aprovada |
+| D5-d | Confirmar em 16 datasets novos em vez de só R4 a R8 | aprovada |
+| D5-e | Aceitar que `phishing_websites` tem um teto dado pelo MLP e não fixar como meta batê-lo | aprovada |
+| D5-f | Já viste resultados de modelos em algum dos candidatos da §7 ou em R4 a R8? | **por responder**: os que viste saem; bloqueia só a inspeção dos datasets (PR 5.5) |
 
 ## 10. O que pode correr mal
 - **A v4.5 pode não superar o C4.5 em accuracy.** O C4.5 aprende com os rótulos reais e usa em média 160 nós, contra 47 da v4. Se H2 falhar, escreve-se isso.
