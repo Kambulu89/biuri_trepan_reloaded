@@ -1,0 +1,90 @@
+# TEMPORÁRIO: reprodução do access violation da GUI em Windows. Remover depois do diagnóstico.
+name: diag-gui-crash
+
+on:
+  push:
+    branches: [claude/nice-bell-t3ywfj]
+
+jobs:
+  repro:
+    runs-on: windows-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: gui-1, set: gui, reps: 8, pageheap: "no"}
+          - {name: gui-2, set: gui, reps: 8, pageheap: "no"}
+          - {name: gui-3, set: gui, reps: 8, pageheap: "no"}
+          - {name: prefix-1, set: prefix, reps: 3, pageheap: "no"}
+          - {name: prefix-2, set: prefix, reps: 3, pageheap: "no"}
+          - {name: prefix-3, set: prefix, reps: 3, pageheap: "no"}
+          - {name: pageheap-gui, set: gui, reps: 3, pageheap: "yes"}
+    name: repro ${{ matrix.name }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+          python -m pip install -e . --no-deps
+      - name: Enable crash dumps (and page heap)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\dumps | Out-Null
+          $k = "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\python.exe"
+          New-Item -Force $k | Out-Null
+          New-ItemProperty $k -Name DumpFolder -Value C:\dumps -PropertyType ExpandString -Force | Out-Null
+          New-ItemProperty $k -Name DumpType -Value 2 -PropertyType DWord -Force | Out-Null
+          New-ItemProperty $k -Name DumpCount -Value 3 -PropertyType DWord -Force | Out-Null
+          Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64" -Include cdb.exe,gflags.exe -Recurse | ForEach-Object FullName
+          if ("${{ matrix.pageheap }}" -eq "yes") {
+            & "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\gflags.exe" /p /enable python.exe /full /dlls Qt6Core.dll Qt6Gui.dll Qt6Widgets.dll QtCore.pyd QtGui.pyd QtWidgets.pyd
+          }
+      - name: Repeat
+        shell: bash
+        run: |
+          if [ "${{ matrix.set }}" = gui ]; then
+            files=$(grep -l -E "PyQt6|from gui|import gui" tests/test_*.py | sort)
+          else
+            files=$(ls tests/test_*.py | sort | awk '$0 <= "tests/test_gui_state_and_messages.py"')
+          fi
+          echo $files
+          bad=0
+          for i in $(seq 1 ${{ matrix.reps }}); do
+            python -X faulthandler -m pytest -v -p no:cacheprovider -W ignore $files > run.log 2>&1
+            rc=$?
+            echo "== run $i rc=$rc $(grep -a -E -o '[0-9]+ (passed|failed)[^=]*' run.log | tail -1)"
+            if [ $rc != 0 ]; then
+              bad=$((bad+1))
+              echo "---- last tests"; grep -a -E "::" run.log | tail -8
+              echo "---- tail"; grep -a -v "^Extension modules" run.log | grep -a -v -E "site-packages.(_pytest|pluggy)" | tail -60
+            fi
+            [ $(ls /c/dumps/*.dmp 2>/dev/null | wc -l) -ge 3 ] && break
+          done
+          echo "failures=$bad"
+          [ $bad = 0 ]
+        env:
+          SET: ${{ matrix.set }}
+      - name: Native stacks
+        if: always()
+        shell: pwsh
+        run: |
+          $cdb = "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"
+          foreach ($d in Get-ChildItem C:\dumps\*.dmp -ErrorAction SilentlyContinue) {
+            Write-Host "################ $($d.Name)"
+            & $cdb -z $d.FullName -c ".symfix C:\symbols; .reload; .ecxr; r; kn 80; u @rip-20 L12; !heap -p -a @rcx; ~*kn 25; q"
+          }
+          exit 0
