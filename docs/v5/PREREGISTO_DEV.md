@@ -57,7 +57,8 @@ Relatório só com as 220 completas; sem leituras parciais.
 | `v45` | 1,43× | 1,30× (A+B) |
 
 - Por unidade: 3 a 39 minutos; o pior caso do refinamento foi 1,99× e o da `v45` 2,26×, ambos em `rare_k5`. É uma medição por caso: os tempos têm ruído.
-- Campanha: cerca de **11 horas** com 4 processos (10 a 13). Nove das 18 configurações sintéticas e três dos reais não foram medidos e estimam-se pelas parecidas.
-- RAM: pico de 0,81 GB por processo.
+- Reais, medidos depois: iris 26 s, wine 97 s, breast_cancer 224 s, digits 2642 s. Não entram na tabela acima.
+- Campanha: cerca de **11 horas** com 4 processos (10 a 13). Nove das 18 configurações sintéticas não foram medidas e estimam-se pelas parecidas.
+- RAM: pico de 1,77 GB por processo (digits); limite de paragem 4 GB. Ambiente: Python 3.13, com as versões fixadas em `CONGELAMENTO_DEV.json`.
 
 O primeiro piloto expôs dois defeitos do amostrador da frente 1, corrigidos antes de qualquer métrica; ver `FRENTE1B_GMM_BLOCOS.md`.
