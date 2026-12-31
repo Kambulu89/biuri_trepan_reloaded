@@ -19,6 +19,8 @@ from core.dataset_schema import (
 )
 from core.ontology_schema import OntologySchemaDeclaration, range_kind, read_ontology_schema
 
+from gui.i18n import T, translate_text
+
 log = logging.getLogger("biuri.gui.dataset_schema")
 
 
@@ -142,10 +144,10 @@ class DatasetSchemaMixin:
         decl = self._ontology_declaration(schema.feature_names + [schema.target])
         if decl is not None:
             lines += decl.summary_lines()
-        text = "\n".join(lines)
+        text = str(translate_text("\n".join(lines)))
         rep = getattr(self, "dataset_validation", None)
         if rep is not None and rep.issues:
-            text += "\n\n🔎 Validação do dataset:\n" + rep.format()
+            text += T("\n\n🔎 Validação do dataset:\n") + translate_text(rep.format())
         return text
 
     # ----------------------------------------------------------------- ontologia mudou → re-resolver
@@ -187,9 +189,9 @@ class DatasetSchemaMixin:
         self.dataset_validation = rep
         if rep.critical:
             QMessageBox.critical(
-                self, "Dataset incompatível — treino bloqueado",
-                "Foram detetadas incompatibilidades entre o ficheiro de dados, a ontologia e/ou o modelo treinado:\n\n"
-                + rep.format() + "\n\n" + "\n".join(schema.summary_lines()[:2]))
+                self, T("Dataset incompatível — treino bloqueado"),
+                T("Foram detetadas incompatibilidades entre o ficheiro de dados, a ontologia e/ou o modelo treinado:\n\n")
+                + translate_text(rep.format()) + "\n\n" + translate_text("\n".join(schema.summary_lines()[:2])))
             return False
         # o treino vai arrancar com este esquema: regista o que o modelo/encoder treinado vai representar
         self._training_record = {"dataset_id": schema.dataset_id, "target": schema.target,

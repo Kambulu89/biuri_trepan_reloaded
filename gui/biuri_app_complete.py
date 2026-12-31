@@ -40,6 +40,8 @@ from core.dataset_schema import is_missing as _is_missing_value, read_arff_heade
 from core.metrics_comparator import MetricsComparator
 from core.mlp_trainer import MLPTrainer
 
+from gui.i18n import T, is_cancelled, translate_text
+from gui.language_switch import LanguageMixin, saved_language, use_language
 from gui.pyqt_tree_widget import InteractiveTreeWidget, TreeDetailsPanel
 from gui.pyqt_tree_controls import TreeControlsWidget
 from gui.pyqt_explanation_widget import ExplanationWidget
@@ -129,10 +131,11 @@ class ClarityTrail(QWidget):
                 )
                 row.addWidget(connector)
 
-            chip = QLabel(f"{index + 1} {label}")
+            label = T(label)
+            chip = QLabel(T("{0} {1}", index + 1, label))
             chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
             chip.setMinimumWidth(72)
-            chip.setAccessibleName(f"Etapa {label}")
+            chip.setAccessibleName(T("Etapa {0}", label))
             self._chips[key] = chip
             self._apply_chip_style(key)
             row.addWidget(chip)
@@ -242,7 +245,7 @@ class DataLoadDialog(QDialog):
     
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Carregar dados e ontologia")
+        self.setWindowTitle(T("Carregar dados e ontologia"))
         self.setModal(True)
         self.setMinimumSize(480, 420)
         self.resize(600, 550)
@@ -250,18 +253,18 @@ class DataLoadDialog(QDialog):
         layout = QVBoxLayout()
         
         # Título
-        title_label = QLabel("Carregar dados (ARFF/CSV) e ontologia OWL")
+        title_label = QLabel(T("Carregar dados (ARFF/CSV) e ontologia OWL"))
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px;")
         layout.addWidget(title_label)
         
         # Seleção de arquivo ARFF
-        arff_group = QGroupBox("📁 Ficheiro de dados (ARFF/CSV)")
+        arff_group = QGroupBox(T("📁 Ficheiro de dados (ARFF/CSV)"))
         arff_layout = QHBoxLayout()
         self.arff_path_edit = QLineEdit()
-        self.arff_path_edit.setPlaceholderText("Selecione um ficheiro ARFF ou CSV...")
-        self.arff_path_edit.setAccessibleName("Caminho do ficheiro de dados (ARFF/CSV)")
-        arff_browse_btn = QPushButton("Procurar")
-        arff_browse_btn.setAccessibleName("Procurar ficheiro de dados (ARFF/CSV)")
+        self.arff_path_edit.setPlaceholderText(T("Selecione um ficheiro ARFF ou CSV..."))
+        self.arff_path_edit.setAccessibleName(T("Caminho do ficheiro de dados (ARFF/CSV)"))
+        arff_browse_btn = QPushButton(T("Procurar"))
+        arff_browse_btn.setAccessibleName(T("Procurar ficheiro de dados (ARFF/CSV)"))
         arff_browse_btn.clicked.connect(lambda: self.browse_file("arff"))
 
         arff_layout.addWidget(self.arff_path_edit)
@@ -269,13 +272,13 @@ class DataLoadDialog(QDialog):
         arff_group.setLayout(arff_layout)
 
         # Seleção de arquivo OWL
-        owl_group = QGroupBox("📚 Ficheiro da ontologia (OWL) – opcional")
+        owl_group = QGroupBox(T("📚 Ficheiro da ontologia (OWL) – opcional"))
         owl_layout = QHBoxLayout()
         self.owl_path_edit = QLineEdit()
-        self.owl_path_edit.setPlaceholderText("Selecione um ficheiro OWL (opcional)...")
-        self.owl_path_edit.setAccessibleName("Caminho do ficheiro OWL opcional")
-        owl_browse_btn = QPushButton("Procurar")
-        owl_browse_btn.setAccessibleName("Procurar ficheiro OWL")
+        self.owl_path_edit.setPlaceholderText(T("Selecione um ficheiro OWL (opcional)..."))
+        self.owl_path_edit.setAccessibleName(T("Caminho do ficheiro OWL opcional"))
+        owl_browse_btn = QPushButton(T("Procurar"))
+        owl_browse_btn.setAccessibleName(T("Procurar ficheiro OWL"))
         owl_browse_btn.clicked.connect(lambda: self.browse_file("owl"))
 
         owl_layout.addWidget(self.owl_path_edit)
@@ -283,23 +286,23 @@ class DataLoadDialog(QDialog):
         owl_group.setLayout(owl_layout)
 
         # Opções de carregamento
-        options_group = QGroupBox("Opções de carregamento")
+        options_group = QGroupBox(T("Opções de carregamento"))
         options_layout = QFormLayout()
 
         self.encoding_combo = QComboBox()
         self.encoding_combo.addItems(["utf-8", "latin-1", "cp1252"])
-        self.encoding_combo.setAccessibleName("Codificação do ficheiro")
+        self.encoding_combo.setAccessibleName(T("Codificação do ficheiro"))
 
-        options_layout.addRow("Codificação:", self.encoding_combo)
+        options_layout.addRow(T("Codificação:"), self.encoding_combo)
 
         options_group.setLayout(options_layout)
 
         info_label = QLabel(
-            "<b>Conselho:</b><br>"
+            T("<b>Conselho:</b><br>"
             "• O ficheiro de dados (ARFF/CSV) é <b>obrigatório</b><br>"
             "• O ficheiro OWL é <b>opcional</b>: se o indicar, será usado "
             "para enriquecer os dados com conhecimento semântico<br>"
-            "• Sem OWL, os dados são carregados sem enriquecimento ontológico"
+            "• Sem OWL, os dados são carregados sem enriquecimento ontológico")
         )
         info_label.setWordWrap(True)
         info_label.setStyleSheet(
@@ -329,18 +332,18 @@ class DataLoadDialog(QDialog):
         if file_type == "arff":
             file_path, _ = QFileDialog.getOpenFileName(
                 self, 
-                "Selecione o ficheiro de dados (ARFF ou CSV)", 
+                T("Selecione o ficheiro de dados (ARFF ou CSV)"), 
                 "", 
-                "Datasets (*.arff *.csv *.tsv *.txt);;Ficheiros ARFF (*.arff);;Ficheiros CSV/TSV (*.csv *.tsv *.txt)"
+                T("Datasets (*.arff *.csv *.tsv *.txt);;Ficheiros ARFF (*.arff);;Ficheiros CSV/TSV (*.csv *.tsv *.txt)")
             )
             if file_path:
                 self.arff_path_edit.setText(file_path)
         elif file_type == "owl":
             file_path, _ = QFileDialog.getOpenFileName(
                 self, 
-                "Selecione o ficheiro da ontologia OWL", 
+                T("Selecione o ficheiro da ontologia OWL"), 
                 "", 
-                "Ficheiros OWL (*.owl);;Ficheiros RDF (*.rdf);;Todos os ficheiros (*)"
+                T("Ficheiros OWL (*.owl);;Ficheiros RDF (*.rdf);;Todos os ficheiros (*)")
             )
             if file_path:
                 self.owl_path_edit.setText(file_path)
@@ -350,7 +353,7 @@ class OntologyLoadDialog(QDialog):
     
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Carregar ontologia")
+        self.setWindowTitle(T("Carregar ontologia"))
         self.setModal(True)
         self.setMinimumSize(400, 240)
         self.resize(500, 300)
@@ -359,23 +362,23 @@ class OntologyLoadDialog(QDialog):
         
         file_layout = QHBoxLayout()
         self.file_path_edit = QLineEdit()
-        self.file_path_edit.setPlaceholderText("Selecione um ficheiro OWL...")
-        self.file_path_edit.setAccessibleName("Caminho do ficheiro OWL")
-        browse_btn = QPushButton("Procurar")
-        browse_btn.setAccessibleName("Procurar ficheiro OWL")
+        self.file_path_edit.setPlaceholderText(T("Selecione um ficheiro OWL..."))
+        self.file_path_edit.setAccessibleName(T("Caminho do ficheiro OWL"))
+        browse_btn = QPushButton(T("Procurar"))
+        browse_btn.setAccessibleName(T("Procurar ficheiro OWL"))
         browse_btn.clicked.connect(self.browse_file)
 
         file_layout.addWidget(self.file_path_edit)
         file_layout.addWidget(browse_btn)
 
         info_label = QLabel(
-            "<b>Formato da ontologia:</b><br>"
+            T("<b>Formato da ontologia:</b><br>"
             "• Ficheiros OWL (.owl)<br>"
             "• Ontologias RDF/XML<br>"
             "• Ontologias OWL/XML<br><br>"
             "<b>Utilização:</b><br>"
             "Carregue uma ontologia de domínio para usar o Trepan-Reloaded "
-            "com conhecimento semântico enriquecido."
+            "com conhecimento semântico enriquecido.")
         )
         info_label.setWordWrap(True)
         info_label.setStyleSheet(
@@ -396,9 +399,9 @@ class OntologyLoadDialog(QDialog):
     def browse_file(self):
         file_path, _ = QFileDialog.getOpenFileName(
             self, 
-            "Selecione o ficheiro da ontologia", 
+            T("Selecione o ficheiro da ontologia"), 
             "", 
-            "Ficheiros OWL (*.owl);;Ficheiros RDF (*.rdf);;Todos os ficheiros (*)"
+            T("Ficheiros OWL (*.owl);;Ficheiros RDF (*.rdf);;Todos os ficheiros (*)")
         )
         if file_path:
             self.file_path_edit.setText(file_path)
@@ -416,14 +419,14 @@ class TreeVisualizationWidget(QWidget):
                  trepan_original_improved_tree=None,
                  trepan_reloaded_improved_tree=None,
                  dataset_name="dataset", feature_names_reloaded=None,
-                 primary_tree_label="Árvore principal", extra_trees=None):
+                 primary_tree_label=None, extra_trees=None):
         super().__init__()
         self.tree_model = tree_model  # Árvore padrão (para compatibilidade)
         self.feature_names = feature_names or []
         self.feature_names_reloaded = feature_names_reloaded or self.feature_names
         self.class_names = class_names or []
         self.dataset_name = dataset_name
-        self.primary_tree_label = primary_tree_label
+        self.primary_tree_label = primary_tree_label or T("Árvore principal")
         
         # Armazenar todas as árvores disponíveis
         self.trepan_original_tree = trepan_original_tree
@@ -454,8 +457,8 @@ class TreeVisualizationWidget(QWidget):
             self.create_interactive_tree_visualization(layout)
         else:
             placeholder = QLabel(
-                "Nenhuma árvore disponível.\n"
-                "Treine um modelo e use «Visualizar árvore» nas ferramentas avançadas."
+                T("Nenhuma árvore disponível.\n"
+                "Treine um modelo e use «Visualizar árvore» nas ferramentas avançadas.")
             )
             placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
             placeholder.setWordWrap(True)
@@ -527,13 +530,13 @@ class TreeVisualizationWidget(QWidget):
 
             if self.trepan_original_improved_tree is not None:
                 tree_options.append((
-                    "Trepan-Original — melhorada por CF",
+                    T("Trepan-Original — melhorada por CF"),
                     self.trepan_original_improved_tree,
                 ))
 
             if self.trepan_reloaded_improved_tree is not None:
                 tree_options.append((
-                    "Trepan-Reloaded — melhorada por CF",
+                    T("Trepan-Reloaded — melhorada por CF"),
                     self.trepan_reloaded_improved_tree,
                 ))
             
@@ -558,7 +561,7 @@ class TreeVisualizationWidget(QWidget):
                 default_tree = self.tree_model
             
             if not default_tree:
-                placeholder = QLabel("Nenhuma árvore disponível para visualização")
+                placeholder = QLabel(T("Nenhuma árvore disponível para visualização"))
                 placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 placeholder.setStyleSheet(f"color: {theme.TEXT_SECONDARY}; font-size: 14px;")
                 layout.addWidget(placeholder)
@@ -571,7 +574,7 @@ class TreeVisualizationWidget(QWidget):
             # Criar seletor de árvore se temos múltiplas opções
             if len(tree_options) > 1:
                 tree_selection_layout = QHBoxLayout()
-                tree_selection_label = QLabel("Árvore:")
+                tree_selection_label = QLabel(T("Árvore:"))
                 tree_selection_label.setStyleSheet("font-weight: bold;")
                 
                 self.tree_combo = QComboBox()
@@ -607,7 +610,7 @@ class TreeVisualizationWidget(QWidget):
             self.tree_info_label = QLabel()
             self.tree_info_label.setObjectName("tree_info_label")
             self.tree_info_label.setWordWrap(True)
-            self.tree_info_label.setAccessibleName("Tamanho total e profundidade máxima da árvore")
+            self.tree_info_label.setAccessibleName(T("Tamanho total e profundidade máxima da árvore"))
             self.tree_info_label.setStyleSheet(
                 f"color: {theme.TEXT}; background-color: {theme.SURFACE_CONTROL}; "
                 f"border: 1px solid {theme.BORDER_CONTROL}; border-radius: 4px; padding: 4px 8px; font-weight: bold;"
@@ -652,7 +655,7 @@ class TreeVisualizationWidget(QWidget):
             layout.addLayout(self.main_layout)
 
         except Exception as e:
-            error_label = QLabel(f"Erro ao criar a visualização interativa: {str(e)}")
+            error_label = QLabel(T("Erro ao criar a visualização interativa: {0}", str(e)))
             error_label.setStyleSheet(f"color: {theme.ACTION_METRICS};")
             layout.addWidget(error_label)
     
@@ -670,7 +673,7 @@ class TreeVisualizationWidget(QWidget):
             return self.tree_combo.currentText()
         if hasattr(self, 'tree_options') and self.tree_options:
             return self.tree_options[0][0]
-        return "Árvore"
+        return T("Árvore")
 
     def _create_tree_controls(self):
         return TreeControlsWidget(
@@ -797,7 +800,7 @@ class MetricsComparisonWidget(QWidget):
         # nesses substitutos que a concordância com o oráculo é comparável.
         model_entries = [
             ('MLP Original', 'mlp', None),
-            ('MLP Ontológico', 'mlp_ontological', None),
+            (T('MLP Ontológico'), 'mlp_ontological', None),
             ('Trepan-Original', 'trepan_original', 'trepan_original'),
             ('C4.5-Nativo', 'c45_j48', 'c45_j48'),
             ('Trepan-Reloaded', 'trepan_reloaded', 'trepan_reloaded'),
@@ -828,7 +831,7 @@ class MetricsComparisonWidget(QWidget):
             print(
                 f"[DIAG] GUI -> {display_name}: "
                 f"Precisão Macro={prec_val:.1f}%, Exatidão(auditoria)={accuracy_val:.1f}%, "
-                f"Fidelity={'n/a (sem Oracle)' if fid_kind is None else f'{fid_val:.1f}%'}"
+                f"Fidelity={T('n/a (sem Oracle)') if fid_kind is None else f'{fid_val:.1f}%'}"
             )
             self.metrics_visualizer.add_model_data(
                 display_name,
@@ -840,7 +843,7 @@ class MetricsComparisonWidget(QWidget):
                 balanced_accuracy=(prec_data['balanced_accuracy'] * 100 if prec_data.get('balanced_accuracy') is not None else None),
                 macro_f1=(prec_data['f1_macro'] * 100 if prec_data.get('f1_macro') is not None else None),
                 fidelity_kind=fid_kind,
-                oracle=(fidelity.get(fid_key) or {}).get('fidelity_reference') if fid_key else 'rótulo real',
+                oracle=(fidelity.get(fid_key) or {}).get('fidelity_reference') if fid_key else T('rótulo real'),
                 feature_space=(fidelity.get(fid_key) or {}).get('feature_space', 'original') if fid_key else 'original',
                 canonical=True,
                 fidelity_to_active_oracle=(
@@ -855,7 +858,7 @@ class MetricsComparisonWidget(QWidget):
             )
 
 
-class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
+class BiuriApp(LanguageMixin, SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
     
     def __init__(self):
         super().__init__()
@@ -940,13 +943,14 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         self.setup_connections()
         self.audit = AuditController(self, self.audit_panel)
         self.audit.apply_buttons()
+        self.remember_screen_texts()
         self._set_status(
-            "O BIURI traduz redes opacas em árvores legíveis. Comece por carregar um ARFF ou CSV."
+            T("O BIURI traduz redes opacas em árvores legíveis. Comece por carregar um ARFF ou CSV.")
         )
 
     def setup_ui(self):
 
-        self.setWindowTitle("BIURI - IA Explicável")
+        self.setWindowTitle(T("BIURI - IA Explicável"))
         self.setGeometry(100, 100, 1400, 900)
         self.setMinimumSize(960, 640)
 
@@ -989,7 +993,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
             return
         if theme.prefers_reduced_motion():
             self._set_status(
-                "Ferramentas avançadas prontas (Ctrl+Shift+A).", timeout_ms=4000
+                T("Ferramentas avançadas prontas (Ctrl+Shift+A)."), timeout_ms=4000
             )
             return
         toggle = self.advanced_toggle
@@ -1027,7 +1031,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         text_col.setSpacing(0)
         text_col.setContentsMargins(0, 0, 0, 0)
 
-        title_label = QLabel("BIURI - IA Explicável")
+        title_label = QLabel(T("BIURI - IA Explicável"))
         title_label.setStyleSheet(f"""
             font-size: 18px;
             font-weight: bold;
@@ -1035,7 +1039,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         """)
 
         subtitle_label = QLabel(
-            "Transforme modelos complexos em explicações claras e compreensíveis"
+            T("Transforme modelos complexos em explicações claras e compreensíveis")
         )
         subtitle_label.setWordWrap(True)
         subtitle_label.setStyleSheet(f"""
@@ -1051,11 +1055,13 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
 
         self.clarity_trail = ClarityTrail()
         self.clarity_trail.setToolTip(
-            "Percurso de clareza: dados → modelo opaco → árvore legível"
+            T("Percurso de clareza: dados → modelo opaco → árvore legível")
         )
         header_layout.addWidget(
             self.clarity_trail, 0, Qt.AlignmentFlag.AlignVCenter
         )
+
+        header_layout.addWidget(self.create_language_selector(), 0, Qt.AlignmentFlag.AlignVCenter)
 
         header_frame.setLayout(header_layout)
         parent_layout.addWidget(header_frame)
@@ -1097,16 +1103,16 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         root_layout.setContentsMargins(0, 0, 4, 0)
 
         # Primary path pinned above scroll so it never leaves the viewport
-        pipeline_group = QGroupBox("1 · Fluxo de trabalho")
+        pipeline_group = QGroupBox(T("1 · Fluxo de trabalho"))
         pipeline_group.setStyleSheet(self._sidebar_group_style(title_size=14))
         pipeline_layout = QVBoxLayout()
         pipeline_layout.setSpacing(8)
         pipeline_layout.setContentsMargins(8, 12, 8, 8)
 
-        self.btn_load_data = ActionButton("📁 Carregar dados", "📁", theme.ACTION_LOAD)
-        self.btn_train_model = ActionButton("🤖 Treinar modelo", "🤖", theme.ACTION_TRAIN)
+        self.btn_load_data = ActionButton(T("📁 Carregar dados"), "📁", theme.ACTION_LOAD)
+        self.btn_train_model = ActionButton(T("🤖 Treinar modelo"), "🤖", theme.ACTION_TRAIN)
         self.btn_generate_explanation = ActionButton(
-            "💡 Gerar explicação", "💡", theme.ACTION_EXPLAIN
+            T("💡 Gerar explicação"), "💡", theme.ACTION_EXPLAIN
         )
 
         pipeline_layout.addWidget(self.btn_load_data)
@@ -1147,17 +1153,17 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         )
         # Produção V9.2: treino bloqueado no modo científico.
         scientific = TRAINING_PRESETS[PRODUCTION_TRAINING_PRESET]
-        self.training_mode_combo.addItem(scientific.display_name, scientific.key)
+        self.training_mode_combo.addItem(translate_text(scientific.display_name), scientific.key)
         self.training_mode_combo.setItemData(
-            0, scientific.description, Qt.ItemDataRole.ToolTipRole
+            0, translate_text(scientific.description), Qt.ItemDataRole.ToolTipRole
         )
         self.training_mode_combo.setCurrentIndex(0)
         self.training_mode_combo.setEnabled(False)
         self.training_mode_combo.setToolTip(
-            "Modo Científico obrigatório na V9.2 de produção."
+            T("Modo Científico obrigatório na V9.2 de produção.")
         )
 
-        self.training_cache_checkbox = QCheckBox("Usar cache de modelos")
+        self.training_cache_checkbox = QCheckBox(T("Usar cache de modelos"))
         self.training_cache_checkbox.setChecked(True)
         self.training_cache_checkbox.setStyleSheet(
             "font-size: 12px; font-weight: normal;"
@@ -1169,15 +1175,15 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         train_cluster_layout.addWidget(self.training_mode_combo)
         train_cluster_layout.addWidget(self.training_cache_checkbox)
         # v3.1 experimental (desligada por omissão): O_soft no Original e R_soft no Reloaded (B1, bounded, depth_decay, porta λ=0)
-        self.v31_checkbox = QCheckBox("v3.1 experimental (O_soft / R_soft)")
+        self.v31_checkbox = QCheckBox(T("v3.1 experimental (O_soft / R_soft)"))
         self.v31_checkbox.setChecked(False)
         self.v31_checkbox.setStyleSheet("font-size: 12px; font-weight: normal;")
         self.v31_checkbox.setToolTip(
-            "Desligada = TREPAN Original e Reloaded canónicos.\n"
+            T("Desligada = TREPAN Original e Reloaded canónicos.\n"
             "Ligada = ganho híbrido (η₀=0,5, n₀=S_min) no Original E no Reloaded; no Reloaded também B1 (pesos onto_* pelo conteúdo OWL),\n"
-            "calibração bounded (λcap=0,40), depth_decay (γ=0,7) e porta K=3 contra λ=0 só no treino."
+            "calibração bounded (λcap=0,40), depth_decay (γ=0,7) e porta K=3 contra λ=0 só no treino.")
         )
-        self.v31_checkbox.setAccessibleName("Ativar a configuração experimental v3.1")
+        self.v31_checkbox.setAccessibleName(T("Ativar a configuração experimental v3.1"))
         train_cluster_layout.addWidget(self.v31_checkbox)
         # 5c (v4): o mesmo que ``--semantic-enrichment`` na CLI; desligado por omissão e só ativo no modo SCIENTIFIC / BENCHMARK.
         self.semantic_enrichment_checkbox = QCheckBox(tr("enrichment.label"))
@@ -1191,20 +1197,20 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         pipeline_layout.addWidget(train_cluster)
         pipeline_layout.addWidget(self.btn_generate_explanation)
 
-        self.btn_load_data.setAccessibleName("Carregar dados ARFF/CSV")
+        self.btn_load_data.setAccessibleName(T("Carregar dados ARFF/CSV"))
         self.btn_load_data.setAccessibleDescription(
-            "Abre a janela para carregar um ficheiro ARFF ou CSV e uma ontologia OWL opcional"
+            T("Abre a janela para carregar um ficheiro ARFF ou CSV e uma ontologia OWL opcional")
         )
-        self.btn_train_model.setAccessibleName("Treinar modelo")
+        self.btn_train_model.setAccessibleName(T("Treinar modelo"))
         self.btn_train_model.setAccessibleDescription(
-            "Treina o MLP e extrai as árvores Trepan / Trepan-Reloaded"
+            T("Treina o MLP e extrai as árvores Trepan / Trepan-Reloaded")
         )
-        self.btn_generate_explanation.setAccessibleName("Gerar explicação")
+        self.btn_generate_explanation.setAccessibleName(T("Gerar explicação"))
         self.btn_generate_explanation.setAccessibleDescription(
-            "Gera regras legíveis a partir do modelo treinado"
+            T("Gera regras legíveis a partir do modelo treinado")
         )
-        self.training_mode_combo.setAccessibleName("Modo de treino")
-        self.training_cache_checkbox.setAccessibleName("Usar cache de modelos treinados")
+        self.training_mode_combo.setAccessibleName(T("Modo de treino"))
+        self.training_cache_checkbox.setAccessibleName(T("Usar cache de modelos treinados"))
         pipeline_group.setLayout(pipeline_layout)
         root_layout.addWidget(pipeline_group)
 
@@ -1237,7 +1243,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         secondary_layout.setSpacing(12)
         secondary_layout.setContentsMargins(2, 0, 2, 0)
 
-        self.ontology_settings_group = QGroupBox("Ontologia do Trepan-Reloaded")
+        self.ontology_settings_group = QGroupBox(T("Ontologia do Trepan-Reloaded"))
         self.ontology_settings_group.setStyleSheet(self._sidebar_group_style(title_size=13))
         self.ontology_settings_group.setVisible(False)
         ontology_settings_layout = QVBoxLayout()
@@ -1245,7 +1251,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         ontology_settings_layout.setContentsMargins(8, 12, 8, 8)
 
         onto_bias_header = QHBoxLayout()
-        onto_bias_label = QLabel("Peso das variáveis onto_*")
+        onto_bias_label = QLabel(T("Peso das variáveis onto_*"))
         onto_bias_label.setWordWrap(True)
         onto_bias_label.setStyleSheet(
             f"font-size: 12px; font-weight: normal; color: {theme.TEXT_SECONDARY};"
@@ -1274,7 +1280,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         self.onto_bias_spin.setSuffix("×")
 
         onto_bias_hint = QLabel(
-            "1.0–5.0. Valores maiores dão prioridade a divisões em variáveis onto_*."
+            T("1.0–5.0. Valores maiores dão prioridade a divisões em variáveis onto_*.")
         )
         onto_bias_hint.setWordWrap(True)
         onto_bias_hint.setStyleSheet(
@@ -1289,7 +1295,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         secondary_layout.addWidget(self.ontology_settings_group)
 
         self.advanced_toggle = QToolButton()
-        self.advanced_toggle.setText("Ferramentas avançadas")
+        self.advanced_toggle.setText(T("Ferramentas avançadas"))
         self.advanced_toggle.setCheckable(True)
         self.advanced_toggle.setChecked(False)
         self.advanced_toggle.setToolButtonStyle(
@@ -1322,19 +1328,19 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         advanced_layout.setContentsMargins(0, 0, 0, 0)
 
         self.btn_visualize_tree = ActionButton(
-            "🌳 Visualizar árvore", "🌳", theme.ACTION_LOAD, compact=True
+            T("🌳 Visualizar árvore"), "🌳", theme.ACTION_LOAD, compact=True
         )
         self.btn_compare_metrics = ActionButton(
-            "📊 Comparar métricas", "📊", theme.ACTION_METRICS, compact=True
+            T("📊 Comparar métricas"), "📊", theme.ACTION_METRICS, compact=True
         )
         self.btn_natural_explanations = ActionButton(
-            "🧠 Explicações naturais", "🧠", theme.ACTION_NL, compact=True
+            T("🧠 Explicações naturais"), "🧠", theme.ACTION_NL, compact=True
         )
         self.btn_generate_counterfactuals = ActionButton(
-            "🔀 Gerar contrafactuais", "🔀", theme.ACTION_CF, compact=True
+            T("🔀 Gerar contrafactuais"), "🔀", theme.ACTION_CF, compact=True
         )
         self.btn_improve_surrogate = ActionButton(
-            "📈 Melhorar árvore substituta", "📈", theme.ACTION_IMPROVE, compact=True
+            T("📈 Melhorar árvore substituta"), "📈", theme.ACTION_IMPROVE, compact=True
         )
         self.btn_export_results = ActionButton(
             "💾 " + tr("action.export_results"), "💾", theme.ACTION_EXPORT, compact=True
@@ -1366,20 +1372,20 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         ):
             advanced_layout.addWidget(btn)
 
-        self.btn_visualize_tree.setAccessibleName("Visualizar árvore")
-        self.btn_compare_metrics.setAccessibleName("Comparar métricas")
-        self.btn_natural_explanations.setAccessibleName("Explicações em linguagem natural")
-        self.btn_generate_counterfactuals.setAccessibleName("Gerar contrafactuais")
-        self.btn_improve_surrogate.setAccessibleName("Melhorar árvore substituta")
+        self.btn_visualize_tree.setAccessibleName(T("Visualizar árvore"))
+        self.btn_compare_metrics.setAccessibleName(T("Comparar métricas"))
+        self.btn_natural_explanations.setAccessibleName(T("Explicações em linguagem natural"))
+        self.btn_generate_counterfactuals.setAccessibleName(T("Gerar contrafactuais"))
+        self.btn_improve_surrogate.setAccessibleName(T("Melhorar árvore substituta"))
         self.btn_export_results.setAccessibleName(tr("action.export_results"))
         self.btn_export_tree.setAccessibleName(tr("action.export_tree"))
         self.btn_export_model.setAccessibleName(tr("action.export_model"))
         self.btn_report.setAccessibleName(tr("action.report"))
         self.btn_save_session.setAccessibleName(tr("action.save_session"))
         self.btn_save_session.setToolTip(tr("session.save_tip"))
-        self.advanced_toggle.setAccessibleName("Ferramentas avançadas")
-        self.onto_bias_slider.setAccessibleName("Peso ontológico")
-        self.onto_bias_spin.setAccessibleName("Peso ontológico (valor numérico)")
+        self.advanced_toggle.setAccessibleName(T("Ferramentas avançadas"))
+        self.onto_bias_slider.setAccessibleName(T("Peso ontológico"))
+        self.onto_bias_spin.setAccessibleName(T("Peso ontológico (valor numérico)"))
 
         secondary_layout.addWidget(self.advanced_container)
         secondary_layout.addStretch()
@@ -1433,15 +1439,15 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
 
         self.results_tab = QWidget()
         self.setup_results_tab()
-        self.content_tabs.addTab(self.results_tab, "📋 Resultados")
+        self.content_tabs.addTab(self.results_tab, T("📋 Resultados"))
 
         self.visualization_tab = QWidget()
         self.setup_visualization_tab()
-        self.content_tabs.addTab(self.visualization_tab, "🌳 Visualização")
+        self.content_tabs.addTab(self.visualization_tab, T("🌳 Visualização"))
 
         self.metrics_tab = QWidget()
         self.setup_metrics_tab()
-        self.content_tabs.addTab(self.metrics_tab, "📊 Métricas")
+        self.content_tabs.addTab(self.metrics_tab, T("📊 Métricas"))
 
         self.audit_panel = AuditPanel()
         self.content_tabs.addTab(self.audit_panel, "🔍 " + tr("tab.audit"))
@@ -1450,7 +1456,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
         self.counterfactual_tab.configure(
             n_instances=0, class_labels={}, available_models=[], dataset_name="",
         )
-        self.content_tabs.addTab(self.counterfactual_tab, "🔀 Contrafactuais")
+        self.content_tabs.addTab(self.counterfactual_tab, T("🔀 Contrafactuais"))
 
         results_layout.addWidget(self.content_tabs)
         results_frame.setLayout(results_layout)
@@ -1474,7 +1480,7 @@ class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindo
             }}
         """)
 
-        initial_text = """
+        initial_text = T("""
 BIURI — da caixa negra à árvore legível
 
 Um MLP decide; é preciso entender porquê.
@@ -1488,7 +1494,7 @@ Comece no painel esquerdo:
 
 Observe a barra superior: Dados → Modelo → Árvore ilumina-se à medida
 que a rede se torna interpretável.
-        """
+        """)
 
         self.results_text.setPlainText(initial_text.strip() + "\n")
         layout.addWidget(self.results_text)
@@ -1517,11 +1523,11 @@ que a rede se torna interpretável.
         
     def setup_connections(self):
         if hasattr(self, "clarity_trail"):
-            self.clarity_trail.setAccessibleName("Percurso de clareza: Dados, Modelo, Árvore")
+            self.clarity_trail.setAccessibleName(T("Percurso de clareza: Dados, Modelo, Árvore"))
         if hasattr(self, "content_tabs"):
-            self.content_tabs.setAccessibleName("Painel de resultados e explicações")
+            self.content_tabs.setAccessibleName(T("Painel de resultados e explicações"))
         if hasattr(self, "results_text"):
-            self.results_text.setAccessibleName("Registo de resultados")
+            self.results_text.setAccessibleName(T("Registo de resultados"))
             self.results_text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
 
         self.btn_load_data.clicked.connect(self.load_data)
@@ -1566,13 +1572,13 @@ que a rede se torna interpretável.
     def _setup_shortcuts(self):
         """Keyboard affordances for the Operate pipeline (do not steal text-field keys)."""
         bindings = (
-            ("Ctrl+O", self.load_data, "Carregar dados"),
-            ("Ctrl+T", self.train_model, "Treinar modelo"),
-            ("Ctrl+E", self._explain_shortcut, "Gerar explicação"),
-            ("Ctrl+Shift+V", self.visualize_tree, "Visualizar árvore"),
-            ("Ctrl+Shift+M", self.compare_metrics, "Comparar métricas"),
-            ("Ctrl+Shift+A", self._toggle_advanced_tools, "Ferramentas avançadas"),
-            ("F1", self._show_keyboard_help, "Ajuda sobre atalhos"),
+            ("Ctrl+O", self.load_data, T("Carregar dados")),
+            ("Ctrl+T", self.train_model, T("Treinar modelo")),
+            ("Ctrl+E", self._explain_shortcut, T("Gerar explicação")),
+            ("Ctrl+Shift+V", self.visualize_tree, T("Visualizar árvore")),
+            ("Ctrl+Shift+M", self.compare_metrics, T("Comparar métricas")),
+            ("Ctrl+Shift+A", self._toggle_advanced_tools, T("Ferramentas avançadas")),
+            ("F1", self._show_keyboard_help, T("Ajuda sobre atalhos")),
         )
         self._shortcuts = []
         for sequence, slot, _label in bindings:
@@ -1615,12 +1621,12 @@ que a rede se torna interpretável.
 
     def _apply_shortcut_tooltips(self):
         tips = {
-            self.btn_load_data: "Carregar ARFF/CSV / OWL (Ctrl+O)",
-            self.btn_train_model: "Treinar MLP e árvores (Ctrl+T)",
-            self.btn_generate_explanation: "Gerar regras legíveis (Ctrl+E)",
-            self.btn_visualize_tree: "Abrir Visualização (Ctrl+Shift+V)",
-            self.btn_compare_metrics: "Comparar métricas (Ctrl+Shift+M)",
-            self.advanced_toggle: "Mostrar ou ocultar ferramentas (Ctrl+Shift+A)",
+            self.btn_load_data: T("Carregar ARFF/CSV / OWL (Ctrl+O)"),
+            self.btn_train_model: T("Treinar MLP e árvores (Ctrl+T)"),
+            self.btn_generate_explanation: T("Gerar regras legíveis (Ctrl+E)"),
+            self.btn_visualize_tree: T("Abrir Visualização (Ctrl+Shift+V)"),
+            self.btn_compare_metrics: T("Comparar métricas (Ctrl+Shift+M)"),
+            self.advanced_toggle: T("Mostrar ou ocultar ferramentas (Ctrl+Shift+A)"),
         }
         for widget, tip in tips.items():
             existing = widget.toolTip()
@@ -1633,15 +1639,15 @@ que a rede se torna interpretável.
     def _show_keyboard_help(self):
         QMessageBox.information(
             self,
-            "Atalhos de teclado — BIURI",
-            "Ctrl+O — Carregar dados\n"
+            T("Atalhos de teclado — BIURI"),
+            T("Ctrl+O — Carregar dados\n"
             "Ctrl+T — Treinar modelo\n"
             "Ctrl+E — Gerar explicação\n"
             "Ctrl+Shift+V — Visualizar árvore\n"
             "Ctrl+Shift+M — Comparar métricas\n"
             "Ctrl+Shift+A — Ferramentas avançadas\n"
             "F1 — Esta ajuda\n\n"
-            "Tab percorre o fluxo de trabalho da esquerda para a direita.",
+            "Tab percorre o fluxo de trabalho da esquerda para a direita."),
         )
 
     def _busy_workers_running(self):
@@ -1654,13 +1660,12 @@ que a rede se torna interpretável.
                 return True
         return False
 
-    def _warn_if_busy(self, action_label="esta ação"):
+    def _warn_if_busy(self, action_label=None):
         if self._busy_workers_running():
             QMessageBox.warning(
                 self,
-                "Operação em curso",
-                f"Espere que o processo atual termine antes de {action_label}.\n"
-                "Pode cancelar na janela de progresso, se estiver disponível.",
+                T("Operação em curso"),
+                T("Espere que o processo atual termine antes de {0}.\nPode cancelar na janela de progresso, se estiver disponível.", action_label or T("esta ação")),
             )
             return True
         return False
@@ -1676,8 +1681,9 @@ que a rede se torna interpretável.
         self._ontology_state_id = uuid.uuid4().hex
         if self._has_any_trained_model():
             self._stale_models_reason = (
-                f"A ontologia mudou ({reason or 'alteração'}) depois do treino: os modelos e árvores existentes "
-                "foram treinados com outro estado ontológico e foram descartados. Treine novamente."
+                T("A ontologia mudou ({0}) depois do treino: os modelos e árvores existentes foram treinados com outro estado ontológico "
+                  "e foram descartados. Treine novamente.",
+                  reason or T('alteração'))
             )
             self._discard_trained_artifacts()
         self._invalidate_counterfactual_results(reason or "ontologia")
@@ -1739,7 +1745,7 @@ que a rede se torna interpretável.
         reason = getattr(self, "_stale_models_reason", None)
         if not reason:
             return True
-        QMessageBox.warning(self, "Modelos desatualizados", f"Não é possível {action}.\n\n{reason}")
+        QMessageBox.warning(self, T("Modelos desatualizados"), T("Não é possível {0}.\n\n{1}", action, reason))
         return False
 
     def _clear_loaded_ontology(self):
@@ -1759,7 +1765,7 @@ que a rede se torna interpretável.
         self.ontology_transformer = None
         self.trepan.clear_ontology()
         self._set_onto_bias_controls_enabled(False)
-        self._ontology_changed("ontologia removida")
+        self._ontology_changed(T("ontologia removida"))
 
     def _sync_onto_bias_controls_from_value(self, value):
         value = float(value)
@@ -1791,7 +1797,7 @@ que a rede se torna interpretável.
         self._apply_onto_bias_weight(value)
         
     def load_data(self):
-        if self._warn_if_busy("carregar novos dados"):
+        if self._warn_if_busy(T("carregar novos dados")):
             return
 
         dialog = DataLoadDialog(self)
@@ -1800,29 +1806,29 @@ que a rede se torna interpretável.
             owl_path = dialog.owl_path_edit.text()
             
             if not arff_path:
-                QMessageBox.warning(self, "Aviso", "Selecione um ficheiro de dados (ARFF/CSV).")
+                QMessageBox.warning(self, T("Aviso"), T("Selecione um ficheiro de dados (ARFF/CSV)."))
                 return
             
+            ontology_loaded = False
             try:
                 # Primeiro carregar ontologia se fornecida; ARFF só → modo sem ontologia
                 if owl_path:
-                    self.show_progress("A carregar a ontologia...")
+                    self.show_progress(T("A carregar a ontologia..."))
                     ontology_loaded = self.load_ontology_from_file(owl_path)
                     if ontology_loaded:
-                        self.show_results("✅ Ontologia carregada com sucesso!\n\nA carregar os dados...")
+                        self.show_results(T("✅ Ontologia carregada com sucesso!\n\nA carregar os dados..."))
                     else:
-                        self.show_progress("A carregar os dados sem enriquecimento OWL...")
+                        self.show_progress(T("A carregar os dados sem enriquecimento OWL..."))
                 else:
                     self._clear_loaded_ontology()
 
                 # Depois carregar dados ARFF
-                self.show_progress("A carregar os dados...")
+                self.show_progress(T("A carregar os dados..."))
                 self._dataset_encoding = dialog.encoding_combo.currentText()
                 self.load_data_from_file(arff_path)
-                
             except Exception as e:
-                QMessageBox.critical(self, "Erro", f"Erro ao carregar os ficheiros: {str(e)}")
-                    
+                QMessageBox.critical(self, T("Erro"), T("Erro ao carregar os ficheiros: {0}", translate_text(e)))
+
     def _extract_arff_header_info(self, file_path):
         relation_name = None
         attributes = []
@@ -2063,14 +2069,14 @@ que a rede se torna interpretável.
         mapped_count = 0
 
         progress = QProgressDialog(
-            "A enriquecer os dados com a ontologia...",
+            T("A enriquecer os dados com a ontologia..."),
             None,
             0,
             n_features,
             self,
         )
         progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setWindowTitle("Enriquecimento ontológico")
+        progress.setWindowTitle(T("Enriquecimento ontológico"))
         progress.setMinimumDuration(0)
         progress.setValue(0)
         progress.show()
@@ -2080,7 +2086,7 @@ que a rede se torna interpretável.
             for idx, feature_name in enumerate(feature_names):
                 progress.setValue(idx)
                 progress.setLabelText(
-                    f"A processar a variável {idx + 1}/{n_features}: {feature_name}"
+                    T("A processar a variável {0}/{1}: {2}", idx + 1, n_features, feature_name)
                 )
                 if idx % 5 == 0:
                     QApplication.processEvents()
@@ -2105,7 +2111,7 @@ que a rede se torna interpretável.
                 if concept_obj is None or score < self.ontology_match_threshold:
                     if concept_name:
                         mapping_log_lines.append(
-                            f"{feature_name} -> UNMAPPED [{entity_type or 'unknown'}] score={score:.2f}"
+                            T("{0} -> UNMAPPED [{1}] score={2:.2f}", feature_name, entity_type or 'unknown', score)
                         )
                     continue
 
@@ -2113,7 +2119,7 @@ que a rede se torna interpretável.
                 if entity_type and entity_type != 'unknown':
                     detected_types.add(entity_type)
                 mapping_log_lines.append(
-                    f"{feature_name} -> {concept_name} [{entity_type or 'unknown'}] score={score:.2f}"
+                    T("{0} -> {1} [{2}] score={3:.2f}", feature_name, concept_name, entity_type or 'unknown', score)
                 )
                 parents, depth, num_children, num_properties, entity_type = (
                     self._collect_entity_enrichment_metadata(
@@ -2168,8 +2174,7 @@ que a rede se torna interpretável.
 
             progress.setValue(n_features)
             progress.setLabelText(
-                f"Concluído: {mapped_count}/{n_features} features enriquecidas, "
-                f"{len(added_columns)} colunas acrescentadas"
+                T("Concluído: {0}/{1} features enriquecidas, {2} colunas acrescentadas", mapped_count, n_features, len(added_columns))
             )
             QApplication.processEvents()
         finally:
@@ -2286,9 +2291,9 @@ que a rede se torna interpretável.
             if X_arr.shape[1] == len(orig_names):
                 return X_arr
             raise ValueError(
-                f"Matriz com {X_arr.shape[1]} colunas sem feature_names; "
-                f"esperadas {len(orig_names)} features ARFF originais. "
-                "Passe matrix_feature_names para alinhamento por nome."
+                T("Matriz com {0} colunas sem feature_names; esperadas {1} features ARFF originais. Passe matrix_feature_names para "
+                  "alinhamento por nome.",
+                  X_arr.shape[1], len(orig_names))
             )
 
         name_to_idx = {n: i for i, n in enumerate(matrix_feature_names)}
@@ -2302,8 +2307,7 @@ que a rede se torna interpretável.
             )
             return X_arr[:, indices]
         raise ValueError(
-            f"Nenhuma feature ARFF original encontrada na matriz "
-            f"({X_arr.shape[1]} colunas, {len(orig_names)} nomes esperados)."
+            T("Nenhuma feature ARFF original encontrada na matriz ({0} colunas, {1} nomes esperados).", X_arr.shape[1], len(orig_names))
         )
 
     def _get_mlp_training_xy(self):
@@ -2478,7 +2482,7 @@ que a rede se torna interpretável.
                         residual_trainer._attach_bundle(
                             result['model'],
                             res_split['X_train'],
-                            "MLP Residual Ontológico",
+                            T("MLP Residual Ontológico"),
                             "residual_ontological",
                             X_test=res_split['X_test'],
                         )
@@ -2566,8 +2570,8 @@ que a rede se torna interpretável.
     def _rebuild_augmented_dataset(self):
         """Bloqueia o antigo enriquecimento sobre o dataset completo."""
         raise RuntimeError(
-            "_rebuild_augmented_dataset foi desativado: use "
-            "_prepare_ontology_train_test, que ajusta a ontologia somente no treino."
+            T("_rebuild_augmented_dataset foi desativado: use "
+            "_prepare_ontology_train_test, que ajusta a ontologia somente no treino.")
         )
 
     def _prepare_ontology_train_test(self):
@@ -2579,7 +2583,7 @@ que a rede se torna interpretável.
         test_indices = split.get('test_indices')
         if train_indices is None or test_indices is None:
             raise ValueError(
-                "O split original não contém índices auditáveis; elimine a cache antiga e treine novamente."
+                T("O split original não contém índices auditáveis; elimine a cache antiga e treine novamente.")
             )
         X_raw, y_raw = self.original_data
         feature_names = self._get_original_feature_names()
@@ -2608,7 +2612,7 @@ que a rede se torna interpretável.
             self.trepan.extractor.register_quality_matches(feature_names, report.matches)
         if not report.accepted:
             raise ValueError(
-                "Ontologia rejeitada pelo quality gate: " + " | ".join(report.issues)
+                T("Ontologia rejeitada pelo quality gate: ") + " | ".join(report.issues)
             )
 
         transformer = OntologyProcessor(
@@ -2626,7 +2630,7 @@ que a rede se torna interpretável.
         train_enriched = transformer.transform(train_frame)
         test_enriched = transformer.transform(test_frame)
         if list(train_enriched.columns) != list(test_enriched.columns):
-            raise ValueError("Schemas OWL de treino e teste divergiram.")
+            raise ValueError(T("Schemas OWL de treino e teste divergiram."))
         structural_only = train_enriched.shape[1] == len(feature_names)
         if structural_only:
             # A OWL continua válida como conhecimento estrutural para o TREPAN
@@ -2647,7 +2651,7 @@ que a rede se torna interpretável.
         X_test_aug = np.column_stack([X_test_base, test_derived])
         if not np.isfinite(X_train_aug).all() or not np.isfinite(X_test_aug).all():
             raise ValueError(
-                "Features OWL contêm valores ausentes/não finitos; não serão preenchidos com zero."
+                T("Features OWL contêm valores ausentes/não finitos; não serão preenchidos com zero.")
             )
         names = list(train_enriched.columns)
         y_encoded = self.trepan.label_encoder.transform(y_raw)
@@ -2846,7 +2850,7 @@ que a rede se torna interpretável.
             if self._uses_dual_data_pipeline() and self.augmented_data is not None:
                 X_aug, y_aug = self.augmented_data
                 self.mlp_trainer_reloaded.set_metadata(
-                    os.path.basename(file_path) + ' (enriquecido)',
+                    os.path.basename(file_path) + T(' (enriquecido)'),
                     self.feature_names_augmented,
                     target_col,
                     class_order,
@@ -2864,8 +2868,8 @@ que a rede se torna interpretável.
             ontology_status = ""
             if self._uses_dual_data_pipeline():
                 ontology_status = (
-                    "✅ Ontologia ativa: dados originais preservados; "
-                    "fit OWL pendente exclusivamente no split de treino.\n\n"
+                    T("✅ Ontologia ativa: dados originais preservados; "
+                    "fit OWL pendente exclusivamente no split de treino.\n\n")
                 )
             elif self.loaded_ontology is not None:
                 mapped_feat = 0
@@ -2877,88 +2881,82 @@ que a rede se torna interpretável.
                     mapped_feat == 0
                     and total_feat > 0
                 )
-                ontology_status = "✅ Ontologia carregada (sem cópia enriquecida; verifique o ARFF).\n\n"
+                ontology_status = T("✅ Ontologia carregada (sem cópia enriquecida; verifique o ARFF).\n\n")
                 if warn_unmapped:
                     ontology_status = (
-                        "⚠️ Ontologia carregada, mas nenhuma variável do ARFF foi mapeada "
+                        T("⚠️ Ontologia carregada, mas nenhuma variável do ARFF foi mapeada "
                         "semanticamente. Verifique se as variáveis estão representadas como "
                         "owl:Class, owl:DatatypeProperty ou owl:ObjectProperty e se os nomes/"
-                        "labels estão alinhados com o ARFF.\n\n"
+                        "labels estão alinhados com o ARFF.\n\n")
                     )
             else:
-                ontology_status = "ℹ️ Dados carregados sem ontologia (carregamento normal).\n\n"
+                ontology_status = T("ℹ️ Dados carregados sem ontologia (carregamento normal).\n\n")
             
-            info_text = "✅ Dados carregados com sucesso!\n\n" + ontology_status
+            info_text = T("✅ Dados carregados com sucesso!\n\n") + ontology_status
             
             # Cabeçalho da Relação (@RELATION)
             if relation_name:
-                info_text += f"📋 Cabeçalho da relação (@RELATION):\n   {relation_name}\n\n"
+                info_text += T("📋 Cabeçalho da relação (@RELATION):\n   {0}\n\n", relation_name)
             else:
-                info_text += "📋 Cabeçalho da relação (@RELATION):\n   (não especificado)\n\n"
+                info_text += T("📋 Cabeçalho da relação (@RELATION):\n   (não especificado)\n\n")
             
             # Número de Instâncias (@DATA)
-            info_text += f"📊 Número de instâncias (@DATA):\n   {len(df)}\n\n"
+            info_text += T("📊 Número de instâncias (@DATA):\n   {0}\n\n", len(df))
             
             # Número de Atributos (@ATTRIBUTE)
-            info_text += f"📈 Número de Atributos (@ATTRIBUTE):\n   {len(attributes)}\n\n"
+            info_text += T("📈 Número de Atributos (@ATTRIBUTE):\n   {0}\n\n", len(attributes))
             
             # Lista de Atributos
             if attributes:
-                info_text += "📝 Lista de atributos:\n"
+                info_text += T("📝 Lista de atributos:\n")
                 for i, attr in enumerate(attributes, 1):
                     info_text += f"   {i}. {attr['name']} ({attr['type']})\n"
             else:
                 # Fallback: usa nomes das colunas do DataFrame
-                info_text += "📝 Lista de atributos:\n"
+                info_text += T("📝 Lista de atributos:\n")
                 all_features = list(df.columns[:-1]) + [df.columns[-1]]
                 for i, attr_name in enumerate(all_features, 1):
                     attr_type = 'numeric' if df[attr_name].dtype in ['int64', 'float64'] else 'nominal'
                     info_text += f"   {i}. {attr_name} ({attr_type})\n"
 
             if derived_attributes:
-                info_text += "\n🧠 Atributos derivados da ontologia:\n"
+                info_text += T("\n🧠 Atributos derivados da ontologia:\n")
                 for i, attr in enumerate(derived_attributes, 1):
                     info_text += f"   {i}. {attr['name']} ({attr['type']})\n"
             
             info_text += "\n" + "="*50 + "\n\n"
-            info_text += "📄 Ficheiro: {}\n".format(self.arff_meta['file_name'])
-            info_text += "🎯 Lo que queremos predecir: {}\n".format(self.arff_meta['target'])
-            info_text += "🏷️ Valores da classe: {}\n".format(", ".join([str(c) for c in self.arff_meta['classes']]))
-            info_text += "   (Total: {} valores únicos)\n\n".format(len(self.arff_meta['classes']))
-            info_text += "⚙ Esquema do dataset (resolvido automaticamente: ARFF › ontologia › inferência):\n"
+            info_text += T("📄 Ficheiro: {}\n").format(self.arff_meta['file_name'])
+            info_text += T("🎯 O que se quer prever: {}\n").format(self.arff_meta['target'])
+            info_text += T("🏷️ Valores da classe: {}\n").format(", ".join([str(c) for c in self.arff_meta['classes']]))
+            info_text += T("   (Total: {} valores únicos)\n\n").format(len(self.arff_meta['classes']))
+            info_text += T("⚙ Esquema do dataset (resolvido automaticamente: ARFF › ontologia › inferência):\n")
             info_text += self.dataset_schema_summary() + "\n\n"
             if augmentation_info and self.ontology_feature_summary:
                 mapped_n = augmentation_info.get('mapped_features', 0)
                 total_n = augmentation_info.get('total_features', len(self.ontology_feature_summary))
                 info_text += (
-                    f"🤝 Mapeo Feature → Concepto: {mapped_n}/{total_n} enriquecidas "
-                    f"(threshold {augmentation_info.get('match_threshold', 0.4)})\n"
+                    T("🤝 Mapeamento variável → conceito: {0}/{1} enriquecidas (threshold {2})\n", mapped_n, total_n, augmentation_info.get('match_threshold', 0.4))
                 )
                 enriched_entries = [
                     e for e in self.ontology_feature_summary if e.get('enriched')
                 ]
                 for entry in enriched_entries[:5]:
                     info_text += (
-                        f"   • {entry['feature']} → {entry['concept']} "
-                        f"(score {entry['score']:.2f})\n"
+                        T("   • {0} → {1} (score {2:.2f})\n", entry['feature'], entry['concept'], entry['score'])
                     )
                 if len(enriched_entries) > 5:
-                    info_text += f"   • ... e mais {len(enriched_entries) - 5} mapeadas\n"
+                    info_text += T("   • ... e mais {0} mapeadas\n", len(enriched_entries) - 5)
                 info_text += (
-                    "\n🔍 Colunas derivadas acrescentadas: "
-                    f"{len(self.ontology_augmented_columns)} "
-                    f"(metadados + features inferidas)\n"
+                    T("\n🔍 Colunas derivadas acrescentadas: {0} (metadados + features inferidas)\n", len(self.ontology_augmented_columns))
                 )
                 sem = augmentation_info.get("semantic_engineering") or {}
                 if sem:
                     info_text += (
-                        f"\n🧬 Engenharia semântica de variáveis:\n"
-                        f"   • Variáveis originais do ARFF: {sem.get('original_features', 0)}\n"
-                        f"   • Mapeadas (classes/propriedades): {sem.get('mapped_direct', 0)}\n"
-                        f"   • Hierárquicas inferidas: {sem.get('hierarchical_features', 0)}\n"
-                        f"   • Relacionais inferidas: {sem.get('relational_features', 0)}\n"
-                        f"   • Restrição de valor: {sem.get('constraint_features', 0)}\n"
-                        f"   • Total para treino: {sem.get('total_training_features', 0)}\n"
+                        T("\n🧬 Engenharia semântica de variáveis:\n   • Variáveis originais do ARFF: {0}\n"
+                          "   • Mapeadas (classes/propriedades): {1}\n   • Hierárquicas inferidas: {2}\n"
+                          "   • Relacionais inferidas: {3}\n   • Restrição de valor: {4}\n"
+                          "   • Total para treino: {5}\n",
+                          sem.get('original_features', 0), sem.get('mapped_direct', 0), sem.get('hierarchical_features', 0), sem.get('relational_features', 0), sem.get('constraint_features', 0), sem.get('total_training_features', 0))
                     )
                     onto_cols = [
                         c for c in (augmentation_info.get("inferred_columns") or [])
@@ -2967,14 +2965,14 @@ que a rede se torna interpretável.
                     for col_name in onto_cols[:8]:
                         info_text += f"   • {col_name}\n"
                     if len(onto_cols) > 8:
-                        info_text += f"   • ... e mais {len(onto_cols) - 8} colunas onto_*\n"
+                        info_text += T("   • ... e mais {0} colunas onto_*\n", len(onto_cols) - 8)
             info_text += (
-                "A seguir: treine o modelo para obter o oráculo opaco "
-                "e a árvore substituta que o explica."
+                T("A seguir: treine o modelo para obter o oráculo opaco "
+                "e a árvore substituta que o explica.")
             )
 
         else:
-            raise ValueError("Formato de ficheiro não suportado. Use ficheiros ARFF, CSV ou TSV.")
+            raise ValueError(T("Formato de ficheiro não suportado. Use ficheiros ARFF, CSV ou TSV."))
 
         self.show_results(info_text)
         data = self.current_data
@@ -2982,15 +2980,14 @@ que a rede se torna interpretável.
             data = data[0]
         n_rows = len(data) if data is not None else 0
         onto_bit = (
-            " Ontologia pronta para enriquecer a árvore."
+            T(" Ontologia pronta para enriquecer a árvore.")
             if self.loaded_ontology is not None
             else ""
         )
         self._unlock_clarity(
             "datos",
             status=(
-                f"Dados prontos ({n_rows} instâncias).{onto_bit} "
-                "A seguir: Treinar modelo."
+                T("Dados prontos ({0} instâncias).{1} A seguir: Treinar modelo.", n_rows, onto_bit)
             ),
         )
         
@@ -3000,12 +2997,12 @@ que a rede se torna interpretável.
             file_path = dialog.file_path_edit.text()
             if file_path:
                 try:
-                    self.show_progress("A carregar a ontologia...")
+                    self.show_progress(T("A carregar a ontologia..."))
                     ontology_loaded = self.load_ontology_from_file(file_path)
                     if ontology_loaded:
-                        self.show_results("✅ Ontologia carregada com sucesso!")
+                        self.show_results(T("✅ Ontologia carregada com sucesso!"))
                 except Exception as e:
-                    QMessageBox.critical(self, "Erro", f"Erro ao carregar a ontologia: {str(e)}")
+                    QMessageBox.critical(self, T("Erro"), T("Erro ao carregar a ontologia: {0}", translate_text(e)))
                     
     def load_ontology_from_file(self, file_path):
         try:
@@ -3015,8 +3012,8 @@ que a rede se torna interpretável.
                 # owlready2 corrompido/ausente: diagnóstico acionável e o projeto continua SEM OWL (como quando o reasoner não corre)
                 self._clear_loaded_ontology()
                 self.last_ontology_load_diagnostic = dict(owl_error.diagnostic)
-                self.show_results("⚠️ ONTOLOGIA NÃO ATIVADA — owlready2 não utilizável\n\n" + owl_error.user_message)
-                QMessageBox.warning(self, "owlready2 não utilizável", owl_error.user_message)
+                self.show_results(T("⚠️ ONTOLOGIA NÃO ATIVADA — owlready2 não utilizável\n\n") + translate_text(owl_error.user_message))
+                QMessageBox.warning(self, T("owlready2 não utilizável"), translate_text(owl_error.user_message))
                 return False
             
             try:
@@ -3028,30 +3025,30 @@ que a rede se torna interpretável.
                     diagnostic = dict(reasoner_report)
                     self._clear_loaded_ontology()
                     self.last_ontology_load_diagnostic = diagnostic
-                    reasoner_message = diagnostic.get('user_message') or (
-                        "O reasoner OWL DL não pôde ser executado. A ontologia "
-                        "não será ativada e o projeto continuará sem OWL."
+                    reasoner_message = translate_text(diagnostic['user_message']) if diagnostic.get('user_message') else (
+                        T("O reasoner OWL DL não pôde ser executado. A ontologia "
+                        "não será ativada e o projeto continuará sem OWL.")
                     )
                     self.show_results(
-                        "⚠️ ONTOLOGIA NÃO ATIVADA\n\n"
+                        T("⚠️ ONTOLOGIA NÃO ATIVADA\n\n")
                         + reasoner_message
-                        + "\n\nNão se assumiu consistência lógica e não foram geradas variáveis OWL."
+                        + T("\n\nNão se assumiu consistência lógica e não foram geradas variáveis OWL.")
                     )
                     QMessageBox.warning(
                         self,
-                        "Reasoner OWL não disponível",
+                        T("Reasoner OWL não disponível"),
                         reasoner_message,
                     )
                     return False
                 if reasoner_report.get('consistent') is not True:
                     raise ValueError(
-                        "Ontologia logicamente inconsistente ou com classes insatisfazíveis: "
+                        T("Ontologia logicamente inconsistente ou com classes insatisfazíveis: ")
                         + str(reasoner_report.get('unsatisfiable_classes') or [])
                     )
                 abox_report = self.ontology_quality_gate.audit_abox(onto)
                 if not abox_report.get('accepted'):
                     raise ValueError(
-                        "ABox rejeitada: a ontologia contém instâncias de registos do dataset. "
+                        T("ABox rejeitada: a ontologia contém instâncias de registos do dataset. ")
                         + str(abox_report.get('dataset_record_individuals') or [])
                     )
                 self.loaded_ontology = onto
@@ -3062,7 +3059,7 @@ que a rede se torna interpretável.
                 self._ontology_matcher = None
                 self.ontology_augmented_columns = []
                 self.ontology_feature_summary = []
-                self._ontology_changed("ontologia carregada")
+                self._ontology_changed(T("ontologia carregada"))
                 
                 self.trepan.set_ontology(onto)
                 self.trepan.extractor.reasoner_report = dict(reasoner_report)
@@ -3078,7 +3075,7 @@ que a rede se torna interpretável.
                     _version_values = list(getattr(getattr(onto, 'metadata', None), 'versionInfo', []) or [])
                 except Exception:
                     _version_values = []
-                _owl_version = str(_version_values[0]) if _version_values else 'não declarada'
+                _owl_version = str(_version_values[0]) if _version_values else T('não declarada')
                 self.loaded_ontology_metadata = {
                     'path': self.loaded_ontology_path,
                     'file_name': os.path.basename(file_path),
@@ -3106,35 +3103,16 @@ que a rede se torna interpretável.
                         elif 'boolean' in range_str:
                             datatypes_found.add('xsd:boolean')
                 
-                report = f"""
-✅ Ontologia carregada com sucesso!
-
-📄 Ficheiro: {os.path.basename(file_path)}
-🔖 VersionInfo: {_owl_version}
-🔐 SHA-256: {_owl_sha}
-
-📚 Classes ({len(classes)}):
-{chr(10).join([f"• {cls.name}" for cls in classes[:10]])}
-{f"... e mais {len(classes)-10} classes" if len(classes) > 10 else ""}
-
-🔗 Propriedades ({len(props)}):
-{chr(10).join([f"• {prop.name}" for prop in props[:5]])}
-{f"... e mais {len(props)-5} propriedades" if len(props) > 5 else ""}
-
-🏗️ Estrutura ontológica:
-   • Hierarquias identificadas: {hierarchies_count}
-   • Tipos de dados encontrados: {len(datatypes_found)}
-   {chr(10).join([f"     - {dt}" for dt in list(datatypes_found)[:5]]) if datatypes_found else "     - Nenhum tipo de dados específico detetado"}
-
-💡 Melhorias ativadas:
-   ✅ Correspondência robusta com etiquetas RDFS
-   ✅ Extração de relações semânticas
-   ✅ Reasoner HermiT executado; consistência OWL DL verificada
-   ✅ Geração inteligente de dados sintéticos
-   ✅ Esquema estrito: sem colunas sintéticas nem preenchimento com zeros
-
-🚀 Próximo passo: carregue os seus dados e treine o modelo para usar o Trepan-Reloaded!
-                """
+                report = T("\n✅ Ontologia carregada com sucesso!\n\n📄 Ficheiro: {0}\n"
+                           "🔖 VersionInfo: {1}\n🔐 SHA-256: {2}\n\n📚 Classes ({3}):\n"
+                           "{4}\n{5}\n\n🔗 Propriedades ({6}):\n{7}\n{8}\n\n🏗️ Estrutura ontológica:\n"
+                           "   • Hierarquias identificadas: {9}\n   • Tipos de dados encontrados: {10}\n"
+                           "   {11}\n\n💡 Melhorias ativadas:\n   ✅ Correspondência robusta com etiquetas RDFS\n"
+                           "   ✅ Extração de relações semânticas\n   ✅ Reasoner HermiT executado; consistência OWL DL verificada\n"
+                           "   ✅ Geração inteligente de dados sintéticos\n   ✅ Esquema estrito: sem colunas sintéticas nem preenchimento com "
+                           "zeros\n\n🚀 Próximo passo: carregue os seus dados e treine o modelo para usar o Trepan-Reloaded!\n"
+                           "                ",
+                           os.path.basename(file_path), _owl_version, _owl_sha, len(classes), chr(10).join([f"• {cls.name}" for cls in classes[:10]]), T("... e mais {0} classes", len(classes)-10) if len(classes) > 10 else "", len(props), chr(10).join([f"• {prop.name}" for prop in props[:5]]), T("... e mais {0} propriedades", len(props)-5) if len(props) > 5 else "", hierarchies_count, len(datatypes_found), chr(10).join([f"     - {dt}" for dt in list(datatypes_found)[:5]]) if datatypes_found else T("     - Nenhum tipo de dados específico detetado"))
                 
                 if self.original_data is not None and self.arff_meta is not None:
                     self.arff_meta['dual_pipeline'] = True
@@ -3144,30 +3122,19 @@ que a rede se torna interpretável.
                 return True
                 
             except OwlReadyOntologyParsingError as e:
-                error_msg = f"""
-❌ ERRO DE SINTAXE no ficheiro OWL:
-{str(e)}
-
-Verifique:
-1. Etiquetas malformadas
-2. Namespaces em falta
-3. Aspas por fechar
-4. Caracteres especiais
-                """
+                error_msg = T("\n❌ ERRO DE SINTAXE no ficheiro OWL:\n{0}\n\nVerifique:\n"
+                              "1. Etiquetas malformadas\n2. Namespaces em falta\n3. Aspas por fechar\n"
+                              "4. Caracteres especiais\n                ",
+                              translate_text(e))
                 self._clear_loaded_ontology()
                 self.show_results(error_msg)
                 raise
                 
         except Exception as e:
-            error_msg = f"""
-❌ Erro inesperado:
-{str(e)}
-
-Confirme que:
-1. O ficheiro é um OWL válido
-2. Tem permissão de leitura
-3. Não está corrompido
-            """
+            error_msg = T("\n❌ Erro inesperado:\n{0}\n\nConfirme que:\n1. O ficheiro é um OWL válido\n"
+                          "2. Tem permissão de leitura\n3. Não está corrompido\n"
+                          "            ",
+                          translate_text(e))
             self._clear_loaded_ontology()
             self.show_results(error_msg)
             raise
@@ -3197,7 +3164,7 @@ Confirme que:
 
     def _launch_training_worker(self, preset):
         if self._training_worker is not None and self._training_worker.isRunning():
-            QMessageBox.warning(self, "Aviso", "Já há um treino em curso.")
+            QMessageBox.warning(self, T("Aviso"), T("Já há um treino em curso."))
             return
 
         self._training_started_for_current_state()
@@ -3254,9 +3221,9 @@ Confirme que:
             # a ontologia mudou durante o treino, ou o treino não reconstruiu o modelo: não é válido para o estado actual
             self._discard_trained_artifacts()
             self._stale_models_reason = (
-                "A ontologia mudou durante o treino ou o treino não reconstruiu os modelos; os artefactos foram descartados. Treine novamente."
+                T("A ontologia mudou durante o treino ou o treino não reconstruiu os modelos; os artefactos foram descartados. Treine novamente.")
             )
-            QMessageBox.warning(self, "Modelos desatualizados", self._stale_models_reason)
+            QMessageBox.warning(self, T("Modelos desatualizados"), self._stale_models_reason)
             result = dict(result, success=False)
         elif result.get('success'):
             self._stale_models_reason = None
@@ -3271,10 +3238,10 @@ Confirme que:
             self._unlock_clarity(
                 "modelo",
                 status=(
-                    "Modelo treinado. O oráculo já pode responder; "
-                    "abra as Ferramentas avançadas para ver a árvore."
+                    T("Modelo treinado. O oráculo já pode responder; "
+                    "abra as Ferramentas avançadas para ver a árvore.")
                     if trees_ready
-                    else "Modelo treinado. Gere uma explicação para ler as regras."
+                    else T("Modelo treinado. Gere uma explicação para ler as regras.")
                 ),
                 nudge_advanced=trees_ready,
             )
@@ -3289,32 +3256,34 @@ Confirme que:
             QMessageBox.information(
                 self,
                 "Timeout",
-                "O treino atingiu o limite de tempo configurado. "
-                "Manteve-se o melhor modelo encontrado até ao momento.",
+                T("O treino atingiu o limite de tempo configurado. "
+                "Manteve-se o melhor modelo encontrado até ao momento."),
             )
 
     def _on_training_failed(self, error_msg, dlg):
         dlg.close()
         self._training_worker = None
         details, self._pending_failure_detail = self._pending_failure_detail, None
-        if "cancelado" in error_msg.lower():
+        error_msg = translate_text(error_msg)
+        if is_cancelled(error_msg):
             self.show_results(f"⚠️ {error_msg}")
             if self.audit is not None:
                 self.audit.sm.end()
                 self.audit.apply_buttons()
         elif self.audit is not None:
-            rejected = "Ontologia rejeitada pelo quality gate" in str(error_msg)
+            gate = str(T("Ontologia rejeitada pelo quality gate: ")).strip()
+            rejected = gate in error_msg
             msg = self.audit.on_failure(
                 error_msg, what_key="error.ontology_rejected" if rejected else "error.training",
                 where_key="error.training_where",
                 action_key="error.action.ontology_rejected" if rejected else "error.action.training", details=details)
             if rejected:   # o motivo real (issues do gate) tem de estar à vista, não só nos detalhes técnicos
-                reason = str(error_msg).split("Ontologia rejeitada pelo quality gate:", 1)[-1].strip().splitlines()[0]
-                msg.text = f"{msg.text}\n\nMotivo: {reason}"
+                reason = error_msg.split(gate, 1)[-1].strip().splitlines()[0]
+                msg.text = T("{0}\n\nMotivo: {1}", msg.text, reason)
             self._show_structured_error(msg)
             self.content_tabs.setCurrentWidget(self.audit_panel)
         else:
-            QMessageBox.critical(self, "Erro", f"Erro ao treinar o modelo: {error_msg}")
+            QMessageBox.critical(self, T("Erro"), T("Erro ao treinar o modelo: {0}", error_msg))
 
     def _show_structured_error(self, msg):
         """Diálogo de erro: o que falhou, onde, ação sugerida e ID; traceback em detalhes expansíveis."""
@@ -3360,7 +3329,7 @@ Confirme que:
         if getattr(self, "_stale_models_reason", None):
             self.counterfactual_tab.configure(
                 n_instances=0, class_labels={}, available_models=[],
-                dataset_name=(self.arff_meta or {}).get('file_name', 'dataset carregado'),
+                dataset_name=(self.arff_meta or {}).get('file_name', T('dataset carregado')),
             )
             return
         if self.mlp_model is not None:
@@ -3388,7 +3357,7 @@ Confirme que:
             n_instances=min(sizes, default=0),
             class_labels=class_labels,
             available_models=available,
-            dataset_name=(self.arff_meta or {}).get('file_name', 'dataset carregado'),
+            dataset_name=(self.arff_meta or {}).get('file_name', T('dataset carregado')),
         )
 
     def _cf_oracle_predictor(self, oracle):
@@ -3463,7 +3432,7 @@ Confirme que:
         if getattr(self, "_stale_models_reason", None):
             raise ValueError(self._stale_models_reason)
         if not self._has_trained_models_for_cf():
-            raise ValueError("Treine o modelo antes de gerar contrafactuais.")
+            raise ValueError(T("Treine o modelo antes de gerar contrafactuais."))
 
         oracle = self.selected_oracle or self.mlp_model
         cf_oracle = self._cf_oracle_predictor(oracle)
@@ -3474,9 +3443,8 @@ Confirme que:
         n_oracle = oracle_n_features(oracle)
         if n_oracle is not None and int(X_train.shape[1]) != int(n_oracle):
             raise ValueError(
-                f"Variáveis desalinhadas: o oráculo espera {n_oracle} features, "
-                f"mas os dados dos contrafactuais têm {X_train.shape[1]}. "
-                f"Oráculo ativo: {self.selected_oracle_label or 'MLP Original'}."
+                T("Variáveis desalinhadas: o oráculo espera {0} features, mas os dados dos contrafactuais têm {1}. Oráculo ativo: {2}.",
+                  n_oracle, X_train.shape[1], self.selected_oracle_label or 'MLP Original')
             )
 
         class_labels = {
@@ -3561,7 +3529,7 @@ Confirme que:
                     'original_feature_names': list(original_names),
                     'feature_space': 'ontological_space' if ontology_active_for_improvement else 'original_space',
                     'teacher_id': 'mlp_ontological' if ontology_active_for_improvement else 'mlp_original_fallback',
-                    'teacher_label': 'MLP Ontológico/Híbrido' if ontology_active_for_improvement else 'MLP Original (fallback)',
+                    'teacher_label': T('MLP Ontológico/Híbrido') if ontology_active_for_improvement else 'MLP Original (fallback)',
                     'schema_hash': stable_sha256_strings(list(reloaded_context['feature_names'])),
                     'ontology_hash': compute_ontology_hash(self.loaded_ontology_path, self.loaded_ontology) if ontology_active_for_improvement else 'no_ontology',
                     'dataset_hash': compute_dataset_hash(np.asarray(reloaded_context['X_train']), np.asarray(reloaded_context['y_train']), 'cf_trepan_reloaded_development'),
@@ -3677,7 +3645,7 @@ Confirme que:
         self._counterfactual_modules_loaded = True
 
     def _launch_cf_worker(self, mode, cf_result=None, options=None):
-        if self._warn_if_busy("calcular contrafactuais"):
+        if self._warn_if_busy(T("calcular contrafactuais")):
             return
         try:
             if mode == CounterfactualWorker.STAGE_TRANSFER and self._as_explanations_available():
@@ -3685,15 +3653,15 @@ Confirme que:
             else:
                 session = self._build_cf_session()
         except ValueError as exc:
-            QMessageBox.warning(self, "Aviso", str(exc))
+            QMessageBox.warning(self, T("Aviso"), translate_text(exc))
             return
 
         self._ensure_counterfactual_modules_loaded()
         if hasattr(self, 'counterfactual_tab'):
             self.counterfactual_tab.set_busy(True)
 
-        dlg = QProgressDialog("A calcular contrafactuais...", "Cancelar", 0, 100, self)
-        dlg.setWindowTitle("Contrafactuales")
+        dlg = QProgressDialog(T("A calcular contrafactuais..."), T("Cancelar"), 0, 100, self)
+        dlg.setWindowTitle(T("Contrafactuais"))
         dlg.setWindowModality(Qt.WindowModality.WindowModal)
         dlg.setMinimumDuration(0)
         dlg.setAutoClose(False)
@@ -3741,7 +3709,7 @@ Confirme que:
         if hasattr(self, 'counterfactual_tab'):
             self.counterfactual_tab.set_busy(False)
         if generation is not None and generation != self._cf_generation:
-            QMessageBox.information(self, "Contrafactuais", "O dataset ou o modelo mudou durante o cálculo; o resultado foi descartado. Volte a gerar.")
+            QMessageBox.information(self, T("Contrafactuais"), T("O dataset ou o modelo mudou durante o cálculo; o resultado foi descartado. Volte a gerar."))
             return
         worker = self._cf_worker
         if worker is not None:
@@ -3773,13 +3741,13 @@ Confirme que:
             self.trepan_improved_tree = result['improve'].get('trepan_improved')
             self.trepan_reloaded_improved_tree = result['improve'].get('trepan_reloaded_improved')
 
-        lines = ["Contrafactuais calculados.\n"]
+        lines = [T("Contrafactuais calculados.\n")]
         if 'counterfactuals' in result and result['counterfactuals'] is not None:
-            lines.append(result['counterfactuals'].get('narrative', '') + "\n")
+            lines.append(translate_text(result['counterfactuals'].get('narrative', '')) + "\n")
         if self.cf_transfer_result and 'transfer' in result:
             lines.append(self.cf_transfer_result.get('interpretation', '') + "\n")
         if self.cf_result and self.cf_result.get('consistency'):
-            lines.append("Consistencia (A/B/C):\n")
+            lines.append(T("Consistência (A/B/C):\n"))
             for row in self.cf_result['consistency']:
                 a, b, c = row['indicador_a'], row['indicador_b'], row['indicador_c']
                 if a == a:
@@ -3789,86 +3757,75 @@ Confirme que:
                     )
                 else:
                     lines.append(
-                        f"  {row['metodo_CF']} × {row['tipo_sustituto']}: sem CFs válidos\n"
+                        T("  {0} × {1}: sem CFs válidos\n", row['metodo_CF'], row['tipo_sustituto'])
                     )
         if self.cf_improve_result:
             lines.append(
-                "\nMELHORIA CONTROLADA DAS ÁRVORES SUBSTITUTAS\n"
+                T("\nMELHORIA CONTROLADA DAS ÁRVORES SUBSTITUTAS\n"
                 "Partições: ajuste × seleção × auditoria interna independente; "
                 "teste final não consultado.\n"
                 "Comparação causal do gate: reextração sem CF × reextração com CF, "
-                "com a mesma semente.\n"
+                "com a mesma semente.\n")
             )
             for item in self.cf_improve_result.get('results', {}).values():
-                status = item.get('status', 'desconhecido')
+                status = item.get('status', T('desconhecido'))
                 if status == 'mirrored_no_ontology':
-                    decision = "ESPELHADA (sem OWL aceite)"
+                    decision = T("ESPELHADA (sem OWL aceite)")
                 elif item.get('accepted'):
-                    decision = "APROVADA PELO QUALITY GATE"
+                    decision = T("APROVADA PELO QUALITY GATE")
                 else:
-                    decision = "REJEITADA; ÁRVORE ATUAL PRESERVADA"
+                    decision = T("REJEITADA; ÁRVORE ATUAL PRESERVADA")
                 lines.append(f"\n{item.get('model_name', 'TREPAN')} — {decision}\n")
                 before = item.get('baseline_metrics') or {}
                 control = item.get('matched_no_cf_metrics') or {}
                 after = item.get('candidate_metrics') or {}
                 if after:
                     lines.append(
-                        "  Accuracy: "
-                        f"atual*={before.get('accuracy', 0):.1%} | "
-                        f"sem CF={control.get('accuracy', 0):.1%} | "
-                        f"com CF={after.get('accuracy', 0):.1%}\n"
+                        T("  Accuracy: atual*={0:.1%} | sem CF={1:.1%} | com CF={2:.1%}\n",
+                          before.get('accuracy', 0), control.get('accuracy', 0), after.get('accuracy', 0))
                     )
                     lines.append(
-                        "  Balanced accuracy: "
-                        f"atual*={before.get('balanced_accuracy', 0):.1%} | "
-                        f"sem CF={control.get('balanced_accuracy', 0):.1%} | "
-                        f"com CF={after.get('balanced_accuracy', 0):.1%}\n"
+                        T("  Balanced accuracy: atual*={0:.1%} | sem CF={1:.1%} | com CF={2:.1%}\n",
+                          before.get('balanced_accuracy', 0), control.get('balanced_accuracy', 0), after.get('balanced_accuracy', 0))
                     )
                     lines.append(
-                        "  Macro-F1: "
-                        f"atual*={before.get('macro_f1', 0):.1%} | "
-                        f"sem CF={control.get('macro_f1', 0):.1%} | "
-                        f"com CF={after.get('macro_f1', 0):.1%}\n"
+                        T("  Macro-F1: atual*={0:.1%} | sem CF={1:.1%} | com CF={2:.1%}\n",
+                          before.get('macro_f1', 0), control.get('macro_f1', 0), after.get('macro_f1', 0))
                     )
                     lines.append(
-                        "  Fidelidade ao professor: "
-                        f"atual*={before.get('fidelity', 0):.1%} | "
-                        f"sem CF={control.get('fidelity', 0):.1%} | "
-                        f"com CF={after.get('fidelity', 0):.1%}\n"
+                        T("  Fidelidade ao professor: atual*={0:.1%} | sem CF={1:.1%} | com CF={2:.1%}\n",
+                          before.get('fidelity', 0), control.get('fidelity', 0), after.get('fidelity', 0))
                     )
                 augmentation = item.get('selected_augmentation') or {}
                 used_by_type = augmentation.get('used_by_type') or {}
                 if augmentation:
                     lines.append(
-                        f"  CFs usados={augmentation.get('used', 0)} "
-                        f"(A={used_by_type.get('A', 0)}, B={used_by_type.get('B', 0)}, "
-                        f"C={used_by_type.get('C', 0)}); "
-                        f"rejeitados por densidade={augmentation.get('density_rejected', 0)}\n"
+                        T("  CFs usados={0} (A={1}, B={2}, C={3}); rejeitados por densidade={4}\n",
+                          augmentation.get('used', 0), used_by_type.get('A', 0), used_by_type.get('B', 0), used_by_type.get('C', 0), augmentation.get('density_rejected', 0))
                     )
                 blockers = (item.get('acceptance_gate') or {}).get('blockers') or []
                 if blockers:
-                    lines.append("  Bloqueios: " + ", ".join(blockers) + "\n")
+                    lines.append(T("  Bloqueios: ") + ", ".join(blockers) + "\n")
                 config_used = item.get('config') or {}
                 if config_used.get('profile') == 'tese':
-                    lines.append("  Perfil: método da tese (González Pérez, 2026) com o gate de aceitação do BIURI\n")
+                    lines.append(T("  Perfil: método da tese (González Pérez, 2026) com o gate de aceitação do BIURI\n"))
                 params = item.get('selected_parameters') or {}
                 if params:
                     lines.append(
-                        f"  Configuração escolhida: max_cfs={params.get('max_cfs')}, tipos={params.get('cf_types')}, "
-                        f"fronteira={'sim' if params.get('use_frontier_weight', True) else 'não'}\n"
+                        T("  Configuração escolhida: max_cfs={0}, tipos={1}, fronteira={2}\n",
+                          params.get('max_cfs'), params.get('cf_types'), T('sim') if params.get('use_frontier_weight', True) else T('não'))
                     )
                 consistency = (item.get('consistency_diagnostic') or {}).get('acceptance') or {}
                 if consistency.get('valid_oracle'):
                     lines.append(
-                        "  Consistência (CFs válidos no MLP, auditoria): "
-                        f"coincidência={consistency['indicador_a']:.1%}, divergência={consistency['indicador_b']:.1%}, "
-                        f"brecha={consistency['indicador_c']:.1%} (n={consistency['valid_oracle']})\n"
+                        T("  Consistência (CFs válidos no MLP, auditoria): coincidência={0:.1%}, divergência={1:.1%}, brecha={2:.1%} (n={3})\n",
+                          consistency['indicador_a'], consistency['indicador_b'], consistency['indicador_c'], consistency['valid_oracle'])
                     )
             lines.append(
-                "\n* A árvore atual pode já ter visto todo o desenvolvimento e é apenas "
+                T("\n* A árvore atual pode já ter visto todo o desenvolvimento e é apenas "
                 "descritiva; o quality gate usa exclusivamente o par sem CF/com CF "
                 "no holdout de auditoria. A árvore aprovada é reajustada no "
-                "desenvolvimento completo sem abrir o teste confirmatório.\n"
+                "desenvolvimento completo sem abrir o teste confirmatório.\n")
             )
         keep_counterfactual_tab = mode in {
             CounterfactualWorker.STAGE_GENERATE,
@@ -3880,7 +3837,7 @@ Confirme que:
         self.show_results(''.join(lines), switch_tab=not keep_counterfactual_tab)
         if keep_counterfactual_tab:
             self.content_tabs.setCurrentWidget(self.counterfactual_tab)
-            self._set_status("Análise contrafactual concluída — dataset activo.")
+            self._set_status(T("Análise contrafactual concluída — dataset ativo."))
         if mode in (CounterfactualWorker.STAGE_TREE, CounterfactualWorker.STAGE_GENERATE_TREE) and self.cf_tree_result:
             self._visualize_cf_tree(self.cf_tree_result)          # a árvore CF construída abre logo na aba Visualização
 
@@ -3895,17 +3852,18 @@ Confirme que:
                 lambda: self._disconnect_cf_worker(),
                 Qt.ConnectionType.SingleShotConnection,
             )
-        if 'cancelad' in error_msg.lower():
+        error_msg, original = translate_text(error_msg), error_msg
+        if is_cancelled(error_msg):
             self.show_results(f"⚠️ {error_msg}")
         else:
             hint = ""
-            if "CLEAR indispon" in error_msg:
-                hint = ("\n\nSugestão: o botão lateral usa o CLEAR original (precisa de TensorFlow). Na aba Contrafactuais os métodos nativos "
-                        "(Automático, LORE, CLEAR-inspired, CoGS) funcionam sem TensorFlow e permitem construir a árvore CF.")
-            QMessageBox.critical(self, "Erro", f"Erro nos contrafactuais: {error_msg}{hint}")
+            if "CLEAR indispon" in original:
+                hint = (T("\n\nSugestão: o botão lateral usa o CLEAR original (precisa de TensorFlow). Na aba Contrafactuais os métodos nativos "
+                        "(Automático, LORE, CLEAR-inspired, CoGS) funcionam sem TensorFlow e permitem construir a árvore CF."))
+            QMessageBox.critical(self, T("Erro"), T("Erro nos contrafactuais: {0}{1}", error_msg, hint))
 
     def generate_counterfactuals_action(self):
-        if not self._require_current_models('gerar contrafactuais'):
+        if not self._require_current_models(T('gerar contrafactuais')):
             return
         if self._as_explanations_available():
             self._run_as_counterfactual()
@@ -3978,12 +3936,12 @@ Confirme que:
         from counterfactuals.local_surrogate_tree import concordance_lines, summary_lines
         if not result.get('local_provenance'):
             return None
-        info = "<br>".join(_esc(line) for line in summary_lines(result))
-        matrix = _esc("\n".join(concordance_lines(result.get('local_concordance'))))
+        info = "<br>".join(_esc(translate_text(line)) for line in summary_lines(result))
+        matrix = _esc(translate_text("\n".join(concordance_lines(result.get('local_concordance')))))
         label = QLabel(
-            f"<div style='font-size:12px;'>{info}<br><i>Árvore local treinada com os rótulos do oráculo; "
-            f"não é a árvore interna do modelo.</i></div>"
-            f"<pre style='font-family:Consolas,monospace;font-size:11px;'>{matrix}</pre>"
+            T("<div style='font-size:12px;'>{0}<br><i>Árvore local treinada com os rótulos do oráculo; não é a árvore interna "
+              "do modelo.</i></div><pre style='font-family:Consolas,monospace;font-size:11px;'>{1}</pre>",
+              info, matrix)
         )
         label.setTextFormat(Qt.TextFormat.RichText)
         label.setWordWrap(True)
@@ -4000,7 +3958,7 @@ Confirme que:
         tree = result.get('_runtime_tree_model')
         if not _is_fitted_cf_tree(tree):
             QMessageBox.warning(
-                self, "Aviso", "Nenhuma árvore contrafactual está disponível."
+                self, T("Aviso"), T("Nenhuma árvore contrafactual está disponível.")
             )
             return
         try:
@@ -4009,7 +3967,7 @@ Confirme que:
                 feature_names=result.get('feature_names') or [],
                 class_names=result.get('class_names') or [],
                 dataset_name=result.get('dataset', 'dataset_carregado'),
-                primary_tree_label=result.get('tree_title') or "Árvore CF local",
+                primary_tree_label=result.get('tree_title') or T("Árvore CF local"),
             )
             header = self._cf_local_tree_header(result)
             layout = self.visualization_tab.layout()
@@ -4023,10 +3981,10 @@ Confirme que:
                 layout.addWidget(viz)
             self.tree_widget = viz
             self.content_tabs.setCurrentWidget(self.visualization_tab)
-            self._set_status(f"{result.get('tree_title') or 'Árvore CF local'} — aba Visualização.")
+            self._set_status(T("{0} — aba Visualização.", result.get('tree_title') or T('Árvore CF local')))
         except Exception as exc:
             QMessageBox.critical(
-                self, "Erro", f"Erro ao visualizar a árvore contrafactual: {exc}"
+                self, T("Erro"), T("Erro ao visualizar a árvore contrafactual: {0}", exc)
             )
 
     def _evaluate_cf_transfer_from_panel(self, options):
@@ -4039,11 +3997,11 @@ Confirme que:
     def _export_cf_from_panel(self, result):
         if not result:
             QMessageBox.warning(
-                self, "Aviso", "Não há nenhum resultado contrafactual para exportar."
+                self, T("Aviso"), T("Não há nenhum resultado contrafactual para exportar.")
             )
             return
         directory = QFileDialog.getExistingDirectory(
-            self, "Selecione a pasta para exportar os contrafactuais"
+            self, T("Selecione a pasta para exportar os contrafactuais")
         )
         if not directory:
             return
@@ -4052,22 +4010,22 @@ Confirme que:
             paths = export_counterfactual_result(result, directory)
         except Exception as exc:
             QMessageBox.critical(
-                self, "Erro", f"Erro ao exportar os contrafactuais: {exc}"
+                self, T("Erro"), T("Erro ao exportar os contrafactuais: {0}", exc)
             )
             return
         QMessageBox.information(
             self,
-            "Exportação concluída",
-            "Ficheiros criados:\n" + "\n".join(paths.values()),
+            T("Exportação concluída"),
+            T("Ficheiros criados:\n") + "\n".join(paths.values()),
         )
 
     def improve_surrogate_action(self):
-        if not self._require_current_models('melhorar o substituto contrafactual'):
+        if not self._require_current_models(T('melhorar o substituto contrafactual')):
             return
         if not self._has_trained_models_for_cf():
             QMessageBox.warning(
-                self, "Aviso",
-                "Treine as árvores antes de executar a melhoria contrafactual.",
+                self, T("Aviso"),
+                T("Treine as árvores antes de executar a melhoria contrafactual."),
             )
             return
         structural_ontology = bool(
@@ -4088,7 +4046,7 @@ Confirme que:
 
     def train_model(self):
         if not self._has_loaded_data():
-            QMessageBox.warning(self, "Aviso", "Carregue primeiro os dados.")
+            QMessageBox.warning(self, T("Aviso"), T("Carregue primeiro os dados."))
             return
         if self._warn_if_busy("treinar"):
             return
@@ -4169,7 +4127,7 @@ Confirme que:
         """
         from core.scientific_benchmark_service import frame_from_arrays, run_scientific_benchmark
         if not self._has_loaded_data():
-            raise ValueError("Carregue os dados primeiro.")
+            raise ValueError(T("Carregue os dados primeiro."))
         X, y = self._get_original_xy()
         names = self._get_original_feature_names()
         target = (getattr(self, 'arff_meta', None) or {}).get('target') or 'target'
@@ -4190,8 +4148,8 @@ Confirme que:
     def _benchmark_tree_title(self):
         view = getattr(self, 'benchmark_view', None) or {}
         cfg = view.get('selected_config')
-        conf = f"purity_epsilon={getattr(cfg, 'purity_epsilon', '?')}, max_nodes={getattr(cfg, 'max_nodes', '?')}" if cfg is not None else "?"
-        return f"SCIENTIFIC / BENCHMARK · oracle_id={str(view.get('oracle_id'))[:8]} · {conf}"
+        conf = T("purity_epsilon={0}, max_nodes={1}", getattr(cfg, 'purity_epsilon', '?'), getattr(cfg, 'max_nodes', '?')) if cfg is not None else "?"
+        return T("SCIENTIFIC / BENCHMARK · oracle_id={0} · {1}", str(view.get('oracle_id'))[:8], conf)
 
     def _visualize_benchmark_tree(self):
         """Visualizadores com as árvores EXATAS devolvidas pelo ScientificBenchmarkService (mesmo oracle_id/configuração)."""
@@ -4217,7 +4175,7 @@ Confirme que:
 
     def _launch_benchmark_worker(self):
         if self._training_worker is not None and self._training_worker.isRunning():
-            QMessageBox.warning(self, "Aviso", "Já há um treino em curso.")
+            QMessageBox.warning(self, T("Aviso"), T("Já há um treino em curso."))
             return
         self._training_started_for_current_state()
         self._pending_failure_detail = None
@@ -4246,8 +4204,8 @@ Confirme que:
         self._invalidate_counterfactual_results("benchmark")
         if self._training_state_mismatch():
             self._discard_trained_artifacts()
-            QMessageBox.warning(self, "Modelos desatualizados",
-                                "A ontologia mudou durante o benchmark; o resultado foi descartado. Execute novamente.")
+            QMessageBox.warning(self, T("Modelos desatualizados"),
+                                T("A ontologia mudou durante o benchmark; o resultado foi descartado. Execute novamente."))
             return
         self._stale_models_reason = None
         self.as_trepan_outcome = None
@@ -4268,7 +4226,7 @@ Confirme que:
     # ---------------------------------------------------------------- modo AS-TREPAN v3.4.2 (experimental)
     def _launch_as_trepan_worker(self):
         if self._training_worker is not None and self._training_worker.isRunning():
-            QMessageBox.warning(self, "Aviso", "Já há um treino em curso.")
+            QMessageBox.warning(self, T("Aviso"), T("Já há um treino em curso."))
             return
         if self._in_v4_mode():
             problem = self._v4_ontology_problem()
@@ -4277,7 +4235,7 @@ Confirme que:
                 return
         elif not getattr(self, 'loaded_ontology_path', None):
             QMessageBox.warning(self, "AS-TREPAN v3.4.2",
-                                "O modo AS-TREPAN exige uma ontologia OWL carregada (os mecanismos do AS-TREPAN são ontológicos).")
+                                T("O modo AS-TREPAN exige uma ontologia OWL carregada (os mecanismos do AS-TREPAN são ontológicos)."))
             return
         self._training_started_for_current_state()
         self._pending_failure_detail = None
@@ -4304,16 +4262,16 @@ Confirme que:
         from core.reloaded_v4 import capture_unit, context_from_capture
         from core.v4.semantics import semantics_from_owl
         if not self._has_loaded_data():
-            raise ValueError("Carregue os dados primeiro.")
+            raise ValueError(T("Carregue os dados primeiro."))
         if self._in_v4_mode():
             return self._execute_reloaded_v4_pipeline(progress_fn)
         owl = getattr(self, 'loaded_ontology_path', None)
         if not owl:
-            raise ValueError("O modo AS-TREPAN exige uma ontologia OWL carregada.")
+            raise ValueError(T("O modo AS-TREPAN exige uma ontologia OWL carregada."))
         # Mistos/categóricos/ausentes: codificação EC11 pelo dicionário (tipos declarados no ARFF; senão inferidos — exploratório).
         dataset, class_names, encoding = self._as_dataset()
         if progress_fn:
-            progress_fn("init", 5, "AS-TREPAN v3.4.2: split -> MLP congelado -> tuning -> Original, O_soft+LL, AS-TREPAN")
+            progress_fn("init", 5, T("AS-TREPAN v3.4.2: split -> MLP congelado -> tuning -> Original, O_soft+LL, AS-TREPAN"))
         with capture_unit() as unit:                             # só guarda o treino e o Oracle, para as explicações (7b, 7c)
             outcome = run_as_trepan(dataset, str(owl), seed=int(getattr(self, 'benchmark_seed', 42)), oracle=self._selected_oracle_builder())
         outcome.dataset_X = dataset.X
@@ -4321,7 +4279,7 @@ Confirme que:
         outcome.class_names = class_names
         outcome.encoding = encoding
         if progress_fn:
-            progress_fn("done", 100, "AS-TREPAN v3.4.2 concluído")
+            progress_fn("done", 100, T("AS-TREPAN v3.4.2 concluído"))
         return outcome
 
     def _on_as_trepan_finished(self, payload, dlg):
@@ -4331,8 +4289,8 @@ Confirme que:
         self._invalidate_counterfactual_results("as_trepan")
         if self._training_state_mismatch():
             self._discard_trained_artifacts()
-            QMessageBox.warning(self, "Modelos desatualizados",
-                                "A ontologia mudou durante a execução; o resultado foi descartado. Execute novamente.")
+            QMessageBox.warning(self, T("Modelos desatualizados"),
+                                T("A ontologia mudou durante a execução; o resultado foi descartado. Execute novamente."))
             return
         # Árvores/modelos de outros modos não podem ser confundidos com este resultado (o runner devolve métricas, não árvores).
         self._discard_trained_artifacts()
@@ -4358,9 +4316,9 @@ Confirme que:
     def _as_trepan_tree_labels(self):
         outcome = self.as_trepan_outcome
         dec = (outcome.metrics().get('as_trepan') or {}).get('v34_decision')
-        suffix = {"reloaded": "aceite pela porta D1", "fallback_gate": "porta rejeitou ⇒ = O_soft+LL",
-                  "fallback_ineligible": "z < 2 ⇒ = O_soft+LL"}.get(dec, dec or "?")
-        return "O_soft+LL (folhas lineares MDL)", f"AS-TREPAN ({suffix})"
+        suffix = {"reloaded": T("aceite pela porta D1"), "fallback_gate": T("porta rejeitou ⇒ = O_soft+LL"),
+                  "fallback_ineligible": T("z < 2 ⇒ = O_soft+LL")}.get(dec, dec or "?")
+        return T("O_soft+LL (folhas lineares MDL)"), T("AS-TREPAN ({0})", suffix)
 
     def _visualize_as_trepan_trees(self):
         """Árvores EXATAS avaliadas no modo AS-TREPAN: Original, O_soft+LL, AS-TREPAN (folhas lineares com equações) e C4.5."""
@@ -4372,7 +4330,7 @@ Confirme que:
             extra = [("Trepan-Reloaded (v4)", models.get('base_v4')), ("Trepan-Reloaded (v4) + OWL", models.get('v4_owl'))]
         else:
             lbl_ll, lbl_as = self._as_trepan_tree_labels()
-            title = f"AS-TREPAN v3.4.2 (experimental) · Oracle {outcome.oracle} · seed {outcome.seed}"
+            title = T("AS-TREPAN v3.4.2 (experimental) · Oracle {0} · seed {1}", outcome.oracle, outcome.seed)
             extra = [(lbl_ll, models.get('o_soft_ll')), (lbl_as, models.get('as_trepan'))]
         viz = TreeVisualizationWidget(
             tree_model=models.get('trepan_original'), feature_names=names, feature_names_reloaded=names,
@@ -4422,14 +4380,14 @@ Confirme que:
                 fmt = "png"
             saved = export_tree_png(tree, list(getattr(outcome, 'feature_names', []) or []),
                                     list(getattr(outcome, 'class_names', []) or []), os.path.splitext(path)[0], fmt=fmt,
-                                    title=f"{label} · Oracle {outcome.oracle} · seed {outcome.seed}")
+                                    title=T("{0} · Oracle {1} · seed {2}", label, outcome.oracle, outcome.seed))
             self._set_status(tr("export.tree_done", path=saved))
         except Exception as exc:
             if self.audit is not None:
                 self._show_structured_error(self.audit.on_failure(exc, what_key="error.export", where_key="export.tree_title",
                                                                   action_key="error.action.generic"))
             else:
-                QMessageBox.critical(self, tr("error.title"), str(exc))
+                QMessageBox.critical(self, tr("error.title"), translate_text(exc))
 
     def _show_as_trepan_metrics(self):
         """Métricas já calculadas pelo runner (mesmo oráculo congelado, teste usado uma só vez); a interface só as apresenta."""
@@ -4440,14 +4398,14 @@ Confirme que:
             self.metrics_widget.update_comparison_results(comparison)
         self.content_tabs.setCurrentWidget(self.metrics_tab)
         self._set_status(self._v4_title(outcome) if is_v4(outcome) else
-                         f"AS-TREPAN v3.4.2 (experimental) · oráculo {outcome.oracle} · seed {outcome.seed} · observed_only")
+                         T("AS-TREPAN v3.4.2 (experimental) · oráculo {0} · seed {1} · observed_only", outcome.oracle, outcome.seed))
 
     def _execute_training_pipeline(self, preset, progress_fn=None, cancel_fn=None):
         # Defesa em profundidade: mesmo chamadas programáticas são normalizadas
         # para o único modo permitido em produção.
         preset = enforce_scientific_preset(preset)
         if not self._has_loaded_data():
-            raise ValueError("Carregue os dados primeiro.")
+            raise ValueError(T("Carregue os dados primeiro."))
         self._clear_benchmark_view()
 
         def progress(stage, pct, msg):
@@ -4458,7 +4416,7 @@ Confirme que:
             return bool(cancel_fn and cancel_fn())
 
         if cancelled():
-            raise InterruptedError("Treino cancelado.")
+            raise InterruptedError(T("Treino cancelado."))
 
         try:
             self.metrics_comparator.clear_cache()
@@ -4466,7 +4424,7 @@ Confirme que:
             if hasattr(self, 'metrics_widget') and self.metrics_widget is not None:
                 self.metrics_widget.metrics_visualizer.clear_model_data()
 
-            progress("init", 2, "A preparar o treino...")
+            progress("init", 2, T("A preparar o treino..."))
             self.trepan.extractor.apply_training_preset(preset)
 
             self._apply_onto_bias_weight()
@@ -4489,17 +4447,17 @@ Confirme que:
             )
 
             mode_msg = (
-                f"⚙️ Modo: {preset.display_name}\n\n"
+                T("⚙️ Modo: {0}\n\n", translate_text(preset.display_name))
             )
             if dual_pipeline:
                 mode_msg += (
-                    "🧠 Pipeline duplo: MLP Original + MLP Residual Ontológico; "
-                    "critério de aceitação ontológica ativo.\n\n"
+                    T("🧠 Pipeline duplo: MLP Original + MLP Residual Ontológico; "
+                    "critério de aceitação ontológica ativo.\n\n")
                 )
             elif has_ontology:
-                mode_msg += "🧠 Treino com ontologia (dados únicos).\n\n"
+                mode_msg += T("🧠 Treino com ontologia (dados únicos).\n\n")
             else:
-                mode_msg += "🧠 Modo de compatibilidade (sem ontologia).\n\n"
+                mode_msg += T("🧠 Modo de compatibilidade (sem ontologia).\n\n")
 
             self.trepan.mlp_trainer.reset(keep_label_encoder=False)
             self.mlp_model_reloaded = None
@@ -4555,7 +4513,7 @@ Confirme que:
                 )
                 if cached is not None:
                     self._last_cache_info = {'used': True, 'key': cache_key}
-                    t_cache = perf.start_stage("MLP Original (cache)")
+                    t_cache = perf.start_stage(T("MLP Original (cache)"))
                     self.trepan.mlp_trainer.model = cached['model']
                     restore_mlp_trainer_state(self.trepan.mlp_trainer, cached['mlp_trainer_state'])
                     self.trepan.mlp_trainer.eval_split = cached.get('eval_split')
@@ -4563,7 +4521,7 @@ Confirme que:
                     self.mlp_model = cached['model']
                     X_encoded = cached['X_encoded']
                     y_encoded = cached['y_encoded']
-                    message = "MLP carregado da cache."
+                    message = T("MLP carregado da cache.")
                     from core.model_bundle import log_model_input_check
                     if self.trepan.mlp_trainer.bundle is not None and self.trepan.mlp_trainer.eval_split:
                         log_model_input_check(
@@ -4573,16 +4531,16 @@ Confirme que:
                             operation="predict",
                         )
                     perf.end_stage(
-                        "MLP Original (cache)",
+                        T("MLP Original (cache)"),
                         t_cache,
                         n_features=X_encoded.shape[1] if X_encoded is not None else None,
                         used_cache=True,
                         best_score=(cached.get('metrics') or {}).get('accuracy'),
                     )
-                    progress("mlp", 35, "MLP Original carregado da cache")
+                    progress("mlp", 35, T("MLP Original carregado da cache"))
 
             if model is None and self.mlp_model is None:
-                progress("mlp", 8, "A treinar o MLP Original...")
+                progress("mlp", 8, T("A treinar o MLP Original..."))
                 t_mlp = perf.start_stage("MLP Original")
                 message, model, X_encoded, y_encoded = self.trepan.train_mlp(
                     X_mlp, y,
@@ -4592,9 +4550,9 @@ Confirme que:
                     progress_fn=progress_fn,
                 )
                 if cancelled():
-                    raise InterruptedError("Treino cancelado.")
+                    raise InterruptedError(T("Treino cancelado."))
                 if model is None:
-                    return {'success': False, 'result_text': f"❌ Erro no treino: {message}"}
+                    return {'success': False, 'result_text': T("❌ Erro no treino: {0}", message)}
                 summary = self.trepan.mlp_trainer.last_optimization_summary or {}
                 perf.end_stage(
                     "MLP Original",
@@ -4629,7 +4587,7 @@ Confirme que:
                 )
 
             if has_ontology:
-                progress("onto_gate", 38, "Validando OWL e ajustando fit/transform no treino...")
+                progress("onto_gate", 38, T("A validar a OWL e a ajustar fit/transform no treino..."))
                 self._prepare_ontology_train_test()
                 dual_pipeline = self._uses_dual_data_pipeline()
 
@@ -4638,7 +4596,7 @@ Confirme que:
             feature_names_aug = None
 
             if dual_pipeline:
-                progress("onto", 40, "Preparando features enriquecidas...")
+                progress("onto", 40, T("A preparar features enriquecidas..."))
                 X_encoded_aug, y_encoded_aug = self._encode_augmented_for_tree()
                 feature_names_aug = self.feature_names_augmented
                 orig_names = self._get_original_feature_names()
@@ -4646,8 +4604,8 @@ Confirme que:
                 self.X_encoded_aug = X_encoded_aug
                 self.y_encoded_aug = y_encoded_aug
 
-                progress("mlp_residual", 50, "Otimizando professor híbrido ontológico...")
-                t_onto = perf.start_stage("Professor Híbrido Ontológico")
+                progress("mlp_residual", 50, T("A otimizar o professor híbrido ontológico..."))
+                t_onto = perf.start_stage(T("Professor Híbrido Ontológico"))
                 residual_msg, residual_oracle, acceptance, selected_oracle = (
                     self.trepan.train_mlp_residual_onto(
                         X_encoded_aug,
@@ -4670,7 +4628,7 @@ Confirme que:
                     )
                 )
                 if cancelled():
-                    raise InterruptedError("Treino cancelado.")
+                    raise InterruptedError(T("Treino cancelado."))
                 if residual_oracle is not None and acceptance is not None:
                     selected_indices = acceptance.get('selected_feature_indices')
                     selected_names = acceptance.get('selected_feature_names')
@@ -4734,7 +4692,7 @@ Confirme que:
                         self.trepan.mlp_trainer_residual.last_optimization_summary or {}
                     )
                     perf.end_stage(
-                        "Professor Híbrido Ontológico",
+                        T("Professor Híbrido Ontológico"),
                         t_onto,
                         n_features=X_encoded_aug.shape[1] if X_encoded_aug is not None else None,
                         n_trials=onto_summary.get('n_trials'),
@@ -4743,7 +4701,7 @@ Confirme que:
                     )
                 else:
                     perf.end_stage(
-                        "Professor Híbrido Ontológico",
+                        T("Professor Híbrido Ontológico"),
                         t_onto,
                         extra={'error': residual_msg},
                     )
@@ -4779,14 +4737,14 @@ Confirme que:
                         self.trepan.mlp_trainer, 'last_optimization_summary', None
                     ) or {}
                     opt_method = opt_summary.get('optimization_method', 'optimized')
-                    opt_note = f" (método: {opt_method}, modo: {preset.display_name})"
+                    opt_note = T(" (método: {0}, modo: {1})", opt_method, translate_text(preset.display_name))
                 else:
                     y_pred = self.mlp_model.predict(X_encoded)
                     y_true_labels = y
                     y_pred_labels = self.trepan.label_encoder.inverse_transform(y_pred)
                     from sklearn.metrics import accuracy_score
                     accuracy = accuracy_score(y_true_labels, y_pred_labels)
-                    opt_note = " (amostra completa)"
+                    opt_note = T(" (amostra completa)")
                 
                 meta = self.trepan.mlp_trainer.arff_meta
                 if meta is None:
@@ -4815,7 +4773,7 @@ Confirme que:
                 from core.c45_j48_tree import C45Tree
                 from sklearn.model_selection import train_test_split
 
-                progress("c45", 62, "A treinar o C4.5 nativo...")
+                progress("c45", 62, T("A treinar o C4.5 nativo..."))
                 t_c45 = perf.start_stage("C4.5")
 
                 if self._eval_split_original is not None:
@@ -4847,11 +4805,10 @@ Confirme que:
                 self.trepan.extractor.c45_baseline = self.c45_tree
                 perf.end_stage("C4.5", t_c45)
                 tree_rules_all += (
-                    f"\n🌳 C4.5 (dados originais, rótulos reais):\n"
-                    f"Treinada com {len(X_train_dom)} amostras.\n"
+                    T("\n🌳 C4.5 (dados originais, rótulos reais):\nTreinada com {0} amostras.\n", len(X_train_dom))
                 )
 
-                progress("trepan_original", 72, "A extrair o Trepan-Original...")
+                progress("trepan_original", 72, T("A extrair o Trepan-Original..."))
                 t_trep_o = perf.start_stage("Trepan Original")
                 from core.trepan_original import TrepanOriginalExtractor
                 original_extractor = TrepanOriginalExtractor()
@@ -5009,11 +4966,11 @@ Confirme que:
                     t_trep_o,
                     best_score=self.trepan_original_audit.get('trepan_fidelity'),
                 )
-                tree_rules_all += f"\n🌳 Trepan-Original (oráculo MLP original):\n{tree_rules_original}\n"
+                tree_rules_all += T("\n🌳 Trepan-Original (oráculo MLP original):\n{0}\n", tree_rules_original)
                 
-                progress("trepan_reloaded", 85, "Extrayendo Trepan Reloaded...")
+                progress("trepan_reloaded", 85, T("A extrair o Trepan-Reloaded..."))
                 t_trep_r = perf.start_stage("Trepan Reloaded")
-                reloaded_label = "Trepan-Reloaded (= Trepan-Original)"
+                reloaded_label = T("Trepan-Reloaded (= Trepan-Original)")
                 tree_rules_reloaded = tree_rules_original
 
                 if not has_ontology and not dual_pipeline:
@@ -5059,7 +5016,7 @@ Confirme que:
                     oracle_note = reloaded_ctx.get('oracle_name', 'MLP Original')
                     space_note = reloaded_ctx.get('feature_space', 'original')
                     reloaded_label = (
-                        f"Trepan-Reloaded (espacio {space_note}, oráculo {oracle_note})"
+                        T("Trepan-Reloaded (espaço {0}, oráculo {1})", space_note, oracle_note)
                     )
                     self.trepan_reloaded_tree = self.trepan.extractor.explainer_tree
                     self.trepan_reloaded_feature_names = list(
@@ -5073,9 +5030,9 @@ Confirme que:
                     if _v31_audit.get('enabled'):
                         _g = _v31_audit.get('gate') or {}
                         tree_rules_all += (
-                            f"\nℹ️ v3.1 experimental: O_soft/R_soft (η₀={_v31_audit['options']['hybrid_gain_eta0']:g}); "
-                            f"porta K={_g.get('k')} contra λ=0 → λ efectivo = {_g.get('semantic_lambda_effective')} "
-                            f"(treino: {_g.get('score_lambda', float('nan')):.4f} vs λ=0 {_g.get('score_lambda0', float('nan')):.4f}).\n"
+                            T("\nℹ️ v3.1 experimental: O_soft/R_soft (η₀={0:g}); porta K={1} contra λ=0 → λ efectivo = {2} (treino: {3:.4f} vs "
+                              "λ=0 {4:.4f}).\n",
+                              _v31_audit['options']['hybrid_gain_eta0'], _g.get('k'), _g.get('semantic_lambda_effective'), _g.get('score_lambda', float('nan')), _g.get('score_lambda0', float('nan')))
                         )
                 perf.end_stage(
                     "Trepan Reloaded",
@@ -5088,8 +5045,8 @@ Confirme que:
 
                 if has_ontology or dual_pipeline:
                     tree_rules_all += (
-                        "\n✅ Trepan-Reloaded treinado.\n"
-                        "💡 Compare as métricas no separador Métricas.\n"
+                        T("\n✅ Trepan-Reloaded treinado.\n"
+                        "💡 Compare as métricas no separador Métricas.\n")
                     )
 
                 cache = getattr(self.trepan.extractor, '_training_cache', None) or {}
@@ -5107,16 +5064,11 @@ Confirme que:
                         mapped_pct = (stats['features']['mapped'] / stats['features']['total'] * 100) if stats['features']['total'] > 0 else 0
                         owl_meta = dict(getattr(self, 'loaded_ontology_metadata', {}) or {})
                         rel_stats = dict(stats.get('relationships') or {})
-                        mapping_info = f"""
-📊 Estatísticas de Mapeamento Ontológico:
-   Features mapeadas: {stats['features']['mapped']}/{stats['features']['total']} ({mapped_pct:.1f}%)
-   Fonte do mapeamento: {stats['features'].get('source', 'n/a')}
-   Relações OWL disponíveis: {rel_stats.get('total_relationships', 0)}
-   Features com grupos semânticos: {rel_stats.get('features_with_groups', 0)}
-   OWL activo: {owl_meta.get('file_name', 'n/a')}
-   VersionInfo: {owl_meta.get('version_info', 'n/a')}
-   SHA-256: {owl_meta.get('sha256', 'n/a')}
-"""
+                        mapping_info = T("\n📊 Estatísticas de Mapeamento Ontológico:\n   Features mapeadas: {0}/{1} ({2:.1f}%)\n"
+                                         "   Fonte do mapeamento: {3}\n   Relações OWL disponíveis: {4}\n"
+                                         "   Features com grupos semânticos: {5}\n   OWL activo: {6}\n"
+                                         "   VersionInfo: {7}\n   SHA-256: {8}\n",
+                                         stats['features']['mapped'], stats['features']['total'], mapped_pct, stats['features'].get('source', 'n/a'), rel_stats.get('total_relationships', 0), rel_stats.get('features_with_groups', 0), owl_meta.get('file_name', 'n/a'), owl_meta.get('version_info', 'n/a'), owl_meta.get('sha256', 'n/a'))
                     except Exception as e:
                         print(f"Erro ao obter estatísticas de mapeamento: {e}")
 
@@ -5161,7 +5113,7 @@ Confirme que:
                     }
                 self._last_c45_metrics = c45_metrics
 
-                progress("audit", 95, "A calcular métricas e auditoria...")
+                progress("audit", 95, T("A calcular métricas e auditoria..."))
                 try:
                     from core.pipeline_audit import log_pipeline_training_audit
                     mlp_orig_summary = getattr(
@@ -5190,8 +5142,8 @@ Confirme que:
                 perf_path = perf.save()
                 perf_summary = perf.summary()
                 
-                cache_note = " (cache utilizada)" if perf.used_cache else ""
-                timeout_note = " ⚠️ Timeout parcial." if perf.stopped_by_timeout else ""
+                cache_note = T(" (cache utilizada)") if perf.used_cache else ""
+                timeout_note = T(" ⚠️ Timeout parcial.") if perf.stopped_by_timeout else ""
 
                 ontology_metrics_info = ""
                 if has_ontology or self.ontology_quality_report or self.ontology_acceptance:
@@ -5206,36 +5158,26 @@ Confirme que:
                         surrogate_label = (
                             'ACEITE' if surrogate is True
                             else 'REJEITADO' if surrogate is False
-                            else 'PENDENTE / não avaliado nesta etapa'
+                            else T('PENDENTE / não avaliado nesta etapa')
                         )
-                        ontology_metrics_info += f"   Gate da árvore substituta: {surrogate_label}\n"
+                        ontology_metrics_info += T("   Gate da árvore substituta: {0}\n", surrogate_label)
 
-                result_text = f"""
-✅ Modelo treinado com sucesso!
-
-⚙️ Modo: {preset.display_name}{cache_note}{timeout_note}
-
-📊 Desempenho do MLP (teste): {accuracy:.1%}{opt_note}
-{ontology_metrics_info}
-{tree_rules_all}
-{mapping_info}
-📈 Registo de desempenho: {perf_path.name}
-
-Clareza alcançada: o MLP já tem uma árvore substituta.
-Próximos passos em Ferramentas avançadas:
-• Visualizar árvore — percorrer as regras
-• Comparar métricas — fidelidade ao oráculo
-• Explicações naturais — ler sem jargão técnico
-                """
+                result_text = T("\n✅ Modelo treinado com sucesso!\n\n⚙️ Modo: {0}{1}{2}\n\n"
+                                "📊 Desempenho do MLP (teste): {3:.1%}{4}\n{5}\n{6}\n{7}\n"
+                                "📈 Registo de desempenho: {8}\n\nClareza alcançada: o MLP já tem uma árvore substituta.\n"
+                                "Próximos passos em Ferramentas avançadas:\n• Visualizar árvore — percorrer as regras\n"
+                                "• Comparar métricas — fidelidade ao oráculo\n• Explicações naturais — ler sem jargão técnico\n"
+                                "                ",
+                                translate_text(preset.display_name), cache_note, timeout_note, accuracy, opt_note, ontology_metrics_info, tree_rules_all, mapping_info, perf_path.name)
                 
-                progress("done", 100, "Treino concluído.")
+                progress("done", 100, T("Treino concluído."))
                 return {
                     'success': True,
                     'result_text': result_text,
                     'performance_summary': perf_summary,
                 }
                 
-            return {'success': False, 'result_text': f"❌ Erro no treino: {message}"}
+            return {'success': False, 'result_text': T("❌ Erro no treino: {0}", message)}
                 
         except InterruptedError:
             perf.mark_cancelled()
@@ -5245,16 +5187,16 @@ Próximos passos em Ferramentas avançadas:
             raise
 
     def generate_explanation(self):
-        if not self._require_current_models('gerar a explicação'):
+        if not self._require_current_models(T('gerar a explicação')):
             return
         if not self._has_loaded_data():
-            QMessageBox.warning(self, "Aviso", "Carregue primeiro os dados.")
+            QMessageBox.warning(self, T("Aviso"), T("Carregue primeiro os dados."))
             return
-        if self._warn_if_busy("gerar uma explicação"):
+        if self._warn_if_busy(T("gerar uma explicação")):
             return
 
         try:
-            self.show_progress("A gerar explicações...")
+            self.show_progress(T("A gerar explicações..."))
             
             X, y = self._get_original_xy()
             
@@ -5263,7 +5205,7 @@ Próximos passos em Ferramentas avançadas:
                 if model:
                     self.mlp_model = model
                 else:
-                    self.show_results(f"❌ Erro ao preparar a análise: {message}")
+                    self.show_results(T("❌ Erro ao preparar a análise: {0}", message))
                     return
             else:
                 X_encoded = self.trepan.mlp_trainer._encode_features(X)
@@ -5297,8 +5239,8 @@ Próximos passos em Ferramentas avançadas:
                     )
                 else:
                     tree_rules = (
-                        "Árvore Trepan-Reloaded já treinada — "
-                        "use «Visualizar árvore» para explorar as regras."
+                        T("Árvore Trepan-Reloaded já treinada — "
+                        "use «Visualizar árvore» para explorar as regras.")
                     )
             else:
                 from core.trepan_original import TrepanOriginalExtractor
@@ -5310,29 +5252,23 @@ Próximos passos em Ferramentas avançadas:
                     class_names=class_names,
                 )
             
-            result_text = f"""
-Explicação pronta — a rede já fala em regras
-
-{friendly_explanation}
-
-Regras da árvore substituta:
-{tree_rules}
-
-Use «Visualizar árvore» para percorrer cada decisão,
-ou «Comparar métricas» para medir quanto a árvore imita o MLP.
-            """
+            result_text = T("\nExplicação pronta — a rede já fala em regras\n\n{0}\n\n"
+                            "Regras da árvore substituta:\n{1}\n\nUse «Visualizar árvore» para percorrer cada decisão,\n"
+                            "ou «Comparar métricas» para medir quanto a árvore imita o MLP.\n"
+                            "            ",
+                            friendly_explanation, tree_rules)
 
             self.show_results(result_text)
             self.explanation_generated = True
             self._unlock_clarity(
                 "modelo",
-                status="Explicação pronta. As regras da árvore já estão em Resultados.",
+                status=T("Explicação pronta. As regras da árvore já estão em Resultados."),
                 nudge_advanced=True,
             )
             self._unlock_clarity("arbol")
 
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao gerar explicações: {str(e)}")
+            QMessageBox.critical(self, T("Erro"), T("Erro ao gerar explicações: {0}", translate_text(e)))
             
     def generate_user_friendly_explanation(self, y_true, y_pred, accuracy):
         import numpy as np
@@ -5341,46 +5277,46 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
         precision, recall, f1, _ = precision_recall_fscore_support(y_true, y_pred, average=None)
         classes = np.unique(y_true)
         
-        explanation = f"🎯 O modelo acertou {accuracy:.1%} das previsões.\n\n"
+        explanation = T("🎯 O modelo acertou {0:.1%} das previsões.\n\n", accuracy)
         
         if accuracy > 0.9:
-            explanation += "🌟 Excelente! O seu modelo funciona muito bem.\n"
+            explanation += T("🌟 Excelente! O seu modelo funciona muito bem.\n")
         elif accuracy > 0.7:
-            explanation += "👍 Bom trabalho! O modelo tem um desempenho sólido.\n"
+            explanation += T("👍 Bom trabalho! O modelo tem um desempenho sólido.\n")
         else:
-            explanation += "💪 Há espaço para melhorar. Vejamos os detalhes.\n"
+            explanation += T("💪 Há espaço para melhorar. Vejamos os detalhes.\n")
         
-        explanation += f"\n📊 Análisis por categoría:\n"
+        explanation += T("\n📊 Análise por categoria:\n")
         
         for i, cls in enumerate(classes):
             prec = precision[i]
             rec = recall[i]
             f1_score = f1[i]
             
-            explanation += f"\n🏷️ Categoría '{cls}':\n"
+            explanation += T("\n🏷️ Categoría '{0}':\n", cls)
             
             if prec > 0.8:
-                explanation += f"   ✅ Quando o modelo diz '{cls}', acierta {prec:.0%} das vezes\n"
+                explanation += T("   ✅ Quando o modelo diz '{0}', acerta {1:.0%} das vezes\n", cls, prec)
             else:
-                explanation += f"   ⚠️ Quando o modelo diz '{cls}', acierta {prec:.0%} das vezes\n"
+                explanation += T("   ⚠️ Quando o modelo diz '{0}', acerta {1:.0%} das vezes\n", cls, prec)
             
             if rec > 0.8:
-                explanation += f"   ✅ O modelo encontra {rec:.0%} dos casos reais de '{cls}'\n"
+                explanation += T("   ✅ O modelo encontra {0:.0%} dos casos reais de '{1}'\n", rec, cls)
             else:
-                explanation += f"   ⚠️ O modelo encontra {rec:.0%} dos casos reais de '{cls}'\n"
+                explanation += T("   ⚠️ O modelo encontra {0:.0%} dos casos reais de '{1}'\n", rec, cls)
         
-        explanation += f"\n💡 Em resumo: "
+        explanation += T("\n💡 Em resumo: ")
         if accuracy > 0.9:
-            explanation += "O seu modelo é muito fiável para apoiar decisões."
+            explanation += T("O seu modelo é muito fiável para apoiar decisões.")
         elif accuracy > 0.7:
-            explanation += "O seu modelo é útil, mas pode melhorar com mais dados."
+            explanation += T("O seu modelo é útil, mas pode melhorar com mais dados.")
         else:
-            explanation += "Considere recolher mais dados ou ajustar o modelo."
+            explanation += T("Considere recolher mais dados ou ajustar o modelo.")
         
         return explanation
         
     def visualize_tree(self):
-        if not self._require_current_models('visualizar a árvore'):
+        if not self._require_current_models(T('visualizar a árvore')):
             return
         if getattr(self, 'benchmark_view', None) is not None:
             self._visualize_benchmark_tree()
@@ -5389,9 +5325,9 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
             self._visualize_as_trepan_trees()
             return
         if not self.mlp_model:
-            QMessageBox.warning(self, "Aviso", "Treine primeiro um modelo.")
+            QMessageBox.warning(self, T("Aviso"), T("Treine primeiro um modelo."))
             return
-        if self._warn_if_busy("visualizar a árvore"):
+        if self._warn_if_busy(T("visualizar a árvore")):
             return
 
         try:
@@ -5447,10 +5383,10 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
             # Abrir siempre la pestaña Visualización (no pasar por show_results,
             # que vuelve a Resultados).
             self.content_tabs.setCurrentWidget(self.visualization_tab)
-            self._set_status("Árvore atualizada — separador Visualização.")
+            self._set_status(T("Árvore atualizada — separador Visualização."))
 
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao visualizar a árvore: {str(e)}")
+            QMessageBox.critical(self, T("Erro"), T("Erro ao visualizar a árvore: {0}", translate_text(e)))
             
     def _show_benchmark_metrics(self):
         """SCIENTIFIC / BENCHMARK: as métricas JÁ foram calculadas pelo pipeline científico (mesmo oráculo congelado, teste usado uma só
@@ -5461,15 +5397,15 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
         if hasattr(self, "metrics_widget") and self.metrics_widget is not None:
             self.metrics_widget.update_comparison_results(comparison)
         self.content_tabs.setCurrentWidget(self.metrics_tab)
-        self._set_status(f"SCIENTIFIC / BENCHMARK · métricas do pipeline científico (oracle_id={str(outcome.oracle_id)[:8]}), sem recálculo.")
+        self._set_status(T("SCIENTIFIC / BENCHMARK · métricas do pipeline científico (oracle_id={0}), sem recálculo.", str(outcome.oracle_id)[:8]))
 
     def compare_metrics(self):
-        if not self._require_current_models('comparar métricas'):
+        if not self._require_current_models(T('comparar métricas')):
             return
         if not self._has_loaded_data():
-            QMessageBox.warning(self, "Aviso", "Carregue primeiro os dados.")
+            QMessageBox.warning(self, T("Aviso"), T("Carregue primeiro os dados."))
             return
-        if self._warn_if_busy("comparar métricas"):
+        if self._warn_if_busy(T("comparar métricas")):
             return
         if getattr(self, "as_trepan_outcome", None) is not None:
             self._show_as_trepan_metrics()
@@ -5489,13 +5425,13 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
 
         validation_issues = self._validate_data_for_comparison(X_for_validation, y)
         if validation_issues:
-            msg = "Avisos sobre os dados:\n\n" + "\n".join(
+            msg = T("Avisos sobre os dados:\n\n") + "\n".join(
                 f"• {issue}" for issue in validation_issues
             )
-            msg += "\n\nQuer continuar mesmo assim?"
+            msg += T("\n\nQuer continuar mesmo assim?")
             reply = QMessageBox.question(
                 self,
-                "Avisos de validação",
+                T("Avisos de validação"),
                 msg,
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
@@ -5565,13 +5501,14 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
             self.show_results(result["result_text"], switch_tab=False)
         if self.audit is not None:
             self.audit.on_metrics_finished()
-        self._set_status("Comparação concluída — separador Métricas.")
+        self._set_status(T("Comparação concluída — separador Métricas."))
 
     def _on_metrics_failed(self, error_msg, dlg):
         self._disconnect_metrics_worker()
         dlg.close()
         details, self._pending_failure_detail = self._pending_failure_detail, None
-        if "cancelad" in error_msg.lower():
+        error_msg = translate_text(error_msg)
+        if is_cancelled(error_msg):
             self._set_status(error_msg)
             self.show_results(f"⚠ {error_msg}", switch_tab=False)
             if self.audit is not None:
@@ -5584,9 +5521,8 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
         else:
             QMessageBox.critical(
                 self,
-                "Erro",
-                f"Erro na comparação: {error_msg}\n\n"
-                "Verifique os dados e se o modelo está treinado.",
+                T("Erro"),
+                T("Erro na comparação: {0}\n\nVerifique os dados e se o modelo está treinado.", error_msg),
             )
 
     def _execute_metrics_comparison(self, X, y, progress_fn=None, cancel_fn=None):
@@ -5594,18 +5530,18 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
 
         def progress(stage, pct, message):
             if cancel_fn and cancel_fn():
-                raise InterruptedError("Comparação cancelada pelo utilizador.")
+                raise InterruptedError(T("Comparação cancelada pelo utilizador."))
             if progress_fn:
                 progress_fn(stage, pct, message)
 
         from sklearn.model_selection import train_test_split
 
-        progress("load", 10, "A carregar os dados...")
-        progress("split", 20, "A preparar a divisão de avaliação...")
+        progress("load", 10, T("A carregar os dados..."))
+        progress("split", 20, T("A preparar a divisão de avaliação..."))
 
         test_row_ids = None
         if self._eval_split_original is not None:
-            progress("split", 40, "A usar a divisão de avaliação do treino do MLP...")
+            progress("split", 40, T("A usar a divisão de avaliação do treino do MLP..."))
             split = self._eval_split_original
             X_train_encoded = split["X_train"]
             X_test_encoded = split["X_test"]
@@ -5613,7 +5549,7 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
             y_test_encoded = split["y_test"]
             test_row_ids = split.get("test_indices")
         elif self.X_encoded is not None and self.y_encoded is not None:
-            progress("split", 40, "A usar os dados codificados do treino...")
+            progress("split", 40, T("A usar os dados codificados do treino..."))
             all_indices = np.arange(len(self.y_encoded))
             try:
                 train_ids, test_ids = train_test_split(
@@ -5649,7 +5585,7 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
             y_train, y_test = y_arr_raw[train_ids], y_arr_raw[test_ids]
             test_row_ids = test_ids
 
-            progress("encode", 40, "A codificar os dados...")
+            progress("encode", 40, T("A codificar os dados..."))
             X_train_encoded = self.trepan.mlp_trainer._encode_features(X_train)
             X_test_encoded = self.trepan.mlp_trainer._encode_features(X_test)
             y_train_encoded = self.trepan.label_encoder.transform(y_train)
@@ -5698,7 +5634,7 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
 
         feature_names_aug = self.feature_names_augmented or feature_names
 
-        progress("compare", 60, "A comparar os modelos...")
+        progress("compare", 60, T("A comparar os modelos..."))
         self.metrics_comparator.clear_cache()
 
         try:
@@ -5811,7 +5747,7 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
                 )
 
         if cancel_fn and cancel_fn():
-            raise InterruptedError("Comparação cancelada pelo utilizador.")
+            raise InterruptedError(T("Comparação cancelada pelo utilizador."))
 
         comparison_results = self.metrics_comparator.compare_all_models(**compare_kwargs)
 
@@ -5856,24 +5792,18 @@ ou «Comparar métricas» para medir quanto a árvore imita o MLP.
         ):
             c45_tree = self.metrics_comparator.c45_tree.tree_model
 
-        progress("report", 90, "A gerar o relatório...")
+        progress("report", 90, T("A gerar o relatório..."))
         try:
             detailed_report = self.metrics_comparator.generate_comparison_report()
-            if detailed_report is None:
-                detailed_report = "Não foi possível gerar o relatório detalhado."
+            detailed_report = T("Não foi possível gerar o relatório detalhado.") if detailed_report is None else translate_text(detailed_report)
         except Exception as e:
             import traceback
 
             print(f"Erro ao gerar o relatório: {e}\n{traceback.format_exc()}")
-            detailed_report = f"Erro ao gerar o relatório detalhado: {str(e)}"
+            detailed_report = T("Erro ao gerar o relatório detalhado: {0}", translate_text(e))
 
-        progress("done", 100, "Concluído")
-        result_text = f"""Comparação automática concluída
-
-{detailed_report}
-
-Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
-"""
+        progress("done", 100, T("Concluído"))
+        result_text = T("Comparação automática concluída\n\n{0}\n\nUse o separador Métricas para o detalhe visual da fidelidade e da precisão.\n", detailed_report)
         return {
             "success": True,
             "comparison_results": comparison_results,
@@ -5889,13 +5819,12 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
         
         # Verificar tamanho mínimo
         if len(X) < 30:
-            issues.append(f"Poucos dados ({len(X)} amostras). "
-                         "Os resultados podem ser instáveis.")
+            issues.append(T("Poucos dados ({0} amostras). Os resultados podem ser instáveis.", len(X)))
         
         # Verificar número mínimo de clases
         unique_classes = np.unique(y)
         if len(unique_classes) < 2:
-            issues.append("São precisas pelo menos 2 classes para a comparação.")
+            issues.append(T("São precisas pelo menos 2 classes para a comparação."))
         
         # Verificar desbalanceamento de clases
         if len(unique_classes) >= 2:
@@ -5904,18 +5833,17 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
             min_count = min(class_counts)
             
             if min_count == 0:
-                issues.append("Há uma classe sem exemplos.")
+                issues.append(T("Há uma classe sem exemplos."))
             else:
                 imbalance_ratio = max_count / min_count
                 if imbalance_ratio > 10:
-                    issues.append(f"Classes muito desequilibradas (rácio: {imbalance_ratio:.1f}:1). "
-                                 "Considere usar amostragem estratificada.")
+                    issues.append(T("Classes muito desequilibradas (rácio: {0:.1f}:1). Considere usar amostragem estratificada.", imbalance_ratio))
                 elif imbalance_ratio > 5:
-                    issues.append(f"Classes moderadamente desequilibradas (rácio: {imbalance_ratio:.1f}:1).")
+                    issues.append(T("Classes moderadamente desequilibradas (rácio: {0:.1f}:1).", imbalance_ratio))
         
         # Verificar dimensões
         if len(X.shape) != 2:
-            issues.append(f"Os dados devem ser 2D, mas recebi {len(X.shape)}D.")
+            issues.append(T("Os dados devem ser 2D, mas recebi {0}D.", len(X.shape)))
         
         # Verificar se há features vazias ou constantes
         if X.shape[1] > 0:
@@ -5926,8 +5854,7 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
                 feature_stds = np.std(X_numeric, axis=0)
                 constant_features = np.sum(feature_stds < 1e-10)
                 if constant_features > 0:
-                    issues.append(f"{constant_features} variável(eis) constantes "
-                                 "(variância zero). Podem ser eliminadas.")
+                    issues.append(T("{0} variável(eis) constantes (variância zero). Podem ser eliminadas.", constant_features))
             except (ValueError, TypeError):
                 # Se não conseguir converter para numérico, ignora esta verificação
                 # Isso pode acontecer se os dados ainda não foram codificados
@@ -5936,14 +5863,14 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
         return issues
             
     def show_natural_explanations(self):
-        if not self._require_current_models('gerar explicações naturais'):
+        if not self._require_current_models(T('gerar explicações naturais')):
             return
         if self._as_explanations_available():
             self._show_as_natural_explanations()
             return
         
         if not self.mlp_model:
-            QMessageBox.warning(self, "Aviso", "Treine primeiro um modelo.")
+            QMessageBox.warning(self, T("Aviso"), T("Treine primeiro um modelo."))
             return
             
         try:
@@ -5973,7 +5900,7 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
             )
             
             dialog = QDialog(self)
-            dialog.setWindowTitle("🧠 Explicações em linguagem natural")
+            dialog.setWindowTitle(T("🧠 Explicações em linguagem natural"))
             dialog.setModal(True)
             dialog.setMinimumSize(640, 480)
             dialog.resize(900, 700)
@@ -5981,7 +5908,7 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
             layout = QVBoxLayout()
             layout.addWidget(explanation_widget)
             
-            close_btn = QPushButton("Fechar")
+            close_btn = QPushButton(T("Fechar"))
             close_btn.setStyleSheet("background-color: #e74c3c; color: white; font-weight: bold; padding: 10px;")
             close_btn.clicked.connect(dialog.accept)
             layout.addWidget(close_btn)
@@ -5989,26 +5916,26 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
             dialog.setLayout(layout)
             dialog.exec()
             
-            self.show_results("✅ Janela de explicações aberta.\n\n"
+            self.show_results(T("✅ Janela de explicações aberta.\n\n"
                              "🧠 Recursos disponíveis:\n"
                              "• 📋 Resumos automáticos das regras\n"
                              "• 💡 Exemplos concretos para cada regra\n"
                              "• ❓ Perguntas e respostas\n"
                              "• 🔍 Análise de amostras específicas\n\n"
-                             "💡 Use os botões da janela para explorar as explicações.")
+                             "💡 Use os botões da janela para explorar as explicações."))
             
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao gerar explicações naturais: {str(e)}")
+            QMessageBox.critical(self, T("Erro"), T("Erro ao gerar explicações naturais: {0}", translate_text(e)))
             
     def export_results(self):
-        if not self._require_current_models('exportar resultados'):
+        if not self._require_current_models(T('exportar resultados')):
             return
         if not self.mlp_model:
-            QMessageBox.warning(self, "Aviso", "Treine primeiro um modelo.")
+            QMessageBox.warning(self, T("Aviso"), T("Treine primeiro um modelo."))
             return
             
         try:
-            directory = QFileDialog.getExistingDirectory(self, "Selecione a pasta onde guardar")
+            directory = QFileDialog.getExistingDirectory(self, T("Selecione a pasta onde guardar"))
             
             if directory:
                 from datetime import datetime
@@ -6024,8 +5951,7 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
                     directory, f"comparacao_cientifica_{timestamp}.txt"
                 )
                 detailed_report = self.metrics_comparator.generate_comparison_report()
-                if detailed_report is None:
-                    detailed_report = "Não foi possível gerar o relatório detalhado."
+                detailed_report = T("Não foi possível gerar o relatório detalhado.") if detailed_report is None else translate_text(detailed_report)
                 with open(comparison_report_file, 'w', encoding='utf-8') as f:
                     f.write(detailed_report)
                 try:
@@ -6069,23 +5995,28 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
                     try:
                         knowledge_file = os.path.join(directory, f"domain_knowledge_{timestamp}.pkl")
                         if self.trepan.extractor.save_domain_knowledge(knowledge_file):
-                            export_msg = f"✅ Resultados exportados com sucesso!\n\n📁 Pasta: {directory}\n📄 Ficheiros guardados com a marca temporal: {timestamp}\n💾 Conhecimento ontológico guardado em: domain_knowledge_{timestamp}.pkl{structured_note}"
+                            export_msg = T("✅ Resultados exportados com sucesso!\n\n📁 Pasta: {0}\n"
+                                           "📄 Ficheiros guardados com a marca temporal: {1}\n💾 Conhecimento ontológico guardado em: domain_knowledge_{2}.pkl{3}",
+                                           directory, timestamp, timestamp, structured_note)
                         else:
-                            export_msg = f"✅ Resultados exportados com sucesso!\n\n📁 Pasta: {directory}\n📄 Ficheiros guardados com a marca temporal: {timestamp}{structured_note}"
+                            export_msg = T("✅ Resultados exportados com sucesso!\n\n📁 Pasta: {0}\n📄 Ficheiros guardados com a marca temporal: {1}{2}",
+                                           directory, timestamp, structured_note)
                     except Exception as e:
                         print(f"Erro ao exportar conhecimento ontológico: {e}")
-                        export_msg = f"✅ Resultados exportados com sucesso!\n\n📁 Pasta: {directory}\n📄 Ficheiros guardados com a marca temporal: {timestamp}{structured_note}"
+                        export_msg = T("✅ Resultados exportados com sucesso!\n\n📁 Pasta: {0}\n📄 Ficheiros guardados com a marca temporal: {1}{2}",
+                                       directory, timestamp, structured_note)
                 else:
-                    export_msg = f"✅ Resultados exportados com sucesso!\n\n📁 Pasta: {directory}\n📄 Ficheiros guardados com a marca temporal: {timestamp}{structured_note}"
+                    export_msg = T("✅ Resultados exportados com sucesso!\n\n📁 Pasta: {0}\n📄 Ficheiros guardados com a marca temporal: {1}{2}",
+                                   directory, timestamp, structured_note)
                 
                 self.show_results(export_msg)
                 
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao exportar os resultados: {str(e)}")
+            QMessageBox.critical(self, T("Erro"), T("Erro ao exportar os resultados: {0}", translate_text(e)))
             
     def export_tree(self):
         """Exporta a árvore como imagem (PNG/SVG/PDF). Ação distinta de "Exportar resultados"."""
-        if not self._require_current_models('exportar a árvore'):
+        if not self._require_current_models(T('exportar a árvore')):
             return
         if getattr(self, 'as_trepan_outcome', None) is not None:
             self._export_as_trepan_tree()
@@ -6118,7 +6049,7 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
                 self._show_structured_error(self.audit.on_failure(exc, what_key="error.export", where_key="export.tree_title",
                                                                   action_key="error.action.generic"))
             else:
-                QMessageBox.critical(self, tr("error.title"), str(exc))
+                QMessageBox.critical(self, tr("error.title"), translate_text(exc))
 
     def show_progress(self, message):
         # Waiting as status — do not wipe the results log for a spinner line
@@ -6158,6 +6089,7 @@ def main():
     pin_numeric_threads()   # MLP reprodutível bit a bit (A6); idempotente se run_biuri.py já o fez
     app = QApplication(sys.argv)
     app.setStyleSheet(theme.APP_QSS)
+    use_language(saved_language())
 
     window = BiuriApp()
     window.show()

@@ -12,6 +12,7 @@ from enum import Enum
 from typing import Iterable, List, Optional
 
 from core.experiment_result import ExperimentResult, Message
+from gui.i18n import again
 from gui.strings import term, tr
 
 logger = logging.getLogger("biuri.gui")
@@ -76,7 +77,7 @@ class MessageLog:
         lines = []
         for m in self.items(experiment_id=experiment_id):
             stamp = _t.strftime("%H:%M:%S", _t.localtime(m.timestamp))
-            lines.append(f"{stamp} [{tr('level.' + m.level)}] [{m.experiment_id or '-'}] {m.text}")
+            lines.append(f"{stamp} [{tr('level.' + m.level)}] [{m.experiment_id or '-'}] {again(m.text)}")
         return lines
 
 

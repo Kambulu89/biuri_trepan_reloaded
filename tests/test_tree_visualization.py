@@ -16,6 +16,7 @@ import pytest
 from core.c45_j48_tree import C45Classifier
 from core.trepan_original import TrepanOriginalClassifier
 from core.trepan_reloaded_historical import TrepanReloadedClassifier
+from gui.i18n import catalog  # noqa: E402
 from gui.tree_viz import details as D
 from gui.tree_viz import strings
 from gui.tree_viz.labels import (
@@ -400,8 +401,9 @@ def test_collapse_and_filters_are_visual_and_reported(trepan_big, data):
 
 # ------------------------------------------------------------------ i18n / source guards
 def test_strings_complete_and_centralised():
-    assert set(strings._TEXT["es"]) == set(strings._TEXT["pt"])
-    strings.set_language("es"); assert strings.tr("leaf") == "Hoja"
+    for lang, leaf in (("es", "Hoja"), ("fr", "Feuille"), ("en", "Leaf")):
+        assert set(strings.portuguese_texts()) <= set(catalog(lang)), lang
+        strings.set_language(lang); assert strings.tr("leaf") == leaf
     strings.set_language("pt"); assert strings.tr("leaf") == "Folha"
 
 

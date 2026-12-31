@@ -5,6 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
+from gui.i18n import T
+
 
 GUI_SOURCE = Path(__file__).parents[1] / "gui" / "biuri_app_complete.py"
 
@@ -23,7 +25,7 @@ def test_user_friendly_explanation_handles_all_classes():
     """The per-class section must not fail because of clases/classes mismatch."""
     method = _get_method_node("generate_user_friendly_explanation")
     method.decorator_list = []
-    namespace = {}
+    namespace = {"T": T}
     exec(compile(ast.Module(body=[method], type_ignores=[]), str(GUI_SOURCE), "exec"), namespace)
 
     explanation = namespace["generate_user_friendly_explanation"](

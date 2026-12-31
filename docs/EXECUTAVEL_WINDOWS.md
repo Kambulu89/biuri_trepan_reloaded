@@ -7,6 +7,15 @@
 
 Não é preciso Python. Os dados não saem do computador.
 
+## Idioma
+A lista no canto superior direito muda a interface para português, espanhol, francês ou inglês. A mudança é imediata, também com resultados já no ecrã, e fica guardada para a próxima vez. Durante um cálculo a aplicação pede para esperar.
+
+- Os nomes das colunas, das classes, dos modelos e das métricas não se traduzem, e os números são os mesmos em todos os idiomas.
+- Uma sessão guardada num idioma abre em qualquer outro. O relatório e as exportações saem no idioma ativo.
+- Alguma mensagem interna rara pode aparecer em português.
+
+As traduções estão em `gui/locale`; `tests/test_gui_i18n.py` falha se faltar algum texto.
+
 ## Java
 Só as ontologias OWL precisam do **Java 17** de 64 bits, para o raciocinador HermiT. Ao abrir, a aplicação procura o Java e mostra o estado no canto inferior direito.
 
@@ -25,7 +34,7 @@ Num Windows de 64 bits com Python 3.11 e ligação à Internet, na pasta do repo
 powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
 ```
 
-O script cria um ambiente próprio em `build\venv`, junta tudo em `dist\BIURI`, prova o executável e cria `dist\BIURI-windows.zip`. Na prova, o `BIURI.exe` treina um modelo pequeno, guarda e abre uma sessão, exporta o modelo, cria o relatório PDF e, se houver Java, usa o HermiT. Se algum passo falhar, o ZIP não é criado e a causa fica em `build\smoke.json`.
+O script cria um ambiente próprio em `build\venv`, junta tudo em `dist\BIURI`, prova o executável e cria `dist\BIURI-windows.zip`. Na prova, o `BIURI.exe` percorre os quatro idiomas, treina um modelo pequeno, guarda e abre uma sessão, exporta o modelo, cria o relatório PDF e, se houver Java, usa o HermiT. Se algum passo falhar, o ZIP não é criado e a causa fica em `build\smoke.json`.
 
 - `packaging/biuri.spec`: o que entra no executável.
 - `.github/workflows/windows-package.yml`: faz o mesmo na CI.

@@ -7,6 +7,7 @@ from typing import Any, Dict
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from core.session_file import load_session, save_session
+from gui.i18n import T, translate_text
 from gui.strings import tr
 
 
@@ -22,7 +23,7 @@ class SessionMixin:
                 "ontology_file": os.path.basename(str(getattr(self, "loaded_ontology_path", None) or ""))}
 
     def save_session_action(self) -> None:
-        if not self._require_current_models("guardar a sessão") or self._warn_if_busy("guardar a sessão"):
+        if not self._require_current_models(T("guardar a sessão")) or self._warn_if_busy(T("guardar a sessão")):
             return
         if getattr(self, "as_trepan_outcome", None) is None:
             QMessageBox.information(self, tr("session.save_title"), tr("export.no_tree"))
@@ -36,12 +37,12 @@ class SessionMixin:
         try:
             save_session(path, self.as_trepan_outcome, self._session_state())
         except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("session.save_title"), str(exc))
+            QMessageBox.critical(self, tr("session.save_title"), translate_text(exc))
             return
         self._set_status(tr("session.saved", path=path))
 
     def open_session_action(self) -> None:
-        if self._warn_if_busy("abrir uma sessão"):
+        if self._warn_if_busy(T("abrir uma sessão")):
             return
         path, _ = QFileDialog.getOpenFileName(self, tr("session.open_title"), "", tr("session.filter"))
         if not path:
@@ -50,7 +51,7 @@ class SessionMixin:
             outcome, state = load_session(path)
             self._check_session_state(state)
         except Exception as exc:  # noqa: BLE001 - o que está aberto não muda se o ficheiro não servir
-            QMessageBox.critical(self, tr("session.open_title"), str(exc))
+            QMessageBox.critical(self, tr("session.open_title"), translate_text(exc))
             return
         self._restore_session(path, outcome, state)
 
@@ -58,7 +59,7 @@ class SessionMixin:
         X, y = state["original_data"]
         if self.execution_mode_combo.findData(state["mode"]) < 0 or X.ndim != 2 or X.shape != (len(y), len(state["features"])) or \
                 not isinstance(state["meta"], dict):
-            raise ValueError("Os dados da sessão não são coerentes.")
+            raise ValueError(T("Os dados da sessão não são coerentes."))
 
     def _restore_session(self, path: str, outcome, state: Dict[str, Any]) -> None:
         self.execution_mode_combo.setCurrentIndex(self.execution_mode_combo.findData(state["mode"]))

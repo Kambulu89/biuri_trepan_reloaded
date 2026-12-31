@@ -10,6 +10,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont, QPalette
 
+from gui.i18n import T, translate_text
+
 
 def _sanitize_filename_part(name):
     return re.sub(r'[<>:"/\\|?*\s]', '_', str(name)).strip('_') or "unknown"
@@ -55,7 +57,7 @@ class TreeControlsWidget(QWidget):
         super().__init__(parent)
         self.tree_widget = tree_widget
         self.dataset_name = dataset_name
-        self.model_name_getter = model_name_getter or (lambda: "Árvore")
+        self.model_name_getter = model_name_getter or (lambda: T("Árvore"))
         self.setup_ui()
         
     def setup_ui(self):
@@ -66,7 +68,7 @@ class TreeControlsWidget(QWidget):
         # A moldura que contém este painel tem uma folha de estilos: sem margem própria, o título fica cortado pela borda do grupo.
         self.setStyleSheet(GROUP_STYLE)
 
-        title = QLabel("🎛️ Controlos da árvore")
+        title = QLabel(T("🎛️ Controlos da árvore"))
         title.setFont(QFont("Arial", 14, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
@@ -75,54 +77,54 @@ class TreeControlsWidget(QWidget):
         self.selected_tree_label.setWordWrap(True)
         layout.addWidget(self.selected_tree_label)
 
-        zoom_group = QGroupBox("Zoom e navegação")
+        zoom_group = QGroupBox(T("Zoom e navegação"))
         zl = QVBoxLayout()
         row = QHBoxLayout()
-        for text, tip, slot in (("🔍-", "Diminuir zoom", w.zoom_out), ("🔍+", "Aumentar zoom", w.zoom_in)):
+        for text, tip, slot in (("🔍-", T("Diminuir zoom"), w.zoom_out), ("🔍+", T("Aumentar zoom"), w.zoom_in)):
             b = QPushButton(text); b.setToolTip(tip); b.clicked.connect(slot); row.addWidget(b)
         zl.addLayout(row)
         row2 = QHBoxLayout()
         for text, tip, slot in (
-            ("🔄 Ajustar", "Ajustar a vista à árvore inteira", w.reset_zoom),
-            ("↺ Repor", "Repor zoom, deslocamento e seleção (sem reconstruir a árvore)", w.reset_view),
+            (T("🔄 Ajustar"), T("Ajustar a vista à árvore inteira"), w.reset_zoom),
+            (T("↺ Repor"), T("Repor zoom, deslocamento e seleção (sem reconstruir a árvore)"), w.reset_view),
         ):
             b = QPushButton(text); b.setToolTip(tip); b.clicked.connect(slot); row2.addWidget(b)
         zl.addLayout(row2)
         row3 = QHBoxLayout()
         for text, tip, slot in (
-            ("🎯 Raiz", "Centrar a raiz", w.center_root),
-            ("📍 Nó", "Centrar o nó selecionado", w.center_selected),
+            (T("🎯 Raiz"), T("Centrar a raiz"), w.center_root),
+            (T("📍 Nó"), T("Centrar o nó selecionado"), w.center_selected),
         ):
             b = QPushButton(text); b.setToolTip(tip); b.clicked.connect(slot); row3.addWidget(b)
         zl.addLayout(row3)
         zoom_group.setLayout(zl)
         layout.addWidget(zoom_group)
 
-        filters_group = QGroupBox("Filtros de visualização")
+        filters_group = QGroupBox(T("Filtros de visualização"))
         fl = QVBoxLayout()
-        self.uncertainty_check = QCheckBox("Mostrar incerteza")
+        self.uncertainty_check = QCheckBox(T("Mostrar incerteza"))
         self.uncertainty_check.setToolTip(tr("uncertainty_def"))
         self.uncertainty_check.setChecked(w.show_uncertainty)
         self.uncertainty_check.toggled.connect(lambda on: w.show_uncertainty != on and w.toggle_uncertainty_display())
         fl.addWidget(self.uncertainty_check)
-        self.scientific_check = QCheckBox("Vista científica (IDs, amostras)")
+        self.scientific_check = QCheckBox(T("Vista científica (IDs, amostras)"))
         self.scientific_check.toggled.connect(lambda on: (w.set_scientific_view(on), w.set_show_node_ids(on)))
         fl.addWidget(self.scientific_check)
-        advanced_btn = QPushButton("⚙️ Filtros avançados")
-        advanced_btn.setToolTip("Só visual: oculta/recolhe nós; não poda a árvore")
+        advanced_btn = QPushButton(T("⚙️ Filtros avançados"))
+        advanced_btn.setToolTip(T("Só visual: oculta/recolhe nós; não poda a árvore"))
         advanced_btn.clicked.connect(self._show_complexity_dialog)
         fl.addWidget(advanced_btn)
         filters_group.setLayout(fl)
         layout.addWidget(filters_group)
 
-        nav_group = QGroupBox("Navegação")
+        nav_group = QGroupBox(T("Navegação"))
         nl = QVBoxLayout()
         row4, row5 = QHBoxLayout(), QHBoxLayout()
-        hp = QPushButton("🛤️ Destacar caminho"); hp.setCheckable(True); hp.setChecked(True)
-        hp.setToolTip("Destaca o caminho raiz → nó selecionado"); hp.toggled.connect(lambda _: w.toggle_highlight_path())
-        col = QPushButton("➕/➖ Recolher"); col.setToolTip("Recolher/expandir a subárvore selecionada (só visual; também com duplo clique)")
+        hp = QPushButton(T("🛤️ Destacar caminho")); hp.setCheckable(True); hp.setChecked(True)
+        hp.setToolTip(T("Destaca o caminho raiz → nó selecionado")); hp.toggled.connect(lambda _: w.toggle_highlight_path())
+        col = QPushButton(T("➕/➖ Recolher")); col.setToolTip(T("Recolher/expandir a subárvore selecionada (só visual; também com duplo clique)"))
         col.clicked.connect(lambda: w.toggle_collapse())
-        ex = QPushButton("Expandir tudo"); ex.clicked.connect(w.expand_all)
+        ex = QPushButton(T("Expandir tudo")); ex.clicked.connect(w.expand_all)
         row4.addWidget(hp)
         row5.addWidget(col); row5.addWidget(ex)
         nl.addLayout(row4)
@@ -133,8 +135,8 @@ class TreeControlsWidget(QWidget):
         nl.addWidget(self.search_edit)
         self.search_result = QLabel(""); self.search_result.setWordWrap(True)
         nl.addWidget(self.search_result)
-        export_btn = QPushButton("💾 Exportar")
-        export_btn.setToolTip("Exportar a árvore completa: PNG (alta resolução), SVG, PDF e JSON")
+        export_btn = QPushButton(T("💾 Exportar"))
+        export_btn.setToolTip(T("Exportar a árvore completa: PNG (alta resolução), SVG, PDF e JSON"))
         export_btn.clicked.connect(self._export_tree)
         nl.addWidget(export_btn)
         nav_group.setLayout(nl)
@@ -171,11 +173,11 @@ class TreeControlsWidget(QWidget):
         max_depth = w.model.depth if w.model is not None else 10
         max_samples = max([n.samples or 0 for n in w.model.nodes.values()] + [1]) if w.model is not None else 100
         dialog = QDialog(self)
-        dialog.setWindowTitle("Filtros de complexidade (só visuais)")
+        dialog.setWindowTitle(T("Filtros de complexidade (só visuais)"))
         dialog.setModal(True)
         dialog.resize(420, 260)
         layout = QVBoxLayout()
-        note = QLabel("Estes filtros só mudam a visualização. Não podam nem alteram a árvore.")
+        note = QLabel(T("Estes filtros só mudam a visualização. Não podam nem alteram a árvore."))
         note.setWordWrap(True)
         layout.addWidget(note)
         form = QFormLayout()
@@ -185,14 +187,14 @@ class TreeControlsWidget(QWidget):
         self.samples_label = QLabel(str(self.samples_slider.value()))
         self.samples_slider.valueChanged.connect(self._on_samples_change)
         sl = QHBoxLayout(); sl.addWidget(self.samples_slider); sl.addWidget(self.samples_label)
-        form.addRow("Recolher nós com menos amostras do que (0 = sem filtro):", sl)
+        form.addRow(T("Recolher nós com menos amostras do que (0 = sem filtro):"), sl)
         self.depth_slider = QSlider(Qt.Orientation.Horizontal)
         self.depth_slider.setRange(0, max_depth)
         self.depth_slider.setValue(max_depth if w.max_depth_display is None else int(w.max_depth_display))
         self.depth_label = QLabel(str(self.depth_slider.value()))
         self.depth_slider.valueChanged.connect(self._on_depth_change)
         dl = QHBoxLayout(); dl.addWidget(self.depth_slider); dl.addWidget(self.depth_label)
-        form.addRow("Mostrar até à profundidade:", dl)
+        form.addRow(T("Mostrar até à profundidade:"), dl)
         layout.addLayout(form)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
                                    | QDialogButtonBox.StandardButton.Reset)
@@ -218,12 +220,12 @@ class TreeControlsWidget(QWidget):
     def _export_tree(self):
         tree_model = self.tree_widget.tree_model
         if tree_model is None or self.tree_widget.model is None:
-            QMessageBox.warning(self, "Exportar árvore", "Nenhuma árvore disponível para exportar.")
+            QMessageBox.warning(self, T("Exportar árvore"), T("Nenhuma árvore disponível para exportar."))
             return
         default_basename = build_tree_export_basename(self.dataset_name, self.model_name_getter())
         file_path, selected = QFileDialog.getSaveFileName(
-            self, "Exportar árvore", f"{default_basename}.png",
-            "PNG alta resolução (*.png);;SVG vectorial (*.svg);;PDF vectorial (*.pdf)",
+            self, T("Exportar árvore"), f"{default_basename}.png",
+            T("PNG alta resolução (*.png);;SVG vectorial (*.svg);;PDF vectorial (*.pdf)"),
         )
         if not file_path:
             return
@@ -234,7 +236,7 @@ class TreeControlsWidget(QWidget):
                 fmt = ext
         try:
             info = self.tree_widget.export(file_path, fmt=fmt, title=str(self.model_name_getter()), write_json=True)
-            QMessageBox.information(self, "Exportar árvore",
-                                    f"Árvore exportada com sucesso!\n\n📁 {info['path']}\n🧾 {info.get('json', '')}")
+            QMessageBox.information(self, T("Exportar árvore"),
+                                    T("Árvore exportada com sucesso!\n\n📁 {0}\n🧾 {1}", info['path'], info.get('json', '')))
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao exportar a árvore:\n{str(e)}")
+            QMessageBox.critical(self, T("Erro"), T("Erro ao exportar a árvore:\n{0}", translate_text(e)))

@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
+from gui.i18n import T
 from gui.tree_viz.labels import (
     display_class_name, format_threshold, full_threshold, is_ontology_feature,
     make_display_feature_name, short_class_name,
@@ -218,9 +219,9 @@ def _check_threshold(value, node_id) -> float:
     try:
         v = float(value)
     except (TypeError, ValueError):
-        raise TreeVisualizationError("INVALID_THRESHOLD", f"nó {node_id}: limiar não numérico {value!r}")
+        raise TreeVisualizationError("INVALID_THRESHOLD", T("nó {0}: limiar não numérico {1!r}", node_id, value))
     if not math.isfinite(v):
-        raise TreeVisualizationError("INVALID_THRESHOLD", f"nó {node_id}: limiar não finito {value!r}")
+        raise TreeVisualizationError("INVALID_THRESHOLD", T("nó {0}: limiar não finito {1!r}", node_id, value))
     return v
 
 
@@ -232,7 +233,7 @@ def source_node_count(tree) -> int:
         while stack:
             n = stack.pop()
             if id(n) in seen:
-                raise TreeVisualizationError("INVALID_TREE_CYCLE", "ciclo na estrutura da árvore")
+                raise TreeVisualizationError("INVALID_TREE_CYCLE", T("ciclo na estrutura da árvore"))
             seen.add(id(n))
             count += 1
             if hasattr(n, "children") and isinstance(getattr(n, "children"), dict):
@@ -246,7 +247,7 @@ def source_node_count(tree) -> int:
     t = getattr(tree, "tree_", None)
     if t is not None:
         return int(len(t.children_left))
-    raise TreeVisualizationError("UNSUPPORTED_TREE", f"tipo de árvore não suportado: {type(tree).__name__}")
+    raise TreeVisualizationError("UNSUPPORTED_TREE", T("tipo de árvore não suportado: {0}", type(tree).__name__))
 
 
 def tree_signature(tree) -> str:
@@ -299,7 +300,7 @@ def build_visualization_model(tree, feature_names=None, class_names=None, algori
     elif getattr(tree, "tree_", None) is not None:
         model = _from_sklearn_like(tree, feature_names, class_names, algorithm or "Tree")
     else:
-        raise TreeVisualizationError("UNSUPPORTED_TREE", f"tipo de árvore não suportado: {type(tree).__name__}")
+        raise TreeVisualizationError("UNSUPPORTED_TREE", T("tipo de árvore não suportado: {0}", type(tree).__name__))
     model.logical_node_count = logical if model.source_kind != "trepan_sparse_leaf" else len(model.nodes)
     validate_model(model)
     return model
@@ -307,24 +308,24 @@ def build_visualization_model(tree, feature_names=None, class_names=None, algori
 
 def validate_model(model: TreeVisualizationModel) -> None:
     if model.root_id not in model.nodes:
-        raise TreeVisualizationError("MISSING_ROOT", "a raiz não existe no modelo visual")
+        raise TreeVisualizationError("MISSING_ROOT", T("a raiz não existe no modelo visual"))
     seen, stack = set(), [model.root_id]
     while stack:
         nid = stack.pop()
         if nid in seen:
-            raise TreeVisualizationError("INVALID_TREE_CYCLE", f"nó {nid} visitado duas vezes")
+            raise TreeVisualizationError("INVALID_TREE_CYCLE", T("nó {0} visitado duas vezes", nid))
         seen.add(nid)
         n = model.nodes[nid]
         if not n.is_leaf and n.split_type not in SUPPORTED_SPLIT_TYPES:
-            raise TreeVisualizationError("UNKNOWN_SPLIT_TYPE", f"nó {nid}: {n.split_type!r}")
+            raise TreeVisualizationError("UNKNOWN_SPLIT_TYPE", T("nó {0}: {1!r}", nid, n.split_type))
         if not n.is_leaf and not n.children:
-            raise TreeVisualizationError("MISSING_CHILD", f"nó interno {nid} sem filhos")
+            raise TreeVisualizationError("MISSING_CHILD", T("nó interno {0} sem filhos", nid))
         for c in n.children:
             if c not in model.nodes:
-                raise TreeVisualizationError("MISSING_CHILD", f"nó {nid} refere filho inexistente {c}")
+                raise TreeVisualizationError("MISSING_CHILD", T("nó {0} refere filho inexistente {1}", nid, c))
             stack.append(c)
     if len(seen) != len(model.nodes):
-        raise TreeVisualizationError("UNREACHABLE_NODES", f"{len(model.nodes) - len(seen)} nós inalcançáveis")
+        raise TreeVisualizationError("UNREACHABLE_NODES", T("{0} nós inalcançáveis", len(model.nodes) - len(seen)))
 
 
 def _semantic_rows(tree) -> Dict[int, dict]:
@@ -349,11 +350,11 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
 
     def build(src, parent_id) -> VizNode:
         if id(src) in seen_obj:
-            raise TreeVisualizationError("INVALID_TREE_CYCLE", f"nó {src.node_id} referido por mais de um pai")
+            raise TreeVisualizationError("INVALID_TREE_CYCLE", T("nó {0} referido por mais de um pai", src.node_id))
         seen_obj.add(id(src))
         nid = int(src.node_id)
         if nid in nodes:
-            raise TreeVisualizationError("DUPLICATE_NODE_ID", f"id {nid} duplicado")
+            raise TreeVisualizationError("DUPLICATE_NODE_ID", T("id {0} duplicado", nid))
         dist = np.asarray(src.distribution, dtype=float)
         v = VizNode(
             node_id=nid, depth=int(src.depth), is_leaf=bool(src.is_leaf), parent_id=parent_id,
@@ -379,7 +380,7 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
             from core.sparse_leaf_mdl import linear_leaf_equations
             eq = linear_leaf_equations(term["choice"], feature_names, sparse_labels)
             v.metadata["linear_leaf"] = eq
-            v.class_prediction = f"linear ({' / '.join(eq['classes'])})"
+            v.class_prediction = T("linear ({0})", ' / '.join(eq['classes']))
         elif term is not None and term.get("kind") == "constant":
             ch = term["choice"]
             q = np.asarray(ch.const_q, dtype=float)
@@ -420,7 +421,7 @@ def _from_trepan(tree, feature_names, class_names, algorithm) -> TreeVisualizati
             v.split_type = "m_of_n"
             v.is_ontology_feature = any(is_ontology_feature(c["feature_full"]) for c in conds)
             v.metadata["m_of_n_text"] = test.text(feature_names)
-            pairs = [(f_child, tr("no"), f"NOT {v.m}-of-{v.n}", "left"),
+            pairs = [(f_child, tr("no"), T("NOT {0}-of-{1}", v.m, v.n), "left"),
                      (t_child, tr("yes"), f"{v.m}-of-{v.n}", "right")]
         row = sem_rows.get(nid)
         if row is not None:
@@ -469,12 +470,12 @@ def _from_c45(tree, feature_names, class_names, algorithm) -> TreeVisualizationM
 
     def build(src, parent_id) -> VizNode:
         if id(src) in seen_obj:
-            raise TreeVisualizationError("INVALID_TREE_CYCLE", "nó referido por mais de um pai")
+            raise TreeVisualizationError("INVALID_TREE_CYCLE", T("nó referido por mais de um pai"))
         seen_obj.add(id(src))
         nid = int(src.node_id) if use_native_ids else counter["next"]
         counter["next"] += 1
         if nid in nodes:
-            raise TreeVisualizationError("DUPLICATE_NODE_ID", f"id {nid} duplicado")
+            raise TreeVisualizationError("DUPLICATE_NODE_ID", T("id {0} duplicado", nid))
         counts = np.asarray(src.class_counts, dtype=float)
         v = VizNode(
             node_id=nid, depth=int(src.depth), is_leaf=bool(src.is_leaf), parent_id=parent_id,
@@ -528,7 +529,7 @@ def _from_sklearn_like(tree, feature_names, class_names, algorithm) -> TreeVisua
 
     def build(i: int, parent_id, depth) -> VizNode:
         if i in visiting or i in nodes:
-            raise TreeVisualizationError("INVALID_TREE_CYCLE", f"nó {i} alcançado mais de uma vez")
+            raise TreeVisualizationError("INVALID_TREE_CYCLE", T("nó {0} alcançado mais de uma vez", i))
         visiting.add(i)
         value = np.asarray(t.value[i], dtype=float).reshape(-1)
         n_samples = int(np.asarray(t.n_node_samples)[i]) if hasattr(t, "n_node_samples") else None
@@ -557,7 +558,7 @@ def _from_sklearn_like(tree, feature_names, class_names, algorithm) -> TreeVisua
             for ci, label, full, br in ((int(left[i]), f"≤ {v.threshold_display}", f"{fname} ≤ {full_threshold(thr)}", "left"),
                                         (int(right[i]), f"> {v.threshold_display}", f"{fname} > {full_threshold(thr)}", "right")):
                 if ci < 0:
-                    raise TreeVisualizationError("MISSING_CHILD", f"nó {i}: filho em falta")
+                    raise TreeVisualizationError("MISSING_CHILD", T("nó {0}: filho em falta", i))
                 child = build(ci, i, depth + 1)
                 v.children.append(child.node_id)
                 v.edges.append(VizEdge(i, child.node_id, label, full, br, child.samples))
