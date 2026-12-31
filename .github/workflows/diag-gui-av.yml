@@ -11,13 +11,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
-        pageheap: ["true", "false"]
+        shard: [1, 2]
+        variant: [before, after]
+        target: [gui, stress]
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -36,19 +39,25 @@ jobs:
         run: |
           $dbg = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64"
           if (-not (Test-Path "$dbg\cdb.exe")) { Write-Host "sem cdb"; exit 2 }
-          if ("${{ matrix.pageheap }}" -eq "true") {
-            & "$dbg\gflags.exe" /p /enable python.exe /full /dlls Qt6Core.dll Qt6Gui.dll Qt6Widgets.dll QtCore.pyd QtGui.pyd QtWidgets.pyd sip.cp311-win_amd64.pyd
+          if ("${{ matrix.variant }}" -eq "before") {
+            git checkout origin/main -- counterfactuals/rule_paths.py
           }
           Set-Content -Encoding ascii cmds.txt @('sxe av', 'g', '.echo ==== PAROU ====', '.lastevent', '.exr -1', 'r', 'k 80', '!heap -p -a @rcx', 'q')
           $files = (Get-ChildItem tests\test_gui_*.py | Sort-Object Name | ForEach-Object { "tests/" + $_.Name })
-          & "$dbg\cdb.exe" -G -cf cmds.txt python -X faulthandler -m pytest -v -p no:cacheprovider @files *> diag.log
+          if ("${{ matrix.target }}" -eq "gui") {
+            & "$dbg\cdb.exe" -G -cf cmds.txt python -X faulthandler -m pytest -v -p no:cacheprovider @files *> diag.log
+            $ok = "\d+ passed"
+          } else {
+            & "$dbg\cdb.exe" -G -cf cmds.txt python -X faulthandler tests/test_window_solver_stress.py --child *> diag.log
+            $ok = "^OK 20"
+          }
           $hit = Select-String -Path diag.log -Pattern "^==== PAROU ====" | Select-Object -First 1
           if ($hit) { Get-Content diag.log | Select-Object -Skip ([Math]::Max(0, $hit.LineNumber - 80)) -First 260; exit 1 }
           Get-Content diag.log -Tail 30
-          if (-not (Select-String -Path diag.log -Pattern "\d+ passed" -Quiet)) { exit 1 }
+          if (-not (Select-String -Path diag.log -Pattern $ok -Quiet)) { exit 1 }
           if (Select-String -Path diag.log -Pattern "\d+ failed" -Quiet) { exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diag-${{ matrix.shard }}-${{ matrix.pageheap }}
+          name: diag-${{ matrix.variant }}-${{ matrix.target }}-${{ matrix.shard }}
           path: diag.log
