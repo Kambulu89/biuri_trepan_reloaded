@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
     QTabWidget, QTreeWidget, QTreeWidgetItem, QTableWidget, QTableWidgetItem,
     QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QComboBox, QSpinBox,
     QCheckBox, QSlider, QProgressDialog, QDoubleSpinBox, QSizePolicy,
-    QToolButton, QGraphicsOpacityEffect,
+    QStatusBar, QToolButton, QGraphicsOpacityEffect,
 )
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer, QPropertyAnimation, QEasingCurve
 from PyQt6.QtGui import (
@@ -972,7 +972,10 @@ class BiuriApp(LanguageMixin, SessionMixin, SessionReportMixin, ReloadedV4ModeMi
         self._setup_status_bar()
 
     def _setup_status_bar(self):
-        bar = self.statusBar()
+        # Criada aqui e não por ``self.statusBar()``: o PyQt só dá sempre pela destruição do que o Python criou. Sem isso, a partir da
+        # segunda ``QApplication`` do processo ficava um objeto «vivo» sobre memória libertada, que ``findChildren`` podia devolver.
+        bar = QStatusBar(self)
+        self.setStatusBar(bar)
         bar.setSizeGripEnabled(True)
         # Colors come from theme.APP_QSS
         self.java_label = QLabel("")
