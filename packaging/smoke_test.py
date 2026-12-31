@@ -41,6 +41,7 @@ def steps(folder: Path):
     window.show()
     app.processEvents()
     yield "janela", True
+    yield "idiomas", languages(window)
     window.load_data_from_file(write_data(folder))
     window.execution_mode_combo.setCurrentIndex(window.execution_mode_combo.findData("TREPAN_RELOADED_V4"))
     window.train_model()
@@ -71,6 +72,19 @@ def steps(folder: Path):
     if status.kind in ("ok", "old"):
         yield "hermit", hermit(folder)
     window.close()
+
+
+def languages(window) -> bool:
+    """Os quatro idiomas mudam a janela aberta e o Qt traz as suas próprias traduções; no fim volta ao português."""
+    from gui.i18n import SUPPORTED_LANGUAGES, catalog
+    from gui.language_switch import use_language
+    seen = {}
+    for lang in (*(c for c in SUPPORTED_LANGUAGES if c != "pt"), "pt"):
+        window.change_language(lang)
+        seen[lang] = window.btn_train_model.text()
+        if not use_language(lang) or (lang != "pt" and len(catalog(lang)) < 1000):
+            return False
+    return len(set(seen.values())) == len(SUPPORTED_LANGUAGES)
 
 
 def hermit(folder: Path) -> bool:
