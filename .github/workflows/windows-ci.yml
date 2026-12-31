@@ -1,39 +1,45 @@
-name: Windows scientific regression
+name: Diagnostico da janela no Windows
 
 on:
   push:
-  pull_request:
-  workflow_dispatch:
+    branches: ["diag/gui-windows"]
+
+permissions:
+  contents: read
 
 jobs:
-  windows-tests:
+  diag:
+    name: ${{ matrix.mode }}-${{ matrix.copy }}
     runs-on: windows-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        mode: [suite, plain, gc, close, fresh]
+        copy: [1]
+        include:
+          - {mode: suite, copy: 2}
+          - {mode: suite, copy: 3}
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
+      PYTHONPATH: "."
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.11"
           cache: pip
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Install package and test dependencies
-        shell: pwsh
+      - name: Install
         run: |
-          python -m pip install --upgrade pip
           python -m pip install -r requirements-test.txt
           python -m pip install -e . --no-deps
-      - name: Target-environment preflight
-        run: python scripts/environment_preflight.py --gui --owl --json results/environment_preflight_windows.json
-      - name: Compile
-        run: python -m compileall -q core gui counterfactuals tests
-      - name: Full suite, including GUI tests when available
-        run: python -m pytest -q --cov=core --cov=counterfactuals --cov-report=xml
+          python -m pip list
+      - name: Stress
+        shell: bash
+        run: |
+          if [ "${{ matrix.mode }}" = suite ]; then python diag/suite.py 1300; else python diag/stress.py ${{ matrix.mode }} 700; fi
+      - name: Ultimo componente
+        if: always()
+        shell: bash
+        run: cat diag_last.json || true
