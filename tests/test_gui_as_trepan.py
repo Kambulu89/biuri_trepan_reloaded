@@ -392,7 +392,8 @@ def test_sidebar_tree_buttons_are_enabled_after_as_trepan_training(window, arff6
     assert window.btn_compare_metrics.isEnabled()
     # 4.3: explicações naturais e contrafactuais passam a funcionar sobre as árvores avaliadas (``core/v4``); o resto continua a exigir o MLP interativo
     assert window.btn_natural_explanations.isEnabled() and window.btn_generate_counterfactuals.isEnabled()
-    for btn in (window.btn_generate_explanation, window.btn_improve_surrogate, window.btn_export_results):
+    assert window.btn_export_results.isEnabled() and window.btn_report.isEnabled()             # há resultado: exportar e relatório funcionam
+    for btn in (window.btn_generate_explanation, window.btn_improve_surrogate):
         assert not btn.isEnabled() and btn.toolTip() == tr("action.disabled.as_trepan")
 
     window.btn_visualize_tree.click()                                                   # o botão abre diretamente as 4 árvores

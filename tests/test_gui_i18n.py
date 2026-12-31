@@ -288,13 +288,42 @@ def test_data_and_ontology_tick_semantic_enrichment(window, files, quiet, choose
     assert box.isEnabled() and "semantic_enrichment" in window._semantic_enrichment_kwargs()
     _set_mode(window, "TREPAN_RELOADED_V4")
     assert box.isEnabled() and window._selected_v4_options().semantic_enrichment
-    box.setChecked(False)                                                 # a decisão do utilizador mantém-se ao mudar de modo
+    box.click()                                                           # a decisão do utilizador mantém-se ao mudar de modo
     _set_mode(window, "SCIENTIFIC_BENCHMARK")
     assert not box.isChecked() and window._semantic_enrichment_kwargs() == {}
     choose(files[0])                                                      # dados novos sem ontologia: a opção não fica marcada sem efeito
     box.setChecked(True)
     window.load_data()
     assert not box.isChecked() and window.loaded_ontology is None
+
+
+def test_benchmark_mode_ticks_enrichment_only_with_an_ontology(window, files, quiet, choose):  # noqa: F811
+    box = window.semantic_enrichment_checkbox
+    # sem .owl: desmarcada ao carregar e ao entrar no modo, mesmo que tenha ficado marcada noutro modo
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    choose(files[0])
+    window.load_data()
+    assert window.loaded_ontology is None and not box.isChecked() and window._semantic_enrichment_kwargs() == {}
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    box.click()
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert not box.isChecked() and window._semantic_enrichment_kwargs() == {}
+    # com .owl, já dentro do modo: marcada, e o serviço científico recebe a opção
+    choose(files[0], files[1])
+    window.load_data()
+    assert box.isChecked() and box.isEnabled() and "semantic_enrichment" in window._semantic_enrichment_kwargs()
+    # com .owl já carregado, ao entrar no modo: marcada
+    _set_mode(window, "INTERACTIVE_EXPLORATORY")
+    box.setChecked(False)                                                 # não foi o utilizador
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert box.isChecked()
+    # desmarcada à mão: respeita-se até haver ficheiros novos
+    box.click()
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert not box.isChecked() and window._semantic_enrichment_kwargs() == {}
+    window.load_data()
+    assert box.isChecked()
 
 
 def test_rejected_ontology_does_not_tick_it(window, files, quiet, choose, tmp_path):  # noqa: F811

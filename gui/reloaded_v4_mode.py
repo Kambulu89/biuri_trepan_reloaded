@@ -16,13 +16,14 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLa
 from core.execution_mode import ExecutionMode
 from gui.i18n import composed, T, rule_text, translate_text
 from gui.natural_text import instance_shown, rules_shown
+from gui.session_results import results_kind
 from gui.strings import tr
 
 V4_DISPLAY = (("mlp", "mlp_original", "MLP Original"), ("trepan_original", "trepan_original", "Trepan-Original"), ("c45_j48", "c45", "C4.5-Nativo"),
               ("reloaded_v4", "base_v4", "Trepan-Reloaded (v4)"), ("reloaded_v4_owl", "v4_owl", "Trepan-Reloaded (v4) + OWL"))
 V4_FLAGS = ("owl_oblique", "hybrid_teacher", "anchored", "conformal")
 TREE_NAMES = {"trepan_original": "Trepan-Original", "o_soft_ll": "O_soft+LL", "as_trepan": "AS-TREPAN", "base_v4": "Trepan-Reloaded (v4)",
-              "v4_owl": "Trepan-Reloaded (v4) + OWL"}
+              "v4_owl": "Trepan-Reloaded (v4) + OWL", "trepan_reloaded": "Trepan-Reloaded"}
 
 
 def is_v4(outcome) -> bool:
@@ -234,7 +235,7 @@ def transfer_session(outcome, options: Mapping[str, Any]) -> Dict[str, Any]:
     trees, target, extra = _requested(outcome, options)
     original = TREE_NAMES["trepan_original"]
     if target == original:
-        target = next((TREE_NAMES[a] for a in ("base_v4", "as_trepan", "o_soft_ll") if TREE_NAMES[a] in trees), original)
+        target = next((TREE_NAMES[a] for a in ("base_v4", "as_trepan", "o_soft_ll", "trepan_reloaded") if TREE_NAMES[a] in trees), original)
     if original not in trees or target == original:
         raise ValueError(T("A transferência compara o Trepan-Original com outra árvore TREPAN, que não existe neste resultado."))
     sem = ctx.semantics if options.get("validate_ontology", True) else None
@@ -254,6 +255,8 @@ class NaturalExplanationDialog(QDialog):
     def __init__(self, outcome, parent=None):
         super().__init__(parent)
         self.outcome, self.trees = outcome, explainable_trees(outcome)
+        self.extra_views = dict(getattr(outcome, "extra_views", None) or {})
+        self.trees.update({label: view.tree for label, view in self.extra_views.items()})
         self.setWindowTitle(T("Explicações em linguagem natural"))
         self.resize(900, 640)
         layout, bar = QVBoxLayout(self), QHBoxLayout()
@@ -279,18 +282,27 @@ class NaturalExplanationDialog(QDialog):
         self.instance_spin.valueChanged.connect(lambda _i: self._refresh_instance())
         self.refresh()
 
+    def _view(self, name: str):
+        """(matriz, nomes das colunas, previsão do Oracle) da árvore escolhida."""
+        view = self.extra_views.get(name)
+        if view is not None:
+            return view.X, view.feature_names, view.predict
+        return self.outcome.dataset_X, self.outcome.feature_names, self.outcome.context.oracle.predict
+
     def refresh(self) -> None:
+        name = self.tree_combo.currentText()
         self.rules_text.setPlainText(T("As regras dão sempre a mesma previsão que a árvore.\n\n")
-                                     + rules_shown(self.trees[self.tree_combo.currentText()], self.outcome.feature_names, self.outcome.class_names))
+                                     + rules_shown(self.trees[name], self._view(name)[1], self.outcome.class_names))
         self._refresh_instance()
 
     def _refresh_instance(self) -> None:
         from core.v4.natural_explanations import class_label
         o, name = self.outcome, self.tree_combo.currentText()
-        x, tree = np.asarray(o.dataset_X[self.instance_spin.value()], dtype=float), self.trees[name]
-        text = instance_shown(tree, x, o.feature_names, o.class_names)
+        X, names, predict = self._view(name)
+        x, tree = np.asarray(X[self.instance_spin.value()], dtype=float), self.trees[name]
+        text = instance_shown(tree, x, names, o.class_names)
         row = x.reshape(1, -1)
-        oracle = np.asarray(o.context.oracle.predict(row))[0]
+        oracle = np.asarray(predict(row))[0]
         text += T("\n\nO Oracle prevê a classe {0}.", class_label(oracle, o.class_names))
         conformal = getattr(o, "conformal", None)
         if conformal is not None and name == TREE_NAMES["base_v4"]:
@@ -322,7 +334,7 @@ class PanelTask(QThread):
 
 
 # Dependem do MLP ou da cache do modo interativo: no modo v4 nunca funcionam, por isso não aparecem.
-INTERACTIVE_ONLY = ("btn_generate_explanation", "btn_improve_surrogate", "btn_export_results", "training_mode_combo", "training_cache_checkbox", "v31_checkbox")
+INTERACTIVE_ONLY = ("btn_generate_explanation", "btn_improve_surrogate", "training_mode_combo", "training_cache_checkbox", "v31_checkbox")
 
 
 class ReloadedV4ModeMixin:
@@ -357,48 +369,10 @@ class ReloadedV4ModeMixin:
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setVisible(not self._in_v4_mode())
-        for name in ("btn_export_model", "btn_report", "btn_save_session"):              # só servem os resultados destes dois modos
+        for name in ("btn_export_model", "btn_save_session"):                            # só servem os resultados destes dois modos
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setVisible(self._get_execution_mode() in (ExecutionMode.TREPAN_RELOADED_V4, ExecutionMode.AS_TREPAN_EXPERIMENTAL))
-
-    def _report_html(self) -> str:
-        import io
-        from gui.benchmark_metrics import AS_TREPAN_DISPLAY
-        from gui.report import build_report_html
-        outcome = self.as_trepan_outcome
-        labels = {arm: label.replace("C4.5-Nativo", "C4.5") for _key, arm, label in (V4_DISPLAY if is_v4(outcome) else AS_TREPAN_DISPLAY)}
-        visualizer, chart = self.metrics_widget.metrics_visualizer, None
-        if visualizer.models_data:
-            buffer = io.BytesIO()
-            visualizer._create_bar_chart().figure.savefig(buffer, format="png", dpi=150)
-            chart = buffer.getvalue()
-        # do resumo mostrado em Resultados, só o que vem depois da tabela de métricas
-        notes = v4_summary_text(outcome).split("\n\n", 2)[-1] if is_v4(outcome) else ""
-        panel = self.counterfactual_tab
-        return build_report_html(outcome, dataset_name=str((self.arff_meta or {}).get("file_name") or "dataset"), labels=labels,
-                                 trees=explainable_trees(outcome), chart_png=chart, notes=notes,
-                                 counterfactual=panel._local_result or panel.current_result or None)
-
-    def report_action(self) -> None:
-        """Relatório do resultado atual num só ficheiro HTML ou em PDF."""
-        from gui.report import save_report
-        if not self._require_current_models(T("gerar o relatório")):
-            return
-        if getattr(self, "as_trepan_outcome", None) is None:
-            QMessageBox.information(self, tr("report.title"), tr("export.no_tree"))
-            return
-        path, selected = QFileDialog.getSaveFileName(self, tr("report.title"), "relatorio_biuri.html", tr("report.filter"))
-        if not path:
-            return
-        if os.path.splitext(path)[1].lower() not in (".html", ".htm", ".pdf"):
-            path += ".pdf" if "*.pdf" in selected else ".html"
-        try:
-            save_report(self._report_html(), path)
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("report.title"), translate_text(exc))
-            return
-        self._set_status(tr("report.done", path=path))
 
     def export_model_action(self) -> None:
         """Grava um dos modelos do resultado como programa Python, JSON ou SQL; o núcleo confirma as previsões antes de gravar."""
@@ -406,6 +380,9 @@ class ReloadedV4ModeMixin:
         if not self._require_current_models(T("exportar o modelo")):
             return
         outcome = self.as_trepan_outcome
+        if outcome is None and results_kind(self):                    # houve treino, mas noutro modo
+            QMessageBox.information(self, tr("export.model_title"), tr("action.disabled.outcome_modes_only"))
+            return
         labels = {} if outcome is None else {dict(TREE_NAMES, c45="C4.5").get(arm, arm): arm for arm in exportable_arms(outcome)}
         if not labels:
             QMessageBox.information(self, tr("export.model_title"), tr("export.no_tree"))
@@ -482,12 +459,19 @@ class ReloadedV4ModeMixin:
         return T("Trepan-Reloaded (v4) · Oracle {0} · seed {1} · observed_only", outcome.oracle, outcome.seed)
 
     # ---------------------------------------------------------------- explicações (modos v3.4.x e v4)
+    def _explanation_outcome(self):
+        """Resultado que as explicações leem: o dos modos AS-TREPAN ou a vista do resultado SCIENTIFIC / BENCHMARK."""
+        if getattr(self, "as_trepan_outcome", None) is not None:
+            return self.as_trepan_outcome
+        outcome = getattr(self, "benchmark_outcome", None)
+        return None if getattr(self, "benchmark_view", None) is None else getattr(outcome, "explanation", None)
+
     def _as_explanations_available(self) -> bool:
-        o = getattr(self, "as_trepan_outcome", None)
+        o = self._explanation_outcome()
         return o is not None and getattr(o, "context", None) is not None and getattr(o, "dataset_X", None) is not None and bool(explainable_trees(o))
 
     def _configure_as_counterfactual_panel(self) -> None:
-        o = self.as_trepan_outcome
+        o = self._explanation_outcome()
         ready = self._as_explanations_available()
         names: List[str] = list(explainable_trees(o)) if ready else []
         self.counterfactual_tab.configure(n_instances=len(o.dataset_X) if ready else 0, class_labels=dict(enumerate(o.class_names)) if ready else {},
@@ -498,7 +482,7 @@ class ReloadedV4ModeMixin:
         self.content_tabs.setCurrentWidget(self.counterfactual_tab)
         if self._warn_if_busy(T("calcular contrafactuais")):
             return {}
-        outcome, loop = self.as_trepan_outcome, QEventLoop()
+        outcome, loop = self._explanation_outcome(), QEventLoop()
         task = PanelTask(lambda tick: payload(outcome, options, tick), self)
         dlg = QProgressDialog(label, T("Cancelar"), 0, 0, self)
         dlg.setWindowTitle(T("Contrafactuais"))
@@ -525,7 +509,7 @@ class ReloadedV4ModeMixin:
             QMessageBox.warning(self, T("Contrafactuais"), translate_text(task.error))
         elif task.error is not None:
             QMessageBox.critical(self, T("Contrafactuais"), T("O cálculo falhou: {0!r}", task.error))
-        return task.result if task.result is not None and self.as_trepan_outcome is outcome else {}
+        return task.result if task.result is not None and self._explanation_outcome() is outcome else {}
 
     def _run_as_counterfactual(self, options=None) -> dict:
         result = self._compute_for_panel(counterfactual_payload, dict(options or self.counterfactual_tab.options()), T("A procurar contrafactuais…"))
@@ -549,7 +533,7 @@ class ReloadedV4ModeMixin:
             self._visualize_as_paths(result)
 
     def _as_transfer_session(self, options) -> dict:
-        return dict(transfer_session(self.as_trepan_outcome, options), dataset_name=(self.arff_meta or {}).get("file_name", T("dataset carregado")))
+        return dict(transfer_session(self._explanation_outcome(), options), dataset_name=(self.arff_meta or {}).get("file_name", T("dataset carregado")))
 
     def _visualize_as_paths(self, result) -> None:
         from gui.biuri_app_complete import TreeVisualizationWidget
@@ -579,6 +563,24 @@ class ReloadedV4ModeMixin:
         self.content_tabs.setCurrentWidget(self.visualization_tab)
         self._set_status(T("{0}: caminho contrafactual na aba Visualização.", name))
 
+    def _show_benchmark_explanation(self) -> None:
+        """«Gerar explicação» no SCIENTIFIC / BENCHMARK: regras das árvores avaliadas. Não treina outro MLP."""
+        from gui.result_presenter import SCIENTIFIC, render_text
+        view, result = self._explanation_outcome(), self.benchmark_outcome.result
+
+        def write() -> str:                                          # volta a escrever-se se o idioma mudar
+            parts = [render_text(result, SCIENTIFIC)]
+            if view is not None:
+                parts += ["", T("Explicação: regras das árvores avaliadas neste benchmark (nada foi treinado de novo).")]
+                trees = [(label, tree, view.feature_names) for label, tree in explainable_trees(view).items()]
+                trees += [(label, v.tree, v.feature_names) for label, v in (getattr(view, "extra_views", None) or {}).items()]
+                for label, tree, names in trees:
+                    parts += ["", f"{label}:", rules_shown(tree, names, view.class_names)]
+            return "\n".join(parts)
+
+        self.show_results(composed(write))
+        self.explanation_generated = True
+
     def _show_as_natural_explanations(self) -> None:
-        self.natural_dialog = NaturalExplanationDialog(self.as_trepan_outcome, self)
+        self.natural_dialog = NaturalExplanationDialog(self._explanation_outcome(), self)
         self.natural_dialog.exec()
