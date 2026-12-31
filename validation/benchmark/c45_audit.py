@@ -11,8 +11,12 @@ from typing import Any, Callable, Dict
 import numpy as np
 
 KNOWN_DEVIATIONS = {
-    "subtree_raising": "não implementado (só substituição de subárvore por folha); J48/C4.5 R8 também faz subtree raising",
     "numeric_threshold": "ponto médio entre valores consecutivos (C4.5 R8 usa o maior valor observado <= ponto médio)",
+    "numeric_min_branch": "min_samples_leaf fixo; C4.5/J48 exigem 10% do peso conhecido por classe, entre min_samples_leaf e 25",
+    "numeric_candidates": "só fronteiras entre classes; o J48 avalia todos os cortes entre valores distintos (muda a penalização MDL)",
+    "average_gain": "média de todos os candidatos com ganho; o J48 exclui os nominais com muitos valores e tolera 1e-3",
+    "collapse": "o J48 junta antes da poda as subárvores que não reduzem o erro de treino",
+    "leaf_probabilities": "suavização de Laplace nas folhas; o J48 usa frequências (só difere com valores em falta)",
     "categorical_grouping": "sem agrupamento de valores nominais (multirramo puro, como C4.5 sem -s)",
 }
 
