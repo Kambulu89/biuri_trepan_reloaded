@@ -13,6 +13,7 @@ from pathlib import Path
 
 # Importar o explicador de linguagem natural
 sys.path.append(str(Path(__file__).parent.parent))
+from gui.i18n import T, translate_text
 from gui.natural_explainer_pt import QUESTIONS, PortugueseExplainer
 
 
@@ -49,7 +50,7 @@ class ExplanationWidget(QWidget):
         layout.setContentsMargins(10, 10, 10, 10)
         
         # Título
-        title = QLabel("🧠 Explicações em linguagem natural")
+        title = QLabel(T("🧠 Explicações em linguagem natural"))
         title.setFont(QFont("Arial", 20, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title.setStyleSheet("color: #2c5aa0; margin: 10px;")
@@ -59,15 +60,15 @@ class ExplanationWidget(QWidget):
         controls_layout = QHBoxLayout()
         
         # Botão para gerar resumos
-        self.summaries_btn = QPushButton("📋 Gerar resumos")
+        self.summaries_btn = QPushButton(T("📋 Gerar resumos"))
         self.summaries_btn.clicked.connect(self._generate_summaries)
         
         # Botão para exemplos
-        self.examples_btn = QPushButton("💡 Ver exemplos")
+        self.examples_btn = QPushButton(T("💡 Ver exemplos"))
         self.examples_btn.clicked.connect(self._show_examples)
         
         # Botão para perguntas
-        self.qa_btn = QPushButton("❓ Perguntas")
+        self.qa_btn = QPushButton(T("❓ Perguntas"))
         self.qa_btn.clicked.connect(self._show_qa_interface)
         
         controls_layout.addWidget(self.summaries_btn)
@@ -79,18 +80,18 @@ class ExplanationWidget(QWidget):
         # Área de entrada de amostra
         sample_layout = QHBoxLayout()
         
-        sample_label = QLabel("Amostra:")
+        sample_label = QLabel(T("Amostra:"))
         sample_label.setMinimumWidth(80)
         
         self.sample_input = QLineEdit()
         # Atualiza placeholder baseado nos nomes dos atributos
         if self.feature_names:
-            placeholder = f"Introduza valores separados por vírgula para: {', '.join(self.feature_names[:3])}{'...' if len(self.feature_names) > 3 else ''}"
+            placeholder = T("Introduza valores separados por vírgula para: {0}{1}", ', '.join(self.feature_names[:3]), '...' if len(self.feature_names) > 3 else '')
         else:
-            placeholder = "Introduza valores separados por vírgula (ex.: 25, 50000, 1)"
+            placeholder = T("Introduza valores separados por vírgula (ex.: 25, 50000, 1)")
         self.sample_input.setPlaceholderText(placeholder)
         
-        self.analyze_btn = QPushButton("🔍 Analisar")
+        self.analyze_btn = QPushButton(T("🔍 Analisar"))
         self.analyze_btn.clicked.connect(self._analyze_sample)
         
         sample_layout.addWidget(sample_label)
@@ -105,17 +106,17 @@ class ExplanationWidget(QWidget):
         # Tab de resumos
         self.summaries_tab = QWidget()
         self.setup_summaries_tab()
-        self.content_tabs.addTab(self.summaries_tab, "📋 Resumos")
+        self.content_tabs.addTab(self.summaries_tab, T("📋 Resumos"))
         
         # Tab de exemplos
         self.examples_tab = QWidget()
         self.setup_examples_tab()
-        self.content_tabs.addTab(self.examples_tab, "💡 Exemplos")
+        self.content_tabs.addTab(self.examples_tab, T("💡 Exemplos"))
         
         # Tab de análise
         self.analysis_tab = QWidget()
         self.setup_analysis_tab()
-        self.content_tabs.addTab(self.analysis_tab, "🔍 Análisis")
+        self.content_tabs.addTab(self.analysis_tab, T("🔍 Análise"))
         
         layout.addWidget(self.content_tabs)
         
@@ -159,7 +160,7 @@ class ExplanationWidget(QWidget):
         
     def _show_welcome_message(self):
         
-        welcome_text = """
+        welcome_text = T("""
 🧠 Explicações em linguagem natural
 
 Este sistema gera explicações compreensíveis de como funciona a sua árvore de decisão:
@@ -172,14 +173,14 @@ Para começar:
 1. Clique em "Gerar resumos" para ver as regras principais
 2. Introduza uma amostra e clique em "Analisar" para explicações específicas
 3. Use "Perguntas" para interagir com o sistema
-        """
+        """)
         
         self.summaries_text.setPlainText(welcome_text)
         
     def _generate_summaries(self):
         
         if not self.tree_model:
-            self._show_error("Nenhuma árvore disponível.")
+            self._show_error(T("Nenhuma árvore disponível."))
             return
         
         if not self.explainer:
@@ -189,23 +190,23 @@ Para começar:
                     self.explainer.set_tree_model(self.tree_model, self.training_data, self.training_labels)
         
         if not self.explainer:
-            self._show_error("Não foi possível iniciar o sistema de explicações.")
+            self._show_error(T("Não foi possível iniciar o sistema de explicações."))
             return
         
         try:
             summaries = self.explainer.generate_rule_summaries(max_rules=10)
             
             if not summaries:
-                summaries_text = """
+                summaries_text = T("""
 ⚠️ Nenhuma regra encontrada na árvore de decisão.
 
 Verifique se o modelo foi bem treinado.
-                """
+                """)
                 self.summaries_text.setPlainText(summaries_text)
                 self.content_tabs.setCurrentIndex(0)
                 return
             
-            summaries_text = "📋 Resumos das regras mais importantes\n\n"
+            summaries_text = T("📋 Resumos das regras mais importantes\n\n")
             
             for summary in summaries:
                 rule_num = summary['rule_id']
@@ -215,12 +216,12 @@ Verifique se o modelo foi bem treinado.
                 samples = summary['samples']
                 importance = summary['importance_score']
                 
-                summaries_text += f"**Regra {rule_num}: Classificação {prediction}**\n"
+                summaries_text += T("**Regra {0}: Classificação {1}**\n", rule_num, prediction)
                 summaries_text += f"{text}\n"
-                summaries_text += f"Confiança: {confidence:.0%} | Amostras: {samples} | Importância: {importance:.2f}\n\n"
+                summaries_text += T("Confiança: {0:.0%} | Amostras: {1} | Importância: {2:.2f}\n\n", confidence, samples, importance)
                 
                 if summary['examples']:
-                    summaries_text += "💡 Exemplos:\n"
+                    summaries_text += T("💡 Exemplos:\n")
                     for example in summary['examples'][:3]:
                         features_str = ", ".join([f"{name}={example['features'].get(name, 'N/A'):.2f}" 
                                                  for name in self.feature_names 
@@ -233,12 +234,12 @@ Verifique se o modelo foi bem treinado.
             self.content_tabs.setCurrentIndex(0)
             
         except Exception as e:
-            self._show_error(f"Erro ao gerar resumos: {str(e)}")
+            self._show_error(T("Erro ao gerar resumos: {0}", translate_text(e)))
         
     def _show_examples(self):
         
         if not self.tree_model:
-            self._show_error("Nenhuma árvore disponível.")
+            self._show_error(T("Nenhuma árvore disponível."))
             return
         
         if not self.explainer:
@@ -248,29 +249,29 @@ Verifique se o modelo foi bem treinado.
                     self.explainer.set_tree_model(self.tree_model, self.training_data, self.training_labels)
         
         if not self.explainer:
-            self._show_error("Não foi possível iniciar o sistema de explicações.")
+            self._show_error(T("Não foi possível iniciar o sistema de explicações."))
             return
         
         try:
             examples = self.explainer.generate_concrete_examples(max_examples=10)
             
             if not examples:
-                examples_text = """
+                examples_text = T("""
 ⚠️ Nenhum exemplo encontrado.
 
 Verifique se há dados de treino disponíveis.
-                """
+                """)
                 self.examples_text.setPlainText(examples_text)
                 self.content_tabs.setCurrentIndex(1)
                 return
             
-            examples_text = "💡 Exemplos concretos das regras\n\n"
+            examples_text = T("💡 Exemplos concretos das regras\n\n")
             
             for i, example in enumerate(examples, 1):
                 example_id = example.get('sample_id', i)
                 features = example.get('features', {})
-                actual_label = example.get('actual_label', 'Desconhecido')
-                predicted_label = example.get('predicted_label', 'Desconhecido')
+                actual_label = example.get('actual_label', T('Desconhecido'))
+                predicted_label = example.get('predicted_label', T('Desconhecido'))
                 match = example.get('match', False)
                 similarity = example.get('similarity', 0.0)
                 
@@ -280,39 +281,39 @@ Verifique se há dados de treino disponíveis.
                 
                 status = "✅" if match else "❌"
                 
-                examples_text += f"Exemplo {i} (ID: {example_id:03d})\n"
-                examples_text += f"Características: {features_str}\n"
-                examples_text += f"Classe real: {actual_label} | Predicha: {predicted_label} {status}\n"
+                examples_text += T("Exemplo {0} (ID: {1:03d})\n", i, example_id)
+                examples_text += T("Características: {0}\n", features_str)
+                examples_text += T("Classe real: {0} | Prevista: {1} {2}\n", actual_label, predicted_label, status)
                 if similarity > 0:
-                    examples_text += f"Similitud: {similarity:.2f}\n"
+                    examples_text += T("Semelhança: {0:.2f}\n", similarity)
                 examples_text += "\n"
             
             self.examples_text.setPlainText(examples_text)
             self.content_tabs.setCurrentIndex(1)
             
         except Exception as e:
-            self._show_error(f"Erro ao gerar exemplos: {str(e)}")
+            self._show_error(T("Erro ao gerar exemplos: {0}", translate_text(e)))
         
     def _show_qa_interface(self):
         
         dialog = QDialog(self)
-        dialog.setWindowTitle("Perguntas e respostas")
+        dialog.setWindowTitle(T("Perguntas e respostas"))
         dialog.setModal(True)
         dialog.setMinimumSize(560, 420); dialog.resize(800, 600)
         
         layout = QVBoxLayout()
         
         # Título
-        title = QLabel("❓ Perguntas e respostas")
+        title = QLabel(T("❓ Perguntas e respostas"))
         title.setFont(QFont("Arial", 18, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
         
         # Preguntas sugeridas
-        suggested_group = QGroupBox("Perguntas sugeridas:")
+        suggested_group = QGroupBox(T("Perguntas sugeridas:"))
         suggested_layout = QVBoxLayout()
         
-        questions = QUESTIONS
+        questions = [T(q) for q in QUESTIONS]
         
         for question in questions:
             btn = QPushButton(f"• {question}")
@@ -326,12 +327,12 @@ Verifique se há dados de treino disponíveis.
         custom_layout = QHBoxLayout()
         
         self.custom_question_input = QLineEdit()
-        self.custom_question_input.setPlaceholderText("Escreva aqui a sua pergunta...")
+        self.custom_question_input.setPlaceholderText(T("Escreva aqui a sua pergunta..."))
         
-        ask_btn = QPushButton("Preguntar")
+        ask_btn = QPushButton(T("Perguntar"))
         ask_btn.clicked.connect(lambda: self._ask_custom_question(dialog))
         
-        history_btn = QPushButton("Historial")
+        history_btn = QPushButton(T("Histórico"))
         history_btn.clicked.connect(lambda: self._show_question_history(dialog))
         
         custom_layout.addWidget(self.custom_question_input)
@@ -344,12 +345,12 @@ Verifique se há dados de treino disponíveis.
         self.qa_answer_text = QTextEdit()
         self.qa_answer_text.setReadOnly(True)
         self.qa_answer_text.setFont(QFont("Arial", 12))
-        self.qa_answer_text.setPlainText("Faça uma pergunta para ver aqui a resposta.")
+        self.qa_answer_text.setPlainText(T("Faça uma pergunta para ver aqui a resposta."))
         
         layout.addWidget(self.qa_answer_text)
         
         # Botão fechar
-        close_btn = QPushButton("Fechar")
+        close_btn = QPushButton(T("Fechar"))
         close_btn.clicked.connect(dialog.accept)
         layout.addWidget(close_btn)
         
@@ -376,14 +377,14 @@ Verifique se há dados de treino disponíveis.
             
             answer = self._simulate_answer(question)
             
-            response_text = f"❓ Pergunta: {question}\n\n"
-            response_text += f"💬 Resposta:\n{answer}\n\n"
-            response_text += f"🕒 Timestamp: {datetime.now().strftime('%H:%M:%S')}"
+            response_text = T("❓ Pergunta: {0}\n\n", question)
+            response_text += T("💬 Resposta:\n{0}\n\n", answer)
+            response_text += T("🕒 Timestamp: {0}", datetime.now().strftime('%H:%M:%S'))
             
             self.qa_answer_text.setPlainText(response_text)
             
         except Exception as e:
-            self.qa_answer_text.setPlainText(f"❌ Erro ao processar a pergunta: {str(e)}\n\n💡 Tente reformular a pergunta.")
+            self.qa_answer_text.setPlainText(T("❌ Erro ao processar a pergunta: {0}\n\n💡 Tente reformular a pergunta.", translate_text(e)))
     
     def _simulate_answer(self, question):
         
@@ -394,27 +395,27 @@ Verifique se há dados de treino disponíveis.
                     self.explainer.set_tree_model(self.tree_model, self.training_data, self.training_labels)
         
         if not self.explainer:
-            return "Não foi possível iniciar o sistema de explicações. Verifique se o modelo foi treinado."
+            return T("Não foi possível iniciar o sistema de explicações. Verifique se o modelo foi treinado.")
         
         try:
             answer_dict = self.explainer.answer_question(question, self.current_sample)
-            return answer_dict.get('answer', 'Não foi possível gerar uma resposta para esta pergunta.')
+            return answer_dict.get('answer') or T('Não foi possível gerar uma resposta para esta pergunta.')
         except Exception as e:
-            return f"Erro ao processar a pergunta: {str(e)}"
+            return T("Erro ao processar a pergunta: {0}", translate_text(e))
     
     def _show_question_history(self, dialog):
         
         if not self.question_history:
-            self.qa_answer_text.setPlainText("Ainda não há perguntas.\n\nFaça a sua primeira pergunta para começar.")
+            self.qa_answer_text.setPlainText(T("Ainda não há perguntas.\n\nFaça a sua primeira pergunta para começar."))
             return
         
-        history_text = "Histórico de perguntas:\n\n"
+        history_text = T("Histórico de perguntas:\n\n")
         for i, item in enumerate(self.question_history[-10:], 1):
-            sample_indicator = "[COM AMOSTRA]" if item['sample'] else "[GENERAL]"
+            sample_indicator = T("[COM AMOSTRA]") if item['sample'] else T("[GERAL]")
             history_text += f"{i}. {sample_indicator} [{item['timestamp']}] {item['question']}\n"
         
-        history_text += f"\nTotal de perguntas: {len(self.question_history)}"
-        history_text += f"\nClique numa pergunta sugerida para a repetir"
+        history_text += T("\nTotal de perguntas: {0}", len(self.question_history))
+        history_text += T("\nClique numa pergunta sugerida para a repetir")
         
         self.qa_answer_text.setPlainText(history_text)
         
@@ -422,7 +423,7 @@ Verifique se há dados de treino disponíveis.
         
         sample_text = self.sample_input.text().strip()
         if not sample_text:
-            self._show_error("Introduza uma amostra para analisar.")
+            self._show_error(T("Introduza uma amostra para analisar."))
             return
         
         if not self.explainer:
@@ -432,14 +433,15 @@ Verifique se há dados de treino disponíveis.
                     self.explainer.set_tree_model(self.tree_model, self.training_data, self.training_labels)
         
         if not self.explainer:
-            self._show_error("Não foi possível iniciar o sistema de explicações.")
+            self._show_error(T("Não foi possível iniciar o sistema de explicações."))
             return
         
         try:
             values = [float(x.strip()) for x in sample_text.split(',')]
             
             if len(values) != len(self.feature_names):
-                self._show_error(f"Eram esperados {len(self.feature_names)} valores, recebidos {len(values)}!\n\nAtributos esperados: {', '.join(self.feature_names)}")
+                self._show_error(T("Eram esperados {0} valores, recebidos {1}!\n\nAtributos esperados: {2}",
+                                   len(self.feature_names), len(values), ', '.join(self.feature_names)))
                 return
             
             sample = np.array(values)
@@ -447,12 +449,12 @@ Verifique se há dados de treino disponíveis.
             
             explanation = self.explainer.generate_path_explanation(sample)
             
-            analysis_text = f"🔍 Análise da amostra\n\n"
-            analysis_text += f"🎯 Previsão: {explanation['prediction']}\n"
-            analysis_text += f"📊 Confiança: {explanation['confidence']:.0%}\n\n"
+            analysis_text = T("🔍 Análise da amostra\n\n")
+            analysis_text += T("🎯 Previsão: {0}\n", explanation['prediction'])
+            analysis_text += T("📊 Confiança: {0:.0%}\n\n", explanation['confidence'])
             
             if explanation.get('path_steps'):
-                analysis_text += "🛤️ Caminho da decisão:\n"
+                analysis_text += T("🛤️ Caminho da decisão:\n")
                 # Os path_steps já contêm os nomes dos atributos no formato gerado pelo explicador
                 # Extrai os nomes dos atributos dos passos (formato: "Passo N: nome_atributo (valor) condição")
                 path_features = []
@@ -465,7 +467,7 @@ Verifique se há dados de treino disponíveis.
                             break
                 
                 if path_features:
-                    analysis_text += f"A amostra seguiu o caminho: {' → '.join(path_features)} → {explanation['prediction']}\n\n"
+                    analysis_text += T("A amostra seguiu o caminho: {0} → {1}\n\n", ' → '.join(path_features), explanation['prediction'])
                 else:
                     # Se não encontrou nomes, mostra o resumo do caminho se disponível
                     if explanation.get('summary'):
@@ -473,14 +475,14 @@ Verifique se há dados de treino disponíveis.
             
             # Passos detalhados
             if explanation.get('path_steps'):
-                analysis_text += "📋 Passos detalhados:\n"
+                analysis_text += T("📋 Passos detalhados:\n")
                 for i, step_text in enumerate(explanation['path_steps'], 1):
                     analysis_text += f"{i}. {step_text}\n"
                 analysis_text += "\n"
             
             # Resumo do caminho
             if explanation.get('summary'):
-                analysis_text += f"📝 Resumo:\n{explanation['summary']}\n\n"
+                analysis_text += T("📝 Resumo:\n{0}\n\n", explanation['summary'])
             
             # Advertencia de extrapolação se necessário
             if explanation.get('extrapolation', {}).get('is_extrapolation'):
@@ -488,25 +490,25 @@ Verifique se há dados de treino disponíveis.
             
             # Exemplos similares
             if explanation.get('examples'):
-                analysis_text += "💡 Exemplos semelhantes:\n"
+                analysis_text += T("💡 Exemplos semelhantes:\n")
                 for i, example in enumerate(explanation['examples'][:3], 1):
                     features_str = ", ".join([f"{name}={example['features'].get(name, 0):.2f}" 
                                             for name in self.feature_names 
                                             if name in example['features']])
                     similarity = example.get('similarity', 0.0)
-                    analysis_text += f"{i}. {features_str} → {example.get('actual_label', 'Desconhecido')} (semelhança: {similarity:.2f}) ✅\n"
+                    analysis_text += T("{0}. {1} → {2} (semelhança: {3:.2f}) ✅\n", i, features_str, example.get('actual_label', T('Desconhecido')), similarity)
             
             self.analysis_text.setPlainText(analysis_text)
             self.content_tabs.setCurrentIndex(2)  # Muda para tab de análise
             
         except ValueError as e:
-            self._show_error(f"Formato inválido da amostra: {str(e)}")
+            self._show_error(T("Formato inválido da amostra: {0}", translate_text(e)))
         except Exception as e:
-            self._show_error(f"Erro ao analisar a amostra: {str(e)}")
+            self._show_error(T("Erro ao analisar a amostra: {0}", translate_text(e)))
     
     def _show_error(self, message):
         
-        QMessageBox.warning(self, "Erro", f"❌ {message}")
+        QMessageBox.warning(self, T("Erro"), f"❌ {message}")
     
     def update_model(self, tree_model, feature_names, class_names, training_data=None, training_labels=None):
         
@@ -526,7 +528,7 @@ Verifique se há dados de treino disponíveis.
         
         # Atualiza placeholder do campo de entrada
         if hasattr(self, 'sample_input') and self.feature_names:
-            placeholder = f"Introduza valores separados por vírgula para: {', '.join(self.feature_names[:3])}{'...' if len(self.feature_names) > 3 else ''}"
+            placeholder = T("Introduza valores separados por vírgula para: {0}{1}", ', '.join(self.feature_names[:3]), '...' if len(self.feature_names) > 3 else '')
             self.sample_input.setPlaceholderText(placeholder)
         
         # Limpa conteúdo anterior

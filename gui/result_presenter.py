@@ -10,6 +10,7 @@ import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from core.experiment_result import ExperimentResult, Measure, ModelCard, Reason, TreeDiagnostics
+from gui.i18n import T, translate_text
 from gui.strings import term, tr
 
 BASIC, SCIENTIFIC = "basic", "scientific"
@@ -315,7 +316,7 @@ def semantic_features_table(result: ExperimentResult, selected_only: bool = Fals
 
 def semantic_splits_table(result: ExperimentResult) -> Table:
     rows = [[format_optional(s.node), s.feature, format_measure(s.base_score), format_measure(s.semantic_bonus, "{:+.3f}"),
-             format_measure(s.final_score), s.reason] for s in result.semantic_splits]
+             format_measure(s.final_score), "; ".join(translate_text(part) for part in str(s.reason or "").split("; "))] for s in result.semantic_splits]
     return {"headers": [tr(f"col.{c}") for c in ("node", "feature", "base_score", "semantic_bonus", "final_score", "ontology_reason")],
             "rows": rows}
 
@@ -354,11 +355,11 @@ def experiment_rows(result: ExperimentResult) -> List[Tuple[str, str]]:
     if tuning:
         sel = tuning.get("selected") or {}
         if tuning.get("failed"):
-            text = f"fallback canónico: {tuning['failed']}"
+            text = T("fallback canónico: {0}", tuning['failed'])
         else:
             state = tuning.get("status") or ("stable_exact" if tuning.get("stable") else "tuning_uncertain")
-            text = (f"purity_epsilon={sel.get('purity_epsilon')}, max_nodes={sel.get('max_nodes')} — {state} "
-                    f"(selection_probability {format_optional(tuning.get('selection_probability'), '{:.0%}')} no block bootstrap)")
+            text = (T("purity_epsilon={0}, max_nodes={1} — {2} (selection_probability {3} no block bootstrap)",
+                      sel.get('purity_epsilon'), sel.get('max_nodes'), state, format_optional(tuning.get('selection_probability'), '{:.0%}')))
         tuning_row = [(tr("field.trepan_tuning"), text)]
     mode_row = [(tr("field.execution_mode"), _mode_text(result))] if p.execution_mode else []
     return mode_row + [(tr("field.experiment_id"), p.experiment_id), (tr("field.seed"), format_optional(p.seed)),
@@ -377,13 +378,13 @@ def _mode_text(result: ExperimentResult) -> str:
 def _capacity_step_text(d) -> str:
     st = d.last_capacity_step or {}
     if not st:
-        return d.expansion_interpretation or na_text(Reason.TUNING_NOT_RUN)
+        return translate_text(d.expansion_interpretation) if d.expansion_interpretation else na_text(Reason.TUNING_NOT_RUN)
     test = st.get("statistical_test") or {}
     p = test.get("p_value")
-    text = (f"{st.get('previous_max_nodes')} → {st.get('candidate_max_nodes')} nós: Δfidelity={st.get('fidelity_delta'):.4f} "
-            f"(p={p:.3f}); ganho suportado: {'sim' if st.get('capacity_gain_supported') else 'não'}") if st.get("fidelity_delta") is not None and p is not None else \
-        f"{st.get('previous_max_nodes')} → {st.get('candidate_max_nodes')} nós"
-    return text + (f" — {d.expansion_interpretation}" if d.expansion_interpretation else "")
+    text = (T("{0} → {1} nós: Δfidelity={2:.4f} (p={3:.3f}); ganho suportado: {4}",
+              st.get('previous_max_nodes'), st.get('candidate_max_nodes'), st.get('fidelity_delta'), p, T('sim') if st.get('capacity_gain_supported') else T('não'))) if st.get("fidelity_delta") is not None and p is not None else \
+        T("{0} → {1} nós", st.get('previous_max_nodes'), st.get('candidate_max_nodes'))
+    return text + (f" — {translate_text(d.expansion_interpretation)}" if d.expansion_interpretation else "")
 
 
 def scientific_rows(result: ExperimentResult) -> List[Tuple[str, str]]:
@@ -405,7 +406,7 @@ def scientific_rows(result: ExperimentResult) -> List[Tuple[str, str]]:
         (tr("sci.same_oracle"), yes_no(d.same_oracle_original_reloaded) if d.same_oracle_original_reloaded is not None
          else na_text(Reason.NO_ORACLE_CONTRACT)),
         (tr("sci.seed"), format_optional(d.seed)),
-        (tr("sci.cv_plan"), d.cv_plan or na_text(Reason.TUNING_NOT_RUN)),
+        (tr("sci.cv_plan"), translate_text(d.cv_plan) if d.cv_plan else na_text(Reason.TUNING_NOT_RUN)),
         (tr("sci.selected"), d.selected_config or na_text(Reason.TUNING_NOT_RUN)),
         (tr("sci.fidelity"), fid),
         (tr("sci.predictive_stability"), format_measure(d.predictive_stability)),
@@ -413,7 +414,7 @@ def scientific_rows(result: ExperimentResult) -> List[Tuple[str, str]]:
          + (f" — ⚠ {tr('sci.censored_weak')}" if d.structural_stability_evidence == "censored_by_node_cap" else "")),
         (tr("sci.full_cv"), d.selected_config_full_cv or na_text(Reason.TUNING_NOT_RUN)),
         (tr("sci.selection_probability"), pct(d.selection_probability)
-         + (f" ({d.selection_resamples} reamostragens)" if d.selection_resamples else "")),
+         + (T(" ({0} reamostragens)", d.selection_resamples) if d.selection_resamples else "")),
         (tr("sci.modal"), (f"{d.bootstrap_modal_config} ({pct(d.bootstrap_modal_probability)})" if d.bootstrap_modal_config
                            else na_text(Reason.TUNING_NOT_RUN))),
         (tr("sci.runner_up"), d.selection_runner_up or tr("misc.none")),
@@ -421,10 +422,10 @@ def scientific_rows(result: ExperimentResult) -> List[Tuple[str, str]]:
         (tr("sci.fragile"), tr("sci.fragile.yes") if d.full_cv_selection_fragile else
          (tr("sci.fragile.no") if d.full_cv_selection_fragile is not None else na_text(Reason.TUNING_NOT_RUN))),
         (tr("sci.bootstrap_method"), format_optional(d.bootstrap_method)),
-        (tr("sci.expansion"), (f"{'sim' if d.expansion_triggered else 'não'}; rondas {format_optional(d.capacity_expansion_rounds)}; "
-                               f"grelha {d.initial_node_grid} → {d.final_node_grid}; {format_optional(d.expansion_stop_reason)}")
+        (tr("sci.expansion"), (T("{0}; rondas {1}; grelha {2} → {3}; {4}",
+                                 T('sim') if d.expansion_triggered else T('não'), format_optional(d.capacity_expansion_rounds), d.initial_node_grid, d.final_node_grid, format_optional(d.expansion_stop_reason)))
          if d.initial_node_grid else na_text(Reason.TUNING_NOT_RUN)),
-        (tr("sci.equivalent"), (f"{d.equivalent_candidate_count} candidatos; P(família)={pct(d.equivalent_set_probability)}"
+        (tr("sci.equivalent"), (T("{0} candidatos; P(família)={1}", d.equivalent_candidate_count, pct(d.equivalent_set_probability))
                                 + (f" — {tr('sci.equivalent_all')}" if d.equivalent_set_covers_all_candidates else "")
                                 if d.equivalent_candidate_count is not None else na_text(Reason.TUNING_NOT_RUN))),
         (tr("sci.selection_basis"), (tr(f"sci.basis.{d.selection_basis}") if d.selection_basis else na_text(Reason.TUNING_NOT_RUN))),

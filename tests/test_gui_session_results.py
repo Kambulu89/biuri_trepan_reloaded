@@ -224,6 +224,19 @@ def test_pdf_both_formats_and_html_fallback(window, files, monkeypatch, tmp_path
     click(window, screen, "btn_report")
     assert (tmp_path / "dois.pdf").read_bytes().startswith(b"%PDF-") and "Relatório BIURI" in (tmp_path / "dois.html").read_text(encoding="utf-8")
 
+    screen.report = (str(tmp_path / "ingles.html"), "HTML page (*.html)")
+    window.change_language("en")                                                # o relatório sai no idioma escolhido
+    try:
+        click(window, screen, "btn_report")
+    finally:
+        window.change_language("pt")
+    page = (tmp_path / "ingles.html").read_text(encoding="utf-8")
+    assert '<html lang="en">' in page
+    for title in ("Identification and metadata", "Dataset and ontology", "Semantic enrichment of the MLP / Oracle", "Scientific diagnostics",
+                  "Natural language explanations", "Report date and time"):
+        assert title in page, title
+    assert "Identificação" not in page and "Enriquecimento" not in page
+
     real_save = R.save_report
 
     def no_pdf(html, path):

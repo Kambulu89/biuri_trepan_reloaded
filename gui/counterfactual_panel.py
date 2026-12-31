@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from gui.i18n import T, Texts, retranslate, rule_text, translate_text
 from gui import theme
 
 
@@ -48,6 +49,7 @@ class CounterfactualPanel(QWidget):
         "Trepan Reloaded",
         "C4.5-Nativo",
     )
+    _summary = None                                                   # último resumo mostrado (título, texto, texto monoespaçado)
     METHODS = (
         ("Automático", "AUTO"),
         ("DiCE", "DICE"),
@@ -57,7 +59,7 @@ class CounterfactualPanel(QWidget):
         ("LORE-Global", "LORE-GLOBAL"),
     )
     TREE_METHODS = (("Caminho da árvore + OWL", "TREE-PATH"), ("Fronteira plausível + OWL", "PLAUSIBLE-OWL"))      # modos AS-TREPAN
-    METRIC_LABELS = {
+    METRIC_LABELS = Texts({
         "validity": "Validade",
         "proximity": "Proximidade normalizada",
         "sparsity": "Features alteradas",
@@ -110,7 +112,7 @@ class CounterfactualPanel(QWidget):
         "diversity_weighted_l2": "Diversidade L2 ponderada",
         "valid_mlp_cf_rate": "Taxa de CFs válidos no MLP",
         "mean_joint_robustness": "Robustez conjunta média",
-    }
+    })
     PERCENT_METRICS = {
         "validity", "stability", "robustness", "plausibility", "plausibility_score", "actionability",
         "ontology_consistency", "causal_consistency", "global_fidelity",
@@ -161,14 +163,14 @@ class CounterfactualPanel(QWidget):
         scope_layout.setSpacing(10)
         self.dataset_status_dot = QLabel("●")
         self.dataset_status_dot.setObjectName("datasetStatusDot")
-        self.dataset_status_dot.setAccessibleName("Estado do dataset")
+        self.dataset_status_dot.setAccessibleName(T("Estado do dataset"))
         self.dataset_scope_label = QLabel(
-            "Dataset ativo: nenhum dataset treinado."
+            T("Dataset ativo: nenhum dataset treinado.")
         )
         self.dataset_scope_label.setObjectName("datasetScopeLabel")
-        self.dataset_scope_label.setAccessibleName("Dataset da análise contrafactual")
+        self.dataset_scope_label.setAccessibleName(T("Dataset da análise contrafactual"))
         self.dataset_scope_label.setWordWrap(True)
-        self.scope_badge = QLabel("APENAS DATASET CARREGADO")
+        self.scope_badge = QLabel(T("APENAS DATASET CARREGADO"))
         self.scope_badge.setObjectName("scopeBadge")
         self.scope_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         scope_layout.addWidget(self.dataset_status_dot)
@@ -176,7 +178,7 @@ class CounterfactualPanel(QWidget):
         scope_layout.addWidget(self.scope_badge)
         root.addWidget(scope_banner)
 
-        controls = QGroupBox("Parâmetros da explicação")
+        controls = QGroupBox(T("Parâmetros da explicação"))
         controls.setObjectName("cfControlsBox")
         self.controls_box = controls
         self.controls_grid = QGridLayout(controls)
@@ -190,10 +192,10 @@ class CounterfactualPanel(QWidget):
         self.instance_spin = QSpinBox()
         self.instance_spin.setRange(0, 0)
         self.desired_combo = QComboBox()
-        self.desired_combo.addItem("Automática (outra classe)", None)
+        self.desired_combo.addItem(T("Automática (outra classe)"), None)
         self.method_combo = QComboBox()
         for label, value in self.METHODS:
-            self.method_combo.addItem(label, value)
+            self.method_combo.addItem(T(label), value)
         self.total_spin = QSpinBox()
         self.total_spin.setRange(1, 20)
         self.total_spin.setValue(5)
@@ -205,28 +207,28 @@ class CounterfactualPanel(QWidget):
         self.robustness_epsilon.setDecimals(3)
         self.robustness_epsilon.setSingleStep(0.005)
         self.robustness_epsilon.setValue(0.02)
-        self.owl_checkbox = QCheckBox("Validar coerência OWL quando aplicável")
+        self.owl_checkbox = QCheckBox(T("Validar coerência OWL quando aplicável"))
         self.owl_checkbox.setChecked(True)
-        self.rst_checkbox = QCheckBox("Aplicar filtro de relevância RST")
-        self.show_all_checkbox = QCheckBox("Mostrar todas as features (por defeito só as alteradas)")
-        self.show_all_checkbox.setToolTip("Apenas muda a apresentação: o contrafactual não é alterado")
+        self.rst_checkbox = QCheckBox(T("Aplicar filtro de relevância RST"))
+        self.show_all_checkbox = QCheckBox(T("Mostrar todas as features (por defeito só as alteradas)"))
+        self.show_all_checkbox.setToolTip(T("Apenas muda a apresentação: o contrafactual não é alterado"))
 
-        self.model_combo.setToolTip("Modelo cuja decisão será explicada")
-        self.instance_spin.setToolTip("Índice da instância no dataset ativo")
-        self.desired_combo.setToolTip("Classe que o contrafactual deve alcançar")
-        self.method_combo.setToolTip("Método de geração compatível com o modelo alvo")
-        self.total_spin.setToolTip("Número máximo de candidatos a apresentar")
+        self.model_combo.setToolTip(T("Modelo cuja decisão será explicada"))
+        self.instance_spin.setToolTip(T("Índice da instância no dataset ativo"))
+        self.desired_combo.setToolTip(T("Classe que o contrafactual deve alcançar"))
+        self.method_combo.setToolTip(T("Método de geração compatível com o modelo alvo"))
+        self.total_spin.setToolTip(T("Número máximo de candidatos a apresentar"))
         self.robustness_samples.setToolTip(
-            "Quantidade de perturbações usadas para estimar a robustez local"
+            T("Quantidade de perturbações usadas para estimar a robustez local")
         )
         self.robustness_epsilon.setToolTip(
-            "Amplitude das perturbações aplicadas durante a avaliação de robustez"
+            T("Amplitude das perturbações aplicadas durante a avaliação de robustez")
         )
 
         # Só nos modos AS-TREPAN (contrafactuais plausíveis com OWL): variáveis que o utilizador não quer alterar, além das imutáveis da OWL.
         self.immutable_edit = QLineEdit()
-        self.immutable_edit.setPlaceholderText("nomes separados por vírgulas")
-        self.immutable_edit.setToolTip("Variáveis que não podem mudar, além das que a OWL declara imutáveis")
+        self.immutable_edit.setPlaceholderText(T("nomes separados por vírgulas"))
+        self.immutable_edit.setToolTip(T("Variáveis que não podem mudar, além das que a OWL declara imutáveis"))
         self._plausible_only = False
 
         validations = QFrame()
@@ -234,7 +236,7 @@ class CounterfactualPanel(QWidget):
         validations_layout = QVBoxLayout(validations)
         validations_layout.setContentsMargins(2, 2, 2, 2)
         validations_layout.setSpacing(4)
-        validation_label = QLabel("Validações opcionais")
+        validation_label = QLabel(T("Validações opcionais"))
         validation_label.setProperty("fieldLabel", True)
         validations_layout.addWidget(validation_label)
         validations_layout.addWidget(self.owl_checkbox)
@@ -242,16 +244,16 @@ class CounterfactualPanel(QWidget):
         validations_layout.addWidget(self.show_all_checkbox)
 
         self._configuration_cells = [
-            self._field_cell("Modelo alvo", self.model_combo),
-            self._field_cell("Instância", self.instance_spin),
-            self._field_cell("Classe desejada", self.desired_combo),
-            self._field_cell("Método", self.method_combo),
-            self._field_cell("N.º de candidatos", self.total_spin),
-            self._field_cell("Perturbações de robustez", self.robustness_samples),
-            self._field_cell("Epsilon de robustez", self.robustness_epsilon),
+            self._field_cell(T("Modelo alvo"), self.model_combo),
+            self._field_cell(T("Instância"), self.instance_spin),
+            self._field_cell(T("Classe desejada"), self.desired_combo),
+            self._field_cell(T("Método"), self.method_combo),
+            self._field_cell(T("N.º de candidatos"), self.total_spin),
+            self._field_cell(T("Perturbações de robustez"), self.robustness_samples),
+            self._field_cell(T("Epsilon de robustez"), self.robustness_epsilon),
             validations,
         ]
-        self._immutable_cell = self._field_cell("Variáveis imutáveis", self.immutable_edit)
+        self._immutable_cell = self._field_cell(T("Variáveis imutáveis"), self.immutable_edit)
         self._immutable_cell.setVisible(False)
 
         for widget in (
@@ -272,12 +274,12 @@ class CounterfactualPanel(QWidget):
         self.actions_grid.setContentsMargins(0, 0, 0, 0)
         self.actions_grid.setHorizontalSpacing(8)
         self.actions_grid.setVerticalSpacing(8)
-        self.generate_button = QPushButton("✦  Gerar contrafactual")
-        self.global_button = QPushButton("▦  Regras globais")
-        self.tree_button = QPushButton("🌳  Construir árvore CF")
-        self.transfer_button = QPushButton("⇄  Avaliar transferência")
-        self.visualize_tree_button = QPushButton("◉  Visualizar árvore CF")
-        self.export_button = QPushButton("⇩  Exportar")
+        self.generate_button = QPushButton(T("✦  Gerar contrafactual"))
+        self.global_button = QPushButton(T("▦  Regras globais"))
+        self.tree_button = QPushButton(T("🌳  Construir árvore CF"))
+        self.transfer_button = QPushButton(T("⇄  Avaliar transferência"))
+        self.visualize_tree_button = QPushButton(T("◉  Visualizar árvore CF"))
+        self.export_button = QPushButton(T("⇩  Exportar"))
         self.generate_button.setProperty("actionRole", "primary")
         self.global_button.setProperty("actionRole", "secondary")
         self.tree_button.setProperty("actionRole", "secondary")
@@ -285,19 +287,19 @@ class CounterfactualPanel(QWidget):
         self.visualize_tree_button.setProperty("actionRole", "secondary")
         self.export_button.setProperty("actionRole", "quiet")
         self.global_button.setToolTip(
-            "Extrair todas as regras e transições de classe da árvore seleccionada"
+            T("Extrair todas as regras e transições de classe da árvore seleccionada")
         )
         self.tree_button.setToolTip(
-            "Constrói a árvore explicativa CF (vizinhança + contrafactuais válidos). Se ainda não existirem contrafactuais locais para a "
-            "instância, método e classe alvo escolhidos, gera-os primeiro; no fim abre a árvore na aba Visualização."
+            T("Constrói a árvore explicativa CF (vizinhança + contrafactuais válidos). Se ainda não existirem contrafactuais locais para a "
+            "instância, método e classe alvo escolhidos, gera-os primeiro; no fim abre a árvore na aba Visualização.")
         )
         self.visualize_tree_button.setToolTip(
-            "Mostrar a última árvore contrafactual na aba de visualização"
+            T("Mostrar a última árvore contrafactual na aba de visualização")
         )
         self.transfer_button.setToolTip(
-            "Avaliar a transferência apenas no dataset actualmente carregado"
+            T("Avaliar a transferência apenas no dataset actualmente carregado")
         )
-        self.export_button.setToolTip("Exportar em JSON, CSV e Markdown")
+        self.export_button.setToolTip(T("Exportar em JSON, CSV e Markdown"))
         self.export_button.setEnabled(False)
         self.global_button.setEnabled(False)
         self.tree_button.setEnabled(False)
@@ -311,7 +313,7 @@ class CounterfactualPanel(QWidget):
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-        cards_box = QGroupBox("Indicadores principais")
+        cards_box = QGroupBox(T("Indicadores principais"))
         cards_box.setObjectName("metricCardsBox")
         self.cards_box = cards_box
         self.cards_grid = QGridLayout(cards_box)
@@ -322,17 +324,17 @@ class CounterfactualPanel(QWidget):
         self.metric_card_titles = {}
         self._metric_card_widgets = []
         for index, (key, label) in enumerate((
-            ("validity", "Validade"),
-            ("proximity", "Proximidade"),
-            ("sparsity", "Esparsidade"),
-            ("robustness", "Robustez"),
-            ("actionability", "Acionabilidade"),
-            ("plausibility", "Plausibilidade"),
+            ("validity", T("Validade")),
+            ("proximity", T("Proximidade")),
+            ("sparsity", T("Esparsidade")),
+            ("robustness", T("Robustez")),
+            ("actionability", T("Acionabilidade")),
+            ("plausibility", T("Plausibilidade")),
         )):
             title = QLabel(label)
             title.setProperty("metricTitle", True)
             value = QLabel("N/A")
-            value.setAccessibleName(f"Métrica {label}")
+            value.setAccessibleName(T("Métrica {0}", label))
             value.setProperty("metricValue", True)
             cell = QFrame()
             cell.setProperty("metricCard", True)
@@ -358,42 +360,42 @@ class CounterfactualPanel(QWidget):
         self.summary_text = QTextEdit()
         self.summary_text.setReadOnly(True)
         self.summary_text.setPlaceholderText(
-            "Treine os modelos e gere uma explicação contrafactual."
+            T("Treine os modelos e gere uma explicação contrafactual.")
         )
-        self.summary_text.setAccessibleName("Resumo narrativo contrafactual")
+        self.summary_text.setAccessibleName(T("Resumo narrativo contrafactual"))
         self.summary_text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
         self.summary_text.setMinimumWidth(260)
         self.summary_text.setMinimumHeight(160)
 
         self.metrics_table = QTableWidget(0, 2)
-        self.metrics_table.setHorizontalHeaderLabels(["Métrica", "Valor"])
+        self.metrics_table.setHorizontalHeaderLabels([T("Métrica"), T("Valor")])
         self.metrics_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.metrics_table.setAccessibleName("Métricas contrafactuais")
+        self.metrics_table.setAccessibleName(T("Métricas contrafactuais"))
         self.metrics_table.setMinimumHeight(120)
         self._configure_metrics_table()
 
         self.candidates_table = QTableWidget(0, 6)
         self.candidates_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.candidates_table.setAccessibleName("Candidatos contrafactuais")
+        self.candidates_table.setAccessibleName(T("Candidatos contrafactuais"))
         self.candidates_table.setMinimumHeight(150)
         self._set_candidate_mode("generation")
         self._configure_candidates_table()
 
-        summary_box = QGroupBox("Explicação em linguagem natural")
+        summary_box = QGroupBox(T("Explicação em linguagem natural"))
         summary_box.setObjectName("summaryBox")
         self.summary_box = summary_box
         summary_layout = QVBoxLayout(summary_box)
         summary_layout.setContentsMargins(6, 12, 6, 6)
         summary_layout.addWidget(self.summary_text)
 
-        metrics_box = QGroupBox("Métricas agregadas")
+        metrics_box = QGroupBox(T("Métricas agregadas"))
         metrics_box.setObjectName("metricsBox")
         self.metrics_box = metrics_box
         metrics_layout = QVBoxLayout(metrics_box)
         metrics_layout.setContentsMargins(6, 12, 6, 6)
         metrics_layout.addWidget(self.metrics_table)
 
-        candidates_box = QGroupBox("Candidatos / resultados de transferência")
+        candidates_box = QGroupBox(T("Candidatos / resultados de transferência"))
         candidates_box.setObjectName("candidatesBox")
         self.candidates_box = candidates_box
         candidates_layout = QVBoxLayout(candidates_box)
@@ -443,7 +445,7 @@ class CounterfactualPanel(QWidget):
     @staticmethod
     def _display_model_name(name: str) -> str:
         """Rótulo mostrado na interface (apenas visual): «C4.5-Nativo» aparece como «C4.5»."""
-        return "C4.5" if name == "C4.5-Nativo" else name
+        return "C4.5" if name == "C4.5-Nativo" else T("MLP Ontológica") if name == "MLP Ontológica" else name
 
     def _current_model(self) -> str:
         """Nome interno do modelo selecionado (independente do rótulo visual)."""
@@ -729,15 +731,15 @@ class CounterfactualPanel(QWidget):
 
     def _set_candidate_mode(self, mode: str) -> None:
         if mode == "transfer":
-            headers = ["Instância", "Método", "Categoria", "Mudança nas árvores",
-                       "Proximidade", "Robustez conjunta"]
+            headers = [T("Instância"), T("Método"), T("Categoria"), T("Mudança nas árvores"),
+                       T("Proximidade"), T("Robustez conjunta")]
         elif mode == "global":
-            headers = ["Regra factual", "Regra destino", "Classe", "Alterações",
-                       "N.º mudanças", "Confiança"]
+            headers = [T("Regra factual"), T("Regra destino"), T("Classe"), T("Alterações"),
+                       T("N.º mudanças"), T("Confiança")]
         elif mode == "tree":
-            headers = ["Regra", "Classe", "Condições", "Descrição", "Suporte", "Confiança"]
+            headers = [T("Regra"), T("Classe"), T("Condições"), T("Descrição"), T("Suporte"), T("Confiança")]
         else:
-            headers = ["#", "Método", "Classe", "Alterações", "Proximidade", "Robustez"]
+            headers = ["#", T("Método"), T("Classe"), T("Alterações"), T("Proximidade"), T("Robustez")]
         self.candidates_table.setHorizontalHeaderLabels(headers)
 
     def _sync_methods(self, model_name: str) -> None:
@@ -751,10 +753,10 @@ class CounterfactualPanel(QWidget):
         self.method_combo.clear()
         if self._plausible_only:
             for label, value in self.TREE_METHODS:
-                self.method_combo.addItem(label, value)
+                self.method_combo.addItem(T(label), value)
         for label, value in (() if self._plausible_only else self.METHODS):
             if value in allowed:
-                self.method_combo.addItem(label, value)
+                self.method_combo.addItem(T(label), value)
         index = self.method_combo.findData(current)
         self.method_combo.setCurrentIndex(index if index >= 0 else 0)
         self.method_combo.blockSignals(False)
@@ -807,18 +809,18 @@ class CounterfactualPanel(QWidget):
         self._set_plausible_only(plausible_only)
         has_dataset = bool(dataset_name and n_instances > 0)
         self.dataset_scope_label.setText(
-            f"Dataset ativo: {dataset_name} · {int(n_instances)} instâncias disponíveis"
-            if has_dataset else "Dataset ativo: nenhum dataset treinado."
+            T("Dataset ativo: {0} · {1} instâncias disponíveis", dataset_name, int(n_instances))
+            if has_dataset else T("Dataset ativo: nenhum dataset treinado.")
         )
         self.dataset_scope_label.setToolTip(
-            f"Todas as operações desta aba usam exclusivamente {dataset_name}."
-            if has_dataset else "Carregue e treine um dataset para ativar esta aba."
+            T("Todas as operações desta aba usam exclusivamente {0}.", dataset_name)
+            if has_dataset else T("Carregue e treine um dataset para ativar esta aba.")
         )
         self.dataset_status_dot.setStyleSheet(
             f"color: {theme.ACTION_LOAD if has_dataset else theme.TEXT_DISABLED};"
         )
         self.scope_badge.setText(
-            "APENAS DATASET CARREGADO" if has_dataset else "AGUARDA TREINO"
+            T("APENAS DATASET CARREGADO") if has_dataset else T("AGUARDA TREINO")
         )
         self.instance_spin.setRange(0, max(0, int(n_instances) - 1))
         current = self._current_model()
@@ -833,12 +835,12 @@ class CounterfactualPanel(QWidget):
         self._multiclass = len(class_labels) > 2
         if plausible_only:
             self._multiclass = False                                  # este método aceita «qualquer outra classe»
-            self.desired_combo.addItem("Qualquer outra classe", None)
+            self.desired_combo.addItem(T("Qualquer outra classe"), None)
         elif self._multiclass:
             # Multiclasse: nunca se assume "classe oposta". O serviço devolve INVALID_TARGET com as opções válidas.
-            self.desired_combo.addItem("Escolha a classe alvo (obrigatório)", None)
+            self.desired_combo.addItem(T("Escolha a classe alvo (obrigatório)"), None)
         else:
-            self.desired_combo.addItem("Automática (classe oposta)", None)
+            self.desired_combo.addItem(T("Automática (classe oposta)"), None)
         for value, label in class_labels.items():
             self.desired_combo.addItem(f"{label} ({value})", value)
         names = set(available_models)
@@ -937,18 +939,18 @@ class CounterfactualPanel(QWidget):
     def _display_generation(self, result: Mapping[str, Any]) -> None:
         self._set_candidate_mode("generation")
         self._set_result_titles(
-            "Explicação contrafactual",
-            "Métricas agregadas e formais",
-            "Candidatos contrafactuais",
+            T("Explicação contrafactual"),
+            T("Métricas agregadas e formais"),
+            T("Candidatos contrafactuais"),
         )
         self._set_card_labels({
-            "validity": "Validade", "proximity": "Proximidade",
-            "sparsity": "Esparsidade", "robustness": "Robustez",
-            "actionability": "Acionabilidade", "plausibility": "Plausibilidade",
+            "validity": T("Validade"), "proximity": T("Proximidade"),
+            "sparsity": T("Esparsidade"), "robustness": T("Robustez"),
+            "actionability": T("Acionabilidade"), "plausibility": T("Plausibilidade"),
         })
         self._last_generation = dict(result)
         text = self._generation_text(result)
-        self._set_summary_content("Resultado local", text)
+        self._set_summary_content(T("Resultado local"), text)
         metrics_summary = result.get("aggregate_metrics") or {}
         formal_summary = (result.get("formal_evaluation") or {}).get("summary") or {}
         combined_metrics = dict(metrics_summary)
@@ -962,7 +964,7 @@ class CounterfactualPanel(QWidget):
             changed = "; ".join(_format_change(item) for item in candidate.get("changes") or [])
             values = (
                 row_index + 1,
-                candidate.get("method", ""),
+                translate_text(candidate.get("method", "")),
                 candidate.get("prediction", ""),
                 changed,
                 _format_number(metrics.get("proximity")),
@@ -977,56 +979,55 @@ class CounterfactualPanel(QWidget):
         lines = []
         if result.get("model_explained") or result.get("target_model"):
             lines.append(
-                f"Modelo explicado: {result.get('model_explained') or result.get('target_model')}"
-                f" · método: {result.get('method_label') or result.get('method')}"
-                f" · estado: {result.get('status')}"
+                T("Modelo explicado: {0} · método: {1} · estado: {2}",
+                  result.get('model_explained') or result.get('target_model'), translate_text(result.get('method_label') or result.get('method')), result.get('status'))
             )
         if result.get("message") and str(result.get("status")) not in {"SUCCESS", "success"}:
-            lines.append(f"Motivo: {result['message']}")
+            lines.append(T("Motivo: {0}", translate_text(result['message'])))
         lines.append("")
-        lines.append(result.get("narrative") or "Sem resumo disponível.")
+        lines.append(translate_text(result.get("narrative") or T("Sem resumo disponível.")))
         best = result.get("best_candidate")
         if best:
-            lines.append("\nAlterações do melhor contrafactual:")
-            lines += [f"  • {_format_change(item)}" for item in best.get("changes") or []] or ["  (nenhuma)"]
+            lines.append(T("\nAlterações do melhor contrafactual:"))
+            lines += [f"  • {_format_change(item)}" for item in best.get("changes") or []] or [T("  (nenhuma)")]
             if self.show_all_checkbox.isChecked() and result.get("original_human") and best.get("human"):
-                lines.append("\nTodas as features (original → contrafactual):")
+                lines.append(T("\nTodas as features (original → contrafactual):"))
                 changed = {item["feature"] for item in best.get("changes") or []}
                 for name, original in result["original_human"].items():
                     cf_value = best["human"].get(name, original)
                     lines.append(f"  {'*' if name in changed else ' '} {name}: {original} → {cf_value}")
             if best.get("factual_rule"):
-                lines.append("\nRegra da instância:\n" + str(best["factual_rule"]))
+                lines.append(T("\nRegra da instância:\n") + rule_text(best["factual_rule"]))
             if best.get("rule"):
-                lines.append(("\nRegra do contrafactual:\n" if best.get("factual_rule") else "\nRegra sugerida:\n") + str(best["rule"]))
+                lines.append((T("\nRegra do contrafactual:\n") if best.get("factual_rule") else T("\nRegra sugerida:\n")) + rule_text(best["rule"]))
             sem = (best.get("ontology_validation") or {})
             if sem.get("status"):
-                lines.append(f"\nValidade semântica: {sem['status']} (a validade no modelo é independente)")
+                lines.append(T("\nValidade semântica: {0} (a validade no modelo é independente)", sem['status']))
         warnings = result.get("warnings") or []
         if warnings:
-            lines.append("\nAvisos:\n" + "\n".join(f"- {item}" for item in warnings))
+            lines.append(T("\nAvisos:\n") + "\n".join(f"- {translate_text(item)}" for item in warnings))
         rejected = result.get("rejected") or []
         if rejected:
-            lines.append(f"\nCandidatos rejeitados por constraints hard: {len(rejected)}")
+            lines.append(T("\nCandidatos rejeitados por constraints hard: {0}", len(rejected)))
         return "\n".join(lines)
 
     def _display_transfer(self, result: Mapping[str, Any]) -> None:
         self._set_candidate_mode("transfer")
         self._set_result_titles(
-            "Interpretação da transferência",
-            "Métricas de transferência",
-            "Resultados de transferência",
+            T("Interpretação da transferência"),
+            T("Métricas de transferência"),
+            T("Resultados de transferência"),
         )
         self._set_card_labels({
-            "validity": "CFs válidos", "proximity": "Proximidade",
-            "sparsity": "Esparsidade", "robustness": "Robustez conjunta",
-            "actionability": "Acionabilidade", "plausibility": "Plausibilidade",
+            "validity": T("CFs válidos"), "proximity": T("Proximidade"),
+            "sparsity": T("Esparsidade"), "robustness": T("Robustez conjunta"),
+            "actionability": T("Acionabilidade"), "plausibility": T("Plausibilidade"),
         })
-        dataset = result.get("dataset") or "dataset carregado"
-        interpretation = str(result.get("interpretation") or "Transferência concluída.")
+        dataset = result.get("dataset") or T("dataset carregado")
+        interpretation = str(result.get("interpretation") or T("Transferência concluída."))
         self._set_summary_content(
-            "Transferência no dataset ativo",
-            f"Dataset analisado: {dataset}\nÂmbito: apenas o dataset carregado.\n\n"
+            T("Transferência no dataset ativo"),
+            T("Dataset analisado: {0}\nÂmbito: apenas o dataset carregado.\n\n", dataset)
             + interpretation
         )
         transfer_summary = result.get("summary") or {}
@@ -1057,18 +1058,18 @@ class CounterfactualPanel(QWidget):
     def _display_global(self, result: Mapping[str, Any]) -> None:
         self._set_candidate_mode("global")
         self._set_result_titles(
-            "Síntese das regras globais",
-            "Métricas globais",
-            "Regras contrafactuais globais",
+            T("Síntese das regras globais"),
+            T("Métricas globais"),
+            T("Regras contrafactuais globais"),
         )
         self._set_card_labels({
-            "validity": "Cobertura de regras", "proximity": "Mudanças médias",
-            "sparsity": "Condições médias", "robustness": "Estabilidade simbólica",
-            "actionability": "Fidelidade global", "plausibility": "Consistência",
+            "validity": T("Cobertura de regras"), "proximity": T("Mudanças médias"),
+            "sparsity": T("Condições médias"), "robustness": T("Estabilidade simbólica"),
+            "actionability": T("Fidelidade global"), "plausibility": T("Consistência"),
         })
         self._set_summary_content(
-            "Análise global",
-            str(result.get("narrative") or "Análise global concluída."),
+            T("Análise global"),
+            translate_text(result.get("narrative") or T("Análise global concluída.")),
         )
         metrics = result.get("aggregate_metrics") or {}
         self._fill_metrics(metrics)
@@ -1098,21 +1099,21 @@ class CounterfactualPanel(QWidget):
     def _display_tree(self, result: Mapping[str, Any]) -> None:
         self._set_candidate_mode("tree")
         self._set_result_titles(
-            "Síntese da árvore CF local",
-            "Qualidade da árvore CF local",
-            "Regras da árvore CF local",
+            T("Síntese da árvore CF local"),
+            T("Qualidade da árvore CF local"),
+            T("Regras da árvore CF local"),
         )
         self._set_card_labels({
-            "validity": "Fidelidade oráculo", "proximity": "Profundidade",
-            "sparsity": "N.º de folhas", "robustness": "Fidelidade CF",
-            "actionability": "Fidelidade factual", "plausibility": "Fidelidade árvore",
+            "validity": T("Fidelidade oráculo"), "proximity": T("Profundidade"),
+            "sparsity": T("N.º de folhas"), "robustness": T("Fidelidade CF"),
+            "actionability": T("Fidelidade factual"), "plausibility": T("Fidelidade árvore"),
         })
         from counterfactuals.local_surrogate_tree import concordance_lines, summary_lines, tree_title
         oracle = str(result.get("oracle_name") or result.get("target_model") or "?")
-        info = "\n".join(summary_lines(result)) + "\n\n" + str(result.get("narrative") or "Árvore CF concluída.")
+        info = translate_text("\n".join(summary_lines(result))) + "\n\n" + translate_text(result.get("narrative") or T("Árvore CF concluída."))
         self._set_summary_content(
-            result.get("tree_title") or tree_title(oracle), info,
-            pre_text="\n".join(concordance_lines(result.get("local_concordance"))),
+            translate_text(result.get("tree_title") or tree_title(oracle)), info,
+            pre_text=translate_text("\n".join(concordance_lines(result.get("local_concordance")))),
         )
         metrics = result.get("aggregate_metrics") or {}
         self._fill_metrics(metrics)
@@ -1129,7 +1130,7 @@ class CounterfactualPanel(QWidget):
         for row_index, row in enumerate(rows):
             values = (
                 row.get("rule_id", ""), row.get("predicted_class_name", ""),
-                len(row.get("conditions") or []), row.get("rule", ""),
+                len(row.get("conditions") or []), rule_text(row.get("rule", "")),
                 _format_percent(row.get("support")), _format_percent(row.get("confidence")),
             )
             for column, value in enumerate(values):
@@ -1142,6 +1143,7 @@ class CounterfactualPanel(QWidget):
         self.candidates_box.setTitle(candidates)
 
     def _set_summary_content(self, heading: str, text: str, pre_text: str = "") -> None:
+        self._summary = (heading, text, pre_text)
         safe_heading = escape(str(heading))
         safe_text = escape(str(text)).replace("\n", "<br>")
         pre = (f"<pre style='font-family: Consolas, monospace; font-size: 11px; margin-top: 8px;'>"
@@ -1153,6 +1155,11 @@ class CounterfactualPanel(QWidget):
             f"<div style='font-size: 12px; line-height: 1.45;'>{safe_text}</div>{pre}"
             "</div>"
         )
+
+    def redraw_summary(self) -> None:
+        """O idioma mudou: volta a escrever o resumo (o texto formatado não se troca pedaço a pedaço)."""
+        if self._summary is not None:
+            self._set_summary_content(*(retranslate(str(part)) for part in self._summary))
 
     def _reset_result_scrolls(self) -> None:
         self.metrics_table.scrollToTop()
@@ -1174,7 +1181,7 @@ class CounterfactualPanel(QWidget):
             base_key = str(key).split(".")[-1]
             label = self.METRIC_LABELS.get(base_key, _humanize_metric_key(base_key))
             if str(key).startswith("formal."):
-                label = f"Avaliação formal · {label}"
+                label = T("Avaliação formal · {0}", label)
             self._set_table_item(self.metrics_table, row, 0, label)
             display = self._format_metric_value(base_key, value)
             self._set_table_item(self.metrics_table, row, 1, display)
@@ -1197,14 +1204,14 @@ class CounterfactualPanel(QWidget):
 
     def _format_metric_value(self, key: str, value: Any) -> str:
         if value is None:
-            return "Não aplicável"
+            return T("Não aplicável")
         if isinstance(value, bool):
-            return "Sim" if value else "Não"
+            return T("Sim") if value else T("Não")
         if key == "evaluation_mode":
             modes = {
-                "holdout": "Holdout estratificado",
+                "holdout": T("Holdout estratificado"),
                 "resubstitution_insufficient_local_classes": (
-                    "Ressubstituição — classes locais insuficientes"
+                    T("Ressubstituição — classes locais insuficientes")
                 ),
             }
             return modes.get(str(value), str(value))

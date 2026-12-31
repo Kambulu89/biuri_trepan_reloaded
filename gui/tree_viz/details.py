@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from gui.i18n import T
 from gui.tree_viz.labels import format_threshold, full_threshold
 from gui.tree_viz.model import TreeVisualizationModel, VizNode
 from gui.tree_viz.strings import tr
@@ -54,7 +55,7 @@ def node_details_text(model: TreeVisualizationModel, node_id: int) -> str:
         else:
             L += [f"{tr('feature_full')}: {n.feature_full}"]
             if n.threshold_full is not None:
-                L.append(f"{tr('threshold')}: {full_threshold(n.threshold_full)}  (display: {n.threshold_display})")
+                L.append(T("{0}: {1}  (display: {2})", tr('threshold'), full_threshold(n.threshold_full), n.threshold_display))
             for e in n.edges:
                 L.append(f"  → {e.full_label}   [{e.samples} {tr('samples').lower()}]")
     if n.metadata.get("linear_leaf"):
@@ -121,7 +122,7 @@ def rule_path_text(model: TreeVisualizationModel, node_id: int) -> str:
     n = model.nodes[node_id]
     head = f"{tr('rule_path')}"
     if not conds:
-        return f"{head}\n{'-' * len(head)}\n(raiz)"
+        return T("{0}\n{1}\n(raiz)", head, '-' * len(head))
     out = [head, "-" * len(head)]
     for i, block in enumerate(conds):
         out.append(f"{tr('if') if i == 0 else tr('and')} {block[0]}")
@@ -146,7 +147,7 @@ def node_tooltip(model: TreeVisualizationModel, node_id: int) -> str:
             L.append(f"{tr('samples')}: {n.samples}")
         return "\n".join(L)
     if n.is_leaf:
-        L = [f"{tr('leaf')} {n.node_id}", f"Prediction: {n.class_prediction}"]
+        L = [f"{tr('leaf')} {n.node_id}", T("Prediction: {0}", n.class_prediction)]
         if n.samples is not None:
             L.append(f"{tr('samples')}: {n.samples}")
         L.append(f"{tr('class_distribution')}:")
@@ -154,17 +155,17 @@ def node_tooltip(model: TreeVisualizationModel, node_id: int) -> str:
         return "\n".join(L)
     L = [f"{tr('node')} {n.node_id}  ({tr(n.split_type)})"]
     if n.split_type == "m_of_n":
-        L.append(f"m-of-n: {n.m}/{n.n}")
+        L.append(T("m-of-n: {0}/{1}", n.m, n.n))
         L += [f"  {i}. {c['text_full']}" for i, c in enumerate(n.conditions, 1)]
     else:
-        L.append(f"Feature: {n.feature_full}")
+        L.append(T("Feature: {0}", n.feature_full))
         if n.threshold_full is not None:
             L.append(f"{tr('threshold')}: {full_threshold(n.threshold_full)}")
     if n.samples is not None:
         L.append(f"{tr('samples')}: {n.samples}")
     L.append(f"{tr('depth')}: {n.depth}")
     if n.node_id == model.root_id:
-        L.append("Root node")
+        L.append(T("Root node"))
     if n.semantic and n.is_semantic_split:
         L.append(f"{tr('semantic_score')}: {n.semantic['semantic_bonus']:.4f}")
     return "\n".join(L)

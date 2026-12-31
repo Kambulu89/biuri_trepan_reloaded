@@ -104,6 +104,13 @@ class AuditController:
         except InvalidTransition:
             pass  # a interface nunca falha por causa do modelo de estado
 
+    def redraw(self) -> None:
+        """O idioma mudou: volta a escrever o que este controlador mostra. O estado não muda."""
+        self.apply_buttons()
+        if self.panel is not None:
+            self.panel.set_log_lines(self.log.format_lines())
+            self.panel.refresh()
+
     # ------------------------------------------------------------ eventos do ciclo de vida
     def add_message(self, message) -> None:
         self.log.add(message)

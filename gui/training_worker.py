@@ -7,6 +7,8 @@ import traceback
 from PyQt6.QtCore import QThread, pyqtSignal
 from core.training_config import enforce_scientific_preset
 
+from gui.i18n import T
+
 logger = logging.getLogger(__name__)
 
 
@@ -39,11 +41,11 @@ class TrainingWorker(QThread):
                 cancel_fn=self.is_cancelled,
             )
             if self._cancel_requested:
-                self.failed.emit("Treino cancelado pelo utilizador.")
+                self.failed.emit(T("Treino cancelado pelo utilizador."))
                 return
             self.finished_ok.emit(result)
         except InterruptedError:
-            self.failed.emit("Treino cancelado pelo utilizador.")
+            self.failed.emit(T("Treino cancelado pelo utilizador."))
         except Exception as exc:
             logger.exception("Falha no treino científico BIURI")
             self.failed_detail.emit(str(exc), traceback.format_exc())
@@ -69,7 +71,7 @@ class BenchmarkWorker(QThread):
         try:
             outcome = self.app._execute_benchmark_pipeline(progress_fn=lambda s, p, m: self.progress.emit(s, p, m))
             if self._cancel_requested:
-                self.failed.emit("Treino cancelado pelo utilizador.")
+                self.failed.emit(T("Treino cancelado pelo utilizador."))
                 return
             self.finished_ok.emit({"success": True, "outcome": outcome})
         except Exception as exc:
@@ -101,11 +103,11 @@ class ASTrepanWorker(QThread):
             with observe_run(self.stage.emit, lambda: self._cancel_requested):
                 outcome = self.app._execute_as_trepan_pipeline(progress_fn=lambda s, p, m: self.progress.emit(s, p, m))
             if self._cancel_requested:
-                self.failed.emit("Treino cancelado pelo utilizador.")
+                self.failed.emit(T("Treino cancelado pelo utilizador."))
                 return
             self.finished_ok.emit({"success": True, "outcome": outcome})
         except RunCancelled:
-            self.failed.emit("Treino cancelado pelo utilizador.")
+            self.failed.emit(T("Treino cancelado pelo utilizador."))
         except Exception as exc:
             logger.exception("Falha no modo AS-TREPAN v3.4.2")
             self.failed_detail.emit(str(exc), traceback.format_exc())

@@ -16,6 +16,7 @@ from PyQt6.QtGui import (
     QBrush, QColor, QFont, QFontMetricsF, QImage, QPageSize, QPainter, QPdfWriter, QPen,
 )
 
+from gui.i18n import T
 from gui.tree_viz.labels import class_color_map
 from gui.tree_viz.layout import Layout, TextMeasure, compute_layout, diagnostics
 from gui.tree_viz.model import TreeVisualizationModel, VizNode
@@ -280,7 +281,7 @@ def export_tree(model: TreeVisualizationModel, path: str, *, fmt: Optional[str] 
         painter.end()
         img.setDotsPerMeterX(int(300 / 0.0254)); img.setDotsPerMeterY(int(300 / 0.0254))
         if not img.save(out_path, "PNG"):
-            raise OSError(f"não foi possível guardar {out_path}")
+            raise OSError(T("não foi possível guardar {0}", out_path))
         info.update(pixel_width=img.width(), pixel_height=img.height(), scale=scale)
     elif fmt == "svg":
         from PyQt6.QtSvg import QSvgGenerator
@@ -301,7 +302,7 @@ def export_tree(model: TreeVisualizationModel, path: str, *, fmt: Optional[str] 
         paint(painter)
         painter.end()
     else:
-        raise ValueError(f"formato de exportação não suportado: {fmt}")
+        raise ValueError(T("formato de exportação não suportado: {0}", fmt))
     diag = diagnostics(model, layout)
     info["diagnostic"] = diag
     if write_json:

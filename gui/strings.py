@@ -1,8 +1,7 @@
 """Camada de strings da interface (i18n) e terminologia fixa.
 
-Idioma principal do produto: **português (pt-PT)**. Existe um catálogo ``en`` para os textos
-novos; quando falta uma chave no idioma pedido usa-se pt e, em último caso, a própria chave
-(nunca uma exceção). Os termos técnicos abaixo são escritos **sempre** da mesma forma, em
+Idioma principal do produto: **português (pt-PT)**. As traduções para espanhol, francês e inglês estão em ``gui/locale`` e têm por chave o texto
+português (ver ``gui.i18n``); o que lá faltar aparece em português. Os nomes de modelos e de métricas escrevem-se **sempre** da mesma forma, em
 qualquer idioma, e nunca devem ser hardcoded noutros módulos: usar ``TERMS``/``tr``.
 
 Nenhum texto científico novo deve ser espalhado pela GUI: tudo passa por aqui.
@@ -11,9 +10,7 @@ from __future__ import annotations
 
 from typing import Dict
 
-DEFAULT_LANGUAGE = "pt"
-SUPPORTED_LANGUAGES = ("pt", "en")
-_language = DEFAULT_LANGUAGE
+from gui.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, T, catalog, get_language, set_language  # noqa: F401
 
 # Terminologia canónica (Parte 33): não alternar entre variantes.
 TERMS: Dict[str, str] = {
@@ -351,62 +348,31 @@ _CATALOG: Dict[str, Dict[str, str]] = {
         "action.hint.state": "Estado atual: {state}.",
         "misc.show_log": "Mostrar registo", "misc.copy_id": "Copiar ID",
     },
-    "en": {
-        "state.NO_DATA": "No data", "state.DATA_LOADED": "Data loaded", "state.MODEL_TRAINED": "Model trained",
-        "state.SEMANTIC_VALIDATED": "Semantics validated", "state.TREES_BUILT": "Trees built",
-        "state.RESULTS_READY": "Results ready", "state.ERROR": "Error", "state.busy": "Running…",
-        "action.load_data": "Load data", "action.train": "Train model", "action.explain": "Generate explanation",
-        "action.visualize": "Visualize tree", "action.compare": "Compare metrics",
-        "action.export_results": "Export results (data)", "action.export_tree": "Export tree (image)",
-        "action.export_model": "Export model (code)",
-        "action.report": "Create report (HTML/PDF)",
-        "action.open_session": "Open session", "action.save_session": "Save session",
-        "action.disabled.interactive_only": "This action is only available in INTERACTIVE / EXPLORATORY mode.",
-        "action.disabled.outcome_modes_only": "This action is only available in the TREPAN Reloaded (v4) and AS-TREPAN modes.",
-        "msg.train_first": "Train a model or open a session first.",
-        "msg.no_explanation_context": "This result lacks the context needed for explanations. Train again.",
-        "section.experiment": "Experiment", "section.dataset": "Dataset", "section.ontology": "Ontology",
-        "stale.banner": "STALE RESULTS — {reasons}. Retrain to refresh them.",
-        "na.not_calculated": "Not calculated", "na.not_applicable": "Not applicable", "na.not_available": "Not available",
-        "na.not_executed": "Not executed",
-        "reason.teacher_rejected": "semantic teacher rejected", "reason.no_oracle": "this model has no oracle",
-        "reason.no_ontology": "ontology not loaded", "reason.tree_not_built": "tree not built",
-        "decision.REJECT_NO_INFORMATIONAL_GAIN":
-            "The semantic feature set did not improve the OOF utility over the base MLP.",
-        "help.accuracy": "Accuracy: agreement with the real labels.",
-        "help.fidelity": "Fidelity: agreement with the oracle (not with the real labels).",
-        "msg.small_sample": "Small evaluation sample ({n} examples). Results are indicative.",
-    },
 }
-
-
-def set_language(lang: str) -> None:
-    global _language
-    _language = lang if lang in SUPPORTED_LANGUAGES else DEFAULT_LANGUAGE
-
-
-def get_language() -> str:
-    return _language
 
 
 def tr(key: str, /, lang: str | None = None, **fmt) -> str:
     """Texto traduzido; cai para pt e depois para a chave. Nunca lança exceção."""
-    language = lang or _language
-    text = _CATALOG.get(language, {}).get(key)
-    if text is None:
-        text = _CATALOG[DEFAULT_LANGUAGE].get(key, key)
-    if fmt:
-        try:
-            return text.format(**fmt)
-        except (KeyError, IndexError, ValueError):
-            return text
-    return text
+    text = _CATALOG[DEFAULT_LANGUAGE].get(key, key)
+    if lang is None or lang == get_language():
+        return T(text, **fmt)
+    text = catalog(lang).get(text, text)
+    try:
+        return text.format(**fmt) if fmt else text
+    except (KeyError, IndexError, ValueError):
+        return text
 
 
 def term(key: str) -> str:
     """Nome canónico de um modelo/métrica/conceito (terminologia fixa)."""
-    return TERMS.get(key, key)
+    return T(TERMS.get(key, key))
 
 
 def catalog_keys(lang: str = DEFAULT_LANGUAGE):
-    return set(_CATALOG[lang])
+    texts = catalog(lang)
+    return {k for k, text in _CATALOG[DEFAULT_LANGUAGE].items() if lang == DEFAULT_LANGUAGE or text in texts}
+
+
+def portuguese_texts():
+    """Todos os textos deste ficheiro (as chaves das traduções)."""
+    return [*TERMS.values(), *_CATALOG[DEFAULT_LANGUAGE].values()]

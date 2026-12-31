@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QThread, pyqtSignal
 
+from gui.i18n import T
+
 
 class CounterfactualWorker(QThread):
     progress = pyqtSignal(str, int, str)
@@ -60,7 +62,7 @@ class CounterfactualWorker(QThread):
                     cancel_fn=cancel_fn,
                 )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
                 self.finished_ok.emit({'counterfactuals': global_result})
                 return
@@ -74,7 +76,7 @@ class CounterfactualWorker(QThread):
                     cancel_fn=cancel_fn,
                 )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
                 self.finished_ok.emit({'counterfactuals': tree_result})
                 return
@@ -84,18 +86,18 @@ class CounterfactualWorker(QThread):
                     self.session, self.options, progress_fn=progress_fn, cancel_fn=cancel_fn,
                 )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
                 if not any(bool((item.get('metrics') or {}).get('validity')) for item in cf_result.get('candidates') or []):
                     raise ValueError(
-                        "Não foi possível gerar contrafactuais VÁLIDOS para esta instância com o método escolhido, pelo que a árvore CF "
-                        "não pode ser construída. Escolha outra instância, outra classe alvo ou outro método."
+                        T("Não foi possível gerar contrafactuais VÁLIDOS para esta instância com o método escolhido, pelo que a árvore CF "
+                        "não pode ser construída. Escolha outra instância, outra classe alvo ou outro método.")
                     )
                 tree_result = build_counterfactual_tree_from_session(
                     self.session, cf_result, self.options, progress_fn=progress_fn, cancel_fn=cancel_fn,
                 )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
                 self.finished_ok.emit({'counterfactuals': tree_result, 'local_counterfactuals': cf_result})
                 return
@@ -108,7 +110,7 @@ class CounterfactualWorker(QThread):
                     cancel_fn=cancel_fn,
                 )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
                 self.finished_ok.emit({'transfer': transfer_result})
                 return
@@ -126,7 +128,7 @@ class CounterfactualWorker(QThread):
                         self.session, progress_fn=progress_fn, cancel_fn=cancel_fn,
                     )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
             else:
                 cf_result = self.cf_result
@@ -140,7 +142,7 @@ class CounterfactualWorker(QThread):
                     options=self.options,
                 )
                 if self._cancel_requested:
-                    self.failed.emit('Operação cancelada pelo utilizador.')
+                    self.failed.emit(T('Operação cancelada pelo utilizador.'))
                     return
                 payload = {'improve': improve_result}
                 if cf_result is not None:
@@ -150,6 +152,6 @@ class CounterfactualWorker(QThread):
                 self.finished_ok.emit({'counterfactuals': cf_result})
 
         except InterruptedError:
-            self.failed.emit('Operação cancelada pelo utilizador.')
+            self.failed.emit(T('Operação cancelada pelo utilizador.'))
         except Exception as exc:
             self.failed.emit(str(exc))

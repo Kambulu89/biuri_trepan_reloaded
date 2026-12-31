@@ -14,6 +14,7 @@ from sklearn.tree import DecisionTreeClassifier
 from core.c45_j48_tree import C45Classifier
 from core.trepan_original import TrepanOriginalClassifier
 from gui.biuri_app_complete import TreeVisualizationWidget
+from gui.i18n import get_language  # noqa: E402
 from gui.tree_viz import strings
 
 NAMES = [f"f{i}" for i in range(6)]
@@ -108,10 +109,10 @@ def test_display_filters_never_change_the_reported_size(qapp, data):
 
 
 def test_portuguese_catalog_has_the_same_info_key():
-    for lang in ("es", "pt"):
+    for lang in ("es", "fr", "en", "pt"):
         strings.set_language(lang)
         assert "{" not in strings.tr("tree_info", nodes=7, leaves=4, internal=3, depth=3)
-    assert strings.LANG == "pt"                                      # o português é a língua da aplicação
+    assert get_language() == "pt"                                    # o português é a língua por omissão
     assert strings.tr("tree_info", nodes=7, leaves=4, internal=3, depth=3).startswith("Tamanho total: 7")
 
 
