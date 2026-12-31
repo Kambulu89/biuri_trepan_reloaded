@@ -2,7 +2,7 @@
 
 Não usa ``DecisionTreeClassifier`` nem Weka. Implementa gain ratio, splits
 multirramos nominais, distribuição fracionária de valores ausentes e poda
-pessimista. O nome histórico ``C45J48Tree`` é mantido só por compatibilidade;
+pessimista com *subtree replacement* e *subtree raising*. O nome histórico ``C45J48Tree`` é mantido só por compatibilidade;
 J48 é uma implementação do Weka e não é utilizado neste projeto.
 """
 from __future__ import annotations
@@ -91,6 +91,8 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
     _estimator_type = "classifier"
     algorithm_name = "C4.5-Nativo"
     is_c45_native = True
+    # Modelos guardados antes de este parâmetro existir foram treinados sem raising.
+    subtree_raising = False
 
     def __init__(
         self,
@@ -102,6 +104,7 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
         min_gain_ratio: float = 1e-9,
         feature_types: Optional[Sequence[str]] = None,
         random_state: Optional[int] = 42,
+        subtree_raising: bool = True,
     ):
         self.confidence_factor = confidence_factor
         self.min_samples_split = min_samples_split
@@ -110,6 +113,7 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
         self.min_gain_ratio = min_gain_ratio
         self.feature_types = feature_types
         self.random_state = random_state
+        self.subtree_raising = subtree_raising
 
     def _validate_params(self) -> None:
         if not 0.0 < float(self.confidence_factor) < 0.5:
@@ -234,7 +238,9 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
         self.root_ = self._build_node(indices, weights, depth=0, available_categorical=available_categorical)
         # Árvore bruta preservada (só contagens de classe, sem dados) antes da poda pessimista.
         self.root_raw_ = copy.deepcopy(self.root_)
-        self._prune(self.root_)
+        self._prune(self.root_, indices, weights)
+        # A poda foi a última a precisar dos dados: o modelo só guarda contagens de classe.
+        del self._X_fit_, self._y_fit_indices_, self._next_node_id_
         self._build_tree_adapter()
         self.feature_importances_ = self._calculate_feature_importances()
         return self
@@ -245,8 +251,14 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
         ).astype(float)
 
     def _numeric_candidate(
-        self, feature: int, indices: np.ndarray, weights: np.ndarray
+        self,
+        feature: int,
+        indices: np.ndarray,
+        weights: np.ndarray,
+        *,
+        fixed_threshold: Optional[float] = None,
     ) -> Optional[_Split]:
+        """Melhor limiar do atributo ou, com ``fixed_threshold``, a avaliação desse limiar nestes dados."""
         values = self._X_fit_[indices, feature]
         known_mask = np.isfinite(values)
         if int(np.sum(known_mask)) < 2:
@@ -298,13 +310,19 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
             np.log2(len(candidate_positions)) / total_weight
             if len(candidate_positions) > 1 else 0.0
         )
+        min_branch_weight = float(self.min_samples_leaf)
+        if fixed_threshold is not None:
+            candidate_positions = [int(np.searchsorted(known_values, fixed_threshold, side="right")) - 1]
+            min_branch_weight = 2 * EPS  # um teste já escolhido só exige ramos não vazios
         best: Optional[_Split] = None
         for pos in candidate_positions:
+            if not 0 <= pos < n_known - 1:
+                continue
             left_counts = cumulative[pos]
             right_counts = total_counts - left_counts
             left_weight = float(left_counts.sum())
             right_weight = float(right_counts.sum())
-            if left_weight + EPS < self.min_samples_leaf or right_weight + EPS < self.min_samples_leaf:
+            if left_weight + EPS < min_branch_weight or right_weight + EPS < min_branch_weight:
                 continue
             child_entropy = (
                 left_weight / total_known_weight * _entropy(left_counts)
@@ -316,7 +334,12 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
             gain = max(0.0, float(raw_gain - threshold_penalty))
             split_info = _entropy(np.asarray([left_weight, right_weight, missing_weight]))
             ratio = gain / split_info if split_info > EPS else 0.0
-            threshold = float((known_values[pos] + known_values[pos + 1]) / 2.0)
+            threshold = fixed_threshold
+            if threshold is None:
+                threshold = float((known_values[pos] + known_values[pos + 1]) / 2.0)
+                if threshold >= known_values[pos + 1]:
+                    # Valores tão próximos que o ponto médio arredonda para o maior.
+                    threshold = float(known_values[pos])
             candidate = _Split(
                 feature=feature,
                 kind="numeric",
@@ -328,13 +351,26 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
                     "right": right_weight / total_known_weight,
                 },
             )
-            if best is None or (candidate.gain_ratio, candidate.gain) > (best.gain_ratio, best.gain):
+            # Dentro do atributo decide o ganho: a razão de ganho favorece cortes nas pontas,
+            # onde o SplitInfo é pequeno. Entre atributos, a razão decide em _best_split.
+            if best is None or (candidate.gain, candidate.gain_ratio) > (best.gain, best.gain_ratio):
                 best = candidate
         return best
 
     def _categorical_candidate(
-        self, feature: int, indices: np.ndarray, weights: np.ndarray
+        self,
+        feature: int,
+        indices: np.ndarray,
+        weights: np.ndarray,
+        *,
+        min_branch_weight: Optional[float] = None,
     ) -> Optional[_Split]:
+        """Split multirramo, válido se pelo menos dois ramos tiverem ``min_branch_weight``.
+
+        As categorias raras ficam como ramos próprios e não invalidam o atributo.
+        """
+        if min_branch_weight is None:
+            min_branch_weight = float(self.min_samples_leaf)
         values = self._X_fit_[indices, feature]
         known_mask = np.isfinite(values)
         known_values = values[known_mask]
@@ -352,11 +388,11 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
         for category in categories:
             mask = known_values == category
             branch_weight = float(known_weights[mask].sum())
-            if branch_weight + EPS < self.min_samples_leaf:
-                return None
             branch_counts = self._counts(known_idx[mask], known_weights[mask])
             child_entropy += branch_weight / known_weight * _entropy(branch_counts)
             branch_weights[category] = branch_weight
+        if sum(w + EPS >= min_branch_weight for w in branch_weights.values()) < 2:
+            return None
         gain = (known_weight / total_weight) * (_entropy(total_counts) - child_entropy)
         split_info = _entropy(np.asarray(list(branch_weights.values()) + [missing_weight]))
         ratio = gain / split_info if split_info > EPS else 0.0
@@ -475,7 +511,8 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
     def _extra_errors(self, n: float, errors: float) -> float:
         """Correção de confiança usada na poda pessimista de Quinlan/J48."""
         n = float(max(n, EPS))
-        errors = float(np.clip(errors, 0.0, n))
+        # Sem limitar os erros a n: com n < 1 a interpolação abaixo precisa de avaliar errors = 1.
+        errors = max(float(errors), 0.0)
         cf = float(self.confidence_factor)
         if errors < 1.0:
             base = n * (1.0 - cf ** (1.0 / n))
@@ -497,19 +534,121 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
         errors = float(node.n_samples - np.max(node.class_counts))
         return errors + self._extra_errors(node.n_samples, errors)
 
-    def _prune(self, node: _C45Node) -> float:
+    def _estimated_errors(self, node: _C45Node) -> float:
         if node.is_leaf:
             return self._leaf_estimated_error(node)
-        subtree_error = sum(self._prune(child) for child in node.children.values())
+        return sum(self._estimated_errors(child) for child in node.children.values())
+
+    @staticmethod
+    def _node_split(node: _C45Node) -> _Split:
+        return _Split(
+            feature=int(node.feature),
+            kind=str(node.kind),
+            gain=node.gain,
+            gain_ratio=node.gain_ratio,
+            threshold=node.threshold,
+            categories=tuple(node.children) if node.kind == "categorical" else (),
+            branch_priors=node.branch_priors,
+        )
+
+    def _redistribute(
+        self, source: _C45Node, indices: np.ndarray, weights: np.ndarray, depth: int
+    ) -> _C45Node:
+        """Cópia da subárvore ``source`` com as contagens das instâncias recebidas.
+
+        Os testes mantêm-se; priors, ganhos e contagens são recalculados. Uma categoria que
+        ``source`` nunca tinha recebido ganha uma folha própria. Um teste que já não separe
+        estes dados em pelo menos dois ramos não vazios passa a folha.
+        """
+        counts = self._counts(indices, weights)
+        node = _C45Node(
+            class_counts=counts,
+            n_samples=float(weights.sum()),
+            prediction_index=int(np.argmax(counts)),
+            depth=depth,
+            node_id=source.node_id,
+        )
+        split: Optional[_Split] = None
+        if not source.is_leaf:
+            feature = int(source.feature)
+            split = (
+                self._numeric_candidate(feature, indices, weights, fixed_threshold=source.threshold)
+                if source.kind == "numeric"
+                else self._categorical_candidate(feature, indices, weights, min_branch_weight=2 * EPS)
+            )
+        partitions = {} if split is None else self._partition(split, indices, weights)
+        if split is None or any(len(part[0]) == 0 for part in partitions.values()):
+            if int(np.sum(counts > EPS)) <= 1:
+                node.stop_reason = "STOP_PURE_NODE"
+            elif node.n_samples + EPS < self.min_samples_split:
+                node.stop_reason = "STOP_MIN_SAMPLES"
+            elif source.is_leaf and source.stop_reason not in ("STOP_PURE_NODE", "STOP_MIN_SAMPLES"):
+                node.stop_reason = source.stop_reason
+            else:
+                node.stop_reason = "STOP_PRUNED"  # é folha por causa da poda, não da construção
+            return node
+        node.feature = split.feature
+        node.kind = split.kind
+        node.threshold = split.threshold
+        node.branch_priors = dict(split.branch_priors)
+        node.default_branch = max(split.branch_priors, key=split.branch_priors.get)
+        node.gain = split.gain
+        node.gain_ratio = split.gain_ratio
+        for key, (child_indices, child_weights) in partitions.items():
+            child = source.children.get(key)
+            if child is None:
+                empty = np.zeros(self.n_classes_, dtype=float)
+                child = _C45Node(class_counts=empty, n_samples=0.0, prediction_index=0, depth=depth + 1,
+                                 stop_reason="STOP_PRUNED")
+            node.children[key] = self._redistribute(child, child_indices, child_weights, depth + 1)
+        return node
+
+    def _number_new_nodes(self, node: _C45Node) -> None:
+        if node.node_id < 0:
+            node.node_id = self._next_node_id_
+            self._next_node_id_ += 1
+        for child in node.children.values():
+            self._number_new_nodes(child)
+
+    @staticmethod
+    def _dominant_branch(node: _C45Node) -> Any:
+        """Ramo com maior peso; em caso de empate, o último, como no J48."""
+        best = None
+        for key, child in node.children.items():
+            if best is None or child.n_samples + EPS >= node.children[best].n_samples:
+                best = key
+        return best
+
+    def _prune(self, node: _C45Node, indices: np.ndarray, weights: np.ndarray) -> float:
+        """Poda pessimista de baixo para cima; devolve o erro estimado do nó já podado.
+
+        ``indices`` e ``weights`` são as instâncias de treino que chegam ao nó. Só circulam
+        como argumentos e nunca ficam guardadas na árvore.
+        """
+        if node.is_leaf:
+            return self._leaf_estimated_error(node)
+        partitions = self._partition(self._node_split(node), indices, weights)
+        subtree_error = sum(
+            self._prune(child, *partitions[key]) for key, child in node.children.items()
+        )
         leaf_error = self._leaf_estimated_error(node)
-        if leaf_error <= subtree_error + 0.1:
-            self.pruning_audit_.append({
-                "node_id": int(node.node_id),
-                "reason": "pessimistic_error_pruning",
-                "estimated_error_leaf": float(leaf_error),
-                "estimated_error_subtree": float(subtree_error),
-                "uses_test_data": False,
-            })
+        entry = {
+            "node_id": int(node.node_id),
+            "reason": "pessimistic_error_pruning",
+            "estimated_error_leaf": float(leaf_error),
+            "estimated_error_subtree": float(subtree_error),
+            "uses_test_data": False,
+        }
+        raised: Optional[_C45Node] = None
+        raised_error = float("inf")
+        if self.subtree_raising:
+            branch = self._dominant_branch(node)
+            raised = self._redistribute(node.children[branch], indices, weights, node.depth)
+            raised_error = self._estimated_errors(raised)
+            entry["estimated_error_raised"] = float(raised_error)
+
+        if leaf_error <= subtree_error + 0.1 and leaf_error <= raised_error + 0.1:
+            self.pruning_audit_.append(entry)
             node.stop_reason = "STOP_PRUNED"
             node.feature = None
             node.kind = None
@@ -520,6 +659,15 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
             node.gain = 0.0
             node.gain_ratio = 0.0
             return leaf_error
+        if raised is not None and raised_error <= subtree_error + 0.1 and raised_error < leaf_error:
+            entry.update(reason="subtree_raising", raised_node_id=int(raised.node_id))
+            self.pruning_audit_.append(entry)
+            # O nó mantém a posição e o node_id; o conteúdo passa a ser o do filho elevado.
+            raised.node_id = node.node_id
+            self._number_new_nodes(raised)
+            vars(node).update(vars(raised))
+            # Com as novas contagens, a subárvore elevada pode voltar a cumprir a poda.
+            return self._prune(node, indices, weights)
         return subtree_error
 
     def _predict_node(self, row: np.ndarray) -> _C45Node:
@@ -592,6 +740,12 @@ class C45Classifier(ClassifierMixin, BaseEstimator):
     def get_n_leaves(self) -> int:
         def walk(node: _C45Node) -> int:
             return 1 if node.is_leaf else sum(walk(child) for child in node.children.values())
+        return int(walk(self.root_))
+
+    def get_n_nodes(self) -> int:
+        """Nós da árvore n-ária; ``tree_.node_count`` conta os da visão binária compilada."""
+        def walk(node: _C45Node) -> int:
+            return 1 + sum(walk(child) for child in node.children.values())
         return int(walk(self.root_))
 
     def _calculate_feature_importances(self) -> np.ndarray:
@@ -731,7 +885,9 @@ class C45Tree:
         class_names=None,
         ontology_mode=False,
         feature_types=None,
+        tune_hyperparameters: bool = True,
     ):
+        """Treina o C4.5. ``tune_hyperparameters=False`` usa os valores canónicos, sem CV interna."""
         if ontology_mode:
             raise ValueError("C4.5 é um baseline no espaço ARFF original e não aceita ontologia.")
         X_arr = np.asarray(X_train, dtype=object)
@@ -754,9 +910,11 @@ class C45Tree:
             {"confidence_factor": 0.10, "min_samples_leaf": 2, "max_depth": None},
             {"confidence_factor": 0.25, "min_samples_leaf": 2, "max_depth": 12},
         ]
+        if not tune_hyperparameters:
+            candidates = [{"confidence_factor": 0.25, "min_samples_leaf": 2, "max_depth": None}]
         best_params = candidates[0]
         best_score = -np.inf
-        if len(counts) > 1 and int(counts.min()) >= 2 and len(y_arr) >= 20:
+        if tune_hyperparameters and len(counts) > 1 and int(counts.min()) >= 2 and len(y_arr) >= 20:
             folds = min(5, int(counts.min()))
             cv = StratifiedKFold(folds, shuffle=True, random_state=42)
             for params in candidates:
@@ -794,7 +952,8 @@ class C45Tree:
             "tree_depth": self.tree_model.get_depth(),
             "n_leaves": self.tree_model.get_n_leaves(),
             "n_nodes": int(self.tree_model.tree_.node_count),
-            "selection_scoring": scoring,
+            "n_nodes_native": self.tree_model.get_n_nodes(),
+            "selection_scoring": scoring if tune_hyperparameters else None,
             "best_params": dict(best_params),
         }
         if np.isfinite(best_score):
@@ -820,10 +979,12 @@ class C45Tree:
             "split_criterion": "gain_ratio",
             "missing_values": "fractional_instance_weighting",
             "pruning": "pessimistic_error_pruning",
+            "subtree_raising": bool(self.tree_model.subtree_raising),
             "confidence_factor": self.tree_model.confidence_factor,
             "depth": self.tree_model.get_depth(),
             "n_leaves": self.tree_model.get_n_leaves(),
             "n_nodes": int(self.tree_model.tree_.node_count),
+            "n_nodes_native": self.tree_model.get_n_nodes(),
             "training_metrics": dict(self.training_metrics),
         }
 
