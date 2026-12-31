@@ -247,8 +247,11 @@ def test_real_comparison_report_is_translated_and_switches(window, quiet):  # no
     for expected in ("COMPARATIVE REPORT", "Additional metrics (MLP Original):", "Sensitivity per class: 0.900, 0.800", "0.8000 (excellent agreement)", "1. Sample #52: MLP=1 vs tree=2 (MLP confidence: 0.800)"):
         assert expected in english
     assert not re.search(r"[ãõçñ¿]|clase|árvore", english)
+    late = T("Regras de {0}: {1} regras, {2} transições", "x", 3, 4)
     window.change_language("pt")
     assert window.results_text.toPlainText() == portuguese
+    window.show_results(late)                                            # preparado antes da troca, mostrado depois
+    assert window.results_text.toPlainText() == "Regras de x: 3 regras, 4 transições"
 
 
 # ------------------------------------------------------------------ enriquecimento semântico marcado por omissão

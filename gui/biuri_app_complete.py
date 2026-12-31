@@ -40,7 +40,7 @@ from core.dataset_schema import is_missing as _is_missing_value, read_arff_heade
 from core.metrics_comparator import MetricsComparator
 from core.mlp_trainer import MLPTrainer
 
-from gui.i18n import T, is_cancelled, translate_text
+from gui.i18n import again, T, is_cancelled, translate_text
 from gui.language_switch import LanguageMixin, saved_language, use_language
 from gui.pyqt_tree_widget import InteractiveTreeWidget, TreeDetailsPanel
 from gui.pyqt_tree_controls import TreeControlsWidget
@@ -6062,7 +6062,7 @@ que a rede se torna interpretável.
         self._set_status(message)
 
     def show_results(self, text, switch_tab=True):
-        self.results_text.setPlainText(text)
+        self.results_text.setPlainText(again(text))                      # o idioma pode ter mudado enquanto o resultado vinha a caminho
         if switch_tab:
             self.content_tabs.setCurrentWidget(self.results_tab)
 
