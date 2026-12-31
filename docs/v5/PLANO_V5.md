@@ -1,6 +1,6 @@
 # Plano v4.5 (Fase 5) — proposta para aprovação
 
-Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f por responder.** **A frente 1, como aprovada, falhou o diagnóstico da §3** (`docs/v5/FRENTE1_DIAGNOSTICO.md`, ramo `feat/v5-amostrador-misto`) e está parada. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
+Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f respondida no mesmo dia: o utilizador nunca viu resultados de modelos em nenhum dos 21 candidatos; um caso excecional substitui-se antes de qualquer treino.** **A frente 1, como aprovada, falhou o diagnóstico da §3** (`docs/v5/FRENTE1_DIAGNOSTICO.md`, ramo `feat/v5-amostrador-misto`) e está parada. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
 O pré-registo da §7 é um resumo; o definitivo congela-se por hash antes da campanha.
 
 ## 1. Ponto de partida (4.4: 12 datasets, 10 sementes, teste externo)
@@ -170,7 +170,7 @@ Os testes unitários e o diagnóstico do amostrador (§3), que não treinam MLPs
 | D5-c | Ontologia: índices de conceito hierárquicos, em estudo separado das frentes 1 e 2 | aprovada |
 | D5-d | Confirmar em 16 datasets novos em vez de só R4 a R8 | aprovada |
 | D5-e | Aceitar que `phishing_websites` tem um teto dado pelo MLP e não fixar como meta batê-lo | aprovada |
-| D5-f | Já viste resultados de modelos em algum dos candidatos da §7 ou em R4 a R8? | **por responder**: os que viste saem; bloqueia só a inspeção dos datasets (PR 5.5) |
+| D5-f | Já viste resultados de modelos em algum dos candidatos da §7 ou em R4 a R8? | respondida em 2026-12-31: nenhum visto |
 
 ## 10. O que pode correr mal
 - **A v4.5 pode não superar o C4.5 em accuracy.** O C4.5 aprende com os rótulos reais e usa em média 160 nós, contra 47 da v4. Se H2 falhar, escreve-se isso.
