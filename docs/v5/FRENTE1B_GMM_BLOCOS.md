@@ -16,3 +16,20 @@ Passa se as quatro condições se verificarem:
 4. Sem blocos one-hot, as amostras são iguais às da v4 byte a byte.
 
 Passar significa só que as consultas são mais realistas. O efeito em accuracy e fidelidade mede-se na campanha DEV, depois do piloto de custo e da ordem do utilizador.
+
+## 2. Resultado: a frente 1b **passou** (2026-12-31)
+As quatro condições verificam-se. Brutos: `results/v5/frente1b_diagnostico.csv` (600 linhas). Uma primeira execução excedeu o limite de tempo sem mostrar nem gravar resultados; repetiu-se o mesmo comando.
+
+- Ganho médio em `|AUC − 0,5|`: **0,069** (limite inferior 0,066); só nos 3 geradores novos, 0,081 (0,076).
+- Sem blocos one-hot, as amostras são iguais às da v4 byte a byte nos 4 geradores testados.
+
+| Gerador | Ganho sobre o GMM | Impossíveis, GMM | Impossíveis, 1b |
+|---|---|---|---|
+| `onehot_independent` | 0,183 | 49,0 % | 0 % |
+| `onehot` | 0,102 | 27,2 % | 0 % |
+| `onehot_many` | 0,060 | 16,1 % | 0 % |
+| `onehot_continuous` | 0,000 | 0,15 % | 0 % |
+| `mixed` | 0,000 | 0,05 % | 0 % |
+
+**Leitura:** o ganho aparece quando os dados são quase só one-hot. Com variáveis contínuas ligadas às categorias, o GMM da v4 já gerava blocos válidos e a correção não acrescenta nada.
+Falta saber se isto melhora a árvore: mede-se na campanha DEV.
