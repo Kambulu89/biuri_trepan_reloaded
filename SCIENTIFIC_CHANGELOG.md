@@ -1,6 +1,6 @@
 # Scientific changelog
 
-## 2026-12 — C4.5 nativo: limiar por ganho, categorias raras e subtree raising
+## 2026-12 — C4.5 nativo com as regras do J48
 
 O baseline C4.5 mudou a pedido explícito. Os manifestos, pré-registos e resultados anteriores mantêm o hash antigo de
 `core/c45_j48_tree.py` (`bca2294a…`) e **não são comparáveis** com corridas novas: uma campanha nova precisa de um
@@ -8,25 +8,26 @@ manifesto versionado novo.
 
 - o limiar de um atributo numérico é escolhido pelo ganho; o Gain Ratio só decide entre atributos;
 - um atributo nominal é válido com dois ramos de peso suficiente, mesmo que tenha categorias raras;
-- poda pessimista com *subtree raising* (`subtree_raising=True` por omissão);
+- peso mínimo dos ramos numéricos, cortes avaliados e ganho médio calculados como no J48;
+- *collapse* antes da poda e poda pessimista com *subtree raising* (`collapse_tree` e `subtree_raising`, ativos por omissão);
 - corrigida a recursão infinita de `_extra_errors` em folhas impuras com peso inferior a 1;
 - o modelo deixa de guardar a matriz de treino depois de `fit()`;
 - `C45Tree.train_c45_tree(tune_hyperparameters=False)` treina com os valores canónicos; o valor por omissão não muda.
 
-Comparação externa com o J48 (Weka 3.8.6) em 78 partições: com as restantes regras do J48 aplicadas fora do repositório,
-as 78 árvores ficam iguais, com 83 elevações. Com o código do projeto são iguais 20 em 78 (antes 11), pelas diferenças
-listadas em `KNOWN_DEVIATIONS`.
+Comparação externa com o J48 predefinido (Weka 3.8.6) em 78 partições, com 83 elevações: as folhas são iguais em 77
+(antes 11). A restante deve-se à tolerância absoluta de 1e-5 entre valores, que não foi adotada porque depende da unidade
+de medida. As outras diferenças estão em `KNOWN_DEVIATIONS`.
 
 Efeito no baseline, média de 5 seeds nas partições do benchmark (DEV, sem valor confirmatório):
 
 | Dataset | Accuracy antes | Accuracy depois | Fidelidade ao MLP antes | Fidelidade ao MLP depois | Nós antes | Nós depois |
 |---|---|---|---|---|---|---|
-| breast_cancer | 0,9301 | 0,9287 | 0,9231 | 0,9245 | 17,0 | 18,2 |
-| digits | 0,8529 | 0,8724 | 0,8431 | 0,8556 | 169,4 | 161,4 |
-| iris | 0,9579 | 0,9579 | 0,9789 | 0,9789 | 8,6 | 7,4 |
-| synthetic_3class | 0,7877 | 0,8031 | 0,7938 | 0,8277 | 30,6 | 29,0 |
-| synthetic_binary | 0,8677 | 0,8369 | 0,8831 | 0,8646 | 21,8 | 20,2 |
-| wine | 0,9289 | 0,9556 | 0,9156 | 0,9333 | 9,8 | 9,0 |
+| breast_cancer | 0,9301 | 0,9217 | 0,9231 | 0,9175 | 17,0 | 19,8 |
+| digits | 0,8529 | 0,8733 | 0,8431 | 0,8591 | 169,4 | 161,0 |
+| iris | 0,9579 | 0,9579 | 0,9789 | 0,9789 | 8,6 | 7,8 |
+| synthetic_3class | 0,7877 | 0,8338 | 0,7938 | 0,8431 | 30,6 | 29,8 |
+| synthetic_binary | 0,8677 | 0,8585 | 0,8831 | 0,8492 | 21,8 | 19,4 |
+| wine | 0,9289 | 0,9511 | 0,9156 | 0,9289 | 9,8 | 9,0 |
 
 ## 2026-08 — substituição do proxy CART pelo C4.5 nativo
 

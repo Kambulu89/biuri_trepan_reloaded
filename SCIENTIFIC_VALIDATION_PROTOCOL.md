@@ -59,7 +59,7 @@ O baseline anterior, baseado em CART com entropia, foi removido. O projeto usa
 agora `C45Classifier`, uma implementação Python nativa com:
 
 - seleção do atributo por Gain Ratio, incluindo o filtro de ganho médio de C4.5, e do limiar numérico por ganho;
-- limiares contínuos em fronteiras de classe;
+- limiares contínuos em todos os cortes admissíveis, com o peso mínimo por ramo do C4.5;
 - ramos multivalor para atributos nominais;
 - distribuição fracionária de instâncias com valores ausentes;
 - poda pessimista controlada por `confidence_factor`, com *subtree replacement* e *subtree raising*;
