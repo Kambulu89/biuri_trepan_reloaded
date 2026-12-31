@@ -25,7 +25,7 @@ BUTTON_ATTRS = {
 }
 
 # ações que precisam do MLP/pipeline interativo e que o modo AS-TREPAN não produz (ficam desativadas com o motivo).
-AS_TREPAN_UNSUPPORTED = ("explain", "natural", "counterfactual", "improve", "export_results")
+AS_TREPAN_UNSUPPORTED = ("explain", "natural", "counterfactual", "improve")
 
 PROGRESS_KEYS = {
     "init": "progress.preparing", "mlp": "progress.training_mlp", "onto_gate": "progress.ontology",
@@ -81,6 +81,8 @@ class AuditController:
                 actions[action] = (True, "")
             for action in (a for a in AS_TREPAN_UNSUPPORTED if a not in explained):
                 actions[action] = (False, tr("action.disabled.as_trepan"))
+        elif getattr(self.app, "benchmark_outcome", None) is not None and not self.sm.busy:
+            actions["improve"] = (False, tr("action.disabled.interactive_only"))         # precisa das matrizes do pipeline interativo
         for action, attr in BUTTON_ATTRS.items():
             ok, why = actions.get(action, (True, ""))
             out[action] = ok

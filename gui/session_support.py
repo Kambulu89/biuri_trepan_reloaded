@@ -7,6 +7,7 @@ from typing import Any, Dict
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from core.session_file import load_session, save_session
+from gui.session_results import results_kind
 from gui.strings import tr
 
 
@@ -23,6 +24,9 @@ class SessionMixin:
 
     def save_session_action(self) -> None:
         if not self._require_current_models("guardar a sessão") or self._warn_if_busy("guardar a sessão"):
+            return
+        if getattr(self, "as_trepan_outcome", None) is None and results_kind(self):
+            QMessageBox.information(self, tr("session.save_title"), tr("action.disabled.outcome_modes_only"))
             return
         if getattr(self, "as_trepan_outcome", None) is None:
             QMessageBox.information(self, tr("session.save_title"), tr("export.no_tree"))

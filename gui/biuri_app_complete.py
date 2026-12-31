@@ -58,6 +58,9 @@ from gui.reloaded_v4_mode import ReloadedV4ModeMixin, comparison_results_from_v4
 from gui.audit_controller import AuditController, dataset_fingerprint_of, progress_text
 from gui.java_check import JavaNotice
 from gui.session_support import SessionMixin
+from gui.session_export import export_outcome
+from gui.session_report import SessionReportMixin
+from gui.session_results import AS_TREPAN, BENCHMARK, INTERACTIVE, benchmark_explanation, results_kind
 from gui.stage_progress import StageProgressDialog
 from gui.strings import tr
 from core.training_config import (
@@ -855,7 +858,7 @@ class MetricsComparisonWidget(QWidget):
             )
 
 
-class BiuriApp(SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
+class BiuriApp(SessionMixin, SessionReportMixin, ReloadedV4ModeMixin, DatasetSchemaMixin, QMainWindow):
     
     def __init__(self):
         super().__init__()
@@ -2778,6 +2781,9 @@ que a rede se torna interpretável.
             augmentation_info = None
 
             self.metrics_comparator.clear_cache()
+            self.mlp_model = None
+            self.X_encoded = None
+            self.y_encoded = None
             self.mlp_model_reloaded = None
             self.mlp_model_onto = None
             self.X_encoded_aug = None
@@ -3354,7 +3360,7 @@ Confirme que:
         if not hasattr(self, 'counterfactual_tab'):
             return
         available = []
-        if getattr(self, "as_trepan_outcome", None) is not None and not getattr(self, "_stale_models_reason", None):
+        if results_kind(self) in (AS_TREPAN, BENCHMARK):
             self._configure_as_counterfactual_panel()
             return
         if getattr(self, "_stale_models_reason", None):
@@ -3910,6 +3916,9 @@ Confirme que:
         if self._as_explanations_available():
             self._run_as_counterfactual()
             return
+        if results_kind(self) in (AS_TREPAN, BENCHMARK):             # há resultado, mas sem o contexto de explicação
+            QMessageBox.warning(self, "Aviso", tr("msg.no_explanation_context"))
+            return
         self._launch_cf_worker(CounterfactualWorker.STAGE_GENERATE)
 
     def _generate_cf_from_panel(self, options):
@@ -4064,6 +4073,9 @@ Confirme que:
     def improve_surrogate_action(self):
         if not self._require_current_models('melhorar o substituto contrafactual'):
             return
+        if results_kind(self) in (AS_TREPAN, BENCHMARK):
+            QMessageBox.information(self, "Aviso", tr("action.disabled.interactive_only"))
+            return
         if not self._has_trained_models_for_cf():
             QMessageBox.warning(
                 self, "Aviso",
@@ -4174,10 +4186,17 @@ Confirme que:
         names = self._get_original_feature_names()
         target = (getattr(self, 'arff_meta', None) or {}).get('target') or 'target'
         df = frame_from_arrays(X, y, names, target)
-        return run_scientific_benchmark(
+        outcome = run_scientific_benchmark(
             df, target=str(target), seed=int(getattr(self, 'benchmark_seed', 42)),
             ontology=self.loaded_ontology, reasoner_report=self.ontology_reasoner_report or None,
             oracle_builder=self._selected_oracle_builder(), progress_fn=progress_fn, **self._semantic_enrichment_kwargs())
+        if getattr(outcome, 'artifacts', None):
+            try:
+                outcome.explanation = benchmark_explanation(outcome, owl_path=getattr(self, 'loaded_ontology_path', None))
+            except Exception:  # noqa: BLE001 - as explicações não podem deitar fora um benchmark já calculado
+                import logging
+                logging.getLogger("biuri.gui").exception("Explicações do benchmark indisponíveis")
+        return outcome
 
     def _clear_benchmark_view(self):
         """O modo interativo nunca herda árvores do benchmark (e vice-versa); o resultado AS-TREPAN também não passa entre modos."""
@@ -4249,8 +4268,8 @@ Confirme que:
             QMessageBox.warning(self, "Modelos desatualizados",
                                 "A ontologia mudou durante o benchmark; o resultado foi descartado. Execute novamente.")
             return
+        self._discard_trained_artifacts()                    # o MLP/árvores de um treino anterior não se misturam com este resultado
         self._stale_models_reason = None
-        self.as_trepan_outcome = None
         self.benchmark_outcome = outcome
         # As MESMAS árvores avaliadas cientificamente (nada é reconstruído nem retreinado para as desenhar).
         view = outcome.tree_view()
@@ -4262,6 +4281,7 @@ Confirme que:
         if self.audit is not None:
             self.audit.on_benchmark_finished(outcome.result)
             self.content_tabs.setCurrentWidget(self.audit_panel)
+        self._refresh_counterfactual_panel()
         from gui.result_presenter import SCIENTIFIC, render_text
         self.show_results(render_text(outcome.result, SCIENTIFIC))
 
@@ -5252,6 +5272,9 @@ Próximos passos em Ferramentas avançadas:
             return
         if self._warn_if_busy("gerar uma explicação"):
             return
+        if results_kind(self) == BENCHMARK:
+            self._show_benchmark_explanation()
+            return
 
         try:
             self.show_progress("A gerar explicações...")
@@ -5942,8 +5965,8 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
             self._show_as_natural_explanations()
             return
         
-        if not self.mlp_model:
-            QMessageBox.warning(self, "Aviso", "Treine primeiro um modelo.")
+        if results_kind(self) != INTERACTIVE:
+            QMessageBox.warning(self, "Aviso", tr("msg.no_explanation_context" if results_kind(self) else "msg.train_first"))
             return
             
         try:
@@ -6003,8 +6026,9 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
     def export_results(self):
         if not self._require_current_models('exportar resultados'):
             return
-        if not self.mlp_model:
-            QMessageBox.warning(self, "Aviso", "Treine primeiro um modelo.")
+        kind = results_kind(self)
+        if kind is None:
+            QMessageBox.warning(self, "Aviso", tr("msg.train_first"))
             return
             
         try:
@@ -6017,6 +6041,13 @@ Use o separador Métricas para o detalhe visual da fidelidade e da precisão.
                 results_file = os.path.join(directory, f"resultados_biuri_{timestamp}.txt")
                 with open(results_file, 'w', encoding='utf-8') as f:
                     f.write(self.results_text.toPlainText())
+
+                if kind != INTERACTIVE:
+                    # Benchmark, AS-TREPAN, v4 e sessão aberta: só o que esse resultado calculou.
+                    written = export_outcome(self, directory, timestamp)
+                    self.show_results("✅ Resultados exportados com sucesso!\n\n📁 Pasta: " + directory
+                                      + "\n📄 " + "\n📄 ".join(os.path.basename(w) for w in written))
+                    return
 
                 # Evidência científica auditável: relatório completo, hashes do
                 # protocolo e diagnóstico por linha solicitado na auditoria V9.1.
