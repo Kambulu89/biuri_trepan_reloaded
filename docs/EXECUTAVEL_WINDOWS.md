@@ -17,7 +17,7 @@ A lista no canto superior direito muda a interface para português, espanhol, fr
 As traduções estão em `gui/locale`; `tests/test_gui_i18n.py` falha se faltar algum texto.
 
 ## Ontologia
-Com dados (ARFF/CSV) e uma ontologia OWL aceite carregados, «Enriquecimento semântico (OWL)» fica marcado. Sem ontologia, ou se for rejeitada, fica desmarcado. Pode mudar a opção antes de treinar. No modo SCIENTIFIC / BENCHMARK ela pode mudar o Oracle de todas as árvores; no Trepan-Reloaded (v4) é só um diagnóstico.
+Com dados (ARFF/CSV) e uma ontologia OWL aceite carregados, «Enriquecimento semântico (OWL)» fica marcado. Sem ontologia, ou se for rejeitada, fica desmarcado. Pode mudar a opção antes de treinar. Ao entrar no modo SCIENTIFIC / BENCHMARK aplica-se a mesma regra; se a tiver desmarcado à mão, fica desmarcada até carregar ficheiros novos. No modo SCIENTIFIC / BENCHMARK ela pode mudar o Oracle de todas as árvores; no Trepan-Reloaded (v4) é só um diagnóstico.
 
 ## Java
 Só as ontologias OWL precisam do **Java 17** de 64 bits, para o raciocinador HermiT. Ao abrir, a aplicação procura o Java e mostra o estado no canto inferior direito.

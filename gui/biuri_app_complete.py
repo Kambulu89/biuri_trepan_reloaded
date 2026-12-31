@@ -1191,6 +1191,7 @@ class BiuriApp(LanguageMixin, SessionMixin, ReloadedV4ModeMixin, DatasetSchemaMi
         self.semantic_enrichment_checkbox.setStyleSheet("font-size: 12px; font-weight: normal;")
         self.semantic_enrichment_checkbox.setToolTip(tr("enrichment.tip"))
         self.semantic_enrichment_checkbox.setAccessibleName(tr("enrichment.label"))
+        self.semantic_enrichment_checkbox.clicked.connect(lambda _on: setattr(self, "_enrichment_chosen", True))   # só cliques, não setChecked
         train_cluster_layout.addWidget(self.semantic_enrichment_checkbox)
         train_cluster_layout.addWidget(self._build_v4_options())      # opções do modo v4: desligadas e só visíveis nesse modo
         self._refresh_oracle_selector()
@@ -1765,6 +1766,7 @@ que a rede se torna interpretável.
         self.ontology_transformer = None
         self.trepan.clear_ontology()
         self._set_onto_bias_controls_enabled(False)
+        self._suggest_semantic_enrichment()
         self._ontology_changed(T("ontologia removida"))
 
     def _sync_onto_bias_controls_from_value(self, value):
@@ -1832,6 +1834,7 @@ que a rede se torna interpretável.
 
     def _suggest_semantic_enrichment(self):
         """Com dados e ontologia carregados a opção fica marcada; sem ontologia aceite, desmarcada. O utilizador pode mudá-la antes de treinar."""
+        self._enrichment_chosen = False
         self.semantic_enrichment_checkbox.setChecked(self.loaded_ontology is not None and self.original_data is not None)
 
     def _extract_arff_header_info(self, file_path):
@@ -4093,6 +4096,8 @@ que a rede se torna interpretável.
         if not options:
             combo.addItem(tr("oracle.factory"), "factory")
         entering_v4 = self._in_v4_mode() and getattr(self, '_oracle_selector_mode', None) is not ExecutionMode.TREPAN_RELOADED_V4
+        entering_benchmark = (self._get_execution_mode() is ExecutionMode.SCIENTIFIC_BENCHMARK
+                              and getattr(self, '_oracle_selector_mode', None) is not ExecutionMode.SCIENTIFIC_BENCHMARK)
         leaving_v4 = not self._in_v4_mode() and getattr(self, '_oracle_selector_mode', None) is ExecutionMode.TREPAN_RELOADED_V4
         self._oracle_selector_mode = self._get_execution_mode()
         idx = combo.findData(current) if current in options and not (entering_v4 or leaving_v4) else 0
@@ -4109,6 +4114,9 @@ que a rede se torna interpretável.
         box = getattr(self, 'semantic_enrichment_checkbox', None)
         if box is not None:
             box.setEnabled(self._get_execution_mode() is ExecutionMode.SCIENTIFIC_BENCHMARK or self._in_v4_mode())
+            # Sem ontologia a opção não tem o que enriquecer; com ela, só a escolha do utilizador a desmarca.
+            if entering_benchmark and (self.loaded_ontology is None or not getattr(self, '_enrichment_chosen', False)):
+                self._suggest_semantic_enrichment()
         self._refresh_v4_options()
 
     def _semantic_enrichment_kwargs(self) -> dict:
