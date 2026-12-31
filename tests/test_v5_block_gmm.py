@@ -47,6 +47,15 @@ def test_category_absent_from_the_node_is_never_generated():
     assert (BlockGMMModel(blocks, random_state=1).fit(only).draw(200)[:, 1] == 1).all()
 
 
+def test_node_whose_rows_have_no_active_category_keeps_the_block_at_zero():
+    """O sorteio de recurso do Original (colunas independentes) pode semear um nó só com linhas sem categoria ativa."""
+    X, _ = BLOCK_SCENARIOS["onehot"](np.random.default_rng(4), 600)
+    blocks, rows = infer_schema(X).blocks, X[:80].copy()
+    rows[:, list(blocks[0])] = 0
+    Z = BlockGMMModel(blocks, random_state=1).fit(rows).draw(500)
+    assert (Z[:, list(blocks[0])] == 0).all() and all((Z[:, list(b)].sum(axis=1) == 1).all() for b in blocks[1:])
+
+
 def _fit(opts, X, y):
     model, log = LogisticRegression(max_iter=500).fit(X, y), []
 

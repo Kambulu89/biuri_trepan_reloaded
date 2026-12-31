@@ -18,9 +18,13 @@ class BlockGMMModel(ManifoldDistributionModel):
         super().__init__("gmm", random_state=random_state, gmm_max_components=gmm_max_components)
         self.blocks = tuple(np.asarray(b, dtype=int) for b in blocks)
 
+    def _active(self, block: np.ndarray) -> np.ndarray:
+        """Colunas do bloco com alguma linha ativa no nó; sem nenhuma (linhas vindas do sorteio marginal de recurso) o bloco fica a zeros."""
+        return np.asarray([self._observed[j] is None or self._observed[j].max() > 0 for j in block], dtype=bool)
+
     def _winner(self, comp: np.ndarray, E: np.ndarray, block: np.ndarray) -> np.ndarray:
         """Coluna ativa de cada linha: a de maior valor do GMM, nas unidades originais, antes de arredondar."""
-        seen = block[[self._observed[j] is None or self._observed[j].max() > 0 for j in block]]
+        seen = block[self._active(block)]
         raw = np.empty((len(comp), len(seen)))
         for k in range(len(self._w)):
             rows = np.flatnonzero(comp == k)
@@ -32,7 +36,7 @@ class BlockGMMModel(ManifoldDistributionModel):
         out = super()._gmm_columns(comp, E, cols)
         for block in self.blocks:
             at = np.flatnonzero(np.isin(cols, block))
-            if len(at) and len(comp):
+            if len(at) and len(comp) and self._active(block).any():
                 out[:, at] = np.asarray(cols)[at] == self._winner(comp, E, block)[:, None]
         return out
 
