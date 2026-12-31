@@ -95,3 +95,24 @@ BLOCK_SCENARIOS = {"onehot_many": onehot_many, "onehot_independent": onehot_inde
 
 SCENARIOS = {"chain_binary": chain_binary, "implied_binary": implied_binary, "latent_binary": latent_binary,
              "onehot": onehot_blocks_data, "mixed": mixed, "ordinal": ordinal}
+
+
+# ---------------------------------------------------------------- frente 2: problemas multiclasse, (X, y)
+def multiclass_regions(rng, n, k=5, d=6):
+    """K classes por protótipos (dois por classe) em d dimensões: muitas fronteiras locais."""
+    centers = np.random.default_rng(1000 * k + d).normal(0, 1.6, size=(2 * k, d))
+    X = rng.standard_normal((n, d)) * 1.2
+    return X, ((X[:, None, :] - centers[None]) ** 2).sum(axis=2).argmin(axis=1) % k
+
+
+def multiclass_rare(rng, n, k=5, d=6):
+    """Classes por faixas de um índice não linear, com pesos muito desiguais (a mais rara com 4 %)."""
+    X = rng.standard_normal((n, d))
+    index = X[:, 0] + 0.8 * X[:, 1] * X[:, 2] - 0.5 * X[:, 3]
+    share = np.array([0.45, 0.25, 0.16, 0.10, 0.04])[:k]
+    return X, np.digitize(index, np.quantile(index, np.cumsum(share / share.sum())[:-1]))
+
+
+def multiclass_null(rng, n, k=5, d=6):
+    """Rótulos independentes de X: nada há para aprender."""
+    return rng.standard_normal((n, d)), rng.integers(0, k, n)

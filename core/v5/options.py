@@ -2,6 +2,7 @@
 
 Nenhum ficheiro da v4 muda: a v4.5 deriva da classe que ``v4_tree_class`` constrói. Frente 1 (NÃO ontológica): ``sampler="mixed"``, que
 falhou o diagnóstico e não entra na v4.5, e ``sampler="gmm_blocks"`` (1b).
+Frente 2 (NÃO ontológica): ``refinement`` e ``soft_leaves`` (``core/v5/multiclass_refinement.py``).
 Dataset-agnóstico: nada depende da identidade dos dados; as regras usam só propriedades medidas no treino (tipo das variáveis, nº de linhas).
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ from core.as_trepan_v4 import AS4Options, _node_seed, v4_tree_class
 
 SAMPLERS = ("v4", "mixed", "gmm_blocks")
 V4_BASE = AS4Options(sampler="gmm", oblique="free", sparse_leaf="v2")          # a base v4 do produto (``core.reloaded_v4.BASE_OPTIONS``)
+SOFT_LEAVES = ("v4", "shrunk")
 VERSION = "v4.5-dev"
 
 
@@ -23,16 +25,31 @@ class AS5Options:
 
     v4: AS4Options = V4_BASE
     sampler: str = "v4"                  # frente 1: "v4", "mixed" (mistura de classes latentes) ou "gmm_blocks" (GMM da v4 com blocos one-hot)
+    refinement: bool = False             # frente 2: expansões extra, sem poda, validadas em consultas novas
+    refine_fraction: float = 0.25        # frente 2: teto de nós e de consultas a mais (o controlo ``v4+nós`` recebe o mesmo)
+    refine_priority_queries: int = 100   # frente 2: consultas novas por folha para medir E(n)
+    refine_accept_queries: int = 400     # frente 2: outras consultas novas para aceitar ou recusar a expansão
+    soft_leaves: str = "v4"              # frente 2: "v4" ou "shrunk" (folhas multiclasse encolhidas para o nó-pai)
 
     def __post_init__(self):
         if self.sampler not in SAMPLERS:
             raise ValueError(f"sampler deve ser um de {SAMPLERS}.")
         if self.sampler != "v4" and self.v4.sampler != "gmm":
             raise ValueError("os amostradores da v4.5 exigem v4.sampler='gmm': é o modelo usado quando não se aplicam.")
+        if not 0.0 < float(self.refine_fraction) <= 0.25:
+            raise ValueError("refine_fraction deve estar em ]0; 0,25].")
+        if int(self.refine_priority_queries) < 2 or int(self.refine_accept_queries) < 30:
+            raise ValueError("refine_priority_queries deve ser ≥ 2 e refine_accept_queries ≥ 30.")
+        if self.soft_leaves not in SOFT_LEAVES:
+            raise ValueError(f"soft_leaves deve ser um de {SOFT_LEAVES}.")
+        if self.soft_leaves == "shrunk" and self.v4.sparse_leaf != "v2":
+            raise ValueError("soft_leaves='shrunk' exige v4.sparse_leaf='v2'.")
+        if self.refinement and self.v4.validation_pruning:
+            raise ValueError("refinement não se combina com validation_pruning: a árvore da v4 tem de ficar intacta.")
 
     @property
     def is_off(self) -> bool:
-        return self.sampler == "v4"
+        return self.sampler == "v4" and not self.refinement and self.soft_leaves == "v4"
 
     def to_dict(self) -> Dict[str, object]:
         return dict(dataclasses.asdict(self), version=VERSION)
@@ -78,14 +95,22 @@ _SUBCLASS_CACHE: Dict[tuple, type] = {}
 
 def v5_tree_class(cls: type, opts: Optional[AS5Options] = None, semantics=None) -> type:
     opts = opts or AS5Options()
-    base = v4_tree_class(cls, opts.v4, semantics)
     if opts.is_off:
-        return base
-    sub = _SUBCLASS_CACHE.get((base, opts))
-    if sub is None:
-        sub = _SUBCLASS_CACHE[(base, opts)] = type(cls.__name__, (V5SamplingMixin, base),
-                                                   {"_v5_options": opts, "__qualname__": cls.__qualname__, "__module__": cls.__module__})
-    return sub
+        return v4_tree_class(cls, opts.v4, semantics)
+
+    def derive(base, *mixins):
+        key = (base, opts, mixins)
+        if key not in _SUBCLASS_CACHE:
+            _SUBCLASS_CACHE[key] = type(cls.__name__, mixins + (base,), {"_v5_options": opts, "__qualname__": cls.__qualname__,
+                                                                        "__module__": cls.__module__})
+        return _SUBCLASS_CACHE[key]
+
+    from core.v5.multiclass_refinement import RefinementMixin, V5SoftLeafMixin
+    grown = derive(cls, RefinementMixin) if opts.refinement else cls             # por baixo dos mecanismos da v4, que assim também o servem
+    # o amostrador primeiro: o ``fit`` das folhas salta o ``SparseLeafV2Mixin`` e tudo o que estivesse entre os dois
+    top = ((V5SamplingMixin,) if opts.sampler != "v4" else ()) + ((V5SoftLeafMixin,) if opts.soft_leaves == "shrunk" else ())
+    base = v4_tree_class(grown, opts.v4, semantics)
+    return derive(base, *top) if top else base
 
 
 @contextlib.contextmanager
