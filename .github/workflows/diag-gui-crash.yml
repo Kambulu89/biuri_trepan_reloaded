@@ -13,18 +13,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: gui-1, set: gui, reps: 8, pageheap: "no"}
-          - {name: gui-2, set: gui, reps: 8, pageheap: "no"}
-          - {name: gui-3, set: gui, reps: 8, pageheap: "no"}
-          - {name: gui-4, set: gui, reps: 8, pageheap: "no"}
-          - {name: prefix-1, set: prefix, reps: 3, pageheap: "no"}
-          - {name: prefix-2, set: prefix, reps: 3, pageheap: "no"}
-          - {name: pageheap-gui, set: gui, reps: 3, pageheap: "yes"}
+          - {name: gui-1, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-2, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-3, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-4, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-5, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-6, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-7, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-8, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-9, set: gui, reps: 4, pageheap: "no"}
+          - {name: gui-10, set: gui, reps: 4, pageheap: "no"}
+          - {name: pageheap-gui-1, set: gui, reps: 3, pageheap: "yes"}
+          - {name: pageheap-gui-2, set: gui, reps: 3, pageheap: "yes"}
     name: repro ${{ matrix.name }}
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
       _NO_DEBUG_HEAP: "1"
+      PYTHONPATH: .github/diag
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -61,10 +67,10 @@ jobs:
           $files = $names | ForEach-Object { "tests/$_" }
           Write-Host "$($files.Count) ficheiros"
           $py = (Get-Command python).Source
-          $cmd = ".symfix C:\symbols; .reload; .echo ==CRASH==; .lastevent; .ecxr; r; kn 100; u @rip-30 L20; !heap -p -a @rcx; ~*kn 30; q"
+          $cmd = ".symfix C:\symbols; .reload; .echo ==CRASH==; .lastevent; r; kn 12; .echo ==THIS==; dps @rcx L12; .echo ==VTABLE==; dps poi(@rcx) L8; .echo ==DPTR==; dps poi(@rcx+8) L24; .echo ==DVTABLE==; dps poi(poi(@rcx+8)) L6; .echo ==HEAP==; !heap -x @rcx; !heap -p -a @rcx; .echo ==END==; q"
           $bad = 0
           for ($i = 1; $i -le ${{ matrix.reps }}; $i++) {
-            $null | & "$dbg\cdb.exe" -g -G -xd av -c $cmd $py -X faulthandler -m pytest -v -p no:cacheprovider -W ignore @files *> run.log
+            $null | & "$dbg\cdb.exe" -g -G -xd av -c $cmd $py -X faulthandler -m pytest -v -p no:cacheprovider -p whichwidget -W ignore @files *> run.log
             $passed = (Select-String -Path run.log -Pattern "\d+ passed[^=]*" | Select-Object -Last 1).Matches.Value
             $crashed = [bool](Select-String -Path run.log -SimpleMatch "==CRASH==" | Where-Object { $_.Line.Trim() -eq "==CRASH==" })
             Write-Host "== run $i crashed=$crashed $passed $(Get-Date -Format T)"
@@ -73,7 +79,16 @@ jobs:
               $lines = Get-Content run.log
               Write-Host "---- ultimos testes"; $lines | Select-String "::" | Select-Object -Last 8 | ForEach-Object Line
               $at = ($lines | Select-String -Pattern "second chance|Windows fatal exception|^==CRASH==" | Select-Object -First 1).LineNumber
-              if ($at) { Write-Host "---- crash"; $lines[($at - 1)..([Math]::Min($lines.Count, $at + 900) - 1)] } else { $lines | Select-Object -Last 80 }
+              if ($at) { Write-Host "---- crash"; $lines[($at - 1)..([Math]::Min($lines.Count, $at + 400) - 1)] } else { $lines | Select-Object -Last 80 }
+              if (Test-Path which.log) {
+                $w = Get-Content which.log
+                $last = ($w | Select-String "^APPLY" | Select-Object -Last 1).LineNumber
+                Write-Host "---- antes do ultimo APPLY"; $w[([Math]::Max(0, $last - 60))..($last - 1)]
+                Write-Host "---- ultimo APPLY (fim)"; $w | Select-Object -Last 25
+                $v = ($w | Select-String "^  VISIT" | Select-Object -Last 1).Line
+                $addr = ($v -split " +")[4]
+                Write-Host "---- historico do endereco $addr"; $w | Select-String -Pattern "$addr |^TEST|^APPLY" -Context 0,0 | Select-Object -Last 80 | ForEach-Object Line
+              }
               if ($bad -ge 2) { break }
             }
           }
