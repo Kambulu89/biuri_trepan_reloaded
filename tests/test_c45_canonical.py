@@ -6,9 +6,13 @@ As árvores esperadas do exemplo de raising foram confirmadas com o J48 do Weka 
 from __future__ import annotations
 
 import inspect
+import json
+from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
+from sklearn import datasets as sk_datasets
 
 from core.c45_j48_tree import C45Classifier, C45Tree, _C45Node, _entropy
 
@@ -122,7 +126,7 @@ def test_without_subtree_raising_only_replacement_is_used():
     # J48 -S: b <= 2: 0 (7); 2 < b <= 4: 0 (3/1); b > 4: 1 (6/1)
     assert _rules(model) == [([(1, "<=", 2.0)], 0, 7.0), ([(1, ">", 2.0), (1, "<=", 4.0)], 0, 3.0),
                              ([(1, ">", 2.0), (1, ">", 4.0)], 1, 6.0)]
-    assert all(e["reason"] == "pessimistic_error_pruning" and "estimated_error_raised" not in e for e in model.pruning_audit_)
+    assert all(e["reason"] != "subtree_raising" and "estimated_error_raised" not in e for e in model.pruning_audit_)
 
 
 def test_raising_gives_a_leaf_to_a_category_the_branch_had_never_received():
@@ -229,18 +233,84 @@ def test_no_training_data_is_kept_after_fit(raising):
     assert not any(isinstance(v, np.ndarray) and len(v) == len(y) for v in vars(model).values())
 
 
-# ------------------------------------------------------------------ 5. defaults e fachada
+# ------------------------------------------------------------------ 5. restantes regras do J48
+@pytest.mark.parametrize("name", ["iris", "wine", "breast_cancer", "german_credit"])
+def test_leaves_match_the_reference_j48(name):
+    root = Path(__file__).resolve().parent
+    if name == "german_credit":
+        frame = pd.read_csv(root.parent / "data/test_datasets/german_credit/german_credit.csv")
+        X, y = frame.iloc[:, :-1], pd.factorize(frame.iloc[:, -1])[0]
+    else:
+        X, y = getattr(sk_datasets, f"load_{name}")(return_X_y=True, as_frame=True)
+    types = ["numeric" if pd.api.types.is_numeric_dtype(X[c]) else "categorical" for c in X]
+    model = C45Classifier(feature_types=types).fit(X.to_numpy(object), np.asarray(y))
+    leaves = [[int(r["prediction"]), round(r["support"], 2), round(r["support"] * (1 - r["confidence"]), 2)]
+              for r in model.iter_rules()]
+    expected = json.loads((root / "fixtures/c45_j48_golden.json").read_text(encoding="utf-8"))["folhas"][name]
+    assert leaves == expected
+
+
+def test_numeric_branches_need_ten_percent_of_the_weight_per_class():
+    # 200 linhas e 2 classes: cada ramo precisa de 10. As 5 linhas puras da ponta não bastam.
+    x = np.arange(200, dtype=float).reshape(-1, 1)
+    y = np.array([1] * 5 + [0] * 195)
+    assert C45Classifier().fit(x, y).root_raw_.threshold == 9.5
+    assert C45Classifier().fit(x[:40], y[:40]).root_raw_.threshold == 4.5         # 40 linhas: o mínimo é 2
+
+
+def test_mdl_penalty_counts_every_admissible_cut():
+    x = np.arange(20, dtype=float).reshape(-1, 1)
+    model = C45Classifier().fit(x, np.repeat([0, 1], 10))
+    assert model.root_raw_.gain == pytest.approx(1 - np.log2(17) / 20)            # 19 cortes, 17 com 2 linhas de cada lado
+
+
+def test_many_valued_nominals_do_not_raise_the_average_gain():
+    # O identificador tem ganho máximo; se entrasse na média, o atributo útil ficaria abaixo dela.
+    signal = np.repeat([0.0, 1.0], 20)
+    y = signal.astype(int).copy()
+    y[[0, 1, 2, 3, 20, 21, 22, 23]] ^= 1
+    X = np.c_[np.repeat(np.arange(20.0), 2)[np.argsort(np.argsort(y, kind="stable"), kind="stable")], signal]
+    model = C45Classifier(feature_types=["categorical"] * 2)
+    model.fit(X, y)
+    useful = 1 - _entropy(np.array([16, 4]))                                       # ganho e razão do atributo útil
+    assert (1 + useful) / 2 - 1e-3 > useful > 1 / np.log2(20)
+    assert model.root_raw_.feature == 1 and model.root_raw_.gain == pytest.approx(useful)
+    many = C45Classifier(feature_types=["categorical"]).fit(X[:, :1], y)          # só há nominais assim: contam todos
+    assert not many.root_raw_.is_leaf
+
+
+def test_collapse_removes_subtrees_that_do_not_reduce_training_errors():
+    # O corte separa uma metade pura de outra com um terço de erros, sem mudar nenhuma previsão.
+    x = np.arange(60, dtype=float).reshape(-1, 1)
+    y = np.array([0] * 30 + [0, 1, 0] * 10)
+    collapsed, kept = C45Classifier().fit(x, y), C45Classifier(collapse_tree=False).fit(x, y)
+    assert not collapsed.root_raw_.is_leaf and collapsed.root_.is_leaf
+    entry = collapsed.pruning_audit_[0]
+    assert entry["reason"] == "collapse" and entry["uses_test_data"] is False
+    assert entry["training_errors_subtree"] == entry["training_errors_leaf"] == 10
+    assert all(e["reason"] != "collapse" for e in kept.pruning_audit_)
+
+
+def test_tree_does_not_depend_on_the_unit_of_measure():
+    X, y = sk_datasets.load_breast_cancer(return_X_y=True)
+    scale = 2.0 ** -20
+    a, b = C45Classifier().fit(X, y), C45Classifier().fit(X * scale, y)
+    assert [r["support"] for r in a.iter_rules()] == [r["support"] for r in b.iter_rules()]
+    np.testing.assert_array_equal(a.predict(X), b.predict(X * scale))
+
+
+# ------------------------------------------------------------------ 6. defaults e fachada
 def test_canonical_defaults():
     defaults = {k: p.default for k, p in inspect.signature(C45Classifier.__init__).parameters.items()}
     assert (defaults["confidence_factor"], defaults["min_samples_split"], defaults["min_samples_leaf"],
-            defaults["subtree_raising"], defaults["max_depth"]) == (0.25, 4, 2, True, None)
+            defaults["subtree_raising"], defaults["collapse_tree"], defaults["max_depth"]) == (0.25, 4, 2, True, True, None)
     assert C45Classifier().get_params()["subtree_raising"] is True
 
 
 def test_models_saved_before_the_parameter_report_no_raising():
     old = C45Classifier()
-    del old.__dict__["subtree_raising"]
-    assert old.get_params()["subtree_raising"] is False
+    del old.__dict__["subtree_raising"], old.__dict__["collapse_tree"]
+    assert old.get_params()["subtree_raising"] is False and old.get_params()["collapse_tree"] is False
 
 
 def test_wrapper_tuning_is_optional_and_native_node_count_is_exposed():
