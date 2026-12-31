@@ -75,7 +75,7 @@ def test_v4_sidebar_only_shows_what_works_in_this_mode(window, monkeypatch):  # 
     _set_mode(window, "TREPAN_RELOADED_V4")
     assert all(w.isHidden() for w in widgets)
     for name in ("btn_load_data", "btn_train_model", "btn_visualize_tree", "btn_compare_metrics", "btn_natural_explanations", "btn_generate_counterfactuals", "btn_export_tree",
-                 "btn_export_model", "btn_report"):
+                 "btn_export_model", "btn_report", "btn_export_results"):
         assert not getattr(window, name).isHidden(), name
     clicked = []
     for name in ("btn_natural_explanations", "btn_generate_explanation"):

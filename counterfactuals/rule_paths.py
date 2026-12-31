@@ -16,7 +16,7 @@ from scipy.sparse import coo_matrix
 from core.counterfactual_contract import validate_counterfactual_candidate
 from core.plausible_counterfactuals import _discrete_columns
 from counterfactuals.global_rules import GlobalRule, RuleCondition, extract_global_rules
-from counterfactuals.solver_thread import run_on_solver_thread
+from counterfactuals.solver_thread import on_solver_thread
 
 METHOD = "TREE-PATH"
 METHOD_LABEL = "Caminho da árvore + restrições OWL"
@@ -45,8 +45,8 @@ class _Program:
         entries = [(i, j, a) for i, (coefs, _l, _h) in enumerate(self.rows) for j, a in coefs.items()]
         A = coo_matrix(([a for *_ij, a in entries], ([i for i, *_ in entries], [j for _i, j, _a in entries])), shape=(len(self.rows), len(self.low)))
         constraints = LinearConstraint(A.tocsr(), [r[1] for r in self.rows], [r[2] for r in self.rows]) if self.rows else ()
-        result = run_on_solver_thread(milp, np.asarray(self.cost), integrality=np.asarray(self.integer), bounds=Bounds(self.low, self.high),
-                                      constraints=constraints, options={"time_limit": SOLVER_SECONDS})
+        result = on_solver_thread(lambda: milp(np.asarray(self.cost), integrality=np.asarray(self.integer), bounds=Bounds(self.low, self.high),
+                                               constraints=constraints, options={"time_limit": SOLVER_SECONDS}))
         return result.x
 
 

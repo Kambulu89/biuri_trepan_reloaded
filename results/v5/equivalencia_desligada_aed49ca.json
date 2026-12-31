@@ -1,0 +1,74 @@
+{
+ "binary/42": {
+  "membership_queries": 4147,
+  "nodes": 5,
+  "pred": "0dcfcf6696ca9bd713b5d4dcb0650b9cce0f0fb350ecf45f8868b2ab0d3f5d9f",
+  "proba": "dc2494ee6915600025d081d136841e7e26d22e727e1f0b20d3b976454fafe921",
+  "queries": "3cceea8372969237f0588472394a5b16327aaed2f582606e27adece6b4a8aaa8",
+  "query_rows": 4611,
+  "tree": "1a626485279b2d6c6d555eeacabee2b4286c5b46a4e3e453971c9cff95e1f707"
+ },
+ "binary/7": {
+  "membership_queries": 4098,
+  "nodes": 5,
+  "pred": "e2318b2c717a2a795b8fb08c2b143725e4b745f128ae14b291902a278d96e0c9",
+  "proba": "679379a223e02d4cbdc3736d8f98e4f61be9716d5e6357659a3fbf075e58dcb6",
+  "queries": "476b5fbc4ef3820ac822b251291d68a8bd975ba1034e3f8f6d35f7a13552658f",
+  "query_rows": 4562,
+  "tree": "96b1aae3040d6c1b21fda4e986e8b7c46591b41e0074935303f66ea1e79e9a79"
+ },
+ "continuous/42": {
+  "membership_queries": 4060,
+  "nodes": 9,
+  "pred": "fdf92d67bc432ba62c5a5e5b07c59c2fbcf2c9f7158a862e7ea22eba288b1f37",
+  "proba": "93d75ef8e3f25e019290b5bb53cb649d363eb958995101e8b7bb10cf70e27349",
+  "queries": "9ca34b16ddf84b44825ab832830393e40abada2f8386ceeeb7cabfc5def02229",
+  "query_rows": 9176,
+  "tree": "9b4d9d2bc2cf5011279abe9ca0982c1547c8f2b5fb8671425c77edb5a215b754"
+ },
+ "continuous/7": {
+  "membership_queries": 5878,
+  "nodes": 11,
+  "pred": "0145696a87d3857d236736b4cb7503ff25e909bd87ecb8bf58646b5a35c3ccc2",
+  "proba": "18c2293180cb255c5a20f2cec65fdc8f55fecc39126802a32982c51341bff578",
+  "queries": "cb9dc01701573d97f4080c0f83b34dec207e0342c3f8d522b7b005b0d7cf1657",
+  "query_rows": 12812,
+  "tree": "46a76083c4a8afe952fd12f10cccdc126af65343803c2d8ed30e27f295c466d5"
+ },
+ "mixed/42": {
+  "membership_queries": 5081,
+  "nodes": 11,
+  "pred": "18c67aaf2615f2e9ecb53f2e67b1f957a01d4d43684081eb35ace48d6f789a34",
+  "proba": "4bbf32c7ae8493287f1b79a570c08a97396d8c00ec0be0f5cec1c7e96ef7e860",
+  "queries": "740ec7d68c8153a2cbce6fe12bfb16add95499d7c4981912f60faa076d224709",
+  "query_rows": 11218,
+  "tree": "93d7224100e6ee432f666a7f401f6141ee87dafa780db9f992fad567a5bb2395"
+ },
+ "mixed/7": {
+  "membership_queries": 5979,
+  "nodes": 11,
+  "pred": "c38ce4d28bcca065e5100fcb7b7d7d186d5b6103af3daf3f5dc9a836d9c157dd",
+  "proba": "bb8c5dc407bfa8c1a6182056e5f1b30611696965d9872558147fb643cc47fdfa",
+  "queries": "3c745b534341c62ec4f55197afbf276f05abbf9c8d0dea1d6dabf859c69e7600",
+  "query_rows": 13014,
+  "tree": "2d65d193ebf04bc87613115010fb4b1e15a9e31f136ee47b5de0dc48c5b7537f"
+ },
+ "multiclass/42": {
+  "membership_queries": 3968,
+  "nodes": 11,
+  "pred": "2fc23992c43c898f0b3b31fd9a817ce7c57c32e1bed7f7691ed5eeb1619c5c13",
+  "proba": "8349383c18e749d5b03f83f661268d7e2d668d5793845c96ff345d900a39f1cf",
+  "queries": "0b0f675daf11f5720dfd936f9e888f837236c6d68472dfc321c35e279aff6fae",
+  "query_rows": 8992,
+  "tree": "2eb0f3bfc20167fd4209ac5f17a068cfbc406e4edf6d56405507202ea6d448e8"
+ },
+ "multiclass/7": {
+  "membership_queries": 4025,
+  "nodes": 11,
+  "pred": "7c71bfe307543e04d498fc5b20825fc4105e13ffe597d5f80999243b518e6151",
+  "proba": "9deeb78bc1cd873dde160b6f55688e96f10e472414b81186a4bc6b29868db1b5",
+  "queries": "59ef2613b9b6d9ee209e3d6872332e27b5991cecb0448b512db7834f247e335e",
+  "query_rows": 9106,
+  "tree": "f07f19628bb5a2ed7000dc15789c8a1e1b84c8c89c17a4145bc9f0e0612bbddb"
+ }
+}
