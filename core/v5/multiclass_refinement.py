@@ -1,7 +1,8 @@
 """Frente 2 da v4.5 (NÃO ontológica): refinamento sem poda e folhas suaves multiclasse (docs/v5/PLANO_V5.md §4).
 
 **Refinamento.** A árvore da v4 cresce primeiro, sem alterações. Depois só se acrescentam expansões:
-1. prioridade ``Reach(n)·E(n)``, com ``E`` = desacordo com o Oracle em consultas novas da folha;
+1. prioridade ``Reach(n)·E(n)``, com ``E`` = desacordo com o Oracle em consultas novas da folha, medido só quando ``Reach(n)`` ainda pode
+   ser a maior prioridade;
 2. a melhor divisão procura-se com o mesmo algoritmo e o mesmo tamanho de amostra da v4;
 3. a expansão só fica se, noutras consultas novas, o erro descer com limite inferior unilateral a 95 % acima de zero e se o ganho de
    informação pagar os bits do teste e da folha extra (MDL).
@@ -80,25 +81,30 @@ class RefinementMixin:
         self.v5_refinement_audit_ = a
         start = int(self.membership_queries_)
 
+        def push(node):                                                           # por medir: vale o alcance, que majora ``Reach·E``
+            if node.reach > 0 and (self.max_depth is None or node.depth < self.max_depth):
+                heapq.heappush(queue, (-node.reach, next(serial), node, False))
+
         def measure(node):
-            if self.max_depth is not None and node.depth >= self.max_depth:
-                return
             out = self._fresh(node, o.refine_priority_queries)
             if out is None:
                 return
             a["leaves_measured"] += 1
             error = float(np.mean(out[1] != self._label(node)))
-            if node.reach * error > 0:
-                heapq.heappush(queue, (-node.reach * error, next(serial), node))
+            if error > 0:
+                heapq.heappush(queue, (-node.reach * error, next(serial), node, True))
 
-        for leaf in sorted((n for n in self.iter_nodes() if n.is_leaf), key=lambda n: -n.reach):     # se faltarem consultas, as de menor alcance
-            measure(leaf)
+        for leaf in [n for n in self.iter_nodes() if n.is_leaf]:
+            push(leaf)
         next_id = 1 + max(int(self.nodes_created_) - 1, max(n.node_id for n in self.iter_nodes()))
         while queue and a["extra_nodes_used"] + 2 <= extra_nodes:
             if self.membership_queries_ + o.refine_accept_queries >= int(self.max_queries):
                 a["stopped_by_queries"] = True
                 break
-            _, _, node = heapq.heappop(queue)
+            _, _, node, measured = heapq.heappop(queue)
+            if not measured:                                                      # só se mede quem ainda pode ser o primeiro
+                measure(node)
+                continue
             a["tried"] += 1
             children = self._try_expand(node, next_id, a)
             if children is None:
@@ -107,7 +113,7 @@ class RefinementMixin:
             a["accepted"] += 1
             a["extra_nodes_used"] += 2
             for child in children:
-                measure(child)
+                push(child)
         a["queries"] = int(self.membership_queries_) - start
         self.node_count_ = self._count_nodes(self.root_)
         self.oracle_query_count_ = int(len(self.root_.real_X) + self.membership_queries_)
