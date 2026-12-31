@@ -9,14 +9,14 @@ permissions:
 
 jobs:
   diag:
-    name: ${{ matrix.mode }}-${{ matrix.heap }}
+    name: ${{ matrix.fix }}-${{ matrix.copy }}
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        mode: [suite, plain, events, fresh]
-        heap: [normal, pageheap]
+        fix: [nenhuma, barra, testes, ambas]
+        copy: [1, 2, 3]
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
@@ -32,18 +32,10 @@ jobs:
           python -m pip install -r requirements-test.txt
           python -m pip install -e . --no-deps
           python -m pip list
-      - name: Page heap (rebenta logo no uso de memoria libertada)
-        if: matrix.heap == 'pageheap'
-        shell: pwsh
-        run: |
-          $k = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\python.exe"
-          New-Item -Path $k -Force | Out-Null
-          New-ItemProperty -Path $k -Name GlobalFlag -PropertyType DWord -Value 0x02000000 -Force | Out-Null
-          New-ItemProperty -Path $k -Name PageHeapFlags -PropertyType DWord -Value 3 -Force | Out-Null
       - name: Stress
         shell: bash
         run: |
-          if [ "${{ matrix.mode }}" = suite ]; then python diag/suite.py 1300; else python diag/stress.py ${{ matrix.mode }} 700; fi
+          python diag/suite.py 1500 ${{ matrix.fix }}
       - name: Ultimo componente
         if: always()
         shell: bash

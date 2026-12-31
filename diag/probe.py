@@ -35,6 +35,13 @@ def census(when):
     dead = [type(w).__name__ for w in ws if sip.isdeleted(w)]
     wrappers = [o for o in gc.get_objects() if isinstance(o, QWidget)]
     gone = [type(o).__name__ for o in wrappers if sip.isdeleted(o)]
+    live = {sip.unwrapinstance(w) for w in ws}
+    ghosts = [o for o in wrappers if not sip.isdeleted(o) and sip.unwrapinstance(o) not in live]
+    if ghosts and state.get("n_ghosts") != len(ghosts):
+        state["n_ghosts"] = len(ghosts)
+        for g in ghosts:
+            refs = [(type(r).__name__, [str(k) for k, v in r.items() if v is g] if isinstance(r, dict) else repr(r)[:90]) for r in gc.get_referrers(g) if r is not ghosts and r is not wrappers]
+            print("FANTASMA janela", state["window"], type(g).__name__, os.environ.get("PYTEST_CURRENT_TEST"), "refs", refs[:8], flush=True)
     tops = sum(type(w).__name__ == "BiuriApp" for w in QApplication.topLevelWidgets())
     state["census"] = {"when": when, "allWidgets": len(ws), "dead_in_allWidgets": dead[:8], "python_wrappers": len(wrappers), "wrappers_deleted": len(gone),
                        "deleted_types": sorted(set(gone))[:12], "windows": tops}
@@ -50,6 +57,13 @@ def apply(self, root, protected=(), skip=()):
     names = {id(v): k for k, v in vars(root).items() if isinstance(v, QWidget)}
     ws = [root, *root.findChildren(QWidget)]
     addr = [sip.unwrapinstance(w) for w in ws]
+    from PyQt6.QtCore import QObject
+    children = [o for o in root.findChildren(QObject)]
+    extra = [i for i, w in enumerate(ws) if type(w).__name__ == "QStatusBar" and w is not root.statusBar()]
+    for i in extra:
+        note(stage="impostor", window=state["window"], i=i, total=len(ws), address=hex(addr[i]), same_address_as_real_child=[type(c).__name__ for c in children if sip.unwrapinstance(c) == addr[i]])
+        print("IMPOSTOR janela", state["window"], i, len(ws), "antes de ler a classe real", flush=True)
+        print("IMPOSTOR classe real:", ws[i].metaObject().className(), "isWidgetType", ws[i].isWidgetType(), flush=True)
     state["inside"] = True
     for i, w in enumerate(ws):
         if state["gc_since_widget"]:
