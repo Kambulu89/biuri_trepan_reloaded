@@ -19,6 +19,7 @@ from core.experiment_result import (DatasetInfo, ExperimentResult, ExperimentSta
                                     Reason)
 from core.model_cache import compute_semantic_config_hash
 from core.tree_stop_summary import stop_summary_of
+from gui.i18n import T
 from gui.experiment_state import Fingerprint
 
 
@@ -133,7 +134,7 @@ def build_experiment_result(app, *, experiment_id: Optional[str] = None, state: 
     prov = Provenance(
         seed=getattr(app, "current_seed", None), dataset_hash=getattr(app, "dataset_fingerprint", None), owl_hash=owl_hash,
         config_hash=compute_semantic_config_hash(cfg), build=get_build_info(), source="gui",
-        split="train/test (holdout bloqueado)", training_mode=getattr(app, "_last_training_preset", None),
+        split=T("train/test (holdout bloqueado)"), training_mode=getattr(app, "_last_training_preset", None),
         cache_used=bool(cache.get("used")), cache_key=cache.get("key"))
     if experiment_id:
         prov.experiment_id = experiment_id
@@ -152,7 +153,7 @@ def build_experiment_result(app, *, experiment_id: Optional[str] = None, state: 
     enrichment = enrichment_from_reports(
         enr_report, {"semantic_trepan_available": teacher_has_onto if acceptance else None,
                      "semantic_trepan_reason": None if teacher_has_onto else
-                     (None if acceptance is None else "professor semântico rejeitado")},
+                     (None if acceptance is None else T("professor semântico rejeitado"))},
         {"teacher": "mlp_semantic" if teacher_has_onto else "mlp_original"}, None, ontology_loaded=ontology_loaded)
     if enrichment.trepan_semantics_available is None and acceptance is None and ontology_loaded:
         enrichment.mlp_status = "NOT_EVALUATED"

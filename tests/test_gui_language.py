@@ -1,11 +1,11 @@
-"""A interface fala uma só língua: português. As exceções são os textos do gráfico pedidos assim («Comparación de Modelos», «Fidelidad»)."""
+"""O texto escrito no código da interface é o português (as traduções estão em ``gui/locale``). As exceções são os textos do gráfico pedidos assim («Comparación de Modelos», «Fidelidad»)."""
 import io
 import re
 import tokenize
 from pathlib import Path
 
 GUI = Path(__file__).resolve().parents[1] / "gui"
-ALLOWED = ("Comparación de Modelos", "Fidelidad (%)", "Fidelidad", "Fidelidad\\")
+ALLOWED = ('"Español"', '"condición"', "Comparación de Modelos", "Fidelidad (%)", "Fidelidad", "Fidelidad\\")
 CATALOGUES = {"strings.py"}                                                     # catálogos por idioma e listas de variantes proibidas
 SPANISH = re.compile(
     r"[ñ¿¡]|\b\w+(ción|ciones|miento|mientos)\b|\b(árbol|árboles|hoja|hojas|nodo|nodos|regla|reglas|datos|archivos?|ningún|ninguna|según|también|muy|usted|el|los|las|del|"

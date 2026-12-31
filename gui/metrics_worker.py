@@ -6,6 +6,8 @@ import traceback
 
 from PyQt6.QtCore import QThread, pyqtSignal
 
+from gui.i18n import T
+
 logger = logging.getLogger(__name__)
 
 
@@ -40,11 +42,11 @@ class MetricsWorker(QThread):
                 cancel_fn=self.is_cancelled,
             )
             if self._cancel_requested:
-                self.failed.emit("Comparação cancelada pelo utilizador.")
+                self.failed.emit(T("Comparação cancelada pelo utilizador."))
                 return
             self.finished_ok.emit(result)
         except InterruptedError:
-            self.failed.emit("Comparação cancelada pelo utilizador.")
+            self.failed.emit(T("Comparação cancelada pelo utilizador."))
         except Exception as exc:
             logger.exception("Falha na comparação de métricas")
             self.failed_detail.emit(str(exc), traceback.format_exc())

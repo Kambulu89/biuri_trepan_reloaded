@@ -1,48 +1,9 @@
-"""Textos centralizados da visualização de árvores (futura internacionalização).
-
-O idioma principal da GUI é o português; ``es`` está disponível. Nenhum texto
-novo deve ficar disperso pelo código do renderer.
-"""
+"""Textos da visualização de árvores (português; traduções em ``gui/locale``, ver ``gui.i18n``). Nenhum texto novo deve ficar disperso pelo renderer."""
 from __future__ import annotations
 
-LANG = "pt"
+from gui.i18n import T, set_language  # noqa: F401
 
 _TEXT = {
-    "es": {
-        "leaf": "Hoja", "internal": "Nodo interno", "node": "Nodo", "edge": "Rama",
-        "no_tree": "Ningún árbol disponible.", "reason": "Motivo",
-        "reason_untrained": "modelo no entrenado, construcción fallida o árbol no generado",
-        "legend_internal": "Nodo interno", "legend_leaf": "Hoja", "legend_semantic": "S = split semántico",
-        "legend_mofn": "m/n = regla m-of-n", "legend_onto": "onto: = feature ontológica",
-        "legend_factual": "Camino de la instancia", "legend_counterfactual": "Camino contrafactual",
-        "node_details": "DETALLES DEL NODO", "edge_details": "DETALLES DE LA RAMA",
-        "node_id": "ID del nodo", "depth": "Profundidad", "type": "Tipo", "samples": "Muestras",
-        "split": "SPLIT", "feature_full": "Feature completa", "threshold": "Umbral",
-        "split_type": "Tipo de split", "simple": "simple", "m_of_n": "m-of-n", "categorical": "categórico",
-        "prediction": "PREDICCIÓN", "dominant_class": "Clase dominante", "class_distribution": "Distribución de clases",
-        "uncertainty_def": "Incertidumbre = entropía normalizada de la distribución de clases del nodo (0 = puro, 1 = máxima mezcla)",
-        "confidence": "Confianza (prob. de la clase dominante)", "entropy": "Entropía normalizada",
-        "trepan_info": "INFORMACIÓN TREPAN", "real_samples": "Muestras reales", "effective_samples": "Muestras efectivas (reales + sintéticas)", "synthetic_samples": "Muestras sintéticas",
-        "queries": "Queries al oráculo", "stop_reason": "Motivo de parada",
-        "reloaded_info": "INFORMACIÓN RELOADED", "base_score": "Score base (estadístico)",
-        "semantic_score": "Bonus semántico", "final_score": "Score final", "ontology_entity": "Entidad ontológica",
-        "semantic_reason": "Razón semántica", "semantic_features": "Features semánticas",
-        "rule_path": "CAMINO DE LA REGLA", "if": "SI", "and": "Y", "then": "ENTONCES clase",
-        "true_when": "VERDADERO cuando al menos {m} de las {n} condiciones se cumplen",
-        "mofn_details": "Regla m-of-n", "conditions": "Condiciones",
-        "parent": "Padre", "child": "Hijo", "condition": "Condición", "branch": "Rama",
-        "samples_child": "Muestras que llegan al hijo", "no": "no", "yes": "sí",
-        "hidden_notice": "Mostrando {shown} / {total} nodos ({hidden} ocultos por filtro/colapso)",
-        "tree_info": "Tamaño total: {nodes} nodos ({leaves} hojas, {internal} internos) · Profundidad máxima: {depth}",
-        "collapsed_more": "+ {n} nodos",
-        "viz_error": "TREE_VISUALIZATION_ERROR",
-        "selected_tree": "Árbol seleccionado",
-        "search": "Buscar feature/nodo", "no_results": "Sin resultados",
-        "provenance": "Procedencia", "family": "Familia ontológica",
-        "linear_leaf": "HOJA LINEAL MDL (AS-TREPAN v3.4-b)", "linear_short": "LIN",
-        "then_linear": "ENTONCES modelo lineal (softmax)", "linear_reference": "Clase de referencia (logit 0)",
-        "linear_rule_note": "Unidades originales de las features; predicción = clase de mayor probabilidad.",
-    },
     "pt": {
         "leaf": "Folha", "internal": "Nó interno", "node": "Nó", "edge": "Ramo",
         "no_tree": "Nenhuma árvore disponível.", "reason": "Motivo",
@@ -82,10 +43,8 @@ _TEXT = {
 
 
 def tr(key: str, **kw) -> str:
-    text = _TEXT.get(LANG, _TEXT["pt"]).get(key) or _TEXT["pt"].get(key) or key
-    return text.format(**kw) if kw else text
+    return T(_TEXT["pt"].get(key, key), **kw)
 
 
-def set_language(lang: str) -> None:
-    global LANG
-    LANG = lang if lang in _TEXT else "pt"
+def portuguese_texts():
+    return list(_TEXT["pt"].values())

@@ -15,6 +15,7 @@ from typing import Dict, List
 
 from core.experiment_result import ExperimentResult, Reason
 from gui import result_presenter as rp
+from gui.i18n import again
 from gui.strings import term, tr
 
 FILES = ("results.json", "manifest.json", "config.json", "metrics.csv", "semantic_features.csv", "semantic_splits.csv",
@@ -78,7 +79,7 @@ def render_report(result: ExperimentResult) -> str:
     for key, diag in result.trees.items():
         lines += [f"### {term(key)}"] + [f"- **{k}**: {v}" for k, v in rp.tree_diagnostic_rows(diag)] + [""]
     if result.messages:
-        lines += [f"## {tr('section.log')}", ""] + [f"- [{tr('level.' + m.level)}] {m.text}" for m in result.messages] + [""]
+        lines += [f"## {tr('section.log')}", ""] + [f"- [{tr('level.' + m.level)}] {again(m.text)}" for m in result.messages] + [""]
     return "\n".join(lines)
 
 

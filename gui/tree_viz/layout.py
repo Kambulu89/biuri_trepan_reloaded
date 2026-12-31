@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
+from gui.i18n import T
 from gui.tree_viz.model import TreeVisualizationModel, VizNode
 from gui.tree_viz.strings import tr
 
@@ -415,15 +416,15 @@ def diagnostics(model: TreeVisualizationModel, layout: Layout) -> dict:
         "rendered_plus_hidden": int(layout.rendered_node_count + layout.hidden_count),
         "consistent": bool(layout.rendered_node_count + layout.hidden_count == model.logical_node_count),
         "depth": int(model.depth),
-        "layout": "hierarchical (Reingold-Tilford, subtree contours)",
+        "layout": T("hierarchical (Reingold-Tilford, subtree contours)"),
         "preset": layout.params.preset,
         "bounding_box": [round(v, 2) for v in layout.bbox],
         "overlaps_detected": len(layout.overlaps),
         "spacing_iterations": int(layout.iterations),
         "hidden_or_collapsed": int(layout.hidden_count),
         "verdict": (
-            "árvore realmente pequena" if model.logical_node_count <= 3 and layout.rendered_node_count == model.logical_node_count
-            else ("BUG DE VISUALIZAÇÃO: nós lógicos != renderizados"
+            T("árvore realmente pequena") if model.logical_node_count <= 3 and layout.rendered_node_count == model.logical_node_count
+            else (T("BUG DE VISUALIZAÇÃO: nós lógicos != renderizados")
                   if layout.rendered_node_count + layout.hidden_count != model.logical_node_count else "ok")
         ),
     }

@@ -61,11 +61,14 @@ def test_na_meanings_present():
         assert tr(f"na.{cat}") != f"na.{cat}"
 
 
+OWN_WORDS = {"es": ("Ontología", "Fidelidad", "Precisión", "Oráculo")}            # palavras correntes desse idioma
+
+
 def test_catalogs_do_not_use_forbidden_variants():
     for lang in strings.SUPPORTED_LANGUAGES:
         for key in catalog_keys(lang):
             text = tr(key, lang=lang)
-            for bad in FORBIDDEN_VARIANTS:
+            for bad in set(FORBIDDEN_VARIANTS) - set(OWN_WORDS.get(lang, ())):
                 assert bad not in text, (lang, key, bad)
 
 
