@@ -1,6 +1,6 @@
 # Plano v4.5 (Fase 5) — proposta para aprovação
 
-Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f respondida no mesmo dia: o utilizador nunca viu resultados de modelos em nenhum dos 21 candidatos; um caso excecional substitui-se antes de qualquer treino.** **A frente 1, como aprovada, falhou o diagnóstico da §3** (`docs/v5/FRENTE1_DIAGNOSTICO.md`, ramo `feat/v5-amostrador-misto`) e está parada. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
+Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f respondida no mesmo dia: o utilizador nunca viu resultados de modelos em nenhum dos 21 candidatos; um caso excecional substitui-se antes de qualquer treino.** **A frente 1, como aprovada, falhou o diagnóstico da §3** (`FRENTE1_DIAGNOSTICO.md`). Uma versão reduzida, GMM da v4 com blocos one-hot, passou (`FRENTE1B_GMM_BLOCOS.md`) e segue para o DEV. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
 O pré-registo da §7 é um resumo; o definitivo congela-se por hash antes da campanha.
 
 ## 1. Ponto de partida (4.4: 12 datasets, 10 sementes, teste externo)
