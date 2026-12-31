@@ -68,7 +68,7 @@ def test_on_with_only_continuous_features_is_v4_byte_for_byte():
 
 
 def test_invalid_options():
-    for bad in (dict(sampler="kde"), dict(sampler="mixed", v4=AS4Options())):
+    for bad in (dict(sampler="kde"), dict(sampler="mixed", v4=AS4Options()), dict(sampler="gmm_blocks", v4=AS4Options())):
         with pytest.raises(ValueError):
             AS5Options(**bad)
 

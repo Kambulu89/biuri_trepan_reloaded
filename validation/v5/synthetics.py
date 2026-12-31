@@ -66,5 +66,32 @@ def ordinal(rng, n, d=8):
     return np.digitize(Z, (-1.0, -0.3, 0.3, 1.0)).astype(float), _none
 
 
+def onehot_many(rng, n, k=8):
+    """Uma categórica de 8 níveis muito desiguais (a mais rara com cerca de 2 %) e outra de 3 que depende dela."""
+    p = 0.65 ** np.arange(k)
+    code = rng.choice(k, size=n, p=p / p.sum())
+    other = np.where(rng.random(n) < 0.75, code % 3, rng.integers(0, 3, n))
+    return np.hstack([_onehot(code, k), _onehot(other, 3)]), lambda Z: (np.abs(Z[:, :k].sum(axis=1) - 1) > 1e-9) | (np.abs(Z[:, k:].sum(axis=1) - 1) > 1e-9)
+
+
+def onehot_independent(rng, n, sizes=(4, 4, 4)):
+    """Três categóricas uniformes e independentes: não há dependência que o amostrador possa aproveitar."""
+    edges = np.cumsum((0,) + tuple(sizes))
+    return np.hstack([_onehot(rng.integers(0, k, n), k) for k in sizes]), \
+        lambda Z: np.any([np.abs(Z[:, a:b].sum(axis=1) - 1) > 1e-9 for a, b in zip(edges[:-1], edges[1:])], axis=0)
+
+
+def onehot_continuous(rng, n):
+    """Uma categórica de 5 níveis que desloca três contínuas, e duas binárias soltas."""
+    code = rng.choice(5, size=n, p=(0.35, 0.25, 0.2, 0.12, 0.08))
+    shift = np.array([[0, 0, 0], [2, 0, -1], [0, 2, 1], [-2, 1, 0], [1, -2, 2]], dtype=float)
+    C = shift[code] + rng.standard_normal((n, 3))
+    return np.hstack([C, _onehot(code, 5), rng.random((n, 2)) < 0.4]), lambda Z: np.abs(Z[:, 3:8].sum(axis=1) - 1) > 1e-9
+
+
+# frente 1b: geradores com blocos one-hot. Os três primeiros são novos (não entraram na exploração).
+BLOCK_SCENARIOS = {"onehot_many": onehot_many, "onehot_independent": onehot_independent, "onehot_continuous": onehot_continuous,
+                   "onehot": onehot_blocks_data, "mixed": mixed}
+
 SCENARIOS = {"chain_binary": chain_binary, "implied_binary": implied_binary, "latent_binary": latent_binary,
              "onehot": onehot_blocks_data, "mixed": mixed, "ordinal": ordinal}
