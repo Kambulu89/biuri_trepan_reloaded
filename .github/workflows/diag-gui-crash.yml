@@ -13,18 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: pageheap-com-correcao-1, set: gui, reps: 3, pageheap: "yes", fix: "yes"}
-          - {name: pageheap-com-correcao-2, set: gui, reps: 3, pageheap: "yes", fix: "yes"}
-          - {name: pageheap-com-correcao-3, set: gui, reps: 3, pageheap: "yes", fix: "yes"}
-          - {name: pageheap-SEM-correcao, set: gui, reps: 2, pageheap: "yes", fix: "no"}
-          - {name: gui-com-correcao-1, set: gui, reps: 6, pageheap: "no", fix: "yes"}
-          - {name: gui-com-correcao-2, set: gui, reps: 6, pageheap: "no", fix: "yes"}
-          - {name: gui-com-correcao-3, set: gui, reps: 6, pageheap: "no", fix: "yes"}
-          - {name: gui-com-correcao-4, set: gui, reps: 6, pageheap: "no", fix: "yes"}
-          - {name: gui-com-correcao-5, set: gui, reps: 6, pageheap: "no", fix: "yes"}
-          - {name: gui-com-correcao-6, set: gui, reps: 6, pageheap: "no", fix: "yes"}
-          - {name: prefixo-com-correcao-1, set: prefix, reps: 3, pageheap: "no", fix: "yes"}
-          - {name: prefixo-com-correcao-2, set: prefix, reps: 3, pageheap: "no", fix: "yes"}
           - {name: teste-novo-com-correcao, set: solver, reps: 5, pageheap: "no", fix: "yes"}
           - {name: teste-novo-SEM-correcao, set: solver, reps: 2, pageheap: "no", fix: "no"}
     name: ${{ matrix.name }}
@@ -74,7 +62,7 @@ jobs:
           }
           $names = [string[]]$all
           [Array]::Sort($names, [StringComparer]::Ordinal)
-          $files = $names | ForEach-Object { "tests/$_" }
+          $files = @($names | ForEach-Object { "tests/$_" })
           Write-Host "$($names.Count) ficheiros"
           $py = (Get-Command python).Source
           $cmd = ".symfix C:\symbols; .reload; .echo ==CRASH==; .lastevent; r; u rip L1; kn 16; q"
