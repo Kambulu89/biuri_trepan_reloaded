@@ -6,13 +6,13 @@ import os
 import sys
 
 from PyQt6 import sip
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QApplication, QWidget
 
 import gui.language_switch as L
 
 LAST = os.path.abspath("diag_last.json")
 fd = os.open(LAST, os.O_RDWR | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0))
-state = {"window": 0, "gc_in_apply": 0, "gc_since_widget": False, "inside": False, "vanished": []}
+state = {"window": 0, "gc_in_apply": 0, "gc_since_widget": False, "inside": False, "vanished": [], "census": None}
 
 
 def note(**kw):
@@ -27,11 +27,25 @@ def on_gc(phase, info):
 
 
 gc.callbacks.append(on_gc)
+
+
+def census(when):
+    """Todos os componentes vivos da aplicação: apagados, ou órfãos de janelas anteriores."""
+    ws = QApplication.allWidgets()
+    dead = [type(w).__name__ for w in ws if sip.isdeleted(w)]
+    wrappers = [o for o in gc.get_objects() if isinstance(o, QWidget)]
+    gone = [type(o).__name__ for o in wrappers if sip.isdeleted(o)]
+    tops = sum(type(w).__name__ == "BiuriApp" for w in QApplication.topLevelWidgets())
+    state["census"] = {"when": when, "allWidgets": len(ws), "dead_in_allWidgets": dead[:8], "python_wrappers": len(wrappers), "wrappers_deleted": len(gone),
+                       "deleted_types": sorted(set(gone))[:12], "windows": tops}
+
+
 original = L.ScreenTranslator._widget
 
 
 def apply(self, root, protected=(), skip=()):
     skip = set(map(id, skip))
+    census("antes de percorrer")
     state.update(window=state["window"] + 1, gc_in_apply=0, gc_since_widget=False)
     names = {id(v): k for k, v in vars(root).items() if isinstance(v, QWidget)}
     ws = [root, *root.findChildren(QWidget)]
@@ -47,11 +61,11 @@ def apply(self, root, protected=(), skip=()):
                 print("DESAPARECIDOS", state["window"], i, gone[:10], flush=True)
         note(window=state["window"], i=i, total=len(ws), type=type(w).__name__, name=names.get(id(w)), address=hex(addr[i]), deleted=sip.isdeleted(w),
              pyowned=sip.ispyowned(w), refs=sys.getrefcount(w), gc_in_apply=state["gc_in_apply"], previous=type(ws[i - 1]).__name__ if i else None,
-             vanished=state["vanished"][-1:], garbage_windows=sum(type(o).__name__ == "BiuriApp" for o in gc.get_objects()) if i == 0 else None)
+             vanished=state["vanished"][-1:], census=state["census"], garbage_windows=sum(type(o).__name__ == "BiuriApp" for o in gc.get_objects()) if i == 0 else None)
         if id(w) not in skip:
             original(self, w, protected)
     state["inside"] = False
 
 
 L.ScreenTranslator.apply = apply
-atexit.register(lambda: print("PROBE janelas", state["window"], "desaparecidos", state["vanished"][:5], flush=True))
+atexit.register(lambda: print("PROBE janelas", state["window"], "desaparecidos", state["vanished"][:5], state["census"], flush=True))

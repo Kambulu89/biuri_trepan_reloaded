@@ -9,17 +9,14 @@ permissions:
 
 jobs:
   diag:
-    name: ${{ matrix.mode }}-${{ matrix.copy }}
+    name: ${{ matrix.mode }}-${{ matrix.heap }}
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        mode: [suite, plain, gc, close, fresh]
-        copy: [1]
-        include:
-          - {mode: suite, copy: 2}
-          - {mode: suite, copy: 3}
+        mode: [suite, plain, events, fresh]
+        heap: [normal, pageheap]
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
@@ -35,6 +32,14 @@ jobs:
           python -m pip install -r requirements-test.txt
           python -m pip install -e . --no-deps
           python -m pip list
+      - name: Page heap (rebenta logo no uso de memoria libertada)
+        if: matrix.heap == 'pageheap'
+        shell: pwsh
+        run: |
+          $k = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\python.exe"
+          New-Item -Path $k -Force | Out-Null
+          New-ItemProperty -Path $k -Name GlobalFlag -PropertyType DWord -Value 0x02000000 -Force | Out-Null
+          New-ItemProperty -Path $k -Name PageHeapFlags -PropertyType DWord -Value 3 -Force | Out-Null
       - name: Stress
         shell: bash
         run: |
