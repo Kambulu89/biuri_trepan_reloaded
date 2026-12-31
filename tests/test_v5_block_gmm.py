@@ -48,12 +48,33 @@ def test_category_absent_from_the_node_is_never_generated():
 
 
 def test_node_whose_rows_have_no_active_category_keeps_the_block_at_zero():
-    """O sorteio de recurso do Original (colunas independentes) pode semear um nó só com linhas sem categoria ativa."""
+    """Dados com linhas sem categoria ativa num nó não podem rebentar nem inventar uma categoria."""
     X, _ = BLOCK_SCENARIOS["onehot"](np.random.default_rng(4), 600)
     blocks, rows = infer_schema(X).blocks, X[:80].copy()
     rows[:, list(blocks[0])] = 0
     Z = BlockGMMModel(blocks, random_state=1).fit(rows).draw(500)
     assert (Z[:, list(blocks[0])] == 0).all() and all((Z[:, list(b)].sum(axis=1) == 1).all() for b in blocks[1:])
+
+
+def test_region_without_valid_rows_is_refused_quickly():
+    """Duas categorias do mesmo bloco ao mesmo tempo: o recurso da v4 inventa linhas; aqui o nó tem de ficar folha."""
+    X, _ = BLOCK_SCENARIOS["onehot"](np.random.default_rng(4), 600)
+    v4, blocks = _pair(X)
+    a, b = blocks.blocks[0][:2]
+    path = ConstraintSet([(MofNTest(2, (Literal(a, 0.5), Literal(b, 0.5))), True)])
+    assert len(v4.draw(200, path)) == 200
+    with pytest.raises(RuntimeError):
+        blocks.draw(200, path)
+    assert blocks.n_drawn_ <= 20 * 200 * 6
+
+
+def test_fallback_rows_keep_the_blocks():
+    X, impossible = BLOCK_SCENARIOS["onehot_continuous"](np.random.default_rng(3), 500)
+    _, m = _pair(X)
+    m._draw_accepted = lambda size, constraints: np.empty((0, X.shape[1]))         # o GMM não chega à região
+    path = ConstraintSet([(MofNTest(1, (Literal(int(m.blocks[0][0]), 0.5),)), True)])
+    Z = m.draw(300, path)
+    assert len(Z) == 300 == m.n_marginal_fallback_ and path.accepts(Z).all() and not impossible(Z).any()
 
 
 def _fit(opts, X, y):
