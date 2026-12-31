@@ -483,6 +483,11 @@ def train_production_dataframe(
             'class_names':class_order or [str(c) for c in getattr(mlp,'classes_',[])],'selected_config':cfg,
             'oracle_id':oracle.oracle_id,'preprocessor':pre,
             'c45_native':c45,'c45_feature_names':[str(c) for c in Xtr.columns],     # o C4.5 EXATO avaliado (para os visualizadores)
+            # Matrizes já transformadas que as árvores e o oráculo viram (explicações da GUI; só leitura, nada se reajusta).
+            'X_model_train':Ztr,'y_train':ytr,'X_model_all':pre.transform(X),
+            'X_reloaded_all':teacher.augment(pre.transform(X)) if augmented else None,
+            'feature_origins':pre.feature_origins,
+            'categorical_columns':[c.name for c in contract.columns if c.treatment=='categorica'],
         }
     return report
 
