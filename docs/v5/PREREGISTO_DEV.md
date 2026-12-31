@@ -1,7 +1,7 @@
-# v4.5 — Pré-registo da campanha DEV das frentes 1 e 2 (PROPOSTA, por aprovar)
+# v4.5 — Pré-registo da campanha DEV das frentes 1 e 2 (APROVADO)
 
-**Estado:** proposta. Nada foi lançado e nenhuma métrica foi vista. O executor `validation/v5/eval_dev.py` só mede custo; a parte que corre
-a campanha escreve-se e testa-se depois da aprovação deste texto e antes do congelamento.
+**Estado:** aprovado pelo utilizador em 2026-12-31, sem alterações às regras. Nenhuma métrica foi vista. A campanha só se lança depois de congelada
+(`CONGELAMENTO_DEV.json`) e com nova ordem. Executor: `validation/v5/eval_dev.py`; relatório: `validation/v5/report_dev.py`.
 
 ## 1. Dados
 Sintéticos de `validation/v5/synthetics.py` (`DEV_PROBLEMS`), com 400 e 1500 linhas de treino e 2000 independentes para avaliar:
@@ -32,10 +32,17 @@ unilaterais a 95 % por bootstrap estratificado por configuração. Uma frente en
 
 Se passarem todas, a v4.5 é o braço `v45`, que tem de cumprir 2 e 3 (tempo em A+B). Se passar só uma parte, a combinação das aprovadas corre-se à
 parte nos mesmos dados, com as regras 2 e 3. Se nenhuma passar, a v4 fica como está.
+
+Precisões para o relatório, escritas depois da aprovação e antes de qualquer resultado (nenhuma torna uma regra mais fácil):
+- cada configuração tem o mesmo peso dentro do grupo; 10 000 reamostragens das sementes dentro de cada configuração, com semente 0; limite = percentil 5;
+- na regra 2, cada um dos outros grupos tem de cumprir por si; a `v45` e as combinações têm de cumprir nos quatro grupos;
+- o tempo de uma combinação mede-se nos grupos das suas frentes; a `base_v4` da combinação tem de repetir a da campanha principal;
+- se as três frentes passarem e a `v45` não cumprir 2 e 3, a v4 fica como está.
+
 As constantes dos mecanismos não se ajustam depois de ver resultados. Um ganho em sintéticos feitos à medida do mecanismo não prova nada em dados reais.
 
 ## 4. Falhas
-Uma unidade que falhe fica registada e repete-se só por erro técnico, com o mesmo código. Um erro de código pára a campanha. Nenhuma unidade se exclui pelo resultado.
+A primeira falha fica registada e impede novos lançamentos. Uma unidade só se repete por erro técnico, com o mesmo código. Um erro de código pára a campanha. Nenhuma unidade se exclui pelo resultado.
 Relatório só com as 220 completas; sem leituras parciais.
 
 ## 5. Custo, medido no piloto (semente 9001, 4 processos, só tempo e RAM)
