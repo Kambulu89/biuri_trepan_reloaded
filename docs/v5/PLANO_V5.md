@@ -1,6 +1,6 @@
 # Plano v4.5 (Fase 5) — proposta para aprovação
 
-Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f por responder.** Começa-se pela frente 1. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
+Estado: **D5-a a D5-e aprovadas pelo utilizador em 2026-12-31; D5-f por responder.** **A frente 1, como aprovada, falhou o diagnóstico da §3** (`docs/v5/FRENTE1_DIAGNOSTICO.md`, ramo `feat/v5-amostrador-misto`) e está parada. Nenhuma campanha se lança sem piloto de custo e ordem do utilizador (§8.1).
 O pré-registo da §7 é um resumo; o definitivo congela-se por hash antes da campanha.
 
 ## 1. Ponto de partida (4.4: 12 datasets, 10 sementes, teste externo)
