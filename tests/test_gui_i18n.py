@@ -1,4 +1,4 @@
-"""Idiomas da interface (português, espanhol, francês, inglês)."""
+"""Idiomas da interface (português, espanhol, francês, inglês) e opção OWL marcada quando há ontologia."""
 import ast
 import json
 import os
@@ -249,6 +249,57 @@ def test_real_comparison_report_is_translated_and_switches(window, quiet):  # no
     assert not re.search(r"[ãõçñ¿]|clase|árvore", english)
     window.change_language("pt")
     assert window.results_text.toPlainText() == portuguese
+
+
+# ------------------------------------------------------------------ enriquecimento semântico marcado por omissão
+@pytest.fixture()
+def choose(monkeypatch):
+    """Responde às janelas de escolha de ficheiros como o utilizador: preenche os caminhos e carrega em OK."""
+    import gui.biuri_app_complete as APP
+
+    def answer(data=None, owl=None):
+        def load_both(dialog):
+            dialog.arff_path_edit.setText(data or "")
+            dialog.owl_path_edit.setText(owl or "")
+            return QDialog.DialogCode.Accepted
+
+        def load_owl(dialog):
+            dialog.file_path_edit.setText(owl or "")
+            return QDialog.DialogCode.Accepted
+        monkeypatch.setattr(APP.DataLoadDialog, "exec", load_both)
+        monkeypatch.setattr(APP.OntologyLoadDialog, "exec", load_owl)
+    return answer
+
+
+@pytest.mark.parametrize("together", [True, False])
+def test_data_and_ontology_tick_semantic_enrichment(window, files, quiet, choose, together):  # noqa: F811
+    box = window.semantic_enrichment_checkbox
+    choose(files[0], files[1] if together else None)
+    window.load_data()
+    assert window.original_data is not None and box.isChecked() is together
+    if not together:                                                      # a ontologia também pode vir depois dos dados
+        choose(owl=files[1])
+        window.load_ontology()
+    assert window.loaded_ontology is not None and box.isChecked()
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert box.isEnabled() and "semantic_enrichment" in window._semantic_enrichment_kwargs()
+    _set_mode(window, "TREPAN_RELOADED_V4")
+    assert box.isEnabled() and window._selected_v4_options().semantic_enrichment
+    box.setChecked(False)                                                 # a decisão do utilizador mantém-se ao mudar de modo
+    _set_mode(window, "SCIENTIFIC_BENCHMARK")
+    assert not box.isChecked() and window._semantic_enrichment_kwargs() == {}
+    choose(files[0])                                                      # dados novos sem ontologia: a opção não fica marcada sem efeito
+    box.setChecked(True)
+    window.load_data()
+    assert not box.isChecked() and window.loaded_ontology is None
+
+
+def test_rejected_ontology_does_not_tick_it(window, files, quiet, choose, tmp_path):  # noqa: F811
+    bad = tmp_path / "estragada.owl"
+    bad.write_text("isto não é uma ontologia", encoding="utf-8")
+    choose(files[0], str(bad))
+    window.load_data()
+    assert window.loaded_ontology is None and not window.semantic_enrichment_checkbox.isChecked() and quiet
 
 
 # ------------------------------------------------------------------ relatório de comparação (escrito no núcleo)

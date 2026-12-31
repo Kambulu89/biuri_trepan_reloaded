@@ -1828,6 +1828,11 @@ que a rede se torna interpretável.
                 self.load_data_from_file(arff_path)
             except Exception as e:
                 QMessageBox.critical(self, T("Erro"), T("Erro ao carregar os ficheiros: {0}", translate_text(e)))
+            self._suggest_semantic_enrichment()
+
+    def _suggest_semantic_enrichment(self):
+        """Com dados e ontologia carregados a opção fica marcada; sem ontologia aceite, desmarcada. O utilizador pode mudá-la antes de treinar."""
+        self.semantic_enrichment_checkbox.setChecked(self.loaded_ontology is not None and self.original_data is not None)
 
     def _extract_arff_header_info(self, file_path):
         relation_name = None
@@ -3003,6 +3008,7 @@ que a rede se torna interpretável.
                         self.show_results(T("✅ Ontologia carregada com sucesso!"))
                 except Exception as e:
                     QMessageBox.critical(self, T("Erro"), T("Erro ao carregar a ontologia: {0}", translate_text(e)))
+                self._suggest_semantic_enrichment()
                     
     def load_ontology_from_file(self, file_path):
         try:
