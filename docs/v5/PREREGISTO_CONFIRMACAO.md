@@ -103,6 +103,35 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 
 ## 8. Antes de lançar
 1. Decisões da §9.
-2. Piloto de custo com dados sintéticos (`docs/v5/custo_confirmacao/`).
+2. Piloto de custo com dados sintéticos: feito, §10.
 3. Suíte completa e CI verdes; congelamento por hash.
 4. **Ordem expressa do utilizador.**
+
+## 9. Decisões do utilizador
+| | Questão | Proposta |
+|---|---|---|
+| **D6-a** | Versão do código. Depois do congelamento do DEV, o `main` recebeu o C4.5 com as regras do J48 e correções na poda e no m-of-n do TREPAN Original, que a v4 e a v4.5 herdam | Usar o `main` atual: é o que o programa traz. A v4.5 confirmada não será idêntica, bit a bit, à escolhida no DEV |
+| **D6-b** | Lista de 16, sem reservas, com os riscos e as leituras da §2.1 | Aceitar. Se um dataset se revelar inutilizável antes do congelamento, ficam 15 e recalcula-se a potência |
+| **D6-c** | Hipóteses. O plano previa v4.5 > v4 primeiro e, só se passasse, v4.5 > C4.5 | Trocar por C1 → {C2, C3} da §5. Com a ordem do plano, a falha provável contra a v4 impediria qualquer conclusão sobre o C4.5 e o Original. A troca é anterior a qualquer resultado nestes datasets |
+
+**Medição para a D6-a** (`docs/v5/regressao_main/`): 49 unidades do DEV repetidas com o `main` atual e comparadas com os brutos da campanha. MLP e dados iguais em todas.
+| Braço | Unidades com alguma previsão diferente | Δacc média, pp (mín.; máx.) | Δfid média, pp |
+|---|---|---|---|
+| C4.5 | 42 | +0,11 (−5,88; +5,50) | +0,12 |
+| TREPAN Original | 15 | −0,05 (−5,88; +3,57) | −0,13 |
+| `base_v4` | 7 | +0,14 (−0,35; +2,94) | +0,34 |
+| `v45` | 7 | +0,15 (−0,95; +2,94) | +0,35 |
+
+Os extremos de ±5,88 vêm de `wine`, com 34 linhas de avaliação. A medição não repete a decisão do DEV: cobre 49 das 220 unidades e só estes braços.
+
+## 10. Custo (dados sintéticos, 4 processos, semente 9001)
+| Forma | Linhas × colunas, classes | Minutos por unidade | dos quais MLP | RAM, GB |
+|---|---|---|---|---|
+| como `student_…` | 4424 × 242, 3 | 40 | 28 | 1,12 |
+| como `splice_…` | 3006 × 240, 3 | 28 | 17 | 0,81 |
+| como `pen_based_…` | 5000 × 16, 10 | 25 | 19 | 0,34 |
+| como `waveform_…` | 5000 × 21, 3 | 24 | 13 | 0,51 |
+| como `naticusdroid_…` | 5000 × 86, 2 | 15 | 10 | 0,58 |
+| pequena | 900 × 7, 2 | 2 | 1 | 0,20 |
+
+Estimativa para as 160 unidades com 4 processos: **cerca de 8 h, com margem até 12 h** (os datasets sem forma medida foram interpolados).
