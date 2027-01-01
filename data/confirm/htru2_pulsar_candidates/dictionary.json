@@ -1,0 +1,80 @@
+{
+ "dataset_id": "htru2_pulsar_candidates",
+ "source": {
+  "uci_id": 372,
+  "name": "HTRU2",
+  "doi": "10.24432/C5DK6R",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/372/htru2",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/htru2_pulsar_candidates.zip",
+   "member": "HTRU_2.csv",
+   "sha256": "ba442c076dd22a8952700f26e38499fc1806037dcf7bea0e125e6bfba393f379"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "profile_mean",
+   "profile_sd",
+   "profile_excess_kurtosis",
+   "profile_skewness",
+   "dmsnr_mean",
+   "dmsnr_sd",
+   "dmsnr_excess_kurtosis",
+   "dmsnr_skewness",
+   "class"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "0",
+   "1"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "profile_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "profile_sd",
+   "kind": "numeric"
+  },
+  {
+   "name": "profile_excess_kurtosis",
+   "kind": "numeric"
+  },
+  {
+   "name": "profile_skewness",
+   "kind": "numeric"
+  },
+  {
+   "name": "dmsnr_mean",
+   "kind": "numeric"
+  },
+  {
+   "name": "dmsnr_sd",
+   "kind": "numeric"
+  },
+  {
+   "name": "dmsnr_excess_kurtosis",
+   "kind": "numeric"
+  },
+  {
+   "name": "dmsnr_skewness",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "Ordem dos atributos do Readme do pacote."
+ ]
+}

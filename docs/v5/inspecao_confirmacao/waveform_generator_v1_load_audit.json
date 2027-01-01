@@ -1,0 +1,44 @@
+{
+ "dataset_id": "waveform_generator_v1",
+ "source": {
+  "uci_id": 107,
+  "name": "Waveform Database Generator (Version 1)",
+  "doi": "10.24432/C5CS3C",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/107/waveform+database+generator+version+1",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/waveform_generator_v1.csv",
+   "sha256": "be943f73491a0867711c0b93408800a75c34ef100184d67bfa5b3dc4f83e7235",
+   "sha256_declared": "be943f73491a0867711c0b93408800a75c34ef100184d67bfa5b3dc4f83e7235",
+   "verified": true,
+   "rows": 5000
+  }
+ ],
+ "rows_raw": 5000,
+ "rows_target_missing_removed": 0,
+ "rows_final": 5000,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 5000,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 21,
+  "n_encoded_columns": 21
+ },
+ "class_counts": {
+  "0": 1657,
+  "1": 1647,
+  "2": 1696
+ },
+ "dictionary_sha256": "2ca7034fbe827b04f34924067d20a56fcf7e1ca65a7b1ae0661e2e1ab67cf0cb"
+}

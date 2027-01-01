@@ -1,0 +1,130 @@
+{
+ "dataset_id": "tic_tac_toe_endgame",
+ "source": {
+  "uci_id": 101,
+  "name": "Tic-Tac-Toe Endgame",
+  "doi": "10.24432/C5688J",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/101/tic+tac+toe+endgame",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/tic_tac_toe_endgame.zip",
+   "member": "tic-tac-toe.data",
+   "sha256": "c615fcd01bc23ab99daa36bbc30d897d53f7d3e151257880cada888c5451a586"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "top_left_square",
+   "top_middle_square",
+   "top_right_square",
+   "middle_left_square",
+   "middle_middle_square",
+   "middle_right_square",
+   "bottom_left_square",
+   "bottom_middle_square",
+   "bottom_right_square",
+   "class"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "negative",
+   "positive"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "top_left_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "top_middle_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "top_right_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "middle_left_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "middle_middle_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "middle_right_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "bottom_left_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "bottom_middle_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  },
+  {
+   "name": "bottom_right_square",
+   "kind": "nominal",
+   "levels": [
+    "x",
+    "o",
+    "b"
+   ]
+  }
+ ],
+ "notes": [
+  "A classe é uma função determinística do tabuleiro (documentado)."
+ ]
+}

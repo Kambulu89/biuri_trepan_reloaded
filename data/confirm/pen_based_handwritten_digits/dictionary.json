@@ -1,0 +1,131 @@
+{
+ "dataset_id": "pen_based_handwritten_digits",
+ "source": {
+  "uci_id": 81,
+  "name": "Pen-Based Recognition of Handwritten Digits",
+  "doi": "10.24432/C5MG6K",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/pen_based_handwritten_digits.zip",
+   "member": "pendigits.tra",
+   "sha256": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64"
+  },
+  {
+   "path": "raw/pen_based_handwritten_digits.zip",
+   "member": "pendigits.tes",
+   "sha256": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "x1",
+   "y1",
+   "x2",
+   "y2",
+   "x3",
+   "y3",
+   "x4",
+   "y4",
+   "x5",
+   "y5",
+   "x6",
+   "y6",
+   "x7",
+   "y7",
+   "x8",
+   "y8",
+   "digit"
+  ]
+ },
+ "target": {
+  "name": "digit",
+  "classes": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "x1",
+   "kind": "numeric"
+  },
+  {
+   "name": "y1",
+   "kind": "numeric"
+  },
+  {
+   "name": "x2",
+   "kind": "numeric"
+  },
+  {
+   "name": "y2",
+   "kind": "numeric"
+  },
+  {
+   "name": "x3",
+   "kind": "numeric"
+  },
+  {
+   "name": "y3",
+   "kind": "numeric"
+  },
+  {
+   "name": "x4",
+   "kind": "numeric"
+  },
+  {
+   "name": "y4",
+   "kind": "numeric"
+  },
+  {
+   "name": "x5",
+   "kind": "numeric"
+  },
+  {
+   "name": "y5",
+   "kind": "numeric"
+  },
+  {
+   "name": "x6",
+   "kind": "numeric"
+  },
+  {
+   "name": "y6",
+   "kind": "numeric"
+  },
+  {
+   "name": "x7",
+   "kind": "numeric"
+  },
+  {
+   "name": "y7",
+   "kind": "numeric"
+  },
+  {
+   "name": "x8",
+   "kind": "numeric"
+  },
+  {
+   "name": "y8",
+   "kind": "numeric"
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,149 @@
+{
+ "dataset_id": "heart_disease",
+ "source": {
+  "uci_id": 45,
+  "name": "Heart Disease",
+  "doi": "10.24432/C52P4X",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/45/heart+disease",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/heart_disease.zip",
+   "member": "processed.cleveland.data",
+   "sha256": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "age",
+   "sex",
+   "cp",
+   "trestbps",
+   "chol",
+   "fbs",
+   "restecg",
+   "thalach",
+   "exang",
+   "oldpeak",
+   "slope",
+   "ca",
+   "thal",
+   "num"
+  ]
+ },
+ "target": {
+  "name": "num",
+  "classes": [
+   "absence",
+   "presence"
+  ],
+  "map": {
+   "0": "absence",
+   "1": "presence",
+   "2": "presence",
+   "3": "presence",
+   "4": "presence"
+  }
+ },
+ "drop": [],
+ "na_tokens": [
+  "?"
+ ],
+ "features": [
+  {
+   "name": "age",
+   "kind": "numeric"
+  },
+  {
+   "name": "sex",
+   "kind": "binary",
+   "levels": [
+    "0.0",
+    "1.0"
+   ]
+  },
+  {
+   "name": "cp",
+   "kind": "nominal",
+   "levels": [
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0"
+   ]
+  },
+  {
+   "name": "trestbps",
+   "kind": "numeric"
+  },
+  {
+   "name": "chol",
+   "kind": "numeric"
+  },
+  {
+   "name": "fbs",
+   "kind": "binary",
+   "levels": [
+    "0.0",
+    "1.0"
+   ]
+  },
+  {
+   "name": "restecg",
+   "kind": "nominal",
+   "levels": [
+    "0.0",
+    "1.0",
+    "2.0"
+   ]
+  },
+  {
+   "name": "thalach",
+   "kind": "numeric"
+  },
+  {
+   "name": "exang",
+   "kind": "binary",
+   "levels": [
+    "0.0",
+    "1.0"
+   ]
+  },
+  {
+   "name": "oldpeak",
+   "kind": "numeric"
+  },
+  {
+   "name": "slope",
+   "kind": "nominal",
+   "levels": [
+    "1.0",
+    "2.0",
+    "3.0"
+   ]
+  },
+  {
+   "name": "ca",
+   "kind": "numeric",
+   "missing": true
+  },
+  {
+   "name": "thal",
+   "kind": "nominal",
+   "levels": [
+    "3.0",
+    "6.0",
+    "7.0"
+   ],
+   "missing": true
+  }
+ ],
+ "notes": [
+  "Só Cleveland. Alvo binário como na documentação: ausência (0) contra presença (1 a 4). Com 5 classes a menor teria 13 exemplos (EC3)."
+ ]
+}

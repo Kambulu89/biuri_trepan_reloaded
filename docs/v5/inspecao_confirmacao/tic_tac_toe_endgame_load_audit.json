@@ -1,0 +1,44 @@
+{
+ "dataset_id": "tic_tac_toe_endgame",
+ "source": {
+  "uci_id": 101,
+  "name": "Tic-Tac-Toe Endgame",
+  "doi": "10.24432/C5688J",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/101/tic+tac+toe+endgame",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/tic_tac_toe_endgame.zip",
+   "sha256": "c615fcd01bc23ab99daa36bbc30d897d53f7d3e151257880cada888c5451a586",
+   "sha256_declared": "c615fcd01bc23ab99daa36bbc30d897d53f7d3e151257880cada888c5451a586",
+   "verified": true,
+   "member": "tic-tac-toe.data",
+   "rows": 958
+  }
+ ],
+ "rows_raw": 958,
+ "rows_target_missing_removed": 0,
+ "rows_final": 958,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 958,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 9,
+  "n_encoded_columns": 27
+ },
+ "class_counts": {
+  "negative": 332,
+  "positive": 626
+ },
+ "dictionary_sha256": "89803901c638b258356ad485c1df17e0cdc955c3c7aeabbdac4e16e731998163"
+}

@@ -1,0 +1,490 @@
+{
+ "dataset_id": "student_dropout_and_academic_success",
+ "source": {
+  "uci_id": 697,
+  "name": "Predict Students' Dropout and Academic Success",
+  "doi": "10.24432/C5MC89",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/student_dropout_and_academic_success.csv",
+   "sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae"
+  }
+ ],
+ "format": {
+  "delimiter": ";",
+  "header": true,
+  "encoding": "utf-8-sig",
+  "columns": [
+   "Marital Status",
+   "Application mode",
+   "Application order",
+   "Course",
+   "Daytime/evening attendance",
+   "Previous qualification",
+   "Previous qualification (grade)",
+   "Nacionality",
+   "Mother's qualification",
+   "Father's qualification",
+   "Mother's occupation",
+   "Father's occupation",
+   "Admission grade",
+   "Displaced",
+   "Educational special needs",
+   "Debtor",
+   "Tuition fees up to date",
+   "Gender",
+   "Scholarship holder",
+   "Age at enrollment",
+   "International",
+   "Curricular units 1st sem (credited)",
+   "Curricular units 1st sem (enrolled)",
+   "Curricular units 1st sem (evaluations)",
+   "Curricular units 1st sem (approved)",
+   "Curricular units 1st sem (grade)",
+   "Curricular units 1st sem (without evaluations)",
+   "Curricular units 2nd sem (credited)",
+   "Curricular units 2nd sem (enrolled)",
+   "Curricular units 2nd sem (evaluations)",
+   "Curricular units 2nd sem (approved)",
+   "Curricular units 2nd sem (grade)",
+   "Curricular units 2nd sem (without evaluations)",
+   "Unemployment rate",
+   "Inflation rate",
+   "GDP",
+   "Target"
+  ]
+ },
+ "target": {
+  "name": "Target",
+  "classes": [
+   "Dropout",
+   "Enrolled",
+   "Graduate"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "Marital Status",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  },
+  {
+   "name": "Application mode",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "5",
+    "7",
+    "10",
+    "15",
+    "16",
+    "17",
+    "18",
+    "26",
+    "27",
+    "39",
+    "42",
+    "43",
+    "44",
+    "51",
+    "53",
+    "57"
+   ]
+  },
+  {
+   "name": "Application order",
+   "kind": "numeric"
+  },
+  {
+   "name": "Course",
+   "kind": "nominal",
+   "levels": [
+    "33",
+    "171",
+    "8014",
+    "9003",
+    "9070",
+    "9085",
+    "9119",
+    "9130",
+    "9147",
+    "9238",
+    "9254",
+    "9500",
+    "9556",
+    "9670",
+    "9773",
+    "9853",
+    "9991"
+   ]
+  },
+  {
+   "name": "Daytime/evening attendance",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Previous qualification",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "9",
+    "10",
+    "12",
+    "14",
+    "15",
+    "19",
+    "38",
+    "39",
+    "40",
+    "42",
+    "43"
+   ]
+  },
+  {
+   "name": "Previous qualification (grade)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Nacionality",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "6",
+    "11",
+    "13",
+    "14",
+    "17",
+    "21",
+    "22",
+    "24",
+    "25",
+    "26",
+    "32",
+    "41",
+    "62",
+    "100",
+    "101",
+    "103",
+    "105",
+    "108",
+    "109"
+   ]
+  },
+  {
+   "name": "Mother's qualification",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "9",
+    "10",
+    "11",
+    "12",
+    "14",
+    "18",
+    "19",
+    "22",
+    "26",
+    "27",
+    "29",
+    "30",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44"
+   ]
+  },
+  {
+   "name": "Father's qualification",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "18",
+    "19",
+    "20",
+    "22",
+    "25",
+    "26",
+    "27",
+    "29",
+    "30",
+    "31",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44"
+   ]
+  },
+  {
+   "name": "Mother's occupation",
+   "kind": "nominal",
+   "levels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "90",
+    "99",
+    "122",
+    "123",
+    "125",
+    "131",
+    "132",
+    "134",
+    "141",
+    "143",
+    "144",
+    "151",
+    "152",
+    "153",
+    "171",
+    "173",
+    "175",
+    "191",
+    "192",
+    "193",
+    "194"
+   ]
+  },
+  {
+   "name": "Father's occupation",
+   "kind": "nominal",
+   "levels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "90",
+    "99",
+    "101",
+    "102",
+    "103",
+    "112",
+    "114",
+    "121",
+    "122",
+    "123",
+    "124",
+    "131",
+    "132",
+    "134",
+    "135",
+    "141",
+    "143",
+    "144",
+    "151",
+    "152",
+    "153",
+    "154",
+    "161",
+    "163",
+    "171",
+    "172",
+    "174",
+    "175",
+    "181",
+    "182",
+    "183",
+    "192",
+    "193",
+    "194",
+    "195"
+   ]
+  },
+  {
+   "name": "Admission grade",
+   "kind": "numeric"
+  },
+  {
+   "name": "Displaced",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Educational special needs",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Debtor",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Tuition fees up to date",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Gender",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Scholarship holder",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Age at enrollment",
+   "kind": "numeric"
+  },
+  {
+   "name": "International",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "Curricular units 1st sem (credited)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 1st sem (enrolled)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 1st sem (evaluations)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 1st sem (approved)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 1st sem (grade)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 1st sem (without evaluations)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 2nd sem (credited)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 2nd sem (enrolled)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 2nd sem (evaluations)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 2nd sem (approved)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 2nd sem (grade)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Curricular units 2nd sem (without evaluations)",
+   "kind": "numeric"
+  },
+  {
+   "name": "Unemployment rate",
+   "kind": "numeric"
+  },
+  {
+   "name": "Inflation rate",
+   "kind": "numeric"
+  },
+  {
+   "name": "GDP",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "Inclui as notas dos dois primeiros semestres: são anteriores ao alvo, medido no fim da duração normal do curso."
+ ]
+}

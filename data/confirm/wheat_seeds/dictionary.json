@@ -1,0 +1,76 @@
+{
+ "dataset_id": "wheat_seeds",
+ "source": {
+  "uci_id": 236,
+  "name": "Seeds",
+  "doi": "10.24432/C5H30K",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/236/seeds",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/wheat_seeds.zip",
+   "member": "seeds_dataset.txt",
+   "sha256": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323"
+  }
+ ],
+ "format": {
+  "delimiter": "\\s+",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "area",
+   "perimeter",
+   "compactness",
+   "kernel_length",
+   "kernel_width",
+   "asymmetry_coefficient",
+   "kernel_groove_length",
+   "variety"
+  ]
+ },
+ "target": {
+  "name": "variety",
+  "classes": [
+   "1",
+   "2",
+   "3"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "area",
+   "kind": "numeric"
+  },
+  {
+   "name": "perimeter",
+   "kind": "numeric"
+  },
+  {
+   "name": "compactness",
+   "kind": "numeric"
+  },
+  {
+   "name": "kernel_length",
+   "kind": "numeric"
+  },
+  {
+   "name": "kernel_width",
+   "kind": "numeric"
+  },
+  {
+   "name": "asymmetry_coefficient",
+   "kind": "numeric"
+  },
+  {
+   "name": "kernel_groove_length",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "Classes: 1 Kama, 2 Rosa, 3 Canadian. O ficheiro tem tabulações duplas em algumas linhas."
+ ]
+}

@@ -1,0 +1,762 @@
+{
+ "dataset_id": "splice_junction_sequences",
+ "source": {
+  "uci_id": 69,
+  "name": "Molecular Biology (Splice-junction Gene Sequences)",
+  "doi": "10.24432/C5M888",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/69/molecular+biology+splice+junction+gene+sequences",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/splice_junction_sequences.csv",
+   "sha256": "5819ab8ec8a06efefd55ad3adfcca0291f13ea226690a19bc3bd19ec6058480b"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": true,
+  "encoding": "latin-1",
+  "columns": [
+   "class",
+   "instancename",
+   "Base1",
+   "Base2",
+   "Base3",
+   "Base4",
+   "Base5",
+   "Base6",
+   "Base7",
+   "Base8",
+   "Base9",
+   "Base10",
+   "Base11",
+   "Base12",
+   "Base13",
+   "Base14",
+   "Base15",
+   "Base16",
+   "Base17",
+   "Base18",
+   "Base19",
+   "Base20",
+   "Base21",
+   "Base22",
+   "Base23",
+   "Base24",
+   "Base25",
+   "Base26",
+   "Base27",
+   "Base28",
+   "Base29",
+   "Base30",
+   "Base31",
+   "Base32",
+   "Base33",
+   "Base34",
+   "Base35",
+   "Base36",
+   "Base37",
+   "Base38",
+   "Base39",
+   "Base40",
+   "Base41",
+   "Base42",
+   "Base43",
+   "Base44",
+   "Base45",
+   "Base46",
+   "Base47",
+   "Base48",
+   "Base49",
+   "Base50",
+   "Base51",
+   "Base52",
+   "Base53",
+   "Base54",
+   "Base55",
+   "Base56",
+   "Base57",
+   "Base58",
+   "Base59",
+   "Base60"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "EI",
+   "IE",
+   "neither"
+  ],
+  "map": {
+   "EI": "EI",
+   "IE": "IE",
+   "N": "neither"
+  }
+ },
+ "drop": [
+  {
+   "name": "instancename",
+   "reason": "identificador"
+  }
+ ],
+ "na_tokens": [
+  "D",
+  "N",
+  "S",
+  "R"
+ ],
+ "features": [
+  {
+   "name": "Base1",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base2",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base3",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base4",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base5",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base6",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base7",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base8",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base9",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base10",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base11",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base12",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base13",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base14",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base15",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base16",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base17",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base18",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ]
+  },
+  {
+   "name": "Base19",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base20",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base21",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base22",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base23",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base24",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base25",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base26",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base27",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base28",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base29",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base30",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base31",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base32",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base33",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base34",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base35",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base36",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base37",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base38",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base39",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base40",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base41",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base42",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base43",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base44",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base45",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base46",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base47",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base48",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base49",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base50",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base51",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base52",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base53",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base54",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base55",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base56",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base57",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base58",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base59",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  },
+  {
+   "name": "Base60",
+   "kind": "nominal",
+   "levels": [
+    "A",
+    "G",
+    "T",
+    "C"
+   ],
+   "missing": true
+  }
+ ],
+ "notes": [
+  "D, N, S e R são códigos de ambiguidade entre bases (documentado); contam como falta. O mapa do alvo evita confundir a classe N com o código N.",
+  "CSV oficial da UCI, com uma coluna por posição."
+ ]
+}

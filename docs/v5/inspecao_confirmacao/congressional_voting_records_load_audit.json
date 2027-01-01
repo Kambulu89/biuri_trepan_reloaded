@@ -1,0 +1,44 @@
+{
+ "dataset_id": "congressional_voting_records",
+ "source": {
+  "uci_id": 105,
+  "name": "Congressional Voting Records",
+  "doi": "10.24432/C5C01P",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/105/congressional+voting+records",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/congressional_voting_records.zip",
+   "sha256": "ffec9d9328f28f151d95d2f8d36fd94ed8d2b0cdd0c9bd284bd8e65031a5e6a6",
+   "sha256_declared": "ffec9d9328f28f151d95d2f8d36fd94ed8d2b0cdd0c9bd284bd8e65031a5e6a6",
+   "verified": true,
+   "member": "house-votes-84.data",
+   "rows": 435
+  }
+ ],
+ "rows_raw": 435,
+ "rows_target_missing_removed": 0,
+ "rows_final": 342,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 93,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 342,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 16,
+  "n_encoded_columns": 48
+ },
+ "class_counts": {
+  "democrat": 225,
+  "republican": 117
+ },
+ "dictionary_sha256": "6be9bd68769b9f69f50ff2105881810273460f88aaad202949c714a2eee7cc2a"
+}

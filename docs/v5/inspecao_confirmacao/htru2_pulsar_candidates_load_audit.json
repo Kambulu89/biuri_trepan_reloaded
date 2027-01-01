@@ -1,0 +1,44 @@
+{
+ "dataset_id": "htru2_pulsar_candidates",
+ "source": {
+  "uci_id": 372,
+  "name": "HTRU2",
+  "doi": "10.24432/C5DK6R",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/372/htru2",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/htru2_pulsar_candidates.zip",
+   "sha256": "ba442c076dd22a8952700f26e38499fc1806037dcf7bea0e125e6bfba393f379",
+   "sha256_declared": "ba442c076dd22a8952700f26e38499fc1806037dcf7bea0e125e6bfba393f379",
+   "verified": true,
+   "member": "HTRU_2.csv",
+   "rows": 17898
+  }
+ ],
+ "rows_raw": 17898,
+ "rows_target_missing_removed": 0,
+ "rows_final": 17898,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 17898,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 8,
+  "n_encoded_columns": 8
+ },
+ "class_counts": {
+  "0": 16259,
+  "1": 1639
+ },
+ "dictionary_sha256": "f8be6563f0cacd2be8a798b54d45a935fe78ffe6618a89a227e22aafa4b83bbb"
+}

@@ -1,0 +1,56 @@
+{
+ "dataset_id": "mammographic_mass",
+ "source": {
+  "uci_id": 161,
+  "name": "Mammographic Mass",
+  "doi": "10.24432/C53K6Z",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/161/mammographic+mass",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/mammographic_mass.zip",
+   "sha256": "4c5158166aa7f1503e14d95be4c95fe66a734474f614441ede226314b93db6e7",
+   "sha256_declared": "4c5158166aa7f1503e14d95be4c95fe66a734474f614441ede226314b93db6e7",
+   "verified": true,
+   "member": "mammographic_masses.data",
+   "rows": 961
+  }
+ ],
+ "rows_raw": 961,
+ "rows_target_missing_removed": 0,
+ "rows_final": 608,
+ "EC5_dropped_columns": [
+  "bi_rads"
+ ],
+ "EC6_missing_fraction_per_attribute": {
+  "age": 0.006579,
+  "shape": 0.050987,
+  "margin": 0.077303,
+  "density": 0.111842
+ },
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 353,
+  "conflicting_duplicate_groups_kept": 66
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 608,
+  "missing_per_attribute": {
+   "age": 4,
+   "shape": 31,
+   "margin": 47,
+   "density": 68
+  },
+  "fitted_statistics": "none",
+  "n_attributes": 4,
+  "n_encoded_columns": 15
+ },
+ "class_counts": {
+  "0": 337,
+  "1": 271
+ },
+ "dictionary_sha256": "13c9b5bdadcfa4718634522de39824366e595e33ce603448e40a8215b40217ff"
+}
