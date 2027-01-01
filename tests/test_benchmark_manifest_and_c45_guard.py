@@ -58,7 +58,7 @@ def test_runner_cannot_silently_present_cart_as_c45():
     arms = [a for a in default_arms(cfg) if a.arm_id in ("mlp_original", "c45")]
     row = BenchmarkRunner(cfg, arms).run(ds, None).frame().set_index("arm").loc["c45"]
     assert row["c45_algorithm"] == "C4.5-Nativo" and bool(row["c45_is_native"]) and bool(row["c45_canonical"])
-    assert row["c45_pruning"] == "pessimistic_error_subtree_replacement" and pd.isna(row["c45_node_cap"])
+    assert row["c45_pruning"] == "pessimistic_error_subtree_replacement_and_raising" and pd.isna(row["c45_node_cap"])
 
 
 # ------------------------------------------------------------------ 1. manifesto
