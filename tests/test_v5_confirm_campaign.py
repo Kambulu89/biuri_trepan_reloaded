@@ -1,4 +1,5 @@
 """Confirmação da v4.5: desenho, dicionários, executor, congelamento e decisão. Nenhum dataset da confirmação treina aqui."""
+import hashlib
 import json
 
 import numpy as np
@@ -27,7 +28,8 @@ def test_dictionaries_are_complete(name):
     assert 2 <= len(d.classes) <= 10 and 4 <= len(d.features) <= 200                   # EC3
     audit = json.loads((E.ROOT / "docs" / "v5" / "inspecao_confirmacao" / f"{name}_load_audit.json").read_text(encoding="utf-8"))
     assert audit["EC6_ok"] and min(audit["class_counts"].values()) >= 30 and audit["rows_final"] >= 150
-    assert audit["dictionary_sha256"] == LD.sha256_file(LD.CONFIRM_DIR / name / LD.DICTIONARY_FILE)
+    body = (LD.CONFIRM_DIR / name / LD.DICTIONARY_FILE).read_bytes().replace(b"\r\n", b"\n")   # o git do Windows muda os fins de linha
+    assert audit["dictionary_sha256"] == hashlib.sha256(body).hexdigest()
 
 
 def test_target_codes_are_renamed_before_missing_values_are_read(tmp_path):

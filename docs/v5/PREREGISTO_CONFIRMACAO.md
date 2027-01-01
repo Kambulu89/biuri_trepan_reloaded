@@ -122,7 +122,7 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 | `base_v4` | 7 | +0,14 (−0,35; +2,94) | +0,34 |
 | `v45` | 7 | +0,15 (−0,95; +2,94) | +0,35 |
 
-Os extremos de ±5,88 vêm de `wine`, com 34 linhas de avaliação. A medição não repete a decisão do DEV: cobre 49 das 220 unidades e só estes braços.
+Os mínimos de −5,88 vêm de `wine`, com 34 linhas de avaliação. A medição não repete a decisão do DEV: cobre 49 das 220 unidades e só estes braços.
 
 ## 10. Custo (dados sintéticos, 4 processos, semente 9001)
 | Forma | Linhas × colunas, classes | Minutos por unidade | dos quais MLP | RAM, GB |
