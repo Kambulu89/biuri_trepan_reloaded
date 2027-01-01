@@ -4941,6 +4941,7 @@ que a rede se torna interpretável.
                         'max_n': int(common['max_n']),
                         'beam_width': int(common['beam_width']),
                         'purity_epsilon': float(common['purity_epsilon']),
+                        'max_features_per_node': int(common['max_features_per_node']),
                     })
                     # Propaga a MESMA capacidade ao extractor Reloaded.
                     self.trepan.extractor._training_limits.update({
