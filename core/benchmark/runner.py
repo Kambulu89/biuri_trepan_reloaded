@@ -685,7 +685,7 @@ class BenchmarkRunner:
                        fidelity_train=float(np.mean(np.asarray(model.predict(Xtr)) == oracle_train_pred)),
                        c45_canonical=True, c45_node_cap=None, c45_algorithm=C45Classifier.algorithm_name,
                        c45_is_native=bool(C45Classifier.is_c45_native), c45_confidence_factor=0.25, c45_min_samples_leaf=2,
-                       c45_pruning="pessimistic_error_subtree_replacement")
+                       c45_pruning="pessimistic_error_subtree_replacement" + ("_and_raising" if model.subtree_raising else ""))
             cx = c45_complexity(model)
             row.update(self._complexity(cx, 0))
             row.update(structure_columns(c45_structure(model, ds.feature_names, np.std(Xtr, axis=0))))

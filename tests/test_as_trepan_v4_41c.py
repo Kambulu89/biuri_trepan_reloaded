@@ -311,10 +311,11 @@ def test_missing_or_invalid_owl_gives_empty_structure(tmp_path):
 
 
 def test_original_source_untouched():
-    """``core/trepan_original.py`` é o do pré-registo 4.1-b/4.1-c: os mecanismos entram só por subclasses."""
+    """Os mecanismos v4 entram só por subclasses: qualquer mudança em ``core/trepan_original.py`` tem de ser deliberada e atualizar o hash."""
     src = (ROOT / "core" / "trepan_original.py").read_text(encoding="utf-8")
     assert "oblique" not in src.lower() and "v4" not in src.lower()
     assert hashlib.sha256(src.encode()).hexdigest() == ORIGINAL_SHA256
 
 
-ORIGINAL_SHA256 = "2c53e2f69d1d6344387cb646b9f73360c242682b40c958f95f293367591a58fc"
+# As campanhas 4.1-b a 4.4 correram com 2c53e2f69d1d6344… (ver os pré-registos); este é o hash após a correção da poda e do teste m-of-n.
+ORIGINAL_SHA256 = "15aba76b920f3178d5724891ad5370c42faa07578c3861c9d5c4deb58fd1edd2"

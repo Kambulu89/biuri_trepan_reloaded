@@ -32,9 +32,8 @@ from sklearn.neighbors import KernelDensity
 
 try:  # scipy é dependência transitiva do scikit-learn
     from scipy.stats import chi2_contingency, ks_2samp
-    from scipy import special as _scipy_special
 except Exception:  # pragma: no cover - fallback conservador
-    chi2_contingency = ks_2samp = _scipy_special = None
+    chi2_contingency = ks_2samp = None
 
 
 class StopReason:
@@ -121,53 +120,6 @@ class ConstraintSet:
                 lit = test.literals[0]
                 out.append(lit if outcome else lit.negate())
         return out
-
-
-_CHI2_FAST_PATH_OK: Optional[bool] = None
-
-
-def _chi2_2x2_pvalue(table) -> float:
-    """p-valor de ``chi2_contingency(table, correction=False)`` para uma tabela 2×2, pelos mesmos passos do scipy 1.15
-    (frequências esperadas pelas margens, verificação das somas, soma de (obs−esp)²/esp, ``special.chdtrc(1, ·)``), sem o
-    overhead de validação/broadcasting. Lança ``ValueError`` exatamente nos casos em que o scipy lança."""
-    observed = np.asarray(table, dtype=np.float64)
-    m0 = np.sum(observed, axis=1, keepdims=True)
-    m1 = np.sum(observed, axis=0, keepdims=True)
-    expected = m0 * m1 / observed.sum() ** 1
-    if np.any(expected == 0):
-        raise ValueError("tabela de frequências esperadas com zero")
-    rtol = np.finfo(np.float64).eps ** 0.5
-    s_obs, s_exp = np.sum(observed), np.sum(expected)
-    if abs(s_obs - s_exp) / min(s_obs, s_exp) > rtol:
-        raise ValueError("somas observada/esperada diferentes")
-    stat = np.sum((observed - expected) ** 2 / expected)
-    return _scipy_special.chdtrc(1, stat)
-
-
-def _chi2_fast_path_verified() -> bool:
-    """Uma vez por processo: o caminho rápido tem de dar o mesmo p-valor (bit a bit) e os mesmos erros que ``chi2_contingency``
-    em tabelas fixas; caso contrário (outra versão do scipy) usa-se sempre ``chi2_contingency``."""
-    global _CHI2_FAST_PATH_OK
-    if _CHI2_FAST_PATH_OK is None:
-        ok = chi2_contingency is not None and _scipy_special is not None
-        probes = ([[1, 2], [3, 4]], [[10, 0], [3, 7]], [[0, 5], [0, 9]], [[120, 37], [5, 2210]], [[2, 49999], [1, 31234]], [[6, 6], [6, 6]])
-        for t in probes if ok else ():
-            t = np.asarray(t, dtype=float)
-            try:
-                ref = ("ok", float(chi2_contingency(t, correction=False)[1]))
-            except ValueError:
-                ref = ("erro",)
-            try:
-                got = ("ok", float(_chi2_2x2_pvalue(t)))
-            except ValueError:
-                got = ("erro",)
-            except Exception:  # noqa: BLE001
-                got = ("falha",)
-            if got != ref:
-                ok = False
-                break
-        _CHI2_FAST_PATH_OK = bool(ok)
-    return _CHI2_FAST_PATH_OK
 
 
 _DISCRETE_FAST_PATH_OK: Optional[bool] = None
@@ -592,7 +544,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         self.max_queries = max_queries
         self.purity_epsilon = purity_epsilon
         self.purity_alpha = purity_alpha
-        self.mofn_alpha = mofn_alpha
+        self.mofn_alpha = mofn_alpha          # sem efeito desde a correção de ``_partition_differs``; mantido por compatibilidade da API
         self.local_model_alpha = local_model_alpha
         self.random_state = random_state
 
@@ -752,19 +704,13 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         cache["votes"][literals] = votes
         return votes
 
-    def _partition_significantly_different(self, base: MofNTest, candidate: MofNTest, X: np.ndarray) -> bool:
-        a = self._mofn_mask(base, X); b = self._mofn_mask(candidate, X)
-        table = np.asarray([
-            [np.sum(~a & ~b), np.sum(~a & b)],
-            [np.sum(a & ~b), np.sum(a & b)],
-        ], dtype=float)
-        if chi2_contingency is None or np.any(table.sum(axis=0) == 0) or np.any(table.sum(axis=1) == 0):
-            return not np.array_equal(a, b)
-        try:
-            p = _chi2_2x2_pvalue(table) if _chi2_fast_path_verified() else chi2_contingency(table, correction=False)[1]
-            return bool(p < self.mofn_alpha)
-        except ValueError:
-            return not np.array_equal(a, b)
+    def _partition_differs(self, base: MofNTest, candidate: MofNTest, X: np.ndarray) -> bool:
+        """O candidato separa as amostras do nó de forma diferente do teste que estende?
+
+        Um literal que não muda a partição só torna a regra mais longa. Não se usa aqui um χ² de independência: mede associação, pelo
+        que aprovava partições idênticas (p ≈ 0) e rejeitava as mais diferentes.
+        """
+        return not np.array_equal(self._mofn_mask(base, X), self._mofn_mask(candidate, X))
 
     def _best_mofn(self, X: np.ndarray, y: np.ndarray) -> Optional[tuple[MofNTest, float]]:
         previous = getattr(self, "_mofn_cache_", None)
@@ -802,7 +748,7 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
                             continue
                         cand = MofNTest(m, literals)
                         self._count("mofn_generated")
-                        if not self._partition_significantly_different(test, cand, X):
+                        if not self._partition_differs(test, cand, X):
                             self._count("mofn_rejected_not_distinct")
                             continue
                         mask = self._mofn_mask(cand, X)
@@ -1281,12 +1227,24 @@ class TrepanOriginalClassifier(ClassifierMixin, BaseEstimator):
         right = self._prune_identical_subtrees(node.true_child)
         if left == right:
             removed = self._count_nodes(node) - 1
+            fidelity_before = float(node.fidelity)
+            source = "node"
+            if self.classes_[int(np.argmax(node.distribution))] != left:
+                # A amostra de decisão do nó pode ter outra maioria. ``predict`` lê a distribuição, por isso a folha resultante tem de
+                # herdar a das folhas que substitui, ponderada pelo alcance; senão a poda mudava a função da árvore.
+                a, b = node.false_child, node.true_child
+                total = float(a.reach + b.reach)
+                w = float(a.reach) / total if total > 0 else 0.5
+                node.distribution = w * a.distribution + (1.0 - w) * b.distribution
+                node.fidelity = float(node.distribution.max())
+                source = "children"
             self.pruning_audit_.append({
                 "node_id": node.node_id,
                 "reason": "identical_leaf_predictions",
                 "removed_nodes": int(removed),
                 "validation_effect": 0.0,
-                "fidelity_before": float(node.fidelity),
+                "distribution_source": source,
+                "fidelity_before": fidelity_before,
                 "fidelity_after": float(node.fidelity),
                 "uses_test_data": False,
             })
@@ -1414,6 +1372,8 @@ class TrepanOriginalExtractor:
             'max_n': int(limits.get('max_n', limits.get('m_of_n_max_n', 3))),
             'beam_width': int(limits.get('beam_width', 2)),
             **({'purity_epsilon': float(limits['purity_epsilon'])} if limits.get('purity_epsilon') is not None else {}),
+            **({'max_features_per_node': int(limits['max_features_per_node'])}
+               if limits.get('max_features_per_node') is not None else {}),
         }
 
     def _build_classifier(self, *, training_limits, sample_size, n_train):
