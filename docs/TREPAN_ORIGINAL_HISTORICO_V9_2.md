@@ -22,10 +22,10 @@ O núcleo histórico está em `core/trepan_original.py` e não usa `DecisionTree
 - thresholds entre valores adjacentes cuja classe do oráculo muda;
 - pesquisa m-of-n com os operadores `m-of-(n+1)` e `(m+1)-of-(n+1)`;
 - beam search (por defeito largura 2);
-- teste chi-quadrado para rejeitar alterações m-of-n que não mudam significativamente a partição;
+- rejeição de extensões m-of-n que deixam a partição igual;
 - teste estatístico conservador de pureza;
 - limite de profundidade, nós e queries;
-- pruning de subárvores funcionalmente redundantes;
+- pruning de subárvores cujas folhas preveem todas a mesma classe, sem mudar nenhuma previsão;
 - auditoria da ordem de expansão, reach, fidelidade, prioridade e número de queries.
 
 ## Presets históricos
