@@ -1,5 +1,31 @@
 # Scientific changelog
 
+## 2027-01 — três correções no TREPAN Original
+
+O baseline mudou a pedido explícito, e o Reloaded herda as duas primeiras correções. Os manifestos, pré-registos e resultados
+anteriores mantêm o hash antigo de `core/trepan_original.py` (`2c53e2f6…` nas campanhas 4.1-b a 4.4): uma campanha nova precisa de
+um manifesto versionado novo.
+
+- **Poda:** juntar folhas com a mesma classe podia mudar a previsão, porque `predict` lia a distribuição do nó e não a das folhas.
+  Quando as duas discordam, o nó passa a herdar a distribuição das folhas, ponderada pelo alcance. `pruning_audit_` indica a
+  origem em `distribution_source`.
+- **Procura m-of-n:** o χ² de independência estava invertido: aprovava partições idênticas e rejeitava as mais diferentes. Agora só
+  se rejeita um candidato que deixa a partição igual. `mofn_alpha` fica sem efeito e mantém-se por compatibilidade.
+- **Paridade na GUI:** o limite de atributos por nó escolhido no tuning (até 32) só chegava ao Reloaded; o Original ficava em 12.
+  O benchmark não tinha este problema.
+
+Efeito medido em iris, wine, breast_cancer e digits, 5 seeds cada (DEV, sem valor confirmatório):
+
+- poda e m-of-n, com o orçamento do benchmark: as previsões de teste mudam em 1 de 20 partições (iris, accuracy média
+  0,9526 → 0,9632; fidelidade igual). Antes, a poda alterava a função da árvore em 3 das 20; agora em nenhuma;
+- limite de 12 → até 32 atributos, com o mesmo orçamento e sem o tuning da GUI:
+
+| Dataset | Fidelidade com 12 | Fidelidade com até 32 | Accuracy com 12 | Accuracy com até 32 |
+|---|---|---|---|---|
+| breast_cancer | 0,9580 | 0,9217 | 0,9455 | 0,9063 |
+| digits | 0,6947 | 0,7471 | 0,6916 | 0,7444 |
+| wine | 0,9378 | 0,9422 | 0,9378 | 0,9333 |
+
 ## 2026-12 — C4.5 nativo com as regras do J48
 
 O baseline C4.5 mudou a pedido explícito. Os manifestos, pré-registos e resultados anteriores mantêm o hash antigo de

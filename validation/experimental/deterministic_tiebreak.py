@@ -80,7 +80,7 @@ class DeterministicTieBreakTrepan(TrepanOriginalClassifier):
                             continue
                         cand = MofNTest(m, literals)
                         self._count("mofn_generated")
-                        if not self._partition_significantly_different(test, cand, X):
+                        if not self._partition_differs(test, cand, X):
                             self._count("mofn_rejected_not_distinct")
                             continue
                         mask = cand.evaluate(X)
@@ -145,7 +145,7 @@ def deterministic_policy(score_digits: int = 12):
                             continue
                         cand = MofNTest(m, literals)
                         self._count("mofn_generated")
-                        if not self._partition_significantly_different(test, cand, X):
+                        if not self._partition_differs(test, cand, X):
                             self._count("mofn_rejected_not_distinct")
                             continue
                         mask = cand.evaluate(X)
