@@ -1,0 +1,43 @@
+{
+ "dataset_id": "naticusdroid_permissions",
+ "source": {
+  "uci_id": 722,
+  "name": "NATICUSdroid (Android Permissions)",
+  "doi": "10.24432/C5FS64",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/722/naticusdroid+android+permissions+dataset",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/naticusdroid_permissions.csv",
+   "sha256": "5764687009af15605f46941902d6a1c4c1a07618dfefb94a0275edb4869780ba",
+   "sha256_declared": "5764687009af15605f46941902d6a1c4c1a07618dfefb94a0275edb4869780ba",
+   "verified": true,
+   "rows": 29332
+  }
+ ],
+ "rows_raw": 29332,
+ "rows_target_missing_removed": 0,
+ "rows_final": 7491,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 21841,
+  "conflicting_duplicate_groups_kept": 96
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 7491,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 86,
+  "n_encoded_columns": 86
+ },
+ "class_counts": {
+  "0": 4867,
+  "1": 2624
+ },
+ "dictionary_sha256": "f8c6a3969b008e60e619f0d47faeacff482577e65d23e77d7cfc7636308442b7"
+}

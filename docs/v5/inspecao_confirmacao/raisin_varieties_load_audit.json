@@ -1,0 +1,47 @@
+{
+ "dataset_id": "raisin_varieties",
+ "source": {
+  "uci_id": 850,
+  "name": "Raisin",
+  "doi": "10.24432/C5660T",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/850/raisin",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/raisin_varieties.zip",
+   "sha256": "5d516c040923fd154ecf85e31b6e1b5a096724fa0e68d588c33fb5a2f0c3e5db",
+   "sha256_declared": "5d516c040923fd154ecf85e31b6e1b5a096724fa0e68d588c33fb5a2f0c3e5db",
+   "verified": true,
+   "member": [
+    "Raisin_Dataset.zip",
+    "Raisin_Dataset/Raisin_Dataset.arff"
+   ],
+   "rows": 900
+  }
+ ],
+ "rows_raw": 900,
+ "rows_target_missing_removed": 0,
+ "rows_final": 900,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 900,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 7,
+  "n_encoded_columns": 7
+ },
+ "class_counts": {
+  "Kecimen": 450,
+  "Besni": 450
+ },
+ "dictionary_sha256": "d2fd41c040b62a8ab55e68a69758f6f5ab2a0b1762e1dae6810730900d380ca5"
+}

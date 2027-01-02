@@ -1,0 +1,46 @@
+{
+ "dataset_id": "wireless_indoor_localization",
+ "source": {
+  "uci_id": 422,
+  "name": "Wireless Indoor Localization",
+  "doi": "10.24432/C51880",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/422/wireless+indoor+localization",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/wireless_indoor_localization.zip",
+   "sha256": "afb3e4f3674409642e6606e14faf4cb66edc3a8c74034839f1cee4e017c59a4e",
+   "sha256_declared": "afb3e4f3674409642e6606e14faf4cb66edc3a8c74034839f1cee4e017c59a4e",
+   "verified": true,
+   "member": "wifi_localization.txt",
+   "rows": 2000
+  }
+ ],
+ "rows_raw": 2000,
+ "rows_target_missing_removed": 0,
+ "rows_final": 2000,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 2000,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 7,
+  "n_encoded_columns": 7
+ },
+ "class_counts": {
+  "1": 500,
+  "2": 500,
+  "3": 500,
+  "4": 500
+ },
+ "dictionary_sha256": "2d22c4b2e6dfbac089f408887b7b5bd779864d0838ec007a1194abfa957d6979"
+}

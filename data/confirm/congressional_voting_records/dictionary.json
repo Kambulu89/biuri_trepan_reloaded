@@ -1,0 +1,200 @@
+{
+ "dataset_id": "congressional_voting_records",
+ "source": {
+  "uci_id": 105,
+  "name": "Congressional Voting Records",
+  "doi": "10.24432/C5C01P",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/105/congressional+voting+records",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/congressional_voting_records.zip",
+   "member": "house-votes-84.data",
+   "sha256": "ffec9d9328f28f151d95d2f8d36fd94ed8d2b0cdd0c9bd284bd8e65031a5e6a6"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "party",
+   "handicapped_infants",
+   "water_project_cost_sharing",
+   "adoption_of_the_budget_resolution",
+   "physician_fee_freeze",
+   "el_salvador_aid",
+   "religious_groups_in_schools",
+   "anti_satellite_test_ban",
+   "aid_to_nicaraguan_contras",
+   "mx_missile",
+   "immigration",
+   "synfuels_corporation_cutback",
+   "education_spending",
+   "superfund_right_to_sue",
+   "crime",
+   "duty_free_exports",
+   "export_administration_act_south_africa"
+  ]
+ },
+ "target": {
+  "name": "party",
+  "classes": [
+   "democrat",
+   "republican"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "handicapped_infants",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "water_project_cost_sharing",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "adoption_of_the_budget_resolution",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "physician_fee_freeze",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "el_salvador_aid",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "religious_groups_in_schools",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "anti_satellite_test_ban",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "aid_to_nicaraguan_contras",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "mx_missile",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "immigration",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "synfuels_corporation_cutback",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "education_spending",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "superfund_right_to_sue",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "crime",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "duty_free_exports",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  },
+  {
+   "name": "export_administration_act_south_africa",
+   "kind": "nominal",
+   "levels": [
+    "y",
+    "n",
+    "?"
+   ]
+  }
+ ],
+ "notes": [
+  "A documentação diz que «?» não é um valor desconhecido: significa «nem sim nem não». É um nível."
+ ]
+}

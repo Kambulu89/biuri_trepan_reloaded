@@ -1,0 +1,145 @@
+{
+ "dataset_id": "waveform_generator_v1",
+ "source": {
+  "uci_id": 107,
+  "name": "Waveform Database Generator (Version 1)",
+  "doi": "10.24432/C5CS3C",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/107/waveform+database+generator+version+1",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/waveform_generator_v1.csv",
+   "sha256": "be943f73491a0867711c0b93408800a75c34ef100184d67bfa5b3dc4f83e7235"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": true,
+  "encoding": "latin-1",
+  "columns": [
+   "position_1",
+   "position_2",
+   "position_3",
+   "position_4",
+   "position_5",
+   "position_6",
+   "position_7",
+   "position_8",
+   "position_9",
+   "position_10",
+   "position_11",
+   "position_12",
+   "position_13",
+   "position_14",
+   "position_15",
+   "position_16",
+   "position_17",
+   "position_18",
+   "position_19",
+   "position_20",
+   "position_21",
+   "class"
+  ]
+ },
+ "target": {
+  "name": "class",
+  "classes": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "position_1",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_2",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_3",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_4",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_5",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_6",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_7",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_8",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_9",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_10",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_11",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_12",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_13",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_14",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_15",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_16",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_17",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_18",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_19",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_20",
+   "kind": "numeric"
+  },
+  {
+   "name": "position_21",
+   "kind": "numeric"
+  }
+ ],
+ "notes": [
+  "CSV oficial da UCI; o pacote só traz o formato .Z. Dados simulados: 21 posições de uma onda com ruído."
+ ]
+}

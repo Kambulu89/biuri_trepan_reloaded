@@ -1,0 +1,44 @@
+{
+ "dataset_id": "chess_king_rook_vs_king_pawn",
+ "source": {
+  "uci_id": 22,
+  "name": "Chess (King-Rook vs. King-Pawn)",
+  "doi": "10.24432/C5DK5C",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/22/chess+king+rook+vs+king+pawn",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/chess_king_rook_vs_king_pawn.zip",
+   "sha256": "bd2c3201aa5a70369bc4ab047180be3dda1805073a483d372cd7b1f31d0f1eb2",
+   "sha256_declared": "bd2c3201aa5a70369bc4ab047180be3dda1805073a483d372cd7b1f31d0f1eb2",
+   "verified": true,
+   "member": "kr-vs-kp.data",
+   "rows": 3196
+  }
+ ],
+ "rows_raw": 3196,
+ "rows_target_missing_removed": 0,
+ "rows_final": 3196,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 3196,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 36,
+  "n_encoded_columns": 38
+ },
+ "class_counts": {
+  "won": 1669,
+  "nowin": 1527
+ },
+ "dictionary_sha256": "c40b97a94db6eafe606299066c1171da603f9794b332652ed06da2c749198abc"
+}

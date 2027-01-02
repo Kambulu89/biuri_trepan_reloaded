@@ -8,6 +8,7 @@ Acrescentar um dataset confirmatório = acrescentar DADOS + METADADOS (nunca có
       "files": [{"path": "raw/<ficheiro>.zip", "member": "<ficheiro dentro do zip>", "sha256": "<do ficheiro em raw/>"}],
       "format": {"delimiter": ",", "header": false, "columns": ["a1", "...", "classe"], "encoding": "utf-8", "skip_rows": 0},
       "target": {"name": "classe", "classes": ["...", "..."]},          # opcional "indicators": {"coluna 0/1": "classe", ...}
+                                                                         # ou "map": {"código publicado": "classe", ...}
       "drop": [{"name": "duration", "reason": "EC5: fuga documentada"}, {"name": "id", "reason": "identificador"}],
       "na_tokens": ["?", ""],
       "features": [{"name": "a1", "kind": "numeric"}, {"name": "a2", "kind": "nominal", "levels": ["x", "y"], "missing": true}, ...]
@@ -113,6 +114,15 @@ def _join_indicator_target(frame: pd.DataFrame, target: Dict[str, Any]) -> pd.Da
     return frame.drop(columns=cols).assign(**{target["name"]: names[(bits == "1").to_numpy().argmax(axis=1)]})
 
 
+def _map_target(frame: pd.DataFrame, target: Dict[str, Any]) -> pd.DataFrame:
+    """Renomeia ou junta códigos publicados do alvo (``target.map``: código → classe); um código sem destino é um erro."""
+    codes = frame[target["name"]].map(lambda v: str(v).strip())
+    unknown = sorted(set(codes) - set(target["map"]))
+    if unknown:
+        raise ValueError(f"códigos do alvo sem destino em target.map: {unknown[:10]}")
+    return frame.assign(**{target["name"]: codes.map(target["map"])})
+
+
 def load_confirm(dataset_id: str, root: Path = CONFIRM_DIR, *, verify: bool = True) -> Dict[str, Any]:
     """Carrega um dataset CONFIRM. Devolve X, y, nomes, alvo, classes, origens das colunas e a auditoria (ficheiros, EC5, EC6, EC7, EC11)."""
     dataset_dir = Path(root) / dataset_id
@@ -123,6 +133,8 @@ def load_confirm(dataset_id: str, root: Path = CONFIRM_DIR, *, verify: bool = Tr
     frame, files = read_raw_frame(dataset_dir, meta, verify=verify)
     if meta["target"].get("indicators"):
         frame = _join_indicator_target(frame, meta["target"])
+    if meta["target"].get("map"):
+        frame = _map_target(frame, meta["target"])
     declared = {f.name for f in dictionary.features} | set(dictionary.drop) | {dictionary.target}
     undeclared = [c for c in frame.columns if c not in declared]
     if undeclared:

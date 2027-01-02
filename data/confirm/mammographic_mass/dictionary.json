@@ -1,0 +1,91 @@
+{
+ "dataset_id": "mammographic_mass",
+ "source": {
+  "uci_id": 161,
+  "name": "Mammographic Mass",
+  "doi": "10.24432/C53K6Z",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/161/mammographic+mass",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/mammographic_mass.zip",
+   "member": "mammographic_masses.data",
+   "sha256": "4c5158166aa7f1503e14d95be4c95fe66a734474f614441ede226314b93db6e7"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "bi_rads",
+   "age",
+   "shape",
+   "margin",
+   "density",
+   "severity"
+  ]
+ },
+ "target": {
+  "name": "severity",
+  "classes": [
+   "0",
+   "1"
+  ]
+ },
+ "drop": [
+  {
+   "name": "bi_rads",
+   "reason": "EC5: a documentação classifica-o como não preditivo; é a avaliação do médico sobre a própria malignidade"
+  }
+ ],
+ "na_tokens": [
+  "?"
+ ],
+ "features": [
+  {
+   "name": "age",
+   "kind": "numeric",
+   "missing": true
+  },
+  {
+   "name": "shape",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "missing": true
+  },
+  {
+   "name": "margin",
+   "kind": "nominal",
+   "levels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "missing": true
+  },
+  {
+   "name": "density",
+   "kind": "ordinal",
+   "levels": [
+    "4",
+    "3",
+    "2",
+    "1"
+   ],
+   "missing": true
+  }
+ ],
+ "notes": [
+  "Densidade ordenada de 4 (gordura) a 1 (alta)."
+ ]
+}

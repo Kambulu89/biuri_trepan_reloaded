@@ -1,0 +1,44 @@
+{
+ "dataset_id": "diabetic_retinopathy_debrecen",
+ "source": {
+  "uci_id": 329,
+  "name": "Diabetic Retinopathy Debrecen",
+  "doi": "10.24432/C5XP4P",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/329/diabetic+retinopathy+debrecen",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/diabetic_retinopathy_debrecen.zip",
+   "sha256": "64ee2dbaffc69dab77cc0fb7458fa93cb21a20f15938cafacdc195a5e2226b2c",
+   "sha256_declared": "64ee2dbaffc69dab77cc0fb7458fa93cb21a20f15938cafacdc195a5e2226b2c",
+   "verified": true,
+   "member": "messidor_features.arff",
+   "rows": 1151
+  }
+ ],
+ "rows_raw": 1151,
+ "rows_target_missing_removed": 0,
+ "rows_final": 1146,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 5,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 1146,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 19,
+  "n_encoded_columns": 19
+ },
+ "class_counts": {
+  "0": 540,
+  "1": 606
+ },
+ "dictionary_sha256": "3f5e39e5db64660b1293d532d837439c9a2021eab2ec328104a6edbc87c35d79"
+}

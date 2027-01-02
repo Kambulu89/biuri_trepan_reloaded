@@ -33,3 +33,11 @@ As quatro condições verificam-se. Brutos: `results/v5/frente1b_diagnostico.csv
 
 **Leitura:** o ganho aparece quando os dados são quase só one-hot. Com variáveis contínuas ligadas às categorias, o GMM da v4 já gerava blocos válidos e a correção não acrescenta nada.
 Falta saber se isto melhora a árvore: mede-se na campanha DEV.
+
+## Correções depois do piloto de custo
+- **Bloco vazio:** um nó cujas linhas não têm nenhuma categoria ativa fazia o amostrador rebentar. O bloco fica a zeros.
+- **Regiões sem linhas válidas:** o recurso marginal da v4 ignorava os blocos, inventava linhas impossíveis e a árvore crescia em zonas vazias. Agora
+  sorteia cada bloco inteiro; se nada servir, o nó fica folha (`QUERY_GENERATION_FAILURE`, regra do Original). Nos dados da falha: linhas do recurso
+  de 28 230 para 388, tempo de 139 s para 16 s (v4: 34 s), nós de 61 para 21.
+- **Limite do diagnóstico acima:** repetido com o código corrigido, dá o mesmo resultado byte a byte, porque nunca chega a essas regiões. A correção
+  está coberta por testes próprios e pela repetição da unidade que falhava, não por esta tabela.

@@ -1,0 +1,45 @@
+{
+ "dataset_id": "contraceptive_method_choice",
+ "source": {
+  "uci_id": 30,
+  "name": "Contraceptive Method Choice",
+  "doi": "10.24432/C59W2D",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/30/contraceptive+method+choice",
+  "downloaded": "2026-12-25"
+ },
+ "files": [
+  {
+   "path": "raw/contraceptive_method_choice.zip",
+   "sha256": "ca2e59780133ce0040cbe3939243ee71419fd2d1c72ae1edb5c90c0977d55785",
+   "sha256_declared": "ca2e59780133ce0040cbe3939243ee71419fd2d1c72ae1edb5c90c0977d55785",
+   "verified": true,
+   "member": "cmc.data",
+   "rows": 1473
+  }
+ ],
+ "rows_raw": 1473,
+ "rows_target_missing_removed": 0,
+ "rows_final": 1425,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 48,
+  "conflicting_duplicate_groups_kept": 62
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 1425,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 9,
+  "n_encoded_columns": 12
+ },
+ "class_counts": {
+  "1": 614,
+  "2": 316,
+  "3": 495
+ },
+ "dictionary_sha256": "8b4d669b2fa4b1d0961fdefa4f2f092d5f738acabe19c7e1d071d7c0a6d83629"
+}

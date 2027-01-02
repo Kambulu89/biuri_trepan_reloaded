@@ -1,0 +1,813 @@
+{
+ "dataset_id": "naticusdroid_permissions",
+ "source": {
+  "uci_id": 722,
+  "name": "NATICUSdroid (Android Permissions)",
+  "doi": "10.24432/C5FS64",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/722/naticusdroid+android+permissions+dataset",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/naticusdroid_permissions.csv",
+   "sha256": "5764687009af15605f46941902d6a1c4c1a07618dfefb94a0275edb4869780ba"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": true,
+  "encoding": "latin-1",
+  "columns": [
+   "android.permission.GET_ACCOUNTS",
+   "com.sonyericsson.home.permission.BROADCAST_BADGE",
+   "android.permission.READ_PROFILE",
+   "android.permission.MANAGE_ACCOUNTS",
+   "android.permission.WRITE_SYNC_SETTINGS",
+   "android.permission.READ_EXTERNAL_STORAGE",
+   "android.permission.RECEIVE_SMS",
+   "com.android.launcher.permission.READ_SETTINGS",
+   "android.permission.WRITE_SETTINGS",
+   "com.google.android.providers.gsf.permission.READ_GSERVICES",
+   "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION",
+   "android.permission.GET_TASKS",
+   "android.permission.WRITE_EXTERNAL_STORAGE",
+   "android.permission.RECORD_AUDIO",
+   "com.huawei.android.launcher.permission.CHANGE_BADGE",
+   "com.oppo.launcher.permission.READ_SETTINGS",
+   "android.permission.CHANGE_NETWORK_STATE",
+   "com.android.launcher.permission.INSTALL_SHORTCUT",
+   "android.permission.android.permission.READ_PHONE_STATE",
+   "android.permission.CALL_PHONE",
+   "android.permission.WRITE_CONTACTS",
+   "android.permission.READ_PHONE_STATE",
+   "com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY",
+   "android.permission.MODIFY_AUDIO_SETTINGS",
+   "android.permission.ACCESS_LOCATION_EXTRA_COMMANDS",
+   "android.permission.INTERNET",
+   "android.permission.MOUNT_UNMOUNT_FILESYSTEMS",
+   "com.majeur.launcher.permission.UPDATE_BADGE",
+   "android.permission.AUTHENTICATE_ACCOUNTS",
+   "com.htc.launcher.permission.READ_SETTINGS",
+   "android.permission.ACCESS_WIFI_STATE",
+   "android.permission.FLASHLIGHT",
+   "android.permission.READ_APP_BADGE",
+   "android.permission.USE_CREDENTIALS",
+   "android.permission.CHANGE_CONFIGURATION",
+   "android.permission.READ_SYNC_SETTINGS",
+   "android.permission.BROADCAST_STICKY",
+   "com.anddoes.launcher.permission.UPDATE_COUNT",
+   "com.android.alarm.permission.SET_ALARM",
+   "com.google.android.c2dm.permission.RECEIVE",
+   "android.permission.KILL_BACKGROUND_PROCESSES",
+   "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+   "com.sec.android.provider.badge.permission.READ",
+   "android.permission.WRITE_CALENDAR",
+   "android.permission.SEND_SMS",
+   "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+   "android.permission.REQUEST_INSTALL_PACKAGES",
+   "android.permission.SET_WALLPAPER_HINTS",
+   "android.permission.SET_WALLPAPER",
+   "com.oppo.launcher.permission.WRITE_SETTINGS",
+   "android.permission.RESTART_PACKAGES",
+   "me.everything.badger.permission.BADGE_COUNT_WRITE",
+   "android.permission.ACCESS_MOCK_LOCATION",
+   "android.permission.ACCESS_COARSE_LOCATION",
+   "android.permission.READ_LOGS",
+   "com.google.android.gms.permission.ACTIVITY_RECOGNITION",
+   "com.amazon.device.messaging.permission.RECEIVE",
+   "android.permission.SYSTEM_ALERT_WINDOW",
+   "android.permission.DISABLE_KEYGUARD",
+   "android.permission.USE_FINGERPRINT",
+   "me.everything.badger.permission.BADGE_COUNT_READ",
+   "android.permission.CHANGE_WIFI_STATE",
+   "android.permission.READ_CONTACTS",
+   "com.android.vending.BILLING",
+   "android.permission.READ_CALENDAR",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.WAKE_LOCK",
+   "android.permission.ACCESS_FINE_LOCATION",
+   "android.permission.BLUETOOTH",
+   "android.permission.CAMERA",
+   "com.android.vending.CHECK_LICENSE",
+   "android.permission.FOREGROUND_SERVICE",
+   "android.permission.BLUETOOTH_ADMIN",
+   "android.permission.VIBRATE",
+   "android.permission.NFC",
+   "android.permission.RECEIVE_USER_PRESENT",
+   "android.permission.CLEAR_APP_CACHE",
+   "com.android.launcher.permission.UNINSTALL_SHORTCUT",
+   "com.sec.android.iap.permission.BILLING",
+   "com.htc.launcher.permission.UPDATE_SHORTCUT",
+   "com.sec.android.provider.badge.permission.WRITE",
+   "android.permission.ACCESS_NETWORK_STATE",
+   "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+   "com.huawei.android.launcher.permission.READ_SETTINGS",
+   "android.permission.READ_SMS",
+   "android.permission.PROCESS_INCOMING_CALLS",
+   "Result"
+  ]
+ },
+ "target": {
+  "name": "Result",
+  "classes": [
+   "0",
+   "1"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "android.permission.GET_ACCOUNTS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.sonyericsson.home.permission.BROADCAST_BADGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_PROFILE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.MANAGE_ACCOUNTS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.WRITE_SYNC_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_EXTERNAL_STORAGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.RECEIVE_SMS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.android.launcher.permission.READ_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.WRITE_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.google.android.providers.gsf.permission.READ_GSERVICES",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.GET_TASKS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.WRITE_EXTERNAL_STORAGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.RECORD_AUDIO",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.huawei.android.launcher.permission.CHANGE_BADGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.oppo.launcher.permission.READ_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.CHANGE_NETWORK_STATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.android.launcher.permission.INSTALL_SHORTCUT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.android.permission.READ_PHONE_STATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.CALL_PHONE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.WRITE_CONTACTS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_PHONE_STATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.MODIFY_AUDIO_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.ACCESS_LOCATION_EXTRA_COMMANDS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.INTERNET",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.MOUNT_UNMOUNT_FILESYSTEMS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.majeur.launcher.permission.UPDATE_BADGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.AUTHENTICATE_ACCOUNTS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.htc.launcher.permission.READ_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.ACCESS_WIFI_STATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.FLASHLIGHT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_APP_BADGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.USE_CREDENTIALS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.CHANGE_CONFIGURATION",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_SYNC_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.BROADCAST_STICKY",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.anddoes.launcher.permission.UPDATE_COUNT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.android.alarm.permission.SET_ALARM",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.google.android.c2dm.permission.RECEIVE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.KILL_BACKGROUND_PROCESSES",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.sec.android.provider.badge.permission.READ",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.WRITE_CALENDAR",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.SEND_SMS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.REQUEST_INSTALL_PACKAGES",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.SET_WALLPAPER_HINTS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.SET_WALLPAPER",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.oppo.launcher.permission.WRITE_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.RESTART_PACKAGES",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "me.everything.badger.permission.BADGE_COUNT_WRITE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.ACCESS_MOCK_LOCATION",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.ACCESS_COARSE_LOCATION",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_LOGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.google.android.gms.permission.ACTIVITY_RECOGNITION",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.amazon.device.messaging.permission.RECEIVE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.SYSTEM_ALERT_WINDOW",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.DISABLE_KEYGUARD",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.USE_FINGERPRINT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "me.everything.badger.permission.BADGE_COUNT_READ",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.CHANGE_WIFI_STATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_CONTACTS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.android.vending.BILLING",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_CALENDAR",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.RECEIVE_BOOT_COMPLETED",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.WAKE_LOCK",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.ACCESS_FINE_LOCATION",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.BLUETOOTH",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.CAMERA",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.android.vending.CHECK_LICENSE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.FOREGROUND_SERVICE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.BLUETOOTH_ADMIN",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.VIBRATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.NFC",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.RECEIVE_USER_PRESENT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.CLEAR_APP_CACHE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.android.launcher.permission.UNINSTALL_SHORTCUT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.sec.android.iap.permission.BILLING",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.htc.launcher.permission.UPDATE_SHORTCUT",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.sec.android.provider.badge.permission.WRITE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.ACCESS_NETWORK_STATE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "com.huawei.android.launcher.permission.READ_SETTINGS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.READ_SMS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "android.permission.PROCESS_INCOMING_CALLS",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  }
+ ],
+ "notes": [
+  "0 = benigna, 1 = maliciosa."
+ ]
+}

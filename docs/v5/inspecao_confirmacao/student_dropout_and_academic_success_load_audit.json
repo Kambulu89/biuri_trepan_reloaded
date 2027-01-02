@@ -1,0 +1,44 @@
+{
+ "dataset_id": "student_dropout_and_academic_success",
+ "source": {
+  "uci_id": 697,
+  "name": "Predict Students' Dropout and Academic Success",
+  "doi": "10.24432/C5MC89",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/student_dropout_and_academic_success.csv",
+   "sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae",
+   "sha256_declared": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae",
+   "verified": true,
+   "rows": 4424
+  }
+ ],
+ "rows_raw": 4424,
+ "rows_target_missing_removed": 0,
+ "rows_final": 4424,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 4424,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 36,
+  "n_encoded_columns": 247
+ },
+ "class_counts": {
+  "Dropout": 1421,
+  "Enrolled": 794,
+  "Graduate": 2209
+ },
+ "dictionary_sha256": "c9c39cbd3407f70bea9fad8cee666a238936a56f1b99d85523ccc7d5bd5be563"
+}

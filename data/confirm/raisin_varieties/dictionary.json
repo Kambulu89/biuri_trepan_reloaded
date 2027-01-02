@@ -1,0 +1,77 @@
+{
+ "dataset_id": "raisin_varieties",
+ "source": {
+  "uci_id": 850,
+  "name": "Raisin",
+  "doi": "10.24432/C5660T",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/850/raisin",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/raisin_varieties.zip",
+   "member": [
+    "Raisin_Dataset.zip",
+    "Raisin_Dataset/Raisin_Dataset.arff"
+   ],
+   "sha256": "5d516c040923fd154ecf85e31b6e1b5a096724fa0e68d588c33fb5a2f0c3e5db"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "skip_rows": 18,
+  "columns": [
+   "Area",
+   "MajorAxisLength",
+   "MinorAxisLength",
+   "Eccentricity",
+   "ConvexArea",
+   "Extent",
+   "Perimeter",
+   "Class"
+  ]
+ },
+ "target": {
+  "name": "Class",
+  "classes": [
+   "Kecimen",
+   "Besni"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "Area",
+   "kind": "numeric"
+  },
+  {
+   "name": "MajorAxisLength",
+   "kind": "numeric"
+  },
+  {
+   "name": "MinorAxisLength",
+   "kind": "numeric"
+  },
+  {
+   "name": "Eccentricity",
+   "kind": "numeric"
+  },
+  {
+   "name": "ConvexArea",
+   "kind": "numeric"
+  },
+  {
+   "name": "Extent",
+   "kind": "numeric"
+  },
+  {
+   "name": "Perimeter",
+   "kind": "numeric"
+  }
+ ],
+ "notes": []
+}

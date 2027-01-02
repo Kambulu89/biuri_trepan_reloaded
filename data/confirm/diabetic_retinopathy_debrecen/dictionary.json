@@ -1,0 +1,146 @@
+{
+ "dataset_id": "diabetic_retinopathy_debrecen",
+ "source": {
+  "uci_id": 329,
+  "name": "Diabetic Retinopathy Debrecen",
+  "doi": "10.24432/C5XP4P",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/329/diabetic+retinopathy+debrecen",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/diabetic_retinopathy_debrecen.zip",
+   "member": "messidor_features.arff",
+   "sha256": "64ee2dbaffc69dab77cc0fb7458fa93cb21a20f15938cafacdc195a5e2226b2c"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "skip_rows": 24,
+  "columns": [
+   "quality",
+   "pre_screening",
+   "ma1",
+   "ma2",
+   "ma3",
+   "ma4",
+   "ma5",
+   "ma6",
+   "exudate1",
+   "exudate2",
+   "exudate3",
+   "exudate4",
+   "exudate5",
+   "exudate6",
+   "exudate7",
+   "exudate8",
+   "macula_opticdisc_distance",
+   "opticdisc_diameter",
+   "am_fm_classification",
+   "Class"
+  ]
+ },
+ "target": {
+  "name": "Class",
+  "classes": [
+   "0",
+   "1"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "quality",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "pre_screening",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "name": "ma1",
+   "kind": "numeric"
+  },
+  {
+   "name": "ma2",
+   "kind": "numeric"
+  },
+  {
+   "name": "ma3",
+   "kind": "numeric"
+  },
+  {
+   "name": "ma4",
+   "kind": "numeric"
+  },
+  {
+   "name": "ma5",
+   "kind": "numeric"
+  },
+  {
+   "name": "ma6",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate1",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate2",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate3",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate4",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate5",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate6",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate7",
+   "kind": "numeric"
+  },
+  {
+   "name": "exudate8",
+   "kind": "numeric"
+  },
+  {
+   "name": "macula_opticdisc_distance",
+   "kind": "numeric"
+  },
+  {
+   "name": "opticdisc_diameter",
+   "kind": "numeric"
+  },
+  {
+   "name": "am_fm_classification",
+   "kind": "binary",
+   "levels": [
+    "0",
+    "1"
+   ]
+  }
+ ],
+ "notes": []
+}

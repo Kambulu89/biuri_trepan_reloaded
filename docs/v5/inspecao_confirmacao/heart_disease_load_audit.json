@@ -1,0 +1,50 @@
+{
+ "dataset_id": "heart_disease",
+ "source": {
+  "uci_id": 45,
+  "name": "Heart Disease",
+  "doi": "10.24432/C52P4X",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/45/heart+disease",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/heart_disease.zip",
+   "sha256": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc",
+   "sha256_declared": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc",
+   "verified": true,
+   "member": "processed.cleveland.data",
+   "rows": 303
+  }
+ ],
+ "rows_raw": 303,
+ "rows_target_missing_removed": 0,
+ "rows_final": 303,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {
+  "ca": 0.013201,
+  "thal": 0.006601
+ },
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 303,
+  "missing_per_attribute": {
+   "ca": 4,
+   "thal": 2
+  },
+  "fitted_statistics": "none",
+  "n_attributes": 13,
+  "n_encoded_columns": 24
+ },
+ "class_counts": {
+  "absence": 164,
+  "presence": 139
+ },
+ "dictionary_sha256": "306e8da0ac7b5254050c24592b43b2c70bb83737ad85f342de003aae693ab896"
+}

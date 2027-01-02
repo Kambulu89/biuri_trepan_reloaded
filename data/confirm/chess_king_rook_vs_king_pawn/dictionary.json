@@ -1,0 +1,365 @@
+{
+ "dataset_id": "chess_king_rook_vs_king_pawn",
+ "source": {
+  "uci_id": 22,
+  "name": "Chess (King-Rook vs. King-Pawn)",
+  "doi": "10.24432/C5DK5C",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/22/chess+king+rook+vs+king+pawn",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/chess_king_rook_vs_king_pawn.zip",
+   "member": "kr-vs-kp.data",
+   "sha256": "bd2c3201aa5a70369bc4ab047180be3dda1805073a483d372cd7b1f31d0f1eb2"
+  }
+ ],
+ "format": {
+  "delimiter": ",",
+  "header": false,
+  "encoding": "latin-1",
+  "columns": [
+   "bkblk",
+   "bknwy",
+   "bkon8",
+   "bkona",
+   "bkspr",
+   "bkxbq",
+   "bkxcr",
+   "bkxwp",
+   "blxwp",
+   "bxqsq",
+   "cntxt",
+   "dsopp",
+   "dwipd",
+   "hdchk",
+   "katri",
+   "mulch",
+   "qxmsq",
+   "r2ar8",
+   "reskd",
+   "reskr",
+   "rimmx",
+   "rkxwp",
+   "rxmsq",
+   "simpl",
+   "skach",
+   "skewr",
+   "skrxp",
+   "spcop",
+   "stlmt",
+   "thrsk",
+   "wkcti",
+   "wkna8",
+   "wknck",
+   "wkovl",
+   "wkpos",
+   "wtoeg",
+   "outcome"
+  ]
+ },
+ "target": {
+  "name": "outcome",
+  "classes": [
+   "won",
+   "nowin"
+  ]
+ },
+ "drop": [],
+ "na_tokens": [],
+ "features": [
+  {
+   "name": "bkblk",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bknwy",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bkon8",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bkona",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bkspr",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bkxbq",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bkxcr",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bkxwp",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "blxwp",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "bxqsq",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "cntxt",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "dsopp",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "dwipd",
+   "kind": "binary",
+   "levels": [
+    "g",
+    "l"
+   ]
+  },
+  {
+   "name": "hdchk",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "katri",
+   "kind": "nominal",
+   "levels": [
+    "b",
+    "n",
+    "w"
+   ]
+  },
+  {
+   "name": "mulch",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "qxmsq",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "r2ar8",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "reskd",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "reskr",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "rimmx",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "rkxwp",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "rxmsq",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "simpl",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "skach",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "skewr",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "skrxp",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "spcop",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "stlmt",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "thrsk",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "wkcti",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "wkna8",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "wknck",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "wkovl",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "wkpos",
+   "kind": "binary",
+   "levels": [
+    "f",
+    "t"
+   ]
+  },
+  {
+   "name": "wtoeg",
+   "kind": "binary",
+   "levels": [
+    "n",
+    "t"
+   ]
+  }
+ ],
+ "notes": [
+  "A documentação dá os nomes e remete os níveis para o livro de Shapiro. Os níveis são os símbolos do ficheiro, lidos sem olhar para o alvo."
+ ]
+}

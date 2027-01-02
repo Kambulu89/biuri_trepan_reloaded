@@ -1,0 +1,60 @@
+{
+ "dataset_id": "pen_based_handwritten_digits",
+ "source": {
+  "uci_id": 81,
+  "name": "Pen-Based Recognition of Handwritten Digits",
+  "doi": "10.24432/C5MG6K",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/pen_based_handwritten_digits.zip",
+   "sha256": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64",
+   "sha256_declared": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64",
+   "verified": true,
+   "member": "pendigits.tra",
+   "rows": 7494
+  },
+  {
+   "path": "raw/pen_based_handwritten_digits.zip",
+   "sha256": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64",
+   "sha256_declared": "1e02bea023613c2b11c9492f6f34caf975420455934f3527d270cee9a1f03b64",
+   "verified": true,
+   "member": "pendigits.tes",
+   "rows": 3498
+  }
+ ],
+ "rows_raw": 10992,
+ "rows_target_missing_removed": 0,
+ "rows_final": 10992,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 10992,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 16,
+  "n_encoded_columns": 16
+ },
+ "class_counts": {
+  "0": 1143,
+  "1": 1143,
+  "2": 1144,
+  "3": 1055,
+  "4": 1144,
+  "5": 1055,
+  "6": 1056,
+  "7": 1142,
+  "8": 1055,
+  "9": 1055
+ },
+ "dictionary_sha256": "0c34f839a910f3607e4d4f1d521578785639825b2572a0910803dbadf7972cb9"
+}

@@ -1,0 +1,45 @@
+{
+ "dataset_id": "wheat_seeds",
+ "source": {
+  "uci_id": 236,
+  "name": "Seeds",
+  "doi": "10.24432/C5H30K",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/dataset/236/seeds",
+  "downloaded": "2027-01-01"
+ },
+ "files": [
+  {
+   "path": "raw/wheat_seeds.zip",
+   "sha256": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323",
+   "sha256_declared": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323",
+   "verified": true,
+   "member": "seeds_dataset.txt",
+   "rows": 210
+  }
+ ],
+ "rows_raw": 210,
+ "rows_target_missing_removed": 0,
+ "rows_final": 210,
+ "EC5_dropped_columns": [],
+ "EC6_missing_fraction_per_attribute": {},
+ "EC6_ok": true,
+ "EC7": {
+  "exact_duplicates_removed": 0,
+  "conflicting_duplicate_groups_kept": 0
+ },
+ "EC11": {
+  "dictionary_source": "published_dictionary",
+  "n_rows": 210,
+  "missing_per_attribute": {},
+  "fitted_statistics": "none",
+  "n_attributes": 7,
+  "n_encoded_columns": 7
+ },
+ "class_counts": {
+  "1": 70,
+  "2": 70,
+  "3": 70
+ },
+ "dictionary_sha256": "79672bfe28108240e5b7e4e93b9e82319cf2c8a9cf34f4a3f4e7a71673bcf16e"
+}

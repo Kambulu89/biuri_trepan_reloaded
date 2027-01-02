@@ -116,3 +116,32 @@ def multiclass_rare(rng, n, k=5, d=6):
 def multiclass_null(rng, n, k=5, d=6):
     """Rótulos independentes de X: nada há para aprender."""
     return rng.standard_normal((n, d)), rng.integers(0, k, n)
+
+
+def _labels(rng, X, k, blocks):
+    """K classes equilibradas por quantis de um índice com efeitos por coluna, uma interação e ruído; ``blocks`` pares de colunas que interagem."""
+    Z = X - X.mean(axis=0)
+    index = Z @ np.linspace(1.5, -1.0, X.shape[1]) + sum(3.0 * Z[:, a] * Z[:, b] for a, b in blocks)
+    index = index / index.std() + 0.25 * rng.standard_normal(len(X))
+    return np.digitize(index, np.quantile(index, np.arange(1, k) / k))
+
+
+def _with_labels(make, k, pairs):
+    def generate(rng, n):
+        X = make(rng, n)[0].astype(float)
+        return X, _labels(rng, X, k, pairs)
+    return generate
+
+
+# nome → gerador (rng, n) → (X, y) da campanha DEV das frentes 1 e 2
+DEV_PROBLEMS = {
+    "binary_chain": _with_labels(chain_binary, 2, ((0, 8), (3, 12))),
+    "onehot": _with_labels(onehot_blocks_data, 3, ((0, 4), (3, 8))),
+    "onehot_many": _with_labels(onehot_many, 2, ((0, 9), (2, 8))),
+    "mixed": _with_labels(mixed, 3, ((0, 1), (4, 8))),
+    "regions_k3": lambda rng, n: multiclass_regions(rng, n, 3),
+    "regions_k5": lambda rng, n: multiclass_regions(rng, n, 5),
+    "regions_k7": lambda rng, n: multiclass_regions(rng, n, 7),
+    "rare_k5": multiclass_rare,
+    "null_k5": multiclass_null,
+}
