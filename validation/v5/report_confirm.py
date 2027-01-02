@@ -95,6 +95,29 @@ def _hierarchy(recs) -> str:
     return f"Cinco condições da hierarquia com a v4.5 **sem ontologia** (todas as {len(recs)} unidades; não avalia o requisito com OWL): " + ", ".join(f"{k} {v}" for k, v in sorted(n.items())) + "."
 
 
+def chain(recs, d):
+    """(MLP ≥ v4.5, v4.5 > Original, Original > C4.5) em accuracy, com as médias das sementes do dataset."""
+    m, v, o, c = (np.mean([r["_scores"][a][ACC] for r in recs if r["unit"] == d]) for a in ("mlp_original", NEW, "trepan_original", "c45"))
+    return bool(m >= v), bool(v > o), bool(o > c)
+
+
+def _per_dataset(recs):
+    """Cadeia, balanced accuracy, macro-F1 e nós por dataset; descritivo."""
+    arms, yes = ("c45", "trepan_original", "base_v4", NEW), lambda b: "sim" if b else "não"
+    mean = lambda v, k, nd: f"{k * np.mean(v):.{nd}f}" if all(x is not None for x in v) else "–"
+    links = {d: chain(recs, d) for d in DATASETS}
+    L = ["", "## Cadeia MLP ≥ v4.5 > Original > C4.5 em accuracy, por dataset (descritivo)", "| dataset | MLP ≥ v4.5 | v4.5 > Original | Original > C4.5 | cadeia completa |",
+         "|" + "---|" * 5]
+    L += [f"| {d} | " + " | ".join(map(yes, (*x, all(x)))) + " |" for d, x in links.items()]
+    L += [f"| **total de {len(links)}** | " + " | ".join(str(sum(x)) for x in zip(*((*x, all(x)) for x in links.values()))) + " |"]
+    L += ["", "## Complexidade e métricas complementares por dataset: nós / balanced accuracy / macro-F1", "| dataset | " + " | ".join(arms) + " |", "|" + "---|" * 5]
+    for d in DATASETS:
+        q = [r for r in recs if r["unit"] == d]
+        L.append(f"| {d} | " + " | ".join(" / ".join((mean([r["rows"][a].get("node_count") for r in q], 1, 1), mean([r["_scores"][a][BA] for r in q], 1, 2),
+                                                     mean([r["rows"][a].get("macro_f1_real_labels") for r in q], 100, 2))) for a in arms) + " |")
+    return L
+
+
 def _cells(t):
     f = lambda i: "{:+.2f} [{:+.2f}; {:+.2f}]".format(t["v"][:, i].mean(), *_boot_ci(list(t["v"][:, i])))
     won = "{} / {}".format(*(int((t["v"][:, i] > 0).sum()) for i in (ACC, FID)))
@@ -115,6 +138,7 @@ def report(root) -> str:
     for d in DATASETS:
         m = [np.mean([r["_scores"][a] for r in recs if r["unit"] == d], axis=0) for a in arms]
         L.append(f"| {d} | " + " | ".join(f"{v[ACC]:.2f} / {v[FID]:.2f}" for v in m) + " |")
+    L += _per_dataset(recs)
     L += ["", "## Métricas complementares (médias sobre todas as unidades)", "| braço | balanced accuracy | precision macro | recall macro | macro-F1 | nós | segundos |", "|" + "---|" * 7]
     for a in arms:
         q = [[r["rows"][a].get(k) for r in recs] for k in ("precision_macro_real_labels", "recall_macro_real_labels", "macro_f1_real_labels", "node_count")]

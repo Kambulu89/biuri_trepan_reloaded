@@ -115,4 +115,6 @@ def test_decision_needs_both_metrics_and_the_report_states_it(monkeypatch):
     assert [t["ok"] for t in no_gate] == [False] * 3 and [t["tested"] for t in no_gate] == [True, False, False]
     monkeypatch.setattr(RP, "load", lambda root: _records(win, win))
     text = RP.report(None)
+    assert "| **total de 16** | 16 | 16 | 0 | 0 |" in text                              # o C4.5 fabricado ganha ao Original
+    assert RP.chain(_records({"trepan_original": 1, "c45": 2}, win), E.DATASETS[0]) == (True, True, True)
     assert text.count("| suportada |") == 3 and "Nenhum destes ganhos é ontológico" in text and "não avalia o requisito com OWL" in text

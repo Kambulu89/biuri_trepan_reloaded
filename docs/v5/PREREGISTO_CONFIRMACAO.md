@@ -1,6 +1,6 @@
 # Pré-registo: confirmação da v4.5 em 16 datasets novos
 
-Estado: **rascunho de 2027-01-01, à espera das decisões da §9.** Só fica congelado quando existir `CONGELAMENTO_CONFIRMACAO.json`. À data do texto, nenhum modelo foi treinado com estes datasets.
+Estado: **aprovado pelo utilizador em 2027-01-02, com as propostas D6-a, D6-b e D6-c da §9.** Fica congelado quando existir `CONGELAMENTO_CONFIRMACAO.json`; o lançamento exige outra ordem. À data do texto, nenhum modelo foi treinado com estes datasets.
 Base: §7 de `PLANO_V5.md`, aprovada em 2026-12-31. O que difere dela está assinalado na §9.
 
 ## 1. O que se afirma e o que não se afirma
@@ -74,7 +74,7 @@ Por dataset, a média das 10 sementes da diferença emparelhada. Entre datasets,
 
 Holm: a menor das duas exige p ≤ 0,025 e a outra p ≤ 0,05. A probabilidade de alguma afirmação falsa fica em 5 %.
 
-Sem decidir nada, reportam-se: IC bootstrap, datasets ganhos, v4.5 contra `v4_nodes`, v4 contra os baselines, Original contra C4.5, balanced accuracy, precision, recall, macro-F1, nós, tempos, `MLP ≥ v4.5`, cada dataset e as cinco condições da hierarquia, estas com a nota de que não há ontologia.
+Sem decidir nada, reportam-se: IC bootstrap, datasets ganhos, v4.5 contra `v4_nodes`, v4 contra os baselines, Original contra C4.5, balanced accuracy, precision, recall, macro-F1, nós, tempos, `MLP ≥ v4.5`, cada dataset (incluindo nós, balanced accuracy, macro-F1 e a cadeia `MLP ≥ v4.5 > Original > C4.5` em accuracy) e as cinco condições da hierarquia, estas com a nota de que não há ontologia.
 
 ## 6. Potência (simulação, 1500 repetições, 16 datasets)
 | Contraste | Ganho médio real em accuracy | a 5 % | a 2,5 % |
@@ -102,17 +102,17 @@ Não se acrescentam datasets nem sementes, não há análises intermédias e nad
 **Falhas:** a primeira impede novos lançamentos. Um erro técnico (máquina, disco, memória) permite repetir a unidade com o mesmo código. Um erro de código pára a campanha e decide o utilizador. Um reinício da máquina não conta como falha: retomam-se as unidades em falta.
 
 ## 8. Antes de lançar
-1. Decisões da §9.
+1. Decisões da §9: aprovadas.
 2. Piloto de custo com dados sintéticos: feito, §10.
 3. Suíte completa e CI verdes; congelamento por hash.
 4. **Ordem expressa do utilizador.**
 
-## 9. Decisões do utilizador
-| | Questão | Proposta |
+## 9. Decisões do utilizador (aprovadas em 2027-01-02)
+| | Questão | Decisão |
 |---|---|---|
-| **D6-a** | Versão do código. Depois do congelamento do DEV, o `main` recebeu o C4.5 com as regras do J48 e correções na poda e no m-of-n do TREPAN Original, que a v4 e a v4.5 herdam | Usar o `main` atual: é o que o programa traz. A v4.5 confirmada não será idêntica, bit a bit, à escolhida no DEV |
-| **D6-b** | Lista de 16, sem reservas, com os riscos e as leituras da §2.1 | Aceitar. Se um dataset se revelar inutilizável antes do congelamento, ficam 15 e recalcula-se a potência |
-| **D6-c** | Hipóteses. O plano previa v4.5 > v4 primeiro e, só se passasse, v4.5 > C4.5 | Trocar por C1 → {C2, C3} da §5. Com a ordem do plano, a falha provável contra a v4 impediria qualquer conclusão sobre o C4.5 e o Original. A troca é anterior a qualquer resultado nestes datasets |
+| **D6-a** | Versão do código. Depois do congelamento do DEV, o `main` recebeu o C4.5 com as regras do J48 e correções na poda e no m-of-n do TREPAN Original, que a v4 e a v4.5 herdam | Usa-se o `main` atual: é o que o programa traz. A v4.5 confirmada não será idêntica, bit a bit, à escolhida no DEV |
+| **D6-b** | Lista de 16, sem reservas, com os riscos e as leituras da §2.1 | Aceites. Se um dataset se revelar inutilizável antes do congelamento, ficam 15 e recalcula-se a potência |
+| **D6-c** | Hipóteses. O plano previa v4.5 > v4 primeiro e, só se passasse, v4.5 > C4.5 | Troca-se por C1 → {C2, C3} da §5. Com a ordem do plano, a falha provável contra a v4 impediria qualquer conclusão sobre o C4.5 e o Original. A troca é anterior a qualquer resultado nestes datasets |
 
 **Medição para a D6-a** (`docs/v5/regressao_main/`): 49 unidades do DEV repetidas com o `main` atual e comparadas com os brutos da campanha. MLP e dados iguais em todas.
 | Braço | Unidades com alguma previsão diferente | Δacc média, pp (mín.; máx.) | Δfid média, pp |
